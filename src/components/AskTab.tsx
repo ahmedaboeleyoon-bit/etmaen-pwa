@@ -1,0 +1,256 @@
+import React, { useState } from 'react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Database,
+  Loader2,
+  Search,
+  Send,
+  Sparkles,
+  WifiOff,
+} from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { SnowDrift } from './SnowDrift';
+import { PaywallGate } from './PaywallGate';
+import { TopicStudyModal } from './TopicStudyModal';
+import { GEMINI_MODEL, generateOrFetchTopic } from '../lib/gemini';
+import { ROTATIONS, type Topic } from '../types';
+
+const QUICK_SUGGESTIONS = [
+  'Hypertensive Emergency',
+  'Hyperkalemia',
+  'Anaphylaxis',
+  'Upper GI Bleeding (UGIB)',
+  'Febrile Seizures',
+  'Postpartum Hemorrhage (PPH)',
+];
+
+export const AskTab: React.FC = () => {
+  const {
+    prefs,
+    topics,
+    addOrUpdateTopic,
+    isPremiumUnlocked,
+    profile,
+    srsList,
+  } = useApp();
+
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [cacheNotice, setCacheNotice] = useState<string | null>(null);
+  const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
+  const [filterText, setFilterText] = useState('');
+
+  if (!isPremiumUnlocked) {
+    return <PaywallGate featureName="اسألني (Gemini)" />;
+  }
+
+  const runQuery = async (rawInput: string) => {
+    const q = rawInput.trim();
+    if (!q || loading) return;
+
+    setLoading(true);
+    setError(null);
+    setCacheNotice(null);
+
+    try {
+      const result = await generateOrFetchTopic({
+        query: q,
+        rotation: prefs.currentRotation,
+        existingLocalTopics: topics,
+        userId: profile.isLocalGuest ? undefined : profile.id,
+      });
+
+      addOrUpdateTopic(result.topic);
+      setActiveTopic(result.topic);
+      setQuery('');
+
+      if (result.fromCache === 'local') {
+        setCacheNotice('تم استرجاع الموضوع فوراً من الذاكرة المحلية (أوفلاين) بدون إعادة توليد.');
+      } else if (result.fromCache === 'supabase') {
+        setCacheNotice('تم استرجاع الموضوع من مكتبة Supabase وحفظه على جهازك للعمل أوفلاين.');
+      } else {
+        setCacheNotice(
+          `تم توليد الموضوع بنجاح عبر ${GEMINI_MODEL} وحفظه في جهازك و Supabase للعمل أوفلاين في الاستقبال!`
+        );
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حدث خطأ غير متوقع أثناء توليد الموضوع.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    runQuery(query);
+  };
+
+  const filteredTopics = topics.filter((t) => {
+    if (!filterText.trim()) return true;
+    const f = filterText.trim().toLowerCase();
+    return t.title.toLowerCase().includes(f) || t.summary.toLowerCase().includes(f);
+  });
+
+  const srsTopicIds = new Set(srsList.map((s) => s.topicId));
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {/* Ask Gemini Card */}
+      <section className="ios-card p-5 overflow-visible">
+        <SnowDrift enabled={prefs.snowEnabled} seed={0} />
+
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/25 border border-cyan-400/35 flex items-center justify-center text-cyan-700 dark:text-cyan-300">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                اسألني عن أي حالة في الاستقبال
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                مدعوم بـ <code dir="ltr" className="font-semibold text-cyan-700 dark:text-cyan-300">{GEMINI_MODEL}</code> • يُحفظ تلقائياً أوفلاين
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="relative">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="مثلاً: Hyperkalemia أو أزمة ربو أو تسمم حمل..."
+              disabled={loading}
+              className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700/80 pr-4 pl-12 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+            />
+            <button
+              type="submit"
+              disabled={loading || !query.trim()}
+              data-sound="soft-tap"
+              aria-label="إرسال"
+              className="absolute left-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-600 text-white flex items-center justify-center disabled:opacity-40 active:scale-95 transition shadow-sm"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {/* Quick suggestions */}
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                disabled={loading}
+                data-sound="soft-tap"
+                onClick={() => runQuery(s)}
+                dir="ltr"
+                className="text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 hover:bg-cyan-500/15 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60 transition active:scale-95"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </form>
+
+        {loading && (
+          <div className="mt-3 rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200/70 dark:border-cyan-800/50 p-3.5 flex items-center gap-3 text-xs text-cyan-900 dark:text-cyan-200">
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+            <span>
+              جاري تجهيز الـ 4 كروت + الحالات الإكلينيكية + مراحل المراجعة + قاموس الاختصارات بصيغة JSON...
+            </span>
+          </div>
+        )}
+
+        {cacheNotice && (
+          <div className="mt-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{cacheNotice}</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="mt-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2 leading-6">
+            <WifiOff className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+      </section>
+
+      {/* Cached Offline & Saved Topics Library */}
+      <section className="ios-card p-5 overflow-visible space-y-3">
+        <SnowDrift enabled={prefs.snowEnabled} seed={2} />
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Database className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              مكتبتك المحفوظة أوفلاين ({topics.length})
+            </h3>
+          </div>
+        </div>
+
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={filterText}
+            onChange={(e) => setFilterText(e.target.value)}
+            placeholder="ابحث داخل المواضيع المحفوظة..."
+            className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/70 pr-10 pl-3 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+          />
+        </div>
+
+        <div className="space-y-2.5">
+          {filteredTopics.map((topic) => {
+            const rot = ROTATIONS.find((r) => r.id === topic.rotation);
+            const inSrs = srsTopicIds.has(topic.id);
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                data-sound="card-nav"
+                onClick={() => setActiveTopic(topic)}
+                className="w-full text-right rounded-2xl bg-white/80 dark:bg-slate-800/55 hover:bg-cyan-50/70 dark:hover:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/60 p-3.5 transition active:scale-[0.99]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-300">
+                        {rot?.shortLabel || 'عام'}
+                      </span>
+                      {topic.source === 'gemini' && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                          مولّد بـ Gemini
+                        </span>
+                      )}
+                      {inSrs && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                          في جدول المراجعة
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      {topic.title}
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                      {topic.summary}
+                    </p>
+                  </div>
+                  <div className="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0 mt-1">
+                    <BookOpen className="w-4 h-4" />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <TopicStudyModal topic={activeTopic} onClose={() => setActiveTopic(null)} />
+    </div>
+  );
+};

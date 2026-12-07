@@ -1,0 +1,649 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type {
+  AppPreferences,
+  ClinicalQuestion,
+  DidYouKnowItem,
+  ExportBundle,
+  GlossaryTerm,
+  MistakeItem,
+  RotationId,
+  SrsProgress,
+  TabId,
+  Topic,
+  UserProfile,
+} from '../types';
+import { SEED_TOPICS } from '../data/seedTopics';
+import { SEED_DID_YOU_KNOW } from '../data/didYouKnow';
+import { soundEngine } from '../lib/soundEngine';
+import { createInitialSrsProgress, evaluateSrsReview, isReviewDue } from '../lib/srs';
+import {
+  downloadExportBundle,
+  loadCachedDyk,
+  loadCompletedDoses,
+  loadMistakes,
+  loadOrCreateGuestProfile,
+  loadPrefs,
+  loadSrsProgress,
+  loadStoredTopics,
+  parseImportedJson,
+  saveCachedDyk,
+  saveCompletedDoses,
+  saveGuestProfile,
+  saveMistakes,
+  savePrefs,
+  saveSrsProgress,
+  saveStoredTopics,
+} from '../lib/storage';
+import {
+  fetchRemoteDidYouKnow,
+  fetchRemoteSrs,
+  fetchRemoteTopics,
+  fetchUserProfile,
+  isSupabaseConfigured,
+  redeemActivationCodeRemote,
+  signInWithEmail,
+  signOutUser,
+  signUpWithEmail,
+  supabase,
+  updateRemoteProfile,
+  upsertRemoteSrs,
+  upsertRemoteTopic,
+} from '../lib/supabase';
+
+interface AppContextValue {
+  activeTab: TabId;
+  setActiveTab: (tab: TabId) => void;
+  prefs: AppPreferences;
+  toggleTheme: () => void;
+  toggleSnow: () => void;
+  toggleSound: () => void;
+  toggleHaptics: () => void;
+  setFontScale: (scale: 'normal' | 'large') => void;
+  setRotation: (rot: RotationId) => void;
+  setAlarmTime: (time: string) => void;
+
+  topics: Topic[];
+  didYouKnowList: DidYouKnowItem[];
+  srsList: SrsProgress[];
+  dueReviews: Array<{ progress: SrsProgress; topic: Topic }>;
+  upcomingReviews: Array<{ progress: SrsProgress; topic: Topic }>;
+  masteredReviews: Array<{ progress: SrsProgress; topic: Topic }>;
+  mistakes: MistakeItem[];
+  completedDoseTopicIds: string[];
+  todayDoseTopic: Topic;
+
+  // Actions
+  completeTopicFoundation: (topicId: string) => void;
+  submitSrsEvaluation: (topicId: string, outcome: 'remembered' | 'forgot') => void;
+  recordMistake: (topic: Topic, question: ClinicalQuestion, wrongChoiceIndex: number) => void;
+  resolveMistake: (mistakeId: string) => void;
+  addOrUpdateTopic: (topic: Topic) => void;
+
+  // Glossary Bottom Sheet
+  activeGlossaryTerm: GlossaryTerm | null;
+  openGlossaryTerm: (term: GlossaryTerm) => void;
+  closeGlossaryTerm: () => void;
+
+  // Auth, Trial & Subscription
+  profile: UserProfile;
+  isPremiumUnlocked: boolean;
+  trialDaysLeft: number;
+  authLoading: boolean;
+  syncStatus: 'idle' | 'syncing' | 'synced' | 'offline';
+  handleSignUp: (email: string, password: string, fullName: string) => Promise<void>;
+  handleSignIn: (email: string, password: string) => Promise<void>;
+  handleSignOut: () => Promise<void>;
+  handleRedeemCode: (code: string) => Promise<{ success: boolean; message: string }>;
+  simulateTrialToggleForPreview: () => void;
+  syncWithSupabaseNow: () => Promise<void>;
+
+  // Backup / Feeding
+  exportAllData: () => void;
+  importDataFromText: (rawText: string) => { importedTopicsCount: number };
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+function mergeTopics(seed: Topic[], custom: Topic[]): Topic[] {
+  const byId = new Map<string, Topic>();
+  for (const t of seed) byId.set(t.id, t);
+  for (const t of custom) byId.set(t.id, t);
+  return Array.from(byId.values());
+}
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [activeTab, setActiveTab] = useState<TabId>('today');
+  const [prefs, setPrefs] = useState<AppPreferences>(() => loadPrefs());
+  const [customTopics, setCustomTopics] = useState<Topic[]>(() => loadStoredTopics());
+  const [srsList, setSrsList] = useState<SrsProgress[]>(() => loadSrsProgress());
+  const [mistakes, setMistakes] = useState<MistakeItem[]>(() => loadMistakes());
+  const [completedDoseTopicIds, setCompletedDoseTopicIds] = useState<string[]>(() =>
+    loadCompletedDoses()
+  );
+  const [remoteDyk, setRemoteDyk] = useState<DidYouKnowItem[]>(() => loadCachedDyk());
+  const [profile, setProfile] = useState<UserProfile>(() => loadOrCreateGuestProfile());
+  const [authLoading, setAuthLoading] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'offline'>(
+    navigator.onLine ? 'idle' : 'offline'
+  );
+  const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
+
+  // Initialize Web Audio capture listener once & sync mute state
+  useEffect(() => {
+    soundEngine.initCaptureListener();
+  }, []);
+
+  useEffect(() => {
+    soundEngine.setEnabled(prefs.soundEnabled);
+    soundEngine.setHapticsEnabled(prefs.hapticsEnabled);
+  }, [prefs.soundEnabled, prefs.hapticsEnabled]);
+
+  // Apply Dark/Light class & comfortable font scale to <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (prefs.theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    root.setAttribute('data-font-scale', prefs.fontScale);
+    savePrefs(prefs);
+  }, [prefs]);
+
+  // Persist local stores
+  useEffect(() => {
+    saveStoredTopics(customTopics);
+  }, [customTopics]);
+
+  useEffect(() => {
+    saveSrsProgress(srsList);
+  }, [srsList]);
+
+  useEffect(() => {
+    saveMistakes(mistakes);
+  }, [mistakes]);
+
+  useEffect(() => {
+    saveCompletedDoses(completedDoseTopicIds);
+  }, [completedDoseTopicIds]);
+
+  const topics = useMemo(() => mergeTopics(SEED_TOPICS, customTopics), [customTopics]);
+
+  const didYouKnowList = useMemo(() => {
+    const byId = new Map<string, DidYouKnowItem>();
+    for (const d of SEED_DID_YOU_KNOW) byId.set(d.id, d);
+    for (const d of remoteDyk) byId.set(d.id, d);
+    return Array.from(byId.values());
+  }, [remoteDyk]);
+
+  // Trial & Subscription status calculation
+  const { isPremiumUnlocked, trialDaysLeft } = useMemo(() => {
+    if (profile.isSubscribed) {
+      return { isPremiumUnlocked: true, trialDaysLeft: 0 };
+    }
+    const diffMs = new Date(profile.trialEndsAt).getTime() - Date.now();
+    if (diffMs > 0) {
+      return {
+        isPremiumUnlocked: true,
+        trialDaysLeft: Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000))),
+      };
+    }
+    return { isPremiumUnlocked: false, trialDaysLeft: 0 };
+  }, [profile]);
+
+  // Partition SRS into Due, Upcoming (Locked), and Mastered (Day 21)
+  const { dueReviews, upcomingReviews, masteredReviews } = useMemo(() => {
+    const topicMap = new Map(topics.map((t) => [t.id, t]));
+    const now = new Date();
+    const due: Array<{ progress: SrsProgress; topic: Topic }> = [];
+    const upcoming: Array<{ progress: SrsProgress; topic: Topic }> = [];
+    const mastered: Array<{ progress: SrsProgress; topic: Topic }> = [];
+
+    for (const p of srsList) {
+      const topic = topicMap.get(p.topicId);
+      if (!topic) continue;
+      if (p.mastered || p.stage >= 5) {
+        mastered.push({ progress: p, topic });
+      } else if (isReviewDue(p, now)) {
+        due.push({ progress: p, topic });
+      } else {
+        upcoming.push({ progress: p, topic });
+      }
+    }
+
+    upcoming.sort(
+      (a, b) =>
+        new Date(a.progress.nextReviewAt).getTime() - new Date(b.progress.nextReviewAt).getTime()
+    );
+
+    return { dueReviews: due, upcomingReviews: upcoming, masteredReviews: mastered };
+  }, [srsList, topics]);
+
+  // Choose Today's Dose matching current rotation (preferring an uncompleted topic first)
+  const todayDoseTopic = useMemo(() => {
+    const inRotation = topics.filter((t) => t.rotation === prefs.currentRotation);
+    const pool = inRotation.length > 0 ? inRotation : topics;
+    const uncompleted = pool.find((t) => !completedDoseTopicIds.includes(t.id));
+    if (uncompleted) return uncompleted;
+    // Rotate deterministically by calendar day if all completed
+    const dayIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % pool.length;
+    return pool[dayIndex];
+  }, [topics, prefs.currentRotation, completedDoseTopicIds]);
+
+  const syncWithSupabaseNow = useCallback(async () => {
+    if (!isSupabaseConfigured || !supabase || !navigator.onLine) {
+      setSyncStatus('offline');
+      return;
+    }
+    setSyncStatus('syncing');
+    try {
+      const [remoteTopicsData, remoteDykData] = await Promise.all([
+        fetchRemoteTopics(),
+        fetchRemoteDidYouKnow(),
+      ]);
+
+      if (remoteTopicsData.length > 0) {
+        setCustomTopics((prev) => {
+          const map = new Map(prev.map((t) => [t.id, t]));
+          for (const rt of remoteTopicsData) map.set(rt.id, rt);
+          return Array.from(map.values());
+        });
+      }
+
+      if (remoteDykData.length > 0) {
+        setRemoteDyk(remoteDykData);
+        saveCachedDyk(remoteDykData);
+      }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (session?.user) {
+        const fetched = await fetchUserProfile(session.user);
+        if (fetched) {
+          setProfile(fetched.profile);
+          setPrefs((prev) => ({
+            ...prev,
+            currentRotation: fetched.profile.currentRotation,
+            alarmTime: fetched.profile.alarmTime,
+          }));
+          if (fetched.mistakes && fetched.mistakes.length > 0) {
+            setMistakes((prev) => {
+              const map = new Map(prev.map((m) => [m.id, m]));
+              for (const rm of fetched.mistakes!) map.set(rm.id, rm);
+              return Array.from(map.values());
+            });
+          }
+        }
+
+        const remoteSrs = await fetchRemoteSrs(session.user.id);
+        if (remoteSrs.length > 0) {
+          setSrsList((prev) => {
+            const map = new Map(prev.map((s) => [s.topicId, s]));
+            for (const rs of remoteSrs) map.set(rs.topicId, rs);
+            return Array.from(map.values());
+          });
+        }
+      }
+
+      setSyncStatus('synced');
+    } catch {
+      setSyncStatus('offline');
+    }
+  }, []);
+
+  // Listen to Supabase Auth state changes & run initial sync
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    syncWithSupabaseNow();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        syncWithSupabaseNow();
+      } else {
+        setProfile(loadOrCreateGuestProfile());
+      }
+    });
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, [syncWithSupabaseNow]);
+
+  const toggleTheme = useCallback(() => {
+    setPrefs((p) => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }));
+  }, []);
+
+  const toggleSnow = useCallback(() => {
+    setPrefs((p) => ({ ...p, snowEnabled: !p.snowEnabled }));
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    setPrefs((p) => ({ ...p, soundEnabled: !p.soundEnabled }));
+  }, []);
+
+  const toggleHaptics = useCallback(() => {
+    setPrefs((p) => ({ ...p, hapticsEnabled: !p.hapticsEnabled }));
+  }, []);
+
+  const setFontScale = useCallback((fontScale: 'normal' | 'large') => {
+    setPrefs((p) => ({ ...p, fontScale }));
+  }, []);
+
+  const setRotation = useCallback(
+    (rot: RotationId) => {
+      setPrefs((p) => ({ ...p, currentRotation: rot }));
+      setProfile((prev) => {
+        const updated = { ...prev, currentRotation: rot };
+        if (prev.isLocalGuest) saveGuestProfile(updated);
+        return updated;
+      });
+      if (!profile.isLocalGuest && isSupabaseConfigured) {
+        updateRemoteProfile(profile.id, { current_rotation: rot }).catch(() => {});
+      }
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const setAlarmTime = useCallback(
+    (time: string) => {
+      setPrefs((p) => ({ ...p, alarmTime: time }));
+      setProfile((prev) => {
+        const updated = { ...prev, alarmTime: time };
+        if (prev.isLocalGuest) saveGuestProfile(updated);
+        return updated;
+      });
+      if (!profile.isLocalGuest && isSupabaseConfigured) {
+        updateRemoteProfile(profile.id, { alarm_time: time }).catch(() => {});
+      }
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const completeTopicFoundation = useCallback(
+    (topicId: string) => {
+      setCompletedDoseTopicIds((prev) => (prev.includes(topicId) ? prev : [...prev, topicId]));
+      setSrsList((prev) => {
+        const existing = prev.find((item) => item.topicId === topicId);
+        if (existing) return prev;
+        const fresh = createInitialSrsProgress(topicId);
+        if (!profile.isLocalGuest && isSupabaseConfigured) {
+          upsertRemoteSrs(profile.id, fresh).catch(() => {});
+        }
+        return [fresh, ...prev];
+      });
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const submitSrsEvaluation = useCallback(
+    (topicId: string, outcome: 'remembered' | 'forgot') => {
+      setSrsList((prev) =>
+        prev.map((item) => {
+          if (item.topicId !== topicId) return item;
+          const next = evaluateSrsReview(item, outcome);
+          if (!profile.isLocalGuest && isSupabaseConfigured) {
+            upsertRemoteSrs(profile.id, next).catch(() => {});
+          }
+          return next;
+        })
+      );
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const recordMistake = useCallback(
+    (topic: Topic, question: ClinicalQuestion, wrongChoiceIndex: number) => {
+      setMistakes((prev) => {
+        const id = `${topic.id}::${question.id}`;
+        const existing = prev.find((m) => m.id === id);
+        let updatedList: MistakeItem[];
+        if (existing) {
+          updatedList = prev.map((m) =>
+            m.id === id
+              ? {
+                  ...m,
+                  wrongChoiceIndex,
+                  resolved: false,
+                  attempts: m.attempts + 1,
+                  recordedAt: new Date().toISOString(),
+                }
+              : m
+          );
+        } else {
+          const item: MistakeItem = {
+            id,
+            topicId: topic.id,
+            topicTitle: topic.title,
+            question,
+            wrongChoiceIndex,
+            recordedAt: new Date().toISOString(),
+            resolved: false,
+            attempts: 1,
+          };
+          updatedList = [item, ...prev];
+        }
+        if (!profile.isLocalGuest && isSupabaseConfigured) {
+          updateRemoteProfile(profile.id, { mistakes_json: updatedList }).catch(() => {});
+        }
+        return updatedList;
+      });
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const resolveMistake = useCallback(
+    (mistakeId: string) => {
+      setMistakes((prev) => {
+        const updatedList = prev.map((m) => (m.id === mistakeId ? { ...m, resolved: true } : m));
+        if (!profile.isLocalGuest && isSupabaseConfigured) {
+          updateRemoteProfile(profile.id, { mistakes_json: updatedList }).catch(() => {});
+        }
+        return updatedList;
+      });
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const addOrUpdateTopic = useCallback(
+    (topic: Topic) => {
+      setCustomTopics((prev) => {
+        const idx = prev.findIndex((t) => t.id === topic.id || t.slug === topic.slug);
+        if (idx >= 0) {
+          const clone = [...prev];
+          clone[idx] = topic;
+          return clone;
+        }
+        return [topic, ...prev];
+      });
+      if (isSupabaseConfigured) {
+        upsertRemoteTopic(topic, profile.isLocalGuest ? undefined : profile.id).catch(() => {});
+      }
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const handleSignUp = useCallback(
+    async (email: string, password: string, fullName: string) => {
+      setAuthLoading(true);
+      try {
+        await signUpWithEmail(email, password, fullName);
+        await syncWithSupabaseNow();
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [syncWithSupabaseNow]
+  );
+
+  const handleSignIn = useCallback(
+    async (email: string, password: string) => {
+      setAuthLoading(true);
+      try {
+        await signInWithEmail(email, password);
+        await syncWithSupabaseNow();
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [syncWithSupabaseNow]
+  );
+
+  const handleSignOut = useCallback(async () => {
+    setAuthLoading(true);
+    try {
+      await signOutUser();
+      setProfile(loadOrCreateGuestProfile());
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  const handleRedeemCode = useCallback(
+    async (code: string) => {
+      const res = await redeemActivationCodeRemote(code);
+      if (res.success) {
+        setProfile((prev) => {
+          const updated: UserProfile = {
+            ...prev,
+            isSubscribed: true,
+            subscribedAt: new Date().toISOString(),
+            activatedCode: code.trim().toUpperCase(),
+          };
+          if (prev.isLocalGuest) saveGuestProfile(updated);
+          return updated;
+        });
+        if (!profile.isLocalGuest) {
+          await syncWithSupabaseNow();
+        }
+      }
+      return res;
+    },
+    [profile.isLocalGuest, syncWithSupabaseNow]
+  );
+
+  /** Helpful preview switch for guest mode so user can test expired trial & paywall screen cleanly */
+  const simulateTrialToggleForPreview = useCallback(() => {
+    setProfile((prev) => {
+      const expired = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const freshSevenDays = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const currentlyExpired = !prev.isSubscribed && new Date(prev.trialEndsAt).getTime() <= Date.now();
+      const updated: UserProfile = {
+        ...prev,
+        isSubscribed: false,
+        trialEndsAt: currentlyExpired ? freshSevenDays : expired,
+      };
+      if (prev.isLocalGuest) saveGuestProfile(updated);
+      return updated;
+    });
+  }, []);
+
+  const exportAllData = useCallback(() => {
+    const bundle: ExportBundle = {
+      app: 'etmaen',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      preferences: prefs,
+      topics,
+      srsProgress: srsList,
+      mistakes,
+      completedDoseTopicIds,
+    };
+    downloadExportBundle(bundle);
+  }, [prefs, topics, srsList, mistakes, completedDoseTopicIds]);
+
+  const importDataFromText = useCallback(
+    (rawText: string) => {
+      const parsed = parseImportedJson(rawText);
+      if (parsed.topics.length > 0) {
+        setCustomTopics((prev) => {
+          const map = new Map(prev.map((t) => [t.id, t]));
+          for (const t of parsed.topics) {
+            map.set(t.id, t);
+            if (isSupabaseConfigured) {
+              upsertRemoteTopic(t, profile.isLocalGuest ? undefined : profile.id).catch(() => {});
+            }
+          }
+          return Array.from(map.values());
+        });
+      }
+      if (parsed.srsProgress) {
+        setSrsList((prev) => {
+          const map = new Map(prev.map((s) => [s.topicId, s]));
+          for (const s of parsed.srsProgress!) map.set(s.topicId, s);
+          return Array.from(map.values());
+        });
+      }
+      if (parsed.mistakes) {
+        setMistakes((prev) => {
+          const map = new Map(prev.map((m) => [m.id, m]));
+          for (const m of parsed.mistakes!) map.set(m.id, m);
+          return Array.from(map.values());
+        });
+      }
+      if (parsed.completedDoseTopicIds) {
+        setCompletedDoseTopicIds((prev) =>
+          Array.from(new Set([...prev, ...parsed.completedDoseTopicIds!]))
+        );
+      }
+      if (parsed.preferences) {
+        setPrefs((prev) => ({ ...prev, ...parsed.preferences }));
+      }
+      return { importedTopicsCount: parsed.topics.length };
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const value: AppContextValue = {
+    activeTab,
+    setActiveTab,
+    prefs,
+    toggleTheme,
+    toggleSnow,
+    toggleSound,
+    toggleHaptics,
+    setFontScale,
+    setRotation,
+    setAlarmTime,
+    topics,
+    didYouKnowList,
+    srsList,
+    dueReviews,
+    upcomingReviews,
+    masteredReviews,
+    mistakes,
+    completedDoseTopicIds,
+    todayDoseTopic,
+    completeTopicFoundation,
+    submitSrsEvaluation,
+    recordMistake,
+    resolveMistake,
+    addOrUpdateTopic,
+    activeGlossaryTerm,
+    openGlossaryTerm: setActiveGlossaryTerm,
+    closeGlossaryTerm: () => setActiveGlossaryTerm(null),
+    profile,
+    isPremiumUnlocked,
+    trialDaysLeft,
+    authLoading,
+    syncStatus,
+    handleSignUp,
+    handleSignIn,
+    handleSignOut,
+    handleRedeemCode,
+    simulateTrialToggleForPreview,
+    syncWithSupabaseNow,
+    exportAllData,
+    importDataFromText,
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}
