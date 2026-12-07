@@ -115,12 +115,10 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
             <span
               key={i}
               dir="ltr"
-              className="inline-flex items-center gap-1 mx-0.5 px-2 py-[1px] rounded-full bg-emerald-500/15 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/35 font-semibold text-[0.92em] align-baseline"
+              className="inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em]"
               title="اسم تجاري / دواء متداول في مصر"
             >
-              <span className="text-[9px] font-extrabold uppercase tracking-tight text-emerald-600 dark:text-emerald-300 opacity-85">
-                Rx
-              </span>
+              <span className="text-[9px] font-bold opacity-70">Rx</span>
               <span>{seg.raw}</span>
             </span>
           );
@@ -135,7 +133,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
               onSelectTerm(seg.entry);
             }}
             dir="ltr"
-            className="inline-flex items-baseline mx-0.5 px-1.5 py-[1px] rounded-lg bg-cyan-500/15 dark:bg-cyan-400/15 text-cyan-800 dark:text-cyan-200 font-semibold border-b border-dashed border-cyan-500/60 hover:bg-cyan-500/25 active:scale-95 transition-all cursor-pointer"
+            className="inline mx-0.5 px-1 rounded bg-cyan-500/10 dark:bg-cyan-400/10 text-cyan-700 dark:text-cyan-300 font-medium underline decoration-dotted decoration-cyan-500/60 underline-offset-4 hover:bg-cyan-500/20 active:opacity-80 transition cursor-pointer"
             title={`${seg.entry.term} — اضغط للشرح`}
           >
             {seg.raw}

@@ -98,38 +98,17 @@ export const ReviewTab: React.FC = () => {
 
       {subTab === 'srs' ? (
         <div className="space-y-4">
-          {/* Forgetting Curve Progression Legend */}
-          <div className="ios-card p-4 overflow-visible">
-            <div className="text-xs font-bold text-slate-800 dark:text-slate-100 mb-2.5">
-              خريطة التثبيت التصاعدية (منحنى النسيان SM-2)
-            </div>
-            <div className="grid grid-cols-5 gap-1 text-center">
-              {[
-                { day: 'يوم 0', label: 'تأسيس' },
-                { day: 'يوم 1', label: 'أخطاء' },
-                { day: 'يوم 3', label: 'DDx' },
-                { day: 'يوم 7', label: 'بدائل' },
-                { day: 'يوم 21', label: 'Mastered' },
-              ].map((st, idx) => (
-                <div
-                  key={st.day}
-                  className="rounded-xl bg-slate-100/90 dark:bg-slate-800/75 py-2 px-1 border border-slate-200/70 dark:border-slate-700/50"
-                >
-                  <div className="text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                    {st.day}
-                  </div>
-                  <div className="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5 truncate">
-                    {st.label}
-                  </div>
-                  <div className="mt-1 h-1 w-6 mx-auto rounded-full bg-cyan-500/30">
-                    <div
-                      className="h-full rounded-full bg-cyan-500"
-                      style={{ width: `${(idx + 1) * 20}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+          {/* Compact Forgetting Curve Bar */}
+          <div className="rounded-2xl bg-slate-100/70 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800/70 px-3.5 py-2.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+            <span className="font-bold text-cyan-700 dark:text-cyan-300">يوم 0 تأسيس</span>
+            <span>←</span>
+            <span>يوم 1 أخطاء</span>
+            <span>←</span>
+            <span>يوم 3 DDx</span>
+            <span>←</span>
+            <span>يوم 7 بدائل</span>
+            <span>←</span>
+            <span className="font-bold text-emerald-600 dark:text-emerald-400">21 🏆</span>
           </div>
 
           {/* Empty state if no topics entered SRS yet */}
@@ -206,11 +185,10 @@ export const ReviewTab: React.FC = () => {
 
           {/* 2) Upcoming Future Reviews (Strictly LOCKED until due date!) */}
           {upcomingReviews.length > 0 && (
-            <section className="ios-card p-5 space-y-3 overflow-visible">
-              <SnowDrift enabled={prefs.snowEnabled} seed={2} />
+            <section className="ios-card-quiet p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                  <Lock className="w-4 h-4 text-slate-400" />
+                <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-slate-400" />
                   <span>مراجعات قادمة — مقفولة حتى موعدها ({upcomingReviews.length})</span>
                 </h3>
               </div>
@@ -343,8 +321,7 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
   };
 
   return (
-    <div className="ios-card p-4 space-y-3 overflow-visible">
-      <SnowDrift enabled={snowEnabled} seed={2} />
+    <div className="ios-card-quiet p-4 space-y-3">
 
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300">

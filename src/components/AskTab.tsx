@@ -180,75 +180,56 @@ export const AskTab: React.FC = () => {
         )}
       </section>
 
-      {/* Cached Offline & Saved Topics Library */}
-      <section className="ios-card p-5 overflow-visible space-y-3">
-        <SnowDrift enabled={prefs.snowEnabled} seed={2} />
-
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Database className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              مكتبتك المحفوظة أوفلاين ({topics.length})
-            </h3>
+      {/* Cached Offline & Saved Topics Library (Quiet clean list) */}
+      <div>
+        <div className="flex items-center justify-between gap-2 px-2 mb-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+            <Database className="w-3.5 h-3.5 text-cyan-500" />
+            <span>المكتبة المحفوظة أوفلاين ({topics.length})</span>
           </div>
         </div>
 
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={filterText}
-            onChange={(e) => setFilterText(e.target.value)}
-            placeholder="ابحث داخل المواضيع المحفوظة..."
-            className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/70 pr-10 pl-3 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
-          />
-        </div>
+        <section className="ios-card-quiet p-3.5 space-y-3">
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={filterText}
+              onChange={(e) => setFilterText(e.target.value)}
+              placeholder="ابحث داخل المواضيع المحفوظة..."
+              className="w-full rounded-xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 pr-10 pl-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+            />
+          </div>
 
-        <div className="space-y-2.5">
-          {filteredTopics.map((topic) => {
-            const rot = ROTATIONS.find((r) => r.id === topic.rotation);
-            const inSrs = srsTopicIds.has(topic.id);
-            return (
-              <button
-                key={topic.id}
-                type="button"
-                data-sound="card-nav"
-                onClick={() => setActiveTopic(topic)}
-                className="w-full text-right rounded-2xl bg-white/80 dark:bg-slate-800/55 hover:bg-cyan-50/70 dark:hover:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/60 p-3.5 transition active:scale-[0.99]"
-              >
-                <div className="flex items-start justify-between gap-2">
+          <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+            {filteredTopics.map((topic) => {
+              const rot = ROTATIONS.find((r) => r.id === topic.rotation);
+              const inSrs = srsTopicIds.has(topic.id);
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  data-sound="card-nav"
+                  onClick={() => setActiveTopic(topic)}
+                  className="w-full text-right py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3 hover:opacity-90 active:scale-[0.99] transition"
+                >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-300">
-                        {rot?.shortLabel || 'عام'}
-                      </span>
-                      {topic.source === 'gemini' && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                          مولّد بـ Gemini
-                        </span>
-                      )}
-                      {inSrs && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                          في جدول المراجعة
-                        </span>
-                      )}
+                    <div className="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 mb-0.5">
+                      <span className="text-cyan-700 dark:text-cyan-300">{rot?.shortLabel || 'عام'}</span>
+                      {inSrs && <span>· في المراجعة</span>}
+                      {topic.source === 'gemini' && <span>· Gemini</span>}
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug truncate">
                       {topic.title}
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                      {topic.summary}
-                    </p>
                   </div>
-                  <div className="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0 mt-1">
-                    <BookOpen className="w-4 h-4" />
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+                  <BookOpen className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
 
       <TopicStudyModal topic={activeTopic} onClose={() => setActiveTopic(null)} />
     </div>
