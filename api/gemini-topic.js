@@ -3,6 +3,80 @@
 // Set GEMINI_API_KEY in Vercel -> Project Settings -> Environment Variables.
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
+const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function extractJsonText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const textPart =
+    parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
+    parts.find((p) => p && typeof p.text === 'string');
+  return textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim() || '';
+}
+
+async function callSingleModel(model, apiKey, prompt, temperature = 0.35) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature,
+        responseMimeType: 'application/json',
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => '');
+    return { ok: false, status: res.status, details: errBody };
+  }
+
+  const data = await res.json();
+  const rawText = extractJsonText(data);
+  if (!rawText) {
+    return { ok: false, status: 502, details: 'Empty Gemini text part' };
+  }
+
+  const parsed = JSON.parse(rawText);
+  return { ok: true, modelUsed: model, parsed };
+}
+
+/**
+ * Tries primaryModel (gemini-4-hydrogen) up to 2 times with a 1200ms backoff on 503/429.
+ * Only if primaryModel keeps returning transient 503/429 overload, falls back to FALLBACK_MODELS.
+ */
+async function callGeminiWithResilience(primaryModel, apiKey, prompt, temperature = 0.35) {
+  let lastFail = { status: 502, details: '' };
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await callSingleModel(primaryModel, apiKey, prompt, temperature);
+    if (res.ok) return res;
+    lastFail = res;
+    if (res.status !== 503 && res.status !== 429) {
+      return res;
+    }
+    if (attempt === 0) {
+      await sleep(1200);
+    }
+  }
+
+  for (const fallbackModel of FALLBACK_MODELS) {
+    if (fallbackModel === primaryModel) continue;
+    const res = await callSingleModel(fallbackModel, apiKey, prompt, temperature);
+    if (res.ok) return res;
+    lastFail = res;
+  }
+
+  return lastFail;
+}
 
 const ROTATION_NAMES = {
   emergency: 'الطوارئ والاستقبال',
@@ -137,6 +211,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Expose-Headers', 'X-Gemini-Model-Used');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -158,6 +233,7 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const model = typeof body.model === 'string' && body.model ? body.model : GEMINI_MODEL;
+    const temperature = body.mode === 'deep_explain' ? 0.3 : 0.35;
 
     let prompt = '';
     if (body.mode === 'deep_explain') {
@@ -173,46 +249,17 @@ export default async function handler(req, res) {
       prompt = buildTopicPrompt(query, rotation);
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-    const geminiRes = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.35,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
-
-    if (!geminiRes.ok) {
-      const errBody = await geminiRes.text().catch(() => '');
+    const result = await callGeminiWithResilience(model, apiKey, prompt, temperature);
+    if (!result.ok) {
       return res.status(502).json({
-        error: `Gemini API (${geminiRes.status})`,
-        message: `تعذر الحصول على رد من ${model} (${geminiRes.status}). تأكد من صحة مفتاح API وتوفر الموديل.`,
-        details: errBody.slice(0, 300),
+        error: `Gemini API (${result.status})`,
+        message: `تعذر الحصول على رد من ${model} (${result.status}). تأكد من صحة مفتاح API وتوفر الموديل.`,
+        details: String(result.details || '').slice(0, 300),
       });
     }
 
-    const data = await geminiRes.json();
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const textPart =
-      parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
-      parts.find((p) => p && typeof p.text === 'string');
-    const rawText = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
-    if (!rawText) {
-      return res.status(502).json({
-        error: 'Empty Gemini response',
-        message: 'لم يُرجع Gemini محتوى صالحاً، حاول مرة أخرى.',
-      });
-    }
-
-    const parsed = JSON.parse(rawText);
-    return res.status(200).json(parsed);
+    res.setHeader('X-Gemini-Model-Used', result.modelUsed);
+    return res.status(200).json(result.parsed);
   } catch (err) {
     return res.status(500).json({
       error: err instanceof Error ? err.message : 'Unexpected server error',

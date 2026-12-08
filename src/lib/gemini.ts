@@ -9,8 +9,77 @@ import {
 } from './supabase';
 
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
+const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const USER_GEMINI_KEY_STORAGE = 'etmaen_user_gemini_key_v1';
 const PRODUCTION_VERCEL_API = 'https://etmaen-pwa.vercel.app/api/gemini-topic';
+
+async function callDirectGeminiWithResilience(
+  clientKey: string,
+  prompt: string,
+  temperature = 0.35
+): Promise<Record<string, unknown>> {
+  const tryModel = async (model: string) => {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(clientKey)}`;
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      return { ok: false as const, status: res.status, errText };
+    }
+
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+    };
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const textPart =
+      parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
+      parts.find((p) => p && typeof p.text === 'string');
+    const rawText = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
+    if (!rawText) {
+      return { ok: false as const, status: 502, errText: 'Empty Gemini response' };
+    }
+    return { ok: true as const, parsed: JSON.parse(rawText) as Record<string, unknown> };
+  };
+
+  let lastErr: { status: number; errText: string } = { status: 502, errText: '' };
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await tryModel(GEMINI_MODEL);
+    if (res.ok) return res.parsed;
+    lastErr = { status: res.status, errText: res.errText };
+    if (res.status !== 503 && res.status !== 429) {
+      throw new Error(
+        `تعذر الاتصال بـ ${GEMINI_MODEL} (${res.status}). ${res.errText.slice(0, 140)}`
+      );
+    }
+    if (attempt === 0) {
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+  }
+
+  for (const fb of FALLBACK_MODELS) {
+    const res = await tryModel(fb);
+    if (res.ok) return res.parsed;
+    lastErr = { status: res.status, errText: res.errText };
+  }
+
+  throw new Error(
+    `تعذر الاتصال بـ ${GEMINI_MODEL} (${lastErr.status}). ${lastErr.errText.slice(0, 140)}`
+  );
+}
 
 const VITE_GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
 
@@ -372,7 +441,7 @@ export async function generateOrFetchTopic(params: {
     }
   }
 
-  // 5) Direct gemini-4-hydrogen call using user-entered key in Settings OR local .env VITE_GEMINI_API_KEY
+  // 5) Direct gemini-4-hydrogen call (with 503 retry + fallback) using user key OR local .env
   if (!parsedJson) {
     if (!clientKey) {
       throw new Error(
@@ -381,45 +450,11 @@ export async function generateOrFetchTopic(params: {
       );
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(
-      clientKey
-    )}`;
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: buildTopicPrompt(trimmed, rotation) }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.35,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`تعذر الاتصال بـ ${GEMINI_MODEL} (${res.status}). ${errText.slice(0, 140)}`);
-    }
-
-    const data = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
-    };
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const textPart =
-      parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
-      parts.find((p) => p && typeof p.text === 'string');
-    const rawText = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
-    if (!rawText) {
-      throw new Error('لم يُرجع Gemini محتوى نصياً صالحاً.');
-    }
-
-    parsedJson = JSON.parse(rawText) as Record<string, unknown>;
+    parsedJson = await callDirectGeminiWithResilience(
+      clientKey,
+      buildTopicPrompt(trimmed, rotation),
+      0.35
+    );
   }
 
   const topic = sanitizeGeneratedTopic(parsedJson, trimmed, rotation);
@@ -488,40 +523,10 @@ export async function fetchDeepExplanationLive(
   }
 
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(
-      clientKey
-    )}`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: `اشرح لطبيب امتياز مصري بلغة بسيطة ومطمئنة وبعمق إكلينيكي سبب صحة الإجابة "${question.options[question.correctIndex]}" للسؤال التالي حول "${topicTitle}":\n"${question.stem}"\nأرجع JSON فقط بالشكل: {"deepExplanation": "الشرح العميق في 4-5 أسطر عملية"}`,
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
-    if (!res.ok) return null;
-    const payload = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+    const prompt = `اشرح لطبيب امتياز مصري بلغة بسيطة ومطمئنة وبعمق إكلينيكي سبب صحة الإجابة "${question.options[question.correctIndex]}" للسؤال التالي حول "${topicTitle}":\n"${question.stem}"\nأرجع JSON فقط بالشكل: {"deepExplanation": "الشرح العميق في 4-5 أسطر عملية"}`;
+    const json = (await callDirectGeminiWithResilience(clientKey, prompt, 0.3)) as {
+      deepExplanation?: string;
     };
-    const parts = payload.candidates?.[0]?.content?.parts || [];
-    const textPart =
-      parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
-      parts.find((p) => p && typeof p.text === 'string');
-    const text = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
-    if (!text) return null;
-    const json = JSON.parse(text) as { deepExplanation?: string };
     return json.deepExplanation || null;
   } catch {
     return null;
