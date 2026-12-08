@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import type { ClinicalQuestion, RotationId, Topic } from '../types';
 import { findCachedTopicByQuery, normalizeQuery } from './storage';
 import {
@@ -8,11 +9,50 @@ import {
 } from './supabase';
 
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
+const USER_GEMINI_KEY_STORAGE = 'etmaen_user_gemini_key_v1';
+const PRODUCTION_VERCEL_API = 'https://etmaen-pwa.vercel.app/api/gemini-topic';
 
 const VITE_GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
 
+export function getUserGeminiKey(): string {
+  try {
+    return (localStorage.getItem(USER_GEMINI_KEY_STORAGE) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveUserGeminiKey(key: string) {
+  try {
+    const clean = key.trim();
+    if (!clean) {
+      localStorage.removeItem(USER_GEMINI_KEY_STORAGE);
+    } else {
+      localStorage.setItem(USER_GEMINI_KEY_STORAGE, clean);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function getEffectiveClientKey(): string | null {
+  const userKey = getUserGeminiKey();
+  if (userKey) return userKey;
+  if (VITE_GEMINI_API_KEY && !VITE_GEMINI_API_KEY.includes('your_gemini_api_key')) {
+    return VITE_GEMINI_API_KEY.trim();
+  }
+  return null;
+}
+
 export function hasLocalGeminiKey(): boolean {
-  return Boolean(VITE_GEMINI_API_KEY && !VITE_GEMINI_API_KEY.includes('your_gemini_api_key'));
+  return Boolean(getEffectiveClientKey());
+}
+
+function getServerProxyUrl(): string {
+  if (Capacitor.isNativePlatform()) {
+    return PRODUCTION_VERCEL_API;
+  }
+  return '/api/gemini-topic';
 }
 
 function buildTopicPrompt(query: string, rotation: RotationId): string {
@@ -292,8 +332,9 @@ export async function generateOrFetchTopic(params: {
   }
 
   let parsedJson: Record<string, unknown> | null = null;
+  let proxyErrorMsg: string | null = null;
 
-  // 3) Preferred production path: Supabase Edge Function (keeps GEMINI_API_KEY secret)
+  // 3) Preferred production path A: Supabase Edge Function (if Supabase configured)
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase.functions.invoke('gemini-topic', {
@@ -303,20 +344,45 @@ export async function generateOrFetchTopic(params: {
         parsedJson = data as Record<string, unknown>;
       }
     } catch {
-      // Fall back to direct VITE_GEMINI_API_KEY if Edge Function isn't deployed yet
+      // Fall through to Vercel serverless proxy / client key
     }
   }
 
-  // 4) Local development fallback via VITE_GEMINI_API_KEY
+  // 4) Preferred production path B: Vercel Serverless Proxy (/api/gemini-topic — works for Web AND Android APK!)
+  const clientKey = getEffectiveClientKey();
+  if (!parsedJson && !clientKey) {
+    try {
+      const proxyRes = await fetch(getServerProxyUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: trimmed, rotation, model: GEMINI_MODEL }),
+      });
+      const contentType = proxyRes.headers.get('content-type') || '';
+      if (proxyRes.ok && contentType.includes('application/json')) {
+        const data = (await proxyRes.json()) as Record<string, unknown>;
+        if (data && 'cards' in data) {
+          parsedJson = data;
+        }
+      } else if (contentType.includes('application/json')) {
+        const errJson = (await proxyRes.json().catch(() => ({}))) as { message?: string };
+        if (errJson.message) proxyErrorMsg = errJson.message;
+      }
+    } catch {
+      // Network/local dev fallback below
+    }
+  }
+
+  // 5) Direct gemini-4-hydrogen call using user-entered key in Settings OR local .env VITE_GEMINI_API_KEY
   if (!parsedJson) {
-    if (!hasLocalGeminiKey()) {
+    if (!clientKey) {
       throw new Error(
-        'لم يتم العثور على مفتاح Gemini API. أضف VITE_GEMINI_API_KEY في ملف .env للتجربة المحلية أو انشر دالة Supabase Edge Function (gemini-topic).'
+        proxyErrorMsg ||
+          'أضف مفتاح GEMINI_API_KEY في إعدادات Vercel (Environment Variables) أو الصق مفتاح Google AI Studio مؤقتاً في تبويب «الإعدادات» لتشغيل gemini-4-hydrogen فوراً.'
       );
     }
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(
-      VITE_GEMINI_API_KEY!
+      clientKey
     )}`;
 
     const res = await fetch(endpoint, {
@@ -338,7 +404,7 @@ export async function generateOrFetchTopic(params: {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      throw new Error(`تعذر الاتصال بـ Gemini (${res.status}). ${errText.slice(0, 140)}`);
+      throw new Error(`تعذر الاتصال بـ ${GEMINI_MODEL} (${res.status}). ${errText.slice(0, 140)}`);
     }
 
     const data = (await res.json()) as {
@@ -392,11 +458,34 @@ export async function fetchDeepExplanationLive(
     }
   }
 
-  if (!hasLocalGeminiKey()) return null;
+  const clientKey = getEffectiveClientKey();
+
+  if (!clientKey) {
+    try {
+      const proxyRes = await fetch(getServerProxyUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'deep_explain',
+          topicTitle,
+          questionStem: question.stem,
+          correctAnswer: question.options[question.correctIndex],
+          model: GEMINI_MODEL,
+        }),
+      });
+      if (proxyRes.ok) {
+        const data = (await proxyRes.json()) as { deepExplanation?: string };
+        if (data.deepExplanation) return data.deepExplanation;
+      }
+    } catch {
+      // Ignore
+    }
+    return null;
+  }
 
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(
-      VITE_GEMINI_API_KEY!
+      clientKey
     )}`;
     const res = await fetch(endpoint, {
       method: 'POST',
