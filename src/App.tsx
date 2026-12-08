@@ -8,6 +8,8 @@ import { AskTab } from './components/AskTab';
 import { ReviewTab } from './components/ReviewTab';
 import { SettingsTab } from './components/SettingsTab';
 import { GlossaryBottomSheet } from './components/GlossaryBottomSheet';
+import { DrugSafetyBottomSheet } from './components/DrugSafetyBottomSheet';
+import { WelcomeReassuranceSplash } from './components/WelcomeReassuranceSplash';
 import { AlarmRingingModal } from './components/AlarmRingingModal';
 
 const EtmaenShell: React.FC = () => {
@@ -16,6 +18,8 @@ const EtmaenShell: React.FC = () => {
     prefs,
     activeGlossaryTerm,
     closeGlossaryTerm,
+    activeDrug,
+    closeDrugSheet,
     alarmRinging,
     stopAlarmAndOpenToday,
     snoozeAlarmFiveMinutes,
@@ -43,6 +47,12 @@ const EtmaenShell: React.FC = () => {
 
       {/* Interactive Medical Glossary Bottom Sheet */}
       <GlossaryBottomSheet term={activeGlossaryTerm} onClose={closeGlossaryTerm} />
+
+      {/* Interactive Drug Safety & Egyptian Economic Alternatives Bottom Sheet */}
+      <DrugSafetyBottomSheet drug={activeDrug} onClose={closeDrugSheet} />
+
+      {/* 5-Second Welcome Reassurance Splash */}
+      <WelcomeReassuranceSplash />
 
       {/* Full-Screen Loud In-App Alarm Ringing Modal */}
       <AlarmRingingModal

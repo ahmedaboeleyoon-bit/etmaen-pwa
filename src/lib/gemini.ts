@@ -1,5 +1,12 @@
 import { Capacitor } from '@capacitor/core';
-import type { ClinicalQuestion, RotationId, Topic } from '../types';
+import type {
+  ClinicalQuestion,
+  LabEcgAnalysis,
+  OsceEvaluation,
+  OsceMessage,
+  RotationId,
+  Topic,
+} from '../types';
 import { findCachedTopicByQuery, normalizeQuery } from './storage';
 import {
   findRemoteTopicByQuery,
@@ -13,11 +20,19 @@ const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const USER_GEMINI_KEY_STORAGE = 'etmaen_user_gemini_key_v1';
 const PRODUCTION_VERCEL_API = 'https://etmaen-pwa.vercel.app/api/gemini-topic';
 
+type GeminiPart =
+  | { text: string }
+  | { inlineData: { mimeType: string; data: string } };
+
 async function callDirectGeminiWithResilience(
   clientKey: string,
-  prompt: string,
+  promptOrParts: string | GeminiPart[],
   temperature = 0.35
 ): Promise<Record<string, unknown>> {
+  const reqParts: GeminiPart[] = Array.isArray(promptOrParts)
+    ? promptOrParts
+    : [{ text: promptOrParts }];
+
   const tryModel = async (model: string) => {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
@@ -27,7 +42,7 @@ async function callDirectGeminiWithResilience(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts: reqParts }],
         generationConfig: {
           temperature,
           responseMimeType: 'application/json',
@@ -531,4 +546,159 @@ export async function fetchDeepExplanationLive(
   } catch {
     return null;
   }
+}
+
+async function invokeGeminiMode(
+  payload: Record<string, unknown>,
+  directPartsBuilder: () => string | GeminiPart[],
+  temperature = 0.35
+): Promise<Record<string, unknown>> {
+  if (!navigator.onLine) {
+    throw new Error('تحتاج هذه الميزة إلى اتصال بالإنترنت لتحليل الحالة.');
+  }
+
+  const clientKey = getEffectiveClientKey();
+  if (!clientKey) {
+    const proxyRes = await fetch(getServerProxyUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, model: GEMINI_MODEL }),
+    });
+    const contentType = proxyRes.headers.get('content-type') || '';
+    if (proxyRes.ok && contentType.includes('application/json')) {
+      return (await proxyRes.json()) as Record<string, unknown>;
+    }
+    const errJson = contentType.includes('application/json')
+      ? ((await proxyRes.json().catch(() => ({}))) as { message?: string })
+      : {};
+    throw new Error(
+      errJson.message || `تعذر الاتصال بخادم التحليل (${proxyRes.status}). حاول مجدداً.`
+    );
+  }
+
+  return callDirectGeminiWithResilience(clientKey, directPartsBuilder(), temperature);
+}
+
+/**
+ * #1 Camera Lab & ECG Reader using Gemini Multimodal JSON
+ */
+export async function analyzeLabOrEcgImage(params: {
+  imageBase64: string;
+  mimeType: string;
+  scanType: 'lab' | 'ecg';
+  clinicalContext?: string;
+}): Promise<LabEcgAnalysis> {
+  const { imageBase64, mimeType, scanType, clinicalContext = '' } = params;
+  const raw = await invokeGeminiMode(
+    {
+      mode: 'lab_ecg_reader',
+      imageBase64,
+      mimeType,
+      scanType,
+      clinicalContext,
+    },
+    () => [
+      { inlineData: { mimeType, data: imageBase64 } },
+      {
+        text: `أنت استشاري مصري خبير في الطوارئ والباطنة تساعد طبيب امتياز في قراءة صورة ${
+          scanType === 'ecg' ? 'رسم قلب (ECG)' : 'تحاليل معملية (Labs / ABG / CBC)'
+        }. ${clinicalContext ? `السياق: "${clinicalContext}"` : ''}
+أرجع JSON فقط:
+{
+  "title": "عنوان القراءة",
+  "summary": "ملخص واضح في سطرين",
+  "abnormalValues": [{"parameter": "...", "value": "...", "status": "critical|high|low|normal", "note": "..."}],
+  "likelyCauses": ["سبب 1", "سبب 2"],
+  "nextErSteps": ["خطوة 1 في الاستقبال", "خطوة 2"],
+  "redFlags": ["علامة خطر 1"]
+}`,
+      },
+    ],
+    0.3
+  );
+
+  return {
+    title: String(raw.title || 'تحليل الصورة الطبية'),
+    summary: String(raw.summary || ''),
+    abnormalValues: Array.isArray(raw.abnormalValues)
+      ? (raw.abnormalValues as LabEcgAnalysis['abnormalValues'])
+      : [],
+    likelyCauses: Array.isArray(raw.likelyCauses) ? raw.likelyCauses.map(String) : [],
+    nextErSteps: Array.isArray(raw.nextErSteps) ? raw.nextErSteps.map(String) : [],
+    redFlags: Array.isArray(raw.redFlags) ? raw.redFlags.map(String) : [],
+  };
+}
+
+/**
+ * #3 Virtual Egyptian Colloquial OSCE Patient Turn
+ */
+export async function sendOsceMessage(params: {
+  caseTitle: string;
+  patientPersona: string;
+  history: OsceMessage[];
+  doctorMessage: string;
+}): Promise<{ patientReply: string; labOrExamUpdate?: string }> {
+  const { caseTitle, patientPersona, history, doctorMessage } = params;
+  const historyText = history
+    .slice(-12)
+    .map((m) => `${m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض'}: ${m.text}`)
+    .join('\n');
+
+  const raw = await invokeGeminiMode(
+    {
+      mode: 'osce_chat',
+      caseTitle,
+      patientPersona,
+      history,
+      doctorMessage,
+    },
+    () =>
+      `أنت تمثل دور مريض مصري في محاكاة OSCE لحالة "${caseTitle}" (${patientPersona}). الحوار:\n${historyText}\nطلب الطبيب الآن: "${doctorMessage}".\nأرجع JSON فقط: {"patientReply": "رد المريض بالعامية المصرية", "labOrExamUpdate": "نتيجة الفحص أو ECG أو العلامات الحيوية لو طلبها الطبيب وإلا فارغ"}`,
+    0.45
+  );
+
+  return {
+    patientReply: String(raw.patientReply || 'آه يا دكتور، تعبان أوي...'),
+    labOrExamUpdate:
+      typeof raw.labOrExamUpdate === 'string' && raw.labOrExamUpdate.trim()
+        ? raw.labOrExamUpdate.trim()
+        : undefined,
+  };
+}
+
+/**
+ * #3 Virtual OSCE Session Evaluation
+ */
+export async function evaluateOsceSession(params: {
+  caseTitle: string;
+  patientPersona: string;
+  expectedRedFlags: string[];
+  history: OsceMessage[];
+}): Promise<OsceEvaluation> {
+  const { caseTitle, patientPersona, expectedRedFlags, history } = params;
+  const historyText = history
+    .map((m) => `${m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض'}: ${m.text}`)
+    .join('\n');
+
+  const raw = await invokeGeminiMode(
+    {
+      mode: 'osce_evaluate',
+      caseTitle,
+      patientPersona,
+      expectedRedFlags,
+      history,
+    },
+    () =>
+      `قيّم أداء طبيب الامتياز كـ OSCE Examiner في حالة "${caseTitle}" (${patientPersona}). المطلوب: ${expectedRedFlags.join(' | ')}.\nالحوار:\n${historyText}\nأرجع JSON فقط: {"score": 80, "gradeLabel": "...", "summary": "...", "goodPoints": ["..."], "missedRedFlags": ["..."], "idealManagement": ["..."]}`,
+    0.3
+  );
+
+  return {
+    score: Math.max(0, Math.min(100, Number(raw.score ?? 75))),
+    gradeLabel: String(raw.gradeLabel || 'تقييم جيد'),
+    summary: String(raw.summary || ''),
+    goodPoints: Array.isArray(raw.goodPoints) ? raw.goodPoints.map(String) : [],
+    missedRedFlags: Array.isArray(raw.missedRedFlags) ? raw.missedRedFlags.map(String) : [],
+    idealManagement: Array.isArray(raw.idealManagement) ? raw.idealManagement.map(String) : [],
+  };
 }

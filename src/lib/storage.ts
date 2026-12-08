@@ -16,6 +16,8 @@ const KEYS = {
   COMPLETED_DOSES: 'etmaen_completed_doses_v1',
   GUEST_PROFILE: 'etmaen_guest_profile_v1',
   DYK_CACHE: 'etmaen_dyk_v1',
+  PROCEDURES_DONE: 'etmaen_procedures_done_v1',
+  OSCE_DONE: 'etmaen_osce_done_v1',
 };
 
 export const DEFAULT_PREFS: AppPreferences = {
@@ -94,6 +96,22 @@ export function loadCachedDyk(): DidYouKnowItem[] {
 
 export function saveCachedDyk(items: DidYouKnowItem[]) {
   safeWrite(KEYS.DYK_CACHE, items);
+}
+
+export function loadCompletedProcedures(): string[] {
+  return safeRead<string[]>(KEYS.PROCEDURES_DONE, []);
+}
+
+export function saveCompletedProcedures(ids: string[]) {
+  safeWrite(KEYS.PROCEDURES_DONE, ids);
+}
+
+export function loadCompletedOsce(): string[] {
+  return safeRead<string[]>(KEYS.OSCE_DONE, []);
+}
+
+export function saveCompletedOsce(ids: string[]) {
+  safeWrite(KEYS.OSCE_DONE, ids);
 }
 
 export function loadOrCreateGuestProfile(): UserProfile {

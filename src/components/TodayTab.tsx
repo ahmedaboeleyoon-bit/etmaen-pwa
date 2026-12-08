@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Coffee,
-  Heart,
   Layers,
   Lightbulb,
   Lock,
@@ -10,7 +9,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { MOTIVATIONAL_MESSAGES } from '../data/motivationalMessages';
 import { NON_MEDICAL_BREAKS } from '../data/nonMedicalBreaks';
 import { ROTATIONS, type SrsProgress, type Topic } from '../types';
 import { SnowDrift } from './SnowDrift';
@@ -32,9 +30,6 @@ export const TodayTab: React.FC = () => {
     completedDoseTopicIds,
   } = useApp();
 
-  const [motivationIdx, setMotivationIdx] = useState(
-    () => Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % MOTIVATIONAL_MESSAGES.length
-  );
   const [dykIdx, setDykIdx] = useState(
     () => Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % Math.max(1, didYouKnowList.length)
   );
@@ -71,108 +66,106 @@ export const TodayTab: React.FC = () => {
   }, [reviewGateActive, isPremiumUnlocked]);
 
   return (
-    <div className="space-y-5 animate-fade-in">
-      {/* 1. Slim, Calm Motivational Whisper Strip (Serene Teal Tranquility tone) */}
-      <section className="rounded-2xl bg-teal-500/[0.08] dark:bg-teal-400/[0.09] border border-teal-400/30 dark:border-teal-300/20 backdrop-blur-md px-3.5 py-2.5 flex items-start gap-2.5">
-        <Heart className="w-4 h-4 text-teal-600 dark:text-teal-300 shrink-0 mt-1" />
-        <p className="flex-1 text-xs text-slate-700 dark:text-slate-200 leading-6">
-          <MedicalText
-            text={MOTIVATIONAL_MESSAGES[motivationIdx]}
-            onSelectTerm={openGlossaryTerm}
-          />
-        </p>
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => setMotivationIdx((i) => (i + 1) % MOTIVATIONAL_MESSAGES.length)}
-          aria-label="تبديل الرسالة التحفيزية"
-          title="رسالة تانية"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-teal-600/70 dark:text-teal-300/70 hover:text-teal-700 dark:hover:text-teal-200 hover:bg-teal-500/10 shrink-0 active:scale-90 transition"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-        </button>
-      </section>
-
-      {/* 2. Review-First Gate (Takes Hero Spot with Snowdrift whenever reviews are due today) */}
+    <div className="space-y-4 animate-fade-in pt-1">
+      {/* 1. Review-First Gate (Royal Violet Hero Card whenever due reviews exist today) */}
       {reviewGateActive && (
-        <section className="ios-card ios-card-amber p-5 overflow-visible border-amber-400/45 dark:border-amber-400/30">
+        <section className="relative rounded-[28px] bg-gradient-to-br from-[#7c3aed] via-[#6636ea] to-[#4338ca] text-white border border-violet-300/35 shadow-[0_18px_42px_-12px_rgba(109,40,217,0.55)] p-5 overflow-visible">
           <SnowDrift enabled={prefs.snowEnabled} seed={1} />
 
-          <div className="flex items-center gap-2 text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-1.5">
-            <Layers className="w-3.5 h-3.5" />
-            <span>بوابة المراجعة أولاً · مستحق اليوم ({dueReviews.length})</span>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold text-white">
+              <Layers className="w-3.5 h-3.5" />
+              <span>مراجعة مستحقة اليوم أولاً</span>
+            </span>
+            <span className="text-[11px] font-semibold text-violet-100">
+              {getStageMeta(dueReviews[0].progress.stage).dayBadge} · متبقي {dueReviews.length}
+            </span>
           </div>
 
-          <h2 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
+          <h2 className="text-xl font-bold text-white leading-snug">
             {dueReviews[0].topic.title}
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-6">
-            {getStageMeta(dueReviews[0].progress.stage).dayBadge} —{' '}
-            {getStageMeta(dueReviews[0].progress.stage).title}. خلّصها الأول لتتفتح جرعة النهاردة تلقائياً.
+          <p className="text-xs text-violet-100/90 mt-1.5 leading-6">
+            خلّص مراجعة اليوم ({getStageMeta(dueReviews[0].progress.stage).title}) عشان تتفتحلك جرعة النهاردة الجديدة تلقائياً.
           </p>
 
           <button
             type="button"
             data-sound="card-nav"
             onClick={() => setActiveReview(dueReviews[0])}
-            className="mt-4 w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-sm active:scale-[0.98] transition"
+            className="mt-4 w-full py-3.5 rounded-2xl bg-white hover:bg-violet-50 text-[#4f46e5] font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition"
           >
-            ابدأ المراجعة المستحقة
+            <Layers className="w-4 h-4" />
+            <span>ابدأ المراجعة الآن</span>
           </button>
         </section>
       )}
 
-      {/* 3. HERO CARD — Today's Dose (Primary Focal Point of the screen) */}
+      {/* 2. HERO CARD — Today's Dose (Royal Violet-Indigo Aesthetic matching user's signature card) */}
       <section
-        className={`ios-card ios-card-cyan p-5 overflow-visible ${
-          justUnlocked ? 'unlock-shimmer ring-2 ring-cyan-400/60' : ''
-        }`}
+        className={`relative rounded-[28px] p-5 overflow-visible transition-all duration-300 ${
+          reviewGateActive
+            ? 'ios-card-quiet opacity-85'
+            : 'bg-gradient-to-br from-[#7c3aed] via-[#6636ea] to-[#4338ca] text-white border border-violet-300/35 shadow-[0_18px_42px_-12px_rgba(109,40,217,0.55)]'
+        } ${justUnlocked ? 'unlock-shimmer ring-2 ring-violet-300/80' : ''}`}
       >
         <SnowDrift enabled={prefs.snowEnabled && !reviewGateActive} seed={2} />
         <FrostSparkles active={justUnlocked} />
 
         {justUnlocked && (
-          <div className="mb-3 rounded-xl bg-cyan-500/15 border border-cyan-400/30 px-3 py-2 text-xs font-bold text-cyan-800 dark:text-cyan-200 flex items-center gap-2 animate-fade-in">
+          <div className="mb-3 rounded-xl bg-white/20 backdrop-blur-md px-3 py-2 text-xs font-bold text-white flex items-center gap-2 animate-fade-in">
             <Sparkles className="w-4 h-4 shrink-0" />
-            <span>عاش يا دكتور! اتفتحت جرعة النهاردة تلقائياً ✨</span>
+            <span>عاش يا دكتور! خلّصت مراجعتك واتفتحت جرعة النهاردة ✨</span>
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-xs font-bold text-cyan-700 dark:text-cyan-300">
-            جرعة النهاردة · {currentRotationMeta.shortLabel}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${
+              reviewGateActive
+                ? 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                : 'bg-white/20 backdrop-blur-md text-white'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>جرعة النهاردة · {currentRotationMeta.shortLabel}</span>
           </span>
-          {isDoseDone && !reviewGateActive && (
-            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              مكتملة ✓
-            </span>
-          )}
+
+          <span
+            className={`text-[11px] font-semibold ${
+              reviewGateActive ? 'text-slate-500 dark:text-slate-400' : 'text-violet-100/90'
+            }`}
+          >
+            {isDoseDone && !reviewGateActive
+              ? 'مكتملة ✓'
+              : `4 كروت · ${todayDoseTopic.questions.length} حالات`}
+          </span>
         </div>
 
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
+        <h2
+          className={`text-xl font-bold leading-snug ${
+            reviewGateActive ? 'text-slate-800 dark:text-slate-200' : 'text-white'
+          }`}
+        >
           {todayDoseTopic.title}
         </h2>
 
-        <p className="text-xs text-slate-600 dark:text-slate-300 leading-6 mt-2">
+        <p
+          className={`text-xs leading-6 mt-2 mb-4 ${
+            reviewGateActive ? 'text-slate-500 dark:text-slate-400' : 'text-violet-100/90'
+          }`}
+        >
           <MedicalText
             text={todayDoseTopic.summary}
             extraGlossary={todayDoseTopic.glossary}
             onSelectTerm={openGlossaryTerm}
+            onDarkHero={!reviewGateActive}
           />
         </p>
 
-        {/* Subtle single-line metadata (no noisy chip boxes) */}
-        <div className="mt-3 mb-4 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
-          <span>4 كروت تفاعلية</span>
-          <span>·</span>
-          <span>{todayDoseTopic.questions.length} حالات إكلينيكية</span>
-          <span>·</span>
-          <span>أسماء مصرية</span>
-        </div>
-
         {reviewGateActive ? (
-          <div className="rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-dashed border-slate-300/80 dark:border-slate-700 p-3 flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">
-            <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+          <div className="rounded-2xl bg-slate-100/85 dark:bg-slate-800/65 border border-dashed border-slate-300/80 dark:border-slate-700 p-3 flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <Lock className="w-4 h-4 text-violet-500 shrink-0" />
             <span>مقفولة مؤقتاً لحين إتمام المراجعة المستحقة بالأعلى.</span>
           </div>
         ) : !isPremiumUnlocked ? (
@@ -180,7 +173,7 @@ export const TodayTab: React.FC = () => {
             type="button"
             data-sound="soft-tap"
             onClick={() => setActiveTab('settings')}
-            className="w-full py-3 rounded-2xl bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-400/30 text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition"
+            className="w-full py-3.5 rounded-2xl bg-white/95 hover:bg-white text-[#4f46e5] font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition"
           >
             <Lock className="w-4 h-4" />
             <span>فعّل اشتراكك لفتح جرعة النهاردة</span>
@@ -190,17 +183,16 @@ export const TodayTab: React.FC = () => {
             type="button"
             data-sound="card-nav"
             onClick={() => setStudyingTopic(todayDoseTopic)}
-            className="ios-btn-primary w-full py-3.5 text-sm"
+            className="w-full py-3.5 rounded-2xl bg-white hover:bg-violet-50 text-[#4f46e5] font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition"
           >
             <BookOpen className="w-4 h-4" />
-            <span>{isDoseDone ? 'تصفح الجرعة مجدداً' : 'ابدأ جرعة النهاردة'}</span>
+            <span>{isDoseDone ? 'تصفح الجرعة مجدداً' : 'ابدأ جرعة النهاردة الآن'}</span>
           </button>
         )}
       </section>
 
-      {/* Quiet Secondary Reading Section: Did You Know + Non-Medical Break */}
+      {/* 3. Quiet Secondary Reading Section: Did You Know + Non-Medical Break */}
       <div className="space-y-3 pt-1">
-        {/* 4. Did You Know? (Medical — Always Free) */}
         {currentDyk && (
           <section className="ios-card-quiet ios-card-emerald p-4">
             <div className="flex items-center justify-between gap-2 mb-2">
@@ -236,7 +228,7 @@ export const TodayTab: React.FC = () => {
           </section>
         )}
 
-        {/* 5. Non-Medical Cultural Break ("فاصل خارج الطب") */}
+        {/* 4. Non-Medical Cultural Break ("فاصل خارج الطب") */}
         <section className="ios-card-quiet ios-card-violet p-4">
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2 text-xs font-bold text-violet-700 dark:text-violet-300">

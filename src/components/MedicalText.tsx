@@ -2,12 +2,15 @@ import React, { useMemo } from 'react';
 import type { GlossaryTerm } from '../types';
 import { BUILTIN_MEDICAL_GLOSSARY } from '../data/medicalGlossary';
 import { EGYPTIAN_TRADE_DRUGS } from '../data/egyptianDrugs';
+import { useApp } from '../context/AppContext';
 
 interface MedicalTextProps {
   text: string;
   extraGlossary?: GlossaryTerm[];
   onSelectTerm: (term: GlossaryTerm) => void;
+  onSelectDrug?: (drugName: string) => void;
   highlightDrugs?: boolean;
+  onDarkHero?: boolean;
   className?: string;
 }
 
@@ -22,16 +25,21 @@ type Segment =
 
 /**
  * Automatically detects:
- * 1) Medical terms & English abbreviations -> tappable cyan tokens opening the Glossary Bottom Sheet
- * 2) Egyptian trade-name drugs (when highlightDrugs is true) -> clean emerald Rx pill badges
+ * 1) Medical terms & English abbreviations -> tappable tokens opening the Glossary Bottom Sheet
+ * 2) Egyptian trade-name drugs -> tappable Rx tokens opening the Drug Safety & Economic Alternatives sheet
  */
 export const MedicalText: React.FC<MedicalTextProps> = ({
   text,
   extraGlossary,
   onSelectTerm,
+  onSelectDrug,
   highlightDrugs = true,
+  onDarkHero = false,
   className,
 }) => {
+  const { openDrugByName } = useApp();
+  const handleDrugTap = onSelectDrug || openDrugByName;
+
   const { lookupMap, drugSet, regex } = useMemo(() => {
     const map = new Map<string, GlossaryTerm>();
     for (const item of BUILTIN_MEDICAL_GLOSSARY) {
@@ -56,7 +64,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     if (highlightDrugs) {
       for (const d of EGYPTIAN_TRADE_DRUGS) {
         const lower = d.toLowerCase();
-        // Glossary terms take priority so tappable medical terms always remain tappable
+        // Glossary terms take priority if identical
         if (!map.has(lower)) {
           drugs.add(lower);
           allTokens.add(d);
@@ -112,15 +120,25 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
         }
         if (seg.kind === 'drug') {
           return (
-            <span
+            <button
               key={i}
+              type="button"
+              data-sound="term"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDrugTap(seg.raw);
+              }}
               dir="ltr"
-              className="inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em]"
-              title="اسم تجاري / دواء متداول في مصر"
+              className={
+                onDarkHero
+                  ? 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-white/20 text-white font-semibold text-[0.93em] hover:bg-white/30 active:scale-95 transition cursor-pointer'
+                  : 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em] hover:bg-emerald-500/20 active:scale-95 transition cursor-pointer'
+              }
+              title={`${seg.raw} — اضغط لفحص الأمان والبدائل الاقتصادية`}
             >
-              <span className="text-[9px] font-bold opacity-70">Rx</span>
+              <span className="text-[9px] font-bold opacity-75">Rx</span>
               <span>{seg.raw}</span>
-            </span>
+            </button>
           );
         }
         return (
@@ -133,7 +151,11 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
               onSelectTerm(seg.entry);
             }}
             dir="ltr"
-            className="inline mx-0.5 px-1 rounded bg-cyan-500/10 dark:bg-cyan-400/10 text-cyan-700 dark:text-cyan-300 font-medium underline decoration-dotted decoration-cyan-500/60 underline-offset-4 hover:bg-cyan-500/20 active:opacity-80 transition cursor-pointer"
+            className={
+              onDarkHero
+                ? 'inline mx-0.5 px-1.5 py-[0.5px] rounded bg-white/20 text-white font-semibold underline decoration-dotted decoration-white/75 underline-offset-4 hover:bg-white/30 active:opacity-80 transition cursor-pointer'
+                : 'inline mx-0.5 px-1 rounded bg-cyan-500/10 dark:bg-cyan-400/10 text-cyan-700 dark:text-cyan-300 font-medium underline decoration-dotted decoration-cyan-500/60 underline-offset-4 hover:bg-cyan-500/20 active:opacity-80 transition cursor-pointer'
+            }
             title={`${seg.entry.term} — اضغط للشرح`}
           >
             {seg.raw}

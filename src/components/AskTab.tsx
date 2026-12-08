@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import {
   BookOpen,
+  Camera,
   CheckCircle2,
+  ClipboardCheck,
   Database,
+  FileText,
   Loader2,
+  MessageSquareHeart,
   Search,
   Send,
   Sparkles,
@@ -13,8 +17,26 @@ import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
 import { TopicStudyModal } from './TopicStudyModal';
+import { LabEcgReaderView } from './LabEcgReaderView';
+import { OsceSimulatorView } from './OsceSimulatorView';
+import { RxTemplatesView } from './RxTemplatesView';
+import { ProceduresLibraryView } from './ProceduresLibraryView';
 import { GEMINI_MODEL, generateOrFetchTopic } from '../lib/gemini';
 import { ROTATIONS, type Topic } from '../types';
+
+type AskToolId = 'gemini' | 'reader' | 'osce' | 'rx' | 'procedures';
+
+const ASK_TOOLS: Array<{
+  id: AskToolId;
+  label: string;
+  Icon: React.FC<{ className?: string }>;
+}> = [
+  { id: 'gemini', label: 'اسأل Gemini', Icon: Sparkles },
+  { id: 'reader', label: 'تحاليل و ECG', Icon: Camera },
+  { id: 'osce', label: 'محاكي OSCE', Icon: MessageSquareHeart },
+  { id: 'rx', label: 'روشتات (40)', Icon: FileText },
+  { id: 'procedures', label: 'مهارات الإيد', Icon: ClipboardCheck },
+];
 
 const QUICK_SUGGESTIONS = [
   'Hypertensive Emergency',
@@ -35,6 +57,7 @@ export const AskTab: React.FC = () => {
     srsList,
   } = useApp();
 
+  const [activeTool, setActiveTool] = useState<AskToolId>('gemini');
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +120,37 @@ export const AskTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Ask Gemini Card */}
+      {/* Horizontal Clinical Toolkit Pill Selector (Keeps Floating Dock strictly 4 tabs) */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1">
+        {ASK_TOOLS.map(({ id, label, Icon }) => {
+          const isActive = activeTool === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setActiveTool(id)}
+              className={`px-3.5 py-2 rounded-full text-xs font-bold shrink-0 inline-flex items-center gap-1.5 transition active:scale-95 ${
+                isActive
+                  ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
+                  : 'bg-white/75 dark:bg-slate-800/75 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeTool === 'reader' && <LabEcgReaderView />}
+      {activeTool === 'osce' && <OsceSimulatorView />}
+      {activeTool === 'rx' && <RxTemplatesView />}
+      {activeTool === 'procedures' && <ProceduresLibraryView />}
+
+      {activeTool === 'gemini' && (
+        <>
+          {/* Ask Gemini Card */}
       <section className="ios-card p-5 overflow-visible">
         <SnowDrift enabled={prefs.snowEnabled} seed={0} />
 
@@ -232,6 +285,8 @@ export const AskTab: React.FC = () => {
       </div>
 
       <TopicStudyModal topic={activeTopic} onClose={() => setActiveTopic(null)} />
+        </>
+      )}
     </div>
   );
 };

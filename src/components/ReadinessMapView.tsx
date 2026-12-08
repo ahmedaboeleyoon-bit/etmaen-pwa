@@ -1,0 +1,282 @@
+import React, { useMemo } from 'react';
+import { Award, CheckCircle2, ClipboardCheck, Layers, MessageSquareHeart, Stethoscope } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { ROTATIONS, type RotationId } from '../types';
+import { PROCEDURES_DATA } from '../data/proceduresData';
+import { RX_TEMPLATES } from '../data/rxTemplates';
+
+const ROTATION_GRADIENTS: Record<RotationId, string> = {
+  emergency: 'from-rose-500 to-orange-500',
+  internal: 'from-cyan-500 to-sky-500',
+  pediatrics: 'from-amber-500 to-yellow-500',
+  surgery: 'from-indigo-500 to-violet-500',
+  obgyn: 'from-fuchsia-500 to-pink-500',
+};
+
+export const ReadinessMapView: React.FC = () => {
+  const {
+    topics,
+    completedDoseTopicIds,
+    srsList,
+    mistakes,
+    completedProcedureIds,
+    completedOsceIds,
+    prefs,
+    setRotation,
+    setActiveTab,
+  } = useApp();
+
+  const stats = useMemo(() => {
+    const srsByTopic = new Map(srsList.map((s) => [s.topicId, s]));
+    const unresolvedMistakesByTopic = new Set(
+      mistakes.filter((m) => !m.resolved).map((m) => m.topicId)
+    );
+
+    const perRotation = ROTATIONS.map((rot) => {
+      const rotTopics = topics.filter((t) => t.rotation === rot.id);
+      const rotProcs = PROCEDURES_DATA.filter((p) => p.rotation === rot.id);
+      const rotRxCount = RX_TEMPLATES.filter((r) => r.rotation === rot.id).length;
+
+      // Calculate topic mastery score out of 100 per topic:
+      // foundation dose = 40 pts, each SRS stage above 1 = +15 pts (stage 5 mastered = 100 pts)
+      let earnedPoints = 0;
+      const totalPossiblePoints = Math.max(1, rotTopics.length * 100 + rotProcs.length * 60);
+
+      let completedTopicsCount = 0;
+      for (const t of rotTopics) {
+        const srs = srsByTopic.get(t.id);
+        const doneDose = completedDoseTopicIds.includes(t.id);
+        let topicScore = 0;
+        if (doneDose || srs) {
+          completedTopicsCount += 1;
+          topicScore = 40;
+          if (srs) {
+            topicScore = Math.min(100, 40 + Math.max(0, srs.stage - 1) * 15);
+            if (srs.mastered) topicScore = 100;
+          }
+          if (unresolvedMistakesByTopic.has(t.id)) {
+            topicScore = Math.max(20, topicScore - 10);
+          }
+        }
+        earnedPoints += topicScore;
+      }
+
+      for (const p of rotProcs) {
+        if (completedProcedureIds.includes(p.id)) {
+          earnedPoints += 60;
+        }
+      }
+
+      const pct = Math.min(100, Math.round((earnedPoints / totalPossiblePoints) * 100));
+
+      return {
+        rot,
+        pct,
+        totalTopics: rotTopics.length,
+        completedTopicsCount,
+        totalProcs: rotProcs.length,
+        doneProcs: rotProcs.filter((p) => completedProcedureIds.includes(p.id)).length,
+        rxCount: rotRxCount,
+      };
+    });
+
+    const procPct = Math.round(
+      (completedProcedureIds.length / Math.max(1, PROCEDURES_DATA.length)) * 100
+    );
+    const oscePct = Math.round((completedOsceIds.length / 5) * 100);
+    const avgRotPct =
+      perRotation.reduce((acc, r) => acc + r.pct, 0) / Math.max(1, perRotation.length);
+    const overallPct = Math.min(
+      100,
+      Math.round(avgRotPct * 0.65 + procPct * 0.2 + oscePct * 0.15)
+    );
+
+    return { perRotation, procPct, oscePct, overallPct };
+  }, [topics, completedDoseTopicIds, srsList, mistakes, completedProcedureIds, completedOsceIds]);
+
+  const radius = 40;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (stats.overallPct / 100) * circumference;
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {/* Overall Readiness Gauge Card */}
+      <section className="ios-card p-5 flex items-center gap-4">
+        <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+            <circle
+              cx="50"
+              cy="50"
+              r={radius}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="9"
+              className="text-slate-200 dark:text-slate-800"
+            />
+            <circle
+              cx="50"
+              cy="50"
+              r={radius}
+              fill="none"
+              stroke="url(#readinessGrad)"
+              strokeWidth="9"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              className="transition-all duration-700"
+            />
+            <defs>
+              <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#7c3aed" />
+                <stop offset="100%" stopColor="#06b6d4" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-xl font-extrabold text-slate-900 dark:text-white leading-none">
+              {stats.overallPct}%
+            </span>
+            <span className="text-[9px] font-semibold text-slate-400 mt-0.5">جاهزية</span>
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-1">
+          <div className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 dark:text-violet-300">
+            <Award className="w-3.5 h-3.5" />
+            <span>خريطة جاهزيتك للامتياز</span>
+          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+            {stats.overallPct >= 75
+              ? 'مستوى مطمئن وممتاز في الاستقبال!'
+              : stats.overallPct >= 35
+                ? 'ماشي بخطوات ثابتة — كل مراجعة بترفع جاهزيتك!'
+                : 'بداية موفقة! ابدأ بجرعة النهاردة ومهارات الإيد'}
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
+            تُحسب تلقائياً من الجرعات، مراحل SM-2، مهارات الإيد، وحالات OSCE.
+          </p>
+        </div>
+      </section>
+
+      {/* Sub-Domain Summary Bars: Procedures + OSCE */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="ios-card-quiet p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
+            <span className="inline-flex items-center gap-1">
+              <ClipboardCheck className="w-3.5 h-3.5 text-cyan-500" />
+              <span>مهارات الإيد</span>
+            </span>
+            <span className="text-cyan-700 dark:text-cyan-300">{stats.procPct}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+            <div
+              style={{ width: `${stats.procPct}%` }}
+              className="h-full rounded-full bg-gradient-to-l from-cyan-500 to-sky-500 transition-all duration-500"
+            />
+          </div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+            {completedProcedureIds.length} من {PROCEDURES_DATA.length} إجراءات
+          </div>
+        </div>
+
+        <div className="ios-card-quiet p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
+            <span className="inline-flex items-center gap-1">
+              <MessageSquareHeart className="w-3.5 h-3.5 text-violet-500" />
+              <span>محاكي OSCE</span>
+            </span>
+            <span className="text-violet-700 dark:text-violet-300">{stats.oscePct}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+            <div
+              style={{ width: `${stats.oscePct}%` }}
+              className="h-full rounded-full bg-gradient-to-l from-violet-500 to-indigo-500 transition-all duration-500"
+            />
+          </div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+            {completedOsceIds.length} من 5 حالات مكتملة
+          </div>
+        </div>
+      </div>
+
+      {/* 5 Specialty Readiness Cards */}
+      <div className="space-y-2.5">
+        <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
+          الجاهزية حسب كل راوند:
+        </div>
+        {stats.perRotation.map((item) => {
+          const isCurrent = prefs.currentRotation === item.rot.id;
+          return (
+            <div
+              key={item.rot.id}
+              className={`ios-card-quiet p-4 space-y-2.5 ${
+                isCurrent ? 'border-violet-400/50 dark:border-violet-400/40' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Stethoscope className="w-4 h-4 text-cyan-500 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {item.rot.label}
+                      </span>
+                      {isCurrent && (
+                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300">
+                          راوندك الحالي
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
+                      <span>مواضيع: {item.completedTopicsCount}/{item.totalTopics}</span>
+                      <span>·</span>
+                      <span>مهارات: {item.doneProcs}/{item.totalProcs}</span>
+                      <span>·</span>
+                      <span>{item.rxCount} روشتة</span>
+                    </div>
+                  </div>
+                </div>
+
+                <span className="text-sm font-extrabold text-slate-900 dark:text-white shrink-0">
+                  {item.pct}%
+                </span>
+              </div>
+
+              <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                <div
+                  style={{ width: `${Math.max(4, item.pct)}%` }}
+                  className={`h-full rounded-full bg-gradient-to-l ${
+                    ROTATION_GRADIENTS[item.rot.id]
+                  } transition-all duration-500`}
+                />
+              </div>
+
+              {!isCurrent && (
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => {
+                    setRotation(item.rot.id);
+                    setActiveTab('today');
+                  }}
+                  className="text-[11px] font-bold text-cyan-700 dark:text-cyan-300 inline-flex items-center gap-1 hover:underline"
+                >
+                  <Layers className="w-3 h-3" />
+                  <span>حوّل لهذا الراوند وذاكر جرعته</span>
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Tip Footer */}
+      <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 flex items-center gap-2 text-[11px] text-emerald-800 dark:text-emerald-200">
+        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+        <span>
+          كل موضوع تنهي مراجعته لليوم 21 (Mastered) يرفع نسبة جاهزية تخصصه إلى 100%!
+        </span>
+      </div>
+    </div>
+  );
+};

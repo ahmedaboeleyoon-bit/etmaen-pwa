@@ -161,3 +161,88 @@ export interface ExportBundle {
   mistakes: MistakeItem[];
   completedDoseTopicIds: string[];
 }
+
+export type SafetyLevel = 'safe' | 'caution' | 'avoid';
+
+export interface DrugSafetyItem {
+  level: SafetyLevel;
+  note: string;
+}
+
+export interface DrugFormularyEntry {
+  id: string;
+  name: string;
+  aliases: string[];
+  activeIngredient: string;
+  category: string;
+  standardDose: string;
+  economicAlternatives: Array<{ name: string; note: string }>;
+  safety: {
+    pregnancy: DrugSafetyItem;
+    lactation: DrugSafetyItem;
+    renal: DrugSafetyItem;
+    hypertension: DrugSafetyItem;
+  };
+}
+
+export interface RxTemplate {
+  id: string;
+  title: string;
+  category: string;
+  rotation: RotationId;
+  complaint: string;
+  prescription: Array<{ drug: string; dose: string; duration: string }>;
+  patientAdvice: string[];
+  redFlags: string[];
+}
+
+export interface ProcedureItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  rotation: RotationId;
+  diagram: 'abg' | 'foley' | 'sutures' | 'ecg' | 'cannula' | 'ngt' | 'burns';
+  steps: string[];
+  pitfalls: string[];
+  quickTable?: Array<{ col1: string; col2: string; col3: string }>;
+}
+
+export interface LabEcgAnalysis {
+  title: string;
+  summary: string;
+  abnormalValues: Array<{
+    parameter: string;
+    value: string;
+    status: 'critical' | 'high' | 'low' | 'normal';
+    note: string;
+  }>;
+  likelyCauses: string[];
+  nextErSteps: string[];
+  redFlags: string[];
+}
+
+export interface OsceCase {
+  id: string;
+  title: string;
+  rotation: RotationId;
+  patientName: string;
+  ageGender: string;
+  openingComplaint: string;
+  patientPersona: string;
+  expectedRedFlags: string[];
+}
+
+export interface OsceMessage {
+  id: string;
+  role: 'patient' | 'doctor' | 'nurse';
+  text: string;
+}
+
+export interface OsceEvaluation {
+  score: number;
+  gradeLabel: string;
+  summary: string;
+  goodPoints: string[];
+  missedRedFlags: string[];
+  idealManagement: string[];
+}

@@ -4,6 +4,7 @@
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
 const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+const ATTEMPT_TIMEOUT_MS = 22000;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -17,51 +18,73 @@ function extractJsonText(data) {
   return textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim() || '';
 }
 
-async function callSingleModel(model, apiKey, prompt, temperature = 0.35) {
+async function callSingleModel(model, apiKey, parts, temperature = 0.35) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
 
-  if (!res.ok) {
-    const errBody = await res.text().catch(() => '');
-    return { ok: false, status: res.status, details: errBody };
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          temperature,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      return { ok: false, status: res.status, details: errBody };
+    }
+
+    const data = await res.json();
+    const rawText = extractJsonText(data);
+    if (!rawText) {
+      return { ok: false, status: 502, details: 'Empty Gemini text part' };
+    }
+
+    const parsed = JSON.parse(rawText);
+    return { ok: true, modelUsed: model, parsed };
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      return { ok: false, status: 504, details: `Timed out after ${ATTEMPT_TIMEOUT_MS}ms` };
+    }
+    return {
+      ok: false,
+      status: 502,
+      details: err instanceof Error ? err.message : 'Fetch error',
+    };
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  const data = await res.json();
-  const rawText = extractJsonText(data);
-  if (!rawText) {
-    return { ok: false, status: 502, details: 'Empty Gemini text part' };
-  }
-
-  const parsed = JSON.parse(rawText);
-  return { ok: true, modelUsed: model, parsed };
 }
 
 /**
- * Tries primaryModel (gemini-4-hydrogen) up to 2 times with a 1200ms backoff on 503/429.
- * Only if primaryModel keeps returning transient 503/429 overload, falls back to FALLBACK_MODELS.
+ * Tries primaryModel (gemini-4-hydrogen) with 22s per-attempt timeout and 1 retry on 503/429.
+ * If primaryModel times out (504) or keeps returning 503/429, seamlessly falls back to FALLBACK_MODELS.
  */
-async function callGeminiWithResilience(primaryModel, apiKey, prompt, temperature = 0.35) {
+async function callGeminiWithResilience(primaryModel, apiKey, promptOrParts, temperature = 0.35) {
+  const parts = Array.isArray(promptOrParts) ? promptOrParts : [{ text: promptOrParts }];
   let lastFail = { status: 502, details: '' };
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await callSingleModel(primaryModel, apiKey, prompt, temperature);
+    const res = await callSingleModel(primaryModel, apiKey, parts, temperature);
     if (res.ok) return res;
     lastFail = res;
-    if (res.status !== 503 && res.status !== 429) {
+    if (res.status !== 503 && res.status !== 429 && res.status !== 504) {
       return res;
+    }
+    if (res.status === 504) {
+      // Timed out after 22s; go straight to fallback so total latency stays well below 60s
+      break;
     }
     if (attempt === 0) {
       await sleep(1200);
@@ -70,7 +93,7 @@ async function callGeminiWithResilience(primaryModel, apiKey, prompt, temperatur
 
   for (const fallbackModel of FALLBACK_MODELS) {
     if (fallbackModel === primaryModel) continue;
-    const res = await callSingleModel(fallbackModel, apiKey, prompt, temperature);
+    const res = await callSingleModel(fallbackModel, apiKey, parts, temperature);
     if (res.ok) return res;
     lastFail = res;
   }
@@ -235,21 +258,111 @@ export default async function handler(req, res) {
     const model = typeof body.model === 'string' && body.model ? body.model : GEMINI_MODEL;
     const temperature = body.mode === 'deep_explain' ? 0.3 : 0.35;
 
-    let prompt = '';
+    let promptOrParts = '';
     if (body.mode === 'deep_explain') {
-      prompt = `اشرح لطبيب امتياز مصري بلغة بسيطة ومطمئنة وبعمق إكلينيكي سبب صحة الإجابة "${body.correctAnswer}" للسؤال التالي حول "${body.topicTitle}":
+      promptOrParts = `اشرح لطبيب امتياز مصري بلغة بسيطة ومطمئنة وبعمق إكلينيكي سبب صحة الإجابة "${body.correctAnswer}" للسؤال التالي حول "${body.topicTitle}":
 "${body.questionStem}"
 أرجع JSON فقط بالشكل: {"deepExplanation": "الشرح العميق في 4-5 أسطر عملية"}`;
+    } else if (body.mode === 'lab_ecg_reader') {
+      const imageBase64 = String(body.imageBase64 || '').trim();
+      const mimeType = String(body.mimeType || 'image/jpeg');
+      const scanType = body.scanType === 'ecg' ? 'ecg' : 'lab';
+      const clinicalContext = String(body.clinicalContext || '').trim();
+      if (!imageBase64) {
+        return res.status(400).json({ error: 'imageBase64 is required' });
+      }
+      const scanPrompt = `أنت استشاري مصري خبير في الطوارئ والباطنة تساعد طبيب امتياز في قراءة صورة ${
+        scanType === 'ecg' ? 'رسم قلب (ECG)' : 'ورقة تحاليل معملية (Labs / ABG / CBC / KFT / LFT)'
+      }.
+${clinicalContext ? `السياق الإكلينيكي الذي ذكره الطبيب: "${clinicalContext}"` : ''}
+شروط صارمة:
+1) لا تذكر أي بيانات شخصية قد تظهر بالصورة.
+2) حلّل القيم أو الموجات الظاهرة بدقة وأمان، واذكر الأسماء التجارية المصرية أو المصطلحات الإنجليزية بوضوح (مثل STEMI, AF, Hyperkalemia, ABG, CBC, DKA, IV, Calcium Gluconate) لتعمل مع القاموس.
+3) أرجع JSON صالح فقط بهذا الهيكل:
+{
+  "title": "عنوان القراءة والتشخيص المبدئي بالعربي والإنجليزي",
+  "summary": "ملخص واضح ومطمئن في سطرين لما يظهر بالصورة",
+  "abnormalValues": [
+    {
+      "parameter": "اسم التحليل أو الموجة (مثلاً K+, WBCs, ST Segment, pH)",
+      "value": "القيمة أو الوصف الملاحظ في الصورة",
+      "status": "critical أو high أو low أو normal",
+      "note": "دلالة إكلينيكية سريعة"
+    }
+  ],
+  "likelyCauses": ["سبب محتمل 1", "سبب محتمل 2", "سبب محتمل 3"],
+  "nextErSteps": ["خطوة 1 في الاستقبال", "خطوة 2", "خطوة 3"],
+  "redFlags": ["علامة خطر تستدعي استدعاء النائب أو العناية فوراً"]
+}`;
+      promptOrParts = [
+        { inlineData: { mimeType, data: imageBase64 } },
+        { text: scanPrompt },
+      ];
+    } else if (body.mode === 'osce_chat') {
+      const caseTitle = String(body.caseTitle || '');
+      const patientPersona = String(body.patientPersona || '');
+      const doctorMessage = String(body.doctorMessage || '').trim();
+      const history = Array.isArray(body.history) ? body.history : [];
+      if (!doctorMessage) {
+        return res.status(400).json({ error: 'doctorMessage is required' });
+      }
+      const historyText = history
+        .slice(-12)
+        .map((m) => `${m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض'}: ${m.text}`)
+        .join('\n');
+
+      promptOrParts = `أنت تمثل دور مريض مصري (أو ممرضة الاستقبال إذا طلب الطبيب قياس علامات حيوية أو رسم قلب ECG أو تحاليل) في محاكاة OSCE لطبيب امتياز.
+الحالة: ${caseTitle}
+الشخصية والسيناريو: ${patientPersona}
+
+الحوار السابق:
+${historyText || '(بداية الكشف)'}
+
+كلام أو طلب طبيب الامتياز الآن: "${doctorMessage}"
+
+قواعد:
+- رد على لسان المريض بالعامية المصرية الواقعية المتألمة أو القلقة بدون كشف التشخيص الطبي مباشرة.
+- إذا طلب الطبيب فحصاً سريرياً أو علامات حيوية (BP, HR, RR, SpO2, RBS) أو ECG أو تحاليل، ضع النتيجة الإكلينيكية الواقعية للحالة في حقل "labOrExamUpdate" كأن التمريض يبلغها له!
+أرجع JSON فقط:
+{
+  "patientReply": "رد المريض بالعامية المصرية",
+  "labOrExamUpdate": "نتيجة الفحص أو العلامات الحيوية أو ECG إن طُلبت، أو نص فارغ إذا لم يطلب"
+}`;
+    } else if (body.mode === 'osce_evaluate') {
+      const caseTitle = String(body.caseTitle || '');
+      const patientPersona = String(body.patientPersona || '');
+      const expectedRedFlags = Array.isArray(body.expectedRedFlags) ? body.expectedRedFlags : [];
+      const history = Array.isArray(body.history) ? body.history : [];
+      const historyText = history
+        .map((m) => `${m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض'}: ${m.text}`)
+        .join('\n');
+
+      promptOrParts = `أنت أستاذ ممتحن (OSCE Examiner) لطيف وموضوعي في كلية طب مصرية. قيّم أداء طبيب الامتياز في حالة: "${caseTitle}".
+تفاصيل الحالة الحقيقية: ${patientPersona}
+علامات الخطر والنقاط الحاسمة المطلوبة: ${expectedRedFlags.join(' | ')}
+
+سجل الحوار الكامل للطبيب:
+${historyText || '(لم يرسل الطبيب أي أسئلة بعد)'}
+
+أرجع JSON فقط بهذا الهيكل الدقيق:
+{
+  "score": 82,
+  "gradeLabel": "تقدير مختصر (مثلاً: ممتاز ومطمئن / جيد جداً / يحتاج تركيز على Red Flags)",
+  "summary": "تقييم عام ودود ومشجع لأداء الطبيب في سطرين",
+  "goodPoints": ["نقطة إيجابية فعلها الطبيب 1", "نقطة 2"],
+  "missedRedFlags": ["سؤال أو Red Flag مهم نسي الطبيب السؤال عنه أو طلبه"],
+  "idealManagement": ["الخطوة المثالية 1 بأسماء أدوية مصرية", "الخطوة 2", "الخطوة 3"]
+}`;
     } else {
       const query = String(body.query || '').trim();
       const rotation = String(body.rotation || 'emergency');
       if (!query) {
         return res.status(400).json({ error: 'query is required' });
       }
-      prompt = buildTopicPrompt(query, rotation);
+      promptOrParts = buildTopicPrompt(query, rotation);
     }
 
-    const result = await callGeminiWithResilience(model, apiKey, prompt, temperature);
+    const result = await callGeminiWithResilience(model, apiKey, promptOrParts, temperature);
     if (!result.ok) {
       return res.status(502).json({
         error: `Gemini API (${result.status})`,

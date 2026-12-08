@@ -1,10 +1,10 @@
 import React from 'react';
-import { HeartPulse, Moon, Sun, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { Heart, HeartPulse, Moon, Sun, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ROTATIONS } from '../types';
 
 export const Header: React.FC = () => {
-  const { prefs, toggleSound, toggleTheme, syncStatus } = useApp();
+  const { prefs, toggleSound, toggleTheme, syncStatus, openWelcomeSplash } = useApp();
   const activeRotation = ROTATIONS.find((r) => r.id === prefs.currentRotation) || ROTATIONS[0];
 
   return (
@@ -35,8 +35,19 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Minimal Mute & Theme Controls */}
+        {/* Minimal Reassurance Heart, Mute & Theme Controls */}
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={openWelcomeSplash}
+            aria-label="رسالة طمأنينة"
+            title="رسالة طمأنينة"
+            className="w-9 h-9 rounded-full bg-white/70 dark:bg-slate-800/60 backdrop-blur-xl border border-white/70 dark:border-slate-700/50 text-teal-600 dark:text-teal-300 flex items-center justify-center transition active:scale-95"
+          >
+            <Heart className="w-4 h-4" />
+          </button>
+
           <button
             type="button"
             data-sound="soft-tap"

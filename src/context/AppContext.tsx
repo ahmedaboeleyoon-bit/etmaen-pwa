@@ -3,6 +3,7 @@ import type {
   AppPreferences,
   ClinicalQuestion,
   DidYouKnowItem,
+  DrugFormularyEntry,
   ExportBundle,
   GlossaryTerm,
   MistakeItem,
@@ -14,6 +15,7 @@ import type {
 } from '../types';
 import { SEED_TOPICS } from '../data/seedTopics';
 import { SEED_DID_YOU_KNOW } from '../data/didYouKnow';
+import { EGYPTIAN_DRUG_FORMULARY, findDrugInFormulary } from '../data/egyptianDrugFormulary';
 import { soundEngine } from '../lib/soundEngine';
 import { alarmEngine } from '../lib/alarmEngine';
 import { createInitialSrsProgress, evaluateSrsReview, isReviewDue } from '../lib/srs';
@@ -21,6 +23,8 @@ import {
   downloadExportBundle,
   loadCachedDyk,
   loadCompletedDoses,
+  loadCompletedOsce,
+  loadCompletedProcedures,
   loadMistakes,
   loadOrCreateGuestProfile,
   loadPrefs,
@@ -29,6 +33,8 @@ import {
   parseImportedJson,
   saveCachedDyk,
   saveCompletedDoses,
+  saveCompletedOsce,
+  saveCompletedProcedures,
   saveGuestProfile,
   saveMistakes,
   savePrefs,
@@ -91,6 +97,22 @@ interface AppContextValue {
   openGlossaryTerm: (term: GlossaryTerm) => void;
   closeGlossaryTerm: () => void;
 
+  // Drug Safety & Economic Alternatives Bottom Sheet (#2 & #4)
+  activeDrug: DrugFormularyEntry | null;
+  openDrugByName: (name: string) => void;
+  closeDrugSheet: () => void;
+
+  // Procedures & OSCE Tracking for Readiness Map (#5, #3, #7)
+  completedProcedureIds: string[];
+  toggleProcedureDone: (id: string) => void;
+  completedOsceIds: string[];
+  markOsceCompleted: (id: string) => void;
+
+  // 5-Second Welcome Reassurance Splash
+  showWelcomeSplash: boolean;
+  openWelcomeSplash: () => void;
+  closeWelcomeSplash: () => void;
+
   // Auth, Trial & Subscription
   profile: UserProfile;
   isPremiumUnlocked: boolean;
@@ -134,6 +156,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     navigator.onLine ? 'idle' : 'offline'
   );
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
+  const [activeDrug, setActiveDrug] = useState<DrugFormularyEntry | null>(null);
+  const [completedProcedureIds, setCompletedProcedureIds] = useState<string[]>(() =>
+    loadCompletedProcedures()
+  );
+  const [completedOsceIds, setCompletedOsceIds] = useState<string[]>(() => loadCompletedOsce());
+  const [showWelcomeSplash, setShowWelcomeSplash] = useState(true);
   const [alarmRinging, setAlarmRinging] = useState(false);
   const [alarmStatusMsg, setAlarmStatusMsg] = useState<string | null>(null);
   const [snoozeUntilMs, setSnoozeUntilMs] = useState<number | null>(null);
@@ -172,6 +200,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     saveMistakes(mistakes);
   }, [mistakes]);
+
+  useEffect(() => {
+    saveCompletedProcedures(completedProcedureIds);
+  }, [completedProcedureIds]);
+
+  useEffect(() => {
+    saveCompletedOsce(completedOsceIds);
+  }, [completedOsceIds]);
 
   useEffect(() => {
     saveCompletedDoses(completedDoseTopicIds);
@@ -673,6 +709,52 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [profile.id, profile.isLocalGuest]
   );
 
+  const openDrugByName = useCallback((rawName: string) => {
+    const found = findDrugInFormulary(rawName);
+    if (found) {
+      setActiveDrug(found);
+      return;
+    }
+    const clean = rawName.trim();
+    const fallback: DrugFormularyEntry = {
+      id: `fallback-${clean}`,
+      name: clean,
+      aliases: [],
+      activeIngredient: `${clean} — دواء متداول في الاستقبال المصري`,
+      category: 'أدوية الاستقبال',
+      standardDose: 'راجع الجرعة القياسية في كارت العلاج حسب وزن وعمر المريض.',
+      economicAlternatives: EGYPTIAN_DRUG_FORMULARY[0]
+        ? [
+            {
+              name: `اسأل الصيدلية عن البديل المصري لـ ${clean}`,
+              note: 'متاح بدائل محلية بنفس المادة الفعالة بسعر اقتصادي.',
+            },
+          ]
+        : [],
+      safety: {
+        pregnancy: { level: 'caution', note: 'تأكد من أمانه في الحمل قبل الوصف' },
+        lactation: { level: 'caution', note: 'راجع أمانه أثناء الرضاعة' },
+        renal: { level: 'caution', note: 'عدّل الجرعة في القصور الكلوي إذا لزم' },
+        hypertension: { level: 'safe', note: 'راقب الضغط مع الأدوية الطارئة' },
+      },
+    };
+    setActiveDrug(fallback);
+  }, []);
+
+  const closeDrugSheet = useCallback(() => {
+    setActiveDrug(null);
+  }, []);
+
+  const toggleProcedureDone = useCallback((id: string) => {
+    setCompletedProcedureIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }, []);
+
+  const markOsceCompleted = useCallback((id: string) => {
+    setCompletedOsceIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+
   const value: AppContextValue = {
     activeTab,
     setActiveTab,
@@ -707,6 +789,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     activeGlossaryTerm,
     openGlossaryTerm: setActiveGlossaryTerm,
     closeGlossaryTerm: () => setActiveGlossaryTerm(null),
+    activeDrug,
+    openDrugByName,
+    closeDrugSheet,
+    completedProcedureIds,
+    toggleProcedureDone,
+    completedOsceIds,
+    markOsceCompleted,
+    showWelcomeSplash,
+    openWelcomeSplash: () => setShowWelcomeSplash(true),
+    closeWelcomeSplash: () => setShowWelcomeSplash(false),
     profile,
     isPremiumUnlocked,
     trialDaysLeft,
