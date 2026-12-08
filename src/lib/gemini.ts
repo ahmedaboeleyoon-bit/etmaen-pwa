@@ -408,9 +408,13 @@ export async function generateOrFetchTopic(params: {
     }
 
     const data = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
     };
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const textPart =
+      parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
+      parts.find((p) => p && typeof p.text === 'string');
+    const rawText = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
     if (!rawText) {
       throw new Error('لم يُرجع Gemini محتوى نصياً صالحاً.');
     }
@@ -509,9 +513,13 @@ export async function fetchDeepExplanationLive(
     });
     if (!res.ok) return null;
     const payload = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
     };
-    const text = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = payload.candidates?.[0]?.content?.parts || [];
+    const textPart =
+      parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
+      parts.find((p) => p && typeof p.text === 'string');
+    const text = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
     if (!text) return null;
     const json = JSON.parse(text) as { deepExplanation?: string };
     return json.deepExplanation || null;

@@ -133,7 +133,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const geminiData = await geminiRes.json();
-    const rawJsonText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = geminiData?.candidates?.[0]?.content?.parts || [];
+    const textPart =
+      parts.find((p: { thought?: boolean; text?: string }) => p && !p.thought && typeof p.text === 'string') ||
+      parts.find((p: { text?: string }) => p && typeof p.text === 'string');
+    const rawJsonText = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
     if (!rawJsonText) {
       return new Response(JSON.stringify({ error: 'Empty response from Gemini' }), {
         status: 502,

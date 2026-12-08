@@ -199,7 +199,11 @@ export default async function handler(req, res) {
     }
 
     const data = await geminiRes.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const textPart =
+      parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
+      parts.find((p) => p && typeof p.text === 'string');
+    const rawText = textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim();
     if (!rawText) {
       return res.status(502).json({
         error: 'Empty Gemini response',
