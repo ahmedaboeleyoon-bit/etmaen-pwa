@@ -120,8 +120,8 @@ export const AskTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Horizontal Clinical Toolkit Pill Selector (Keeps Floating Dock strictly 4 tabs) */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      {/* Clinical Toolkit Pill Selector (Wraps cleanly in 2 rows on mobile; keeps Floating Dock strictly 4 tabs) */}
+      <div className="flex flex-wrap gap-1.5">
         {ASK_TOOLS.map(({ id, label, Icon }) => {
           const isActive = activeTool === id;
           return (
@@ -130,7 +130,7 @@ export const AskTab: React.FC = () => {
               type="button"
               data-sound="soft-tap"
               onClick={() => setActiveTool(id)}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold shrink-0 inline-flex items-center gap-1.5 transition active:scale-95 ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 inline-flex items-center gap-1.5 transition active:scale-95 ${
                 isActive
                   ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
                   : 'bg-white/75 dark:bg-slate-800/75 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60'
