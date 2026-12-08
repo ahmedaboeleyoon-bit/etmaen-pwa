@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import {
-  AlertCircle,
+  AlertTriangle,
   BarChart3,
   CheckCircle2,
   Clock,
@@ -14,12 +14,17 @@ import {
 import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
-import { ReviewSessionModal } from './ReviewSessionModal';
-import { ReadinessMapView } from './ReadinessMapView';
 import { MedicalText } from './MedicalText';
 import { formatArabicNextReview, getStageMeta } from '../lib/srs';
 import { soundEngine } from '../lib/soundEngine';
 import type { MistakeItem, SrsProgress, Topic } from '../types';
+
+const ReviewSessionModal = lazy(() =>
+  import('./ReviewSessionModal').then((m) => ({ default: m.ReviewSessionModal }))
+);
+const ReadinessMapView = lazy(() =>
+  import('./ReadinessMapView').then((m) => ({ default: m.ReadinessMapView }))
+);
 
 export const ReviewTab: React.FC = () => {
   const {
@@ -77,18 +82,18 @@ export const ReviewTab: React.FC = () => {
             onClick={() => setSubTab('mistakes')}
             className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
               subTab === 'mistakes'
-                ? 'bg-gradient-to-l from-rose-600 to-pink-600 text-white shadow-sm'
+                ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
             }`}
           >
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>الأخطاء</span>
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span>خلي بالك</span>
             {unresolvedMistakes.length > 0 && (
               <span
                 className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                   subTab === 'mistakes'
                     ? 'bg-white/25 text-white'
-                    : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                    : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                 }`}
               >
                 {unresolvedMistakes.length}
@@ -113,7 +118,15 @@ export const ReviewTab: React.FC = () => {
       </div>
 
       {subTab === 'readiness' ? (
-        <ReadinessMapView />
+        <Suspense
+          fallback={
+            <div className="ios-card-quiet p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              جاري تحميل خريطة الجاهزية...
+            </div>
+          }
+        >
+          <ReadinessMapView />
+        </Suspense>
       ) : subTab === 'srs' ? (
         <div className="space-y-4">
           {/* Compact Forgetting Curve Bar */}
@@ -142,7 +155,7 @@ export const ReviewTab: React.FC = () => {
                   جدولك جاهز ينطلق!
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-6">
-                  بمجرد ما تخلص <strong>«جرعة النهاردة»</strong> أو أي موضوع من <strong>«اسألني»</strong>،
+                  بمجرد ما تخلص <strong>«جرعة النهاردة»</strong> أو أي موضوع من <strong>«أدواتي»</strong>،
                   هيتسجل هنا تلقائياً بجدول (يوم 1 ← يوم 3 ← يوم 7 ← يوم 21).
                 </p>
                 <button
@@ -287,10 +300,10 @@ export const ReviewTab: React.FC = () => {
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                قائمة الأخطاء نظيفة تماماً!
+                قائمة «خلي بالك» نظيفة تماماً!
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-6">
-                أي سؤال هتغلط فيه أثناء المذاكرة أو المراجعة هيتحفظ هنا أوتوماتيكياً عشان تراجعه لحد ما تتقنه.
+                أي نقطة أو سؤال محتاج تركيز إضافي أثناء المذاكرة هيتحفظ هنا بهدوء عشان تراجعه وتتقنه قبل الاستقبال.
               </p>
             </div>
           ) : (
@@ -307,7 +320,11 @@ export const ReviewTab: React.FC = () => {
         </div>
       )}
 
-      <ReviewSessionModal session={activeSession} onClose={() => setActiveSession(null)} />
+      <Suspense fallback={null}>
+        {activeSession && (
+          <ReviewSessionModal session={activeSession} onClose={() => setActiveSession(null)} />
+        )}
+      </Suspense>
     </div>
   );
 };
@@ -342,7 +359,7 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
     <div className="ios-card-quiet p-4 space-y-3">
 
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300">
+        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
           {mistake.topicTitle}
         </span>
         <span className="text-[10px] text-slate-400">محاولات سابقة: {mistake.attempts}</span>
@@ -424,7 +441,7 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
                 onClick={onResolve}
                 className="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"
               >
-                اتقنتها — احذف من الأخطاء ✓
+                اتقنتها — احذف من «خلي بالك» ✓
               </button>
             ) : (
               <button

@@ -1,6 +1,7 @@
 import type { Topic } from '../types';
+import { EXTRA_SEED_TOPICS } from './extraSeedTopics';
 
-export const SEED_TOPICS: Topic[] = [
+const BASE_SEED_TOPICS: Topic[] = [
   {
     id: 'seed-er-dka',
     slug: 'dka-emergency-egypt',
@@ -1277,3 +1278,5 @@ export const SEED_TOPICS: Topic[] = [
     ],
   },
 ];
+
+export const SEED_TOPICS: Topic[] = [...BASE_SEED_TOPICS, ...EXTRA_SEED_TOPICS];

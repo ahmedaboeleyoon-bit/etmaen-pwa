@@ -18,6 +18,26 @@ export const ROTATIONS: RotationMeta[] = [
 
 export type TabId = 'today' | 'ask' | 'review' | 'settings';
 
+export type ToolId =
+  | 'hub'
+  | 'gemini'
+  | 'reader'
+  | 'osce'
+  | 'rx'
+  | 'drugs'
+  | 'procedures'
+  | 'calculators'
+  | 'shiftbag';
+
+export type FavoriteBucket = 'rx' | 'drugs' | 'procedures' | 'topics';
+
+export interface FavoritesState {
+  rx: string[];
+  drugs: string[];
+  procedures: string[];
+  topics: string[];
+}
+
 export type SoundType =
   | 'dock-today'
   | 'dock-ask'
@@ -149,6 +169,7 @@ export interface AppPreferences {
   currentRotation: RotationId;
   alarmTime: string;
   alarmEnabled: boolean;
+  hasCompletedOnboarding?: boolean;
 }
 
 export interface ExportBundle {
@@ -160,6 +181,10 @@ export interface ExportBundle {
   srsProgress: SrsProgress[];
   mistakes: MistakeItem[];
   completedDoseTopicIds: string[];
+  favorites?: FavoritesState;
+  personalNotes?: Record<string, string>;
+  completedProcedureIds?: string[];
+  completedOsceIds?: string[];
 }
 
 export type SafetyLevel = 'safe' | 'caution' | 'avoid';

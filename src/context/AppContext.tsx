@@ -5,11 +5,14 @@ import type {
   DidYouKnowItem,
   DrugFormularyEntry,
   ExportBundle,
+  FavoriteBucket,
+  FavoritesState,
   GlossaryTerm,
   MistakeItem,
   RotationId,
   SrsProgress,
   TabId,
+  ToolId,
   Topic,
   UserProfile,
 } from '../types';
@@ -25,8 +28,10 @@ import {
   loadCompletedDoses,
   loadCompletedOsce,
   loadCompletedProcedures,
+  loadFavorites,
   loadMistakes,
   loadOrCreateGuestProfile,
+  loadPersonalNotes,
   loadPrefs,
   loadSrsProgress,
   loadStoredTopics,
@@ -35,8 +40,10 @@ import {
   saveCompletedDoses,
   saveCompletedOsce,
   saveCompletedProcedures,
+  saveFavorites,
   saveGuestProfile,
   saveMistakes,
+  savePersonalNotes,
   savePrefs,
   saveSrsProgress,
   saveStoredTopics,
@@ -60,6 +67,13 @@ import {
 interface AppContextValue {
   activeTab: TabId;
   setActiveTab: (tab: TabId) => void;
+  activeTool: ToolId;
+  setActiveTool: (tool: ToolId) => void;
+  openTool: (tool: ToolId) => void;
+  selectedRxId: string | null;
+  setSelectedRxId: (id: string | null) => void;
+  selectedProcedureId: string | null;
+  setSelectedProcedureId: (id: string | null) => void;
   prefs: AppPreferences;
   toggleTheme: () => void;
   toggleSnow: () => void;
@@ -108,6 +122,23 @@ interface AppContextValue {
   completedOsceIds: string[];
   markOsceCompleted: (id: string) => void;
 
+  // Favorites ("شنطة الشفت") & Personal Notes
+  favorites: FavoritesState;
+  toggleFavorite: (bucket: FavoriteBucket, id: string) => void;
+  isFavorite: (bucket: FavoriteBucket, id: string) => boolean;
+  totalFavoritesCount: number;
+  personalNotes: Record<string, string>;
+  setPersonalNote: (key: string, text: string) => void;
+
+  // Profile Display Name & Onboarding
+  updateDisplayName: (name: string) => void;
+  completeOnboarding: (payload?: {
+    fullName?: string;
+    rotation?: RotationId;
+    alarmTime?: string;
+  }) => void;
+  reopenOnboarding: () => void;
+
   // 5-Second Welcome Reassurance Splash
   showWelcomeSplash: boolean;
   openWelcomeSplash: () => void;
@@ -142,6 +173,9 @@ function mergeTopics(seed: Topic[], custom: Topic[]): Topic[] {
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeTab, setActiveTab] = useState<TabId>('today');
+  const [activeTool, setActiveTool] = useState<ToolId>('hub');
+  const [selectedRxId, setSelectedRxId] = useState<string | null>(null);
+  const [selectedProcedureId, setSelectedProcedureId] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<AppPreferences>(() => loadPrefs());
   const [customTopics, setCustomTopics] = useState<Topic[]>(() => loadStoredTopics());
   const [srsList, setSrsList] = useState<SrsProgress[]>(() => loadSrsProgress());
@@ -161,6 +195,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     loadCompletedProcedures()
   );
   const [completedOsceIds, setCompletedOsceIds] = useState<string[]>(() => loadCompletedOsce());
+  const [favorites, setFavorites] = useState<FavoritesState>(() => loadFavorites());
+  const [personalNotes, setPersonalNotes] = useState<Record<string, string>>(() =>
+    loadPersonalNotes()
+  );
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(true);
   const [alarmRinging, setAlarmRinging] = useState(false);
   const [alarmStatusMsg, setAlarmStatusMsg] = useState<string | null>(null);
@@ -212,6 +250,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     saveCompletedDoses(completedDoseTopicIds);
   }, [completedDoseTopicIds]);
+
+  useEffect(() => {
+    saveFavorites(favorites);
+  }, [favorites]);
+
+  useEffect(() => {
+    savePersonalNotes(personalNotes);
+  }, [personalNotes]);
 
   const topics = useMemo(() => mergeTopics(SEED_TOPICS, customTopics), [customTopics]);
 
@@ -656,16 +702,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const exportAllData = useCallback(() => {
     const bundle: ExportBundle = {
       app: 'etmaen',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       preferences: prefs,
       topics,
       srsProgress: srsList,
       mistakes,
       completedDoseTopicIds,
+      favorites,
+      personalNotes,
+      completedProcedureIds,
+      completedOsceIds,
     };
     downloadExportBundle(bundle);
-  }, [prefs, topics, srsList, mistakes, completedDoseTopicIds]);
+  }, [
+    prefs,
+    topics,
+    srsList,
+    mistakes,
+    completedDoseTopicIds,
+    favorites,
+    personalNotes,
+    completedProcedureIds,
+    completedOsceIds,
+  ]);
 
   const importDataFromText = useCallback(
     (rawText: string) => {
@@ -700,6 +760,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCompletedDoseTopicIds((prev) =>
           Array.from(new Set([...prev, ...parsed.completedDoseTopicIds!]))
         );
+      }
+      if (parsed.completedProcedureIds) {
+        setCompletedProcedureIds((prev) =>
+          Array.from(new Set([...prev, ...parsed.completedProcedureIds!]))
+        );
+      }
+      if (parsed.completedOsceIds) {
+        setCompletedOsceIds((prev) =>
+          Array.from(new Set([...prev, ...parsed.completedOsceIds!]))
+        );
+      }
+      if (parsed.favorites) {
+        setFavorites((prev) => ({
+          rx: Array.from(new Set([...prev.rx, ...(parsed.favorites?.rx || [])])),
+          drugs: Array.from(new Set([...prev.drugs, ...(parsed.favorites?.drugs || [])])),
+          procedures: Array.from(
+            new Set([...prev.procedures, ...(parsed.favorites?.procedures || [])])
+          ),
+          topics: Array.from(new Set([...prev.topics, ...(parsed.favorites?.topics || [])])),
+        }));
+      }
+      if (parsed.personalNotes) {
+        setPersonalNotes((prev) => ({ ...prev, ...parsed.personalNotes }));
       }
       if (parsed.preferences) {
         setPrefs((prev) => ({ ...prev, ...parsed.preferences }));
@@ -755,9 +838,91 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCompletedOsceIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
   }, []);
 
+  const openTool = useCallback((tool: ToolId) => {
+    setActiveTool(tool);
+    setActiveTab('ask');
+  }, []);
+
+  const toggleFavorite = useCallback((bucket: FavoriteBucket, id: string) => {
+    setFavorites((prev) => {
+      const current = prev[bucket];
+      const exists = current.includes(id);
+      const nextBucket = exists ? current.filter((item) => item !== id) : [id, ...current];
+      return { ...prev, [bucket]: nextBucket };
+    });
+  }, []);
+
+  const isFavorite = useCallback(
+    (bucket: FavoriteBucket, id: string) => favorites[bucket].includes(id),
+    [favorites]
+  );
+
+  const totalFavoritesCount = useMemo(
+    () =>
+      favorites.rx.length +
+      favorites.drugs.length +
+      favorites.procedures.length +
+      favorites.topics.length,
+    [favorites]
+  );
+
+  const setPersonalNote = useCallback((key: string, text: string) => {
+    setPersonalNotes((prev) => {
+      const next = { ...prev };
+      if (!text.trim()) {
+        delete next[key];
+      } else {
+        next[key] = text;
+      }
+      return next;
+    });
+  }, []);
+
+  const updateDisplayName = useCallback(
+    (name: string) => {
+      const trimmed = name.trim() || 'دكتور امتياز';
+      setProfile((prev) => {
+        const updated = { ...prev, fullName: trimmed };
+        if (prev.isLocalGuest) saveGuestProfile(updated);
+        return updated;
+      });
+      if (!profile.isLocalGuest && isSupabaseConfigured) {
+        updateRemoteProfile(profile.id, { full_name: trimmed }).catch(() => {});
+      }
+    },
+    [profile.id, profile.isLocalGuest]
+  );
+
+  const completeOnboarding = useCallback(
+    (payload?: { fullName?: string; rotation?: RotationId; alarmTime?: string }) => {
+      if (payload?.fullName && payload.fullName.trim()) {
+        updateDisplayName(payload.fullName);
+      }
+      if (payload?.rotation) {
+        setRotation(payload.rotation);
+      }
+      if (payload?.alarmTime) {
+        setAlarmTime(payload.alarmTime);
+      }
+      setPrefs((prev) => ({ ...prev, hasCompletedOnboarding: true }));
+    },
+    [setAlarmTime, setRotation, updateDisplayName]
+  );
+
+  const reopenOnboarding = useCallback(() => {
+    setPrefs((prev) => ({ ...prev, hasCompletedOnboarding: false }));
+  }, []);
+
   const value: AppContextValue = {
     activeTab,
     setActiveTab,
+    activeTool,
+    setActiveTool,
+    openTool,
+    selectedRxId,
+    setSelectedRxId,
+    selectedProcedureId,
+    setSelectedProcedureId,
     prefs,
     toggleTheme,
     toggleSnow,
@@ -796,6 +961,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleProcedureDone,
     completedOsceIds,
     markOsceCompleted,
+    favorites,
+    toggleFavorite,
+    isFavorite,
+    totalFavoritesCount,
+    personalNotes,
+    setPersonalNote,
+    updateDisplayName,
+    completeOnboarding,
+    reopenOnboarding,
     showWelcomeSplash,
     openWelcomeSplash: () => setShowWelcomeSplash(true),
     closeWelcomeSplash: () => setShowWelcomeSplash(false),

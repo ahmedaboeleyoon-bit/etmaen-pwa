@@ -1,16 +1,32 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { SnowCanvas } from './components/SnowCanvas';
 import { Header } from './components/Header';
 import { FloatingDock } from './components/FloatingDock';
 import { TodayTab } from './components/TodayTab';
-import { AskTab } from './components/AskTab';
-import { ReviewTab } from './components/ReviewTab';
-import { SettingsTab } from './components/SettingsTab';
 import { GlossaryBottomSheet } from './components/GlossaryBottomSheet';
 import { DrugSafetyBottomSheet } from './components/DrugSafetyBottomSheet';
 import { WelcomeReassuranceSplash } from './components/WelcomeReassuranceSplash';
 import { AlarmRingingModal } from './components/AlarmRingingModal';
+
+const AskTab = lazy(() =>
+  import('./components/AskTab').then((m) => ({ default: m.AskTab }))
+);
+const ReviewTab = lazy(() =>
+  import('./components/ReviewTab').then((m) => ({ default: m.ReviewTab }))
+);
+const SettingsTab = lazy(() =>
+  import('./components/SettingsTab').then((m) => ({ default: m.SettingsTab }))
+);
+const OnboardingModal = lazy(() =>
+  import('./components/OnboardingModal').then((m) => ({ default: m.OnboardingModal }))
+);
+
+const TabFallback: React.FC = () => (
+  <div className="ios-card-quiet p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+    جاري التحميل...
+  </div>
+);
 
 const EtmaenShell: React.FC = () => {
   const {
@@ -36,9 +52,13 @@ const EtmaenShell: React.FC = () => {
 
         <main className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-32">
           {activeTab === 'today' && <TodayTab />}
-          {activeTab === 'ask' && <AskTab />}
-          {activeTab === 'review' && <ReviewTab />}
-          {activeTab === 'settings' && <SettingsTab />}
+          {activeTab !== 'today' && (
+            <Suspense fallback={<TabFallback />}>
+              {activeTab === 'ask' && <AskTab />}
+              {activeTab === 'review' && <ReviewTab />}
+              {activeTab === 'settings' && <SettingsTab />}
+            </Suspense>
+          )}
         </main>
       </div>
 
@@ -53,6 +73,11 @@ const EtmaenShell: React.FC = () => {
 
       {/* 5-Second Welcome Reassurance Splash */}
       <WelcomeReassuranceSplash />
+
+      {/* First-Time 3-Step Onboarding Modal (Only after Welcome Splash finishes) */}
+      <Suspense fallback={null}>
+        <OnboardingModal />
+      </Suspense>
 
       {/* Full-Screen Loud In-App Alarm Ringing Modal */}
       <AlarmRingingModal

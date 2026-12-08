@@ -1,42 +1,59 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   BookOpen,
+  BriefcaseMedical,
+  Calculator,
   Camera,
   CheckCircle2,
   ClipboardCheck,
+  Coins,
   Database,
   FileText,
   Loader2,
   MessageSquareHeart,
+  Pill,
   Search,
   Send,
   Sparkles,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
-import { TopicStudyModal } from './TopicStudyModal';
-import { LabEcgReaderView } from './LabEcgReaderView';
-import { OsceSimulatorView } from './OsceSimulatorView';
-import { RxTemplatesView } from './RxTemplatesView';
-import { ProceduresLibraryView } from './ProceduresLibraryView';
 import { GEMINI_MODEL, generateOrFetchTopic } from '../lib/gemini';
-import { ROTATIONS, type Topic } from '../types';
+import { normalizeQuery } from '../lib/storage';
+import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
+import { RX_TEMPLATES } from '../data/rxTemplates';
+import { PROCEDURES_DATA } from '../data/proceduresData';
+import { BUILTIN_MEDICAL_GLOSSARY } from '../data/medicalGlossary';
+import { ROTATIONS, type ToolId, type Topic } from '../types';
 
-type AskToolId = 'gemini' | 'reader' | 'osce' | 'rx' | 'procedures';
-
-const ASK_TOOLS: Array<{
-  id: AskToolId;
-  label: string;
-  Icon: React.FC<{ className?: string }>;
-}> = [
-  { id: 'gemini', label: 'اسأل Gemini', Icon: Sparkles },
-  { id: 'reader', label: 'تحاليل و ECG', Icon: Camera },
-  { id: 'osce', label: 'محاكي OSCE', Icon: MessageSquareHeart },
-  { id: 'rx', label: 'روشتات (40)', Icon: FileText },
-  { id: 'procedures', label: 'مهارات الإيد', Icon: ClipboardCheck },
-];
+const TopicStudyModal = lazy(() =>
+  import('./TopicStudyModal').then((m) => ({ default: m.TopicStudyModal }))
+);
+const LabEcgReaderView = lazy(() =>
+  import('./LabEcgReaderView').then((m) => ({ default: m.LabEcgReaderView }))
+);
+const OsceSimulatorView = lazy(() =>
+  import('./OsceSimulatorView').then((m) => ({ default: m.OsceSimulatorView }))
+);
+const RxTemplatesView = lazy(() =>
+  import('./RxTemplatesView').then((m) => ({ default: m.RxTemplatesView }))
+);
+const DrugDirectoryView = lazy(() =>
+  import('./DrugDirectoryView').then((m) => ({ default: m.DrugDirectoryView }))
+);
+const ProceduresLibraryView = lazy(() =>
+  import('./ProceduresLibraryView').then((m) => ({ default: m.ProceduresLibraryView }))
+);
+const CalculatorsView = lazy(() =>
+  import('./CalculatorsView').then((m) => ({ default: m.CalculatorsView }))
+);
+const ShiftBagView = lazy(() =>
+  import('./ShiftBagView').then((m) => ({ default: m.ShiftBagView }))
+);
 
 const QUICK_SUGGESTIONS = [
   'Hypertensive Emergency',
@@ -47,6 +64,13 @@ const QUICK_SUGGESTIONS = [
   'Postpartum Hemorrhage (PPH)',
 ];
 
+const ToolSuspenseFallback: React.FC = () => (
+  <div className="ios-card-quiet p-8 text-center flex flex-col items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+    <Loader2 className="w-5 h-5 animate-spin text-cyan-500" />
+    <span>جاري تحميل الأداة...</span>
+  </div>
+);
+
 export const AskTab: React.FC = () => {
   const {
     prefs,
@@ -55,9 +79,17 @@ export const AskTab: React.FC = () => {
     isPremiumUnlocked,
     profile,
     srsList,
+    activeTool,
+    setActiveTool,
+    openDrugByName,
+    openGlossaryTerm,
+    setSelectedRxId,
+    setSelectedProcedureId,
+    completedProcedureIds,
+    totalFavoritesCount,
   } = useApp();
 
-  const [activeTool, setActiveTool] = useState<AskToolId>('gemini');
+  const [globalSearch, setGlobalSearch] = useState('');
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,8 +97,61 @@ export const AskTab: React.FC = () => {
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
   const [filterText, setFilterText] = useState('');
 
+  // Unified Global Search across Drugs, Rx, Procedures, Topics & Glossary
+  const searchResults = useMemo(() => {
+    const raw = globalSearch.trim();
+    const norm = normalizeQuery(raw);
+    const rawLower = raw.toLowerCase();
+    if (!raw || (norm.length < 2 && rawLower.length < 2)) {
+      return null;
+    }
+
+    const drugs = EGYPTIAN_DRUG_FORMULARY.filter(
+      (d) =>
+        normalizeQuery(d.name).includes(norm) ||
+        d.name.toLowerCase().includes(rawLower) ||
+        d.activeIngredient.toLowerCase().includes(rawLower) ||
+        d.aliases.some((a) => a.toLowerCase().includes(rawLower)) ||
+        d.economicAlternatives.some((e) => e.name.toLowerCase().includes(rawLower))
+    ).slice(0, 4);
+
+    const rxs = RX_TEMPLATES.filter(
+      (r) =>
+        normalizeQuery(r.title).includes(norm) ||
+        normalizeQuery(r.complaint).includes(norm) ||
+        r.title.toLowerCase().includes(rawLower) ||
+        r.prescription.some((p) => p.drug.toLowerCase().includes(rawLower))
+    ).slice(0, 4);
+
+    const procs = PROCEDURES_DATA.filter(
+      (p) =>
+        normalizeQuery(p.title).includes(norm) ||
+        normalizeQuery(p.subtitle).includes(norm) ||
+        p.title.toLowerCase().includes(rawLower)
+    ).slice(0, 3);
+
+    const matchedTopics = topics
+      .filter(
+        (t) =>
+          normalizeQuery(t.title).includes(norm) ||
+          normalizeQuery(t.summary).includes(norm) ||
+          t.title.toLowerCase().includes(rawLower) ||
+          t.slug.toLowerCase().includes(rawLower)
+      )
+      .slice(0, 4);
+
+    const glossary = BUILTIN_MEDICAL_GLOSSARY.filter(
+      (g) =>
+        g.term.toLowerCase().includes(rawLower) ||
+        normalizeQuery(g.arabicMeaning).includes(norm) ||
+        (g.fullExpansion && g.fullExpansion.toLowerCase().includes(rawLower))
+    ).slice(0, 3);
+
+    return { drugs, rxs, procs, topics: matchedTopics, glossary };
+  }, [globalSearch, topics]);
+
   if (!isPremiumUnlocked) {
-    return <PaywallGate featureName="اسألني (Gemini)" />;
+    return <PaywallGate featureName="أدواتي السريرية والذكاء الاصطناعي" />;
   }
 
   const runQuery = async (rawInput: string) => {
@@ -118,175 +203,485 @@ export const AskTab: React.FC = () => {
 
   const srsTopicIds = new Set(srsList.map((s) => s.topicId));
 
+  const BENTO_TOOLS: Array<{
+    id: Exclude<ToolId, 'hub'>;
+    title: string;
+    subtitle: string;
+    badge: string;
+    Icon: React.FC<{ className?: string }>;
+    iconWrap: string;
+    badgeCls: string;
+  }> = [
+    {
+      id: 'gemini',
+      title: 'اسأل Gemini',
+      subtitle: 'شرح وحالات أي مرض',
+      badge: `${topics.length} موضوع`,
+      Icon: Sparkles,
+      iconWrap: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300',
+      badgeCls: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300',
+    },
+    {
+      id: 'reader',
+      title: 'تحاليل و ECG',
+      subtitle: 'قراءة بالكاميرا فوراً',
+      badge: 'كاميرا AI',
+      Icon: Camera,
+      iconWrap: 'bg-sky-500/15 text-sky-600 dark:text-sky-300',
+      badgeCls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+    },
+    {
+      id: 'osce',
+      title: 'محاكي OSCE',
+      subtitle: 'مريض مصري بالعامية',
+      badge: 'تدريب حي',
+      Icon: MessageSquareHeart,
+      iconWrap: 'bg-rose-500/15 text-rose-600 dark:text-rose-300',
+      badgeCls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+    },
+    {
+      id: 'calculators',
+      title: 'حاسبات الاستقبال',
+      subtitle: 'أطفال، كلى، DKA، حروق',
+      badge: 'أوفلاين',
+      Icon: Calculator,
+      iconWrap: 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
+      badgeCls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+    },
+    {
+      id: 'rx',
+      title: 'روشتات العيادة',
+      subtitle: 'جرعات جاهزة ونصائح',
+      badge: `${RX_TEMPLATES.length}`,
+      Icon: FileText,
+      iconWrap: 'bg-violet-500/15 text-violet-600 dark:text-violet-300',
+      badgeCls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+    },
+    {
+      id: 'drugs',
+      title: 'أمان الأدوية والبدائل',
+      subtitle: 'حمل، رضاعة، كلى، مصري',
+      badge: `${EGYPTIAN_DRUG_FORMULARY.length}`,
+      Icon: Coins,
+      iconWrap: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+      badgeCls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    },
+    {
+      id: 'procedures',
+      title: 'مهارات الإيد',
+      subtitle: 'ECG، غرز، ABG، قسطرة',
+      badge: `${completedProcedureIds.length}/${PROCEDURES_DATA.length}`,
+      Icon: ClipboardCheck,
+      iconWrap: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
+      badgeCls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
+    },
+    {
+      id: 'shiftbag',
+      title: 'شنطة الشفت ★',
+      subtitle: 'مفضلاتك وملاحظات النايب',
+      badge: `${totalFavoritesCount}`,
+      Icon: BriefcaseMedical,
+      iconWrap: 'bg-yellow-500/15 text-amber-600 dark:text-amber-300',
+      badgeCls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+    },
+  ];
+
+  const activeToolMeta = BENTO_TOOLS.find((t) => t.id === activeTool);
+
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Clinical Toolkit Pill Selector (Wraps cleanly in 2 rows on mobile; keeps Floating Dock strictly 4 tabs) */}
-      <div className="flex flex-wrap gap-1.5">
-        {ASK_TOOLS.map(({ id, label, Icon }) => {
-          const isActive = activeTool === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              data-sound="soft-tap"
-              onClick={() => setActiveTool(id)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 inline-flex items-center gap-1.5 transition active:scale-95 ${
-                isActive
-                  ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
-                  : 'bg-white/75 dark:bg-slate-800/75 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {activeTool === 'reader' && <LabEcgReaderView />}
-      {activeTool === 'osce' && <OsceSimulatorView />}
-      {activeTool === 'rx' && <RxTemplatesView />}
-      {activeTool === 'procedures' && <ProceduresLibraryView />}
-
-      {activeTool === 'gemini' && (
+      {activeTool === 'hub' ? (
         <>
-          {/* Ask Gemini Card */}
-      <section className="ios-card p-5 overflow-visible">
-        <SnowDrift enabled={prefs.snowEnabled} seed={0} />
-
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/25 border border-cyan-400/35 flex items-center justify-center text-cyan-700 dark:text-cyan-300">
-              <Sparkles className="w-5 h-5" />
-            </div>
+          {/* Global Unified Search Bar */}
+          <section className="ios-card p-4 space-y-3 overflow-visible">
+            <SnowDrift enabled={prefs.snowEnabled} seed={0} />
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                اسألني عن أي حالة في الاستقبال
+                أدواتي في الاستقبال
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                مدعوم بـ <code dir="ltr" className="font-semibold text-cyan-700 dark:text-cyan-300">{GEMINI_MODEL}</code> • يُحفظ تلقائياً أوفلاين
+                ابحث في كل الروشتات، الأدوية، المهارات والمواضيع أو افتح أي أداة مباشرة
               </p>
             </div>
-          </div>
-        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="relative">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="مثلاً: Hyperkalemia أو أزمة ربو أو تسمم حمل..."
-              disabled={loading}
-              className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700/80 pr-4 pl-12 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
-            />
-            <button
-              type="submit"
-              disabled={loading || !query.trim()}
-              data-sound="soft-tap"
-              aria-label="إرسال"
-              className="absolute left-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-600 text-white flex items-center justify-center disabled:opacity-40 active:scale-95 transition shadow-sm"
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            </button>
-          </div>
+            <div className="relative">
+              <Search className="w-4 h-4 text-cyan-600 dark:text-cyan-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="ابحث في التطبيق كله: دواء، روشتة، مهارة، موضوع..."
+                className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-700/80 pr-10 pl-9 py-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/45"
+              />
+              {globalSearch && (
+                <button
+                  type="button"
+                  aria-label="مسح البحث"
+                  onClick={() => setGlobalSearch('')}
+                  className="w-6 h-6 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 flex items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
 
-          {/* Quick suggestions */}
-          <div className="flex flex-wrap gap-1.5">
-            {QUICK_SUGGESTIONS.map((s) => (
+            {/* Global Unified Search Results */}
+            {searchResults && (
+              <div className="rounded-2xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2.5 animate-fade-in">
+                {searchResults.drugs.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                      الأدوية والبدائل ({searchResults.drugs.length})
+                    </div>
+                    {searchResults.drugs.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => openDrugByName(d.name)}
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2 hover:border-emerald-400 border border-transparent"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Pill className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <span dir="ltr" className="font-bold text-slate-900 dark:text-white">
+                            {d.name}
+                          </span>
+                          <span className="text-[10px] text-slate-500 truncate">
+                            · {d.activeIngredient}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-300 shrink-0">
+                          {d.economicAlternatives.length} بديل
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {searchResults.rxs.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold text-violet-700 dark:text-violet-300">
+                      روشتات العيادة ({searchResults.rxs.length})
+                    </div>
+                    {searchResults.rxs.map((r) => (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedRxId(r.id);
+                          setActiveTool('rx');
+                        }}
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2"
+                      >
+                        <span className="font-bold text-slate-900 dark:text-white truncate">
+                          {r.title}
+                        </span>
+                        <span className="text-[10px] text-violet-600 dark:text-violet-300 shrink-0">
+                          {r.category}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {searchResults.procs.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                      مهارات الإيد ({searchResults.procs.length})
+                    </div>
+                    {searchResults.procs.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedProcedureId(p.id);
+                          setActiveTool('procedures');
+                        }}
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white block truncate"
+                      >
+                        {p.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {searchResults.topics.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
+                      المواضيع العلمية ({searchResults.topics.length})
+                    </div>
+                    {searchResults.topics.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setActiveTopic(t)}
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white block truncate"
+                      >
+                        {t.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {searchResults.glossary.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                      المصطلحات الطبية ({searchResults.glossary.length})
+                    </div>
+                    {searchResults.glossary.map((g) => (
+                      <button
+                        key={g.term}
+                        type="button"
+                        onClick={() => openGlossaryTerm(g)}
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2"
+                      >
+                        <span className="font-bold text-cyan-700 dark:text-cyan-300" dir="ltr">
+                          {g.term}
+                        </span>
+                        <span className="text-slate-700 dark:text-slate-200 truncate">
+                          {g.arabicMeaning}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => {
+                    const q = globalSearch.trim();
+                    setGlobalSearch('');
+                    setActiveTool('gemini');
+                    setQuery(q);
+                    runQuery(q);
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>اسأل Gemini عن «{globalSearch.trim()}»</span>
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Symmetrical 2x4 Bento Grid */}
+          <section aria-label="أدوات الاستقبال السريرية" className="grid grid-cols-2 gap-2.5">
+            {BENTO_TOOLS.map(({ id, title, subtitle, badge, Icon, iconWrap, badgeCls }) => (
               <button
-                key={s}
+                key={id}
                 type="button"
-                disabled={loading}
-                data-sound="soft-tap"
-                onClick={() => runQuery(s)}
-                dir="ltr"
-                className="text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 hover:bg-cyan-500/15 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60 transition active:scale-95"
+                data-sound="card-nav"
+                onClick={() => setActiveTool(id)}
+                className="ios-card-quiet p-3.5 text-right flex flex-col justify-between gap-2.5 hover:border-cyan-400/50 active:scale-[0.97] transition min-h-[106px]"
               >
-                {s}
+                <div className="flex items-start justify-between gap-2 w-full">
+                  <span
+                    className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${iconWrap}`}
+                  >
+                    <Icon className="w-[18px] h-[18px]" />
+                  </span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}`}>
+                    {badge}
+                  </span>
+                </div>
+
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
+                    {title}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-4">
+                    {subtitle}
+                  </div>
+                </div>
               </button>
             ))}
-          </div>
-        </form>
+          </section>
+        </>
+      ) : (
+        /* Focused Single-Tool View with Back-to-Tools Header */
+        <>
+          <div className="ios-card-quiet px-3 py-2 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setActiveTool('hub')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-cyan-500/15 active:scale-95 transition"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+              <span>رجوع لأدواتي</span>
+            </button>
 
-        {loading && (
-          <div className="mt-3 rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200/70 dark:border-cyan-800/50 p-3.5 flex items-center gap-3 text-xs text-cyan-900 dark:text-cyan-200">
-            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-            <span>
-              جاري تجهيز الـ 4 كروت + الحالات الإكلينيكية + مراحل المراجعة + قاموس الاختصارات بصيغة JSON...
-            </span>
-          </div>
-        )}
-
-        {cacheNotice && (
-          <div className="mt-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{cacheNotice}</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="mt-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2 leading-6">
-            <WifiOff className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-      </section>
-
-      {/* Cached Offline & Saved Topics Library (Quiet clean list) */}
-      <div>
-        <div className="flex items-center justify-between gap-2 px-2 mb-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-            <Database className="w-3.5 h-3.5 text-cyan-500" />
-            <span>المكتبة المحفوظة أوفلاين ({topics.length})</span>
-          </div>
-        </div>
-
-        <section className="ios-card-quiet p-3.5 space-y-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={filterText}
-              onChange={(e) => setFilterText(e.target.value)}
-              placeholder="ابحث داخل المواضيع المحفوظة..."
-              className="w-full rounded-xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 pr-10 pl-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
-            />
+            {activeToolMeta && (
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                <activeToolMeta.Icon className="w-4 h-4 text-cyan-600 dark:text-cyan-300" />
+                <span>{activeToolMeta.title}</span>
+              </div>
+            )}
           </div>
 
-          <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
-            {filteredTopics.map((topic) => {
-              const rot = ROTATIONS.find((r) => r.id === topic.rotation);
-              const inSrs = srsTopicIds.has(topic.id);
-              return (
-                <button
-                  key={topic.id}
-                  type="button"
-                  data-sound="card-nav"
-                  onClick={() => setActiveTopic(topic)}
-                  className="w-full text-right py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3 hover:opacity-90 active:scale-[0.99] transition"
-                >
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 mb-0.5">
-                      <span className="text-cyan-700 dark:text-cyan-300">{rot?.shortLabel || 'عام'}</span>
-                      {inSrs && <span>· في المراجعة</span>}
-                      {topic.source === 'gemini' && <span>· Gemini</span>}
+          {activeTool === 'gemini' ? (
+            <>
+              {/* Ask Gemini Card */}
+              <section className="ios-card p-5 overflow-visible">
+                <SnowDrift enabled={prefs.snowEnabled} seed={0} />
+
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/25 border border-cyan-400/35 flex items-center justify-center text-cyan-700 dark:text-cyan-300">
+                      <Sparkles className="w-5 h-5" />
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug truncate">
-                      {topic.title}
-                    </h4>
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                        اسأل Gemini عن أي حالة
+                      </h2>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        مدعوم بـ{' '}
+                        <code dir="ltr" className="font-semibold text-cyan-700 dark:text-cyan-300">
+                          {GEMINI_MODEL}
+                        </code>{' '}
+                        • يُحفظ تلقائياً أوفلاين
+                      </p>
+                    </div>
                   </div>
-                  <BookOpen className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      </div>
+                </div>
 
-      <TopicStudyModal topic={activeTopic} onClose={() => setActiveTopic(null)} />
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="مثلاً: Hyperkalemia أو أزمة ربو أو تسمم حمل..."
+                      disabled={loading}
+                      className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700/80 pr-4 pl-12 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                    />
+                    <button
+                      type="submit"
+                      disabled={loading || !query.trim()}
+                      data-sound="soft-tap"
+                      aria-label="إرسال"
+                      className="absolute left-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-600 text-white flex items-center justify-center disabled:opacity-40 active:scale-95 transition shadow-sm"
+                    >
+                      {loading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Quick suggestions */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_SUGGESTIONS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        disabled={loading}
+                        data-sound="soft-tap"
+                        onClick={() => runQuery(s)}
+                        dir="ltr"
+                        className="text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 hover:bg-cyan-500/15 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60 transition active:scale-95"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </form>
+
+                {loading && (
+                  <div className="mt-3 rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200/70 dark:border-cyan-800/50 p-3.5 flex items-center gap-3 text-xs text-cyan-900 dark:text-cyan-200">
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    <span>
+                      جاري تجهيز الـ 4 كروت + الحالات الإكلينيكية + مراحل المراجعة + قاموس الاختصارات بصيغة JSON...
+                    </span>
+                  </div>
+                )}
+
+                {cacheNotice && (
+                  <div className="mt-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{cacheNotice}</span>
+                  </div>
+                )}
+
+                {error && (
+                  <div className="mt-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2 leading-6">
+                    <WifiOff className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
+              </section>
+
+              {/* Cached Offline & Saved Topics Library */}
+              <div>
+                <div className="flex items-center justify-between gap-2 px-2 mb-2">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    <Database className="w-3.5 h-3.5 text-cyan-500" />
+                    <span>المكتبة المحفوظة أوفلاين ({topics.length})</span>
+                  </div>
+                </div>
+
+                <section className="ios-card-quiet p-3.5 space-y-3">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={filterText}
+                      onChange={(e) => setFilterText(e.target.value)}
+                      placeholder="ابحث داخل المواضيع المحفوظة..."
+                      className="w-full rounded-xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 pr-10 pl-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                    />
+                  </div>
+
+                  <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+                    {filteredTopics.map((topic) => {
+                      const rot = ROTATIONS.find((r) => r.id === topic.rotation);
+                      const inSrs = srsTopicIds.has(topic.id);
+                      return (
+                        <button
+                          key={topic.id}
+                          type="button"
+                          data-sound="card-nav"
+                          onClick={() => setActiveTopic(topic)}
+                          className="w-full text-right py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3 hover:opacity-90 active:scale-[0.99] transition"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 mb-0.5">
+                              <span className="text-cyan-700 dark:text-cyan-300">
+                                {rot?.shortLabel || 'عام'}
+                              </span>
+                              {inSrs && <span>· في المراجعة</span>}
+                              {topic.source === 'gemini' && <span>· Gemini</span>}
+                            </div>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug truncate">
+                              {topic.title}
+                            </h4>
+                          </div>
+                          <BookOpen className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            </>
+          ) : (
+            <Suspense fallback={<ToolSuspenseFallback />}>
+              {activeTool === 'reader' && <LabEcgReaderView />}
+              {activeTool === 'osce' && <OsceSimulatorView />}
+              {activeTool === 'calculators' && <CalculatorsView />}
+              {activeTool === 'rx' && <RxTemplatesView />}
+              {activeTool === 'drugs' && <DrugDirectoryView />}
+              {activeTool === 'procedures' && <ProceduresLibraryView />}
+              {activeTool === 'shiftbag' && <ShiftBagView />}
+            </Suspense>
+          )}
         </>
       )}
+
+      <Suspense fallback={null}>
+        {activeTopic && <TopicStudyModal topic={activeTopic} onClose={() => setActiveTopic(null)} />}
+      </Suspense>
     </div>
   );
 };

@@ -43,7 +43,7 @@ export const PaywallGate: React.FC<PaywallGateProps> = ({ featureName }) => {
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-7">
             تم قفل ميزة <span className="font-bold text-cyan-700 dark:text-cyan-300">«{featureName}»</span> مؤقتاً.
-            فعّل اشتراكك بكود التفعيل لتكمل المراجعة المتباعدة و«اسألني» بدون حدود.
+            فعّل اشتراكك بكود التفعيل لتكمل المراجعة المتباعدة و«أدواتي» بدون حدود.
           </p>
         </div>
 

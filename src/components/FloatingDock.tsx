@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, MessageCircleQuestion, Settings, Sun } from 'lucide-react';
+import { Layers, LayoutGrid, Settings, Sun } from 'lucide-react';
 import type { SoundType, TabId } from '../types';
 import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
@@ -11,13 +11,13 @@ const DOCK_ITEMS: Array<{
   Icon: React.FC<{ className?: string }>;
 }> = [
   { id: 'today', label: 'اليوم', sound: 'dock-today', Icon: Sun },
-  { id: 'ask', label: 'اسألني', sound: 'dock-ask', Icon: MessageCircleQuestion },
+  { id: 'ask', label: 'أدواتي', sound: 'dock-ask', Icon: LayoutGrid },
   { id: 'review', label: 'المراجعة', sound: 'dock-review', Icon: Layers },
   { id: 'settings', label: 'الإعدادات', sound: 'dock-settings', Icon: Settings },
 ];
 
 export const FloatingDock: React.FC = () => {
-  const { activeTab, setActiveTab, prefs, dueReviews, isPremiumUnlocked } = useApp();
+  const { activeTab, setActiveTab, setActiveTool, prefs, dueReviews, isPremiumUnlocked } = useApp();
   const dueCount = isPremiumUnlocked ? dueReviews.length : 0;
   const activeIndex = Math.max(
     0,
@@ -59,7 +59,12 @@ export const FloatingDock: React.FC = () => {
                     key={id}
                     type="button"
                     data-sound={sound}
-                    onClick={() => setActiveTab(id)}
+                    onClick={() => {
+                      if (id === 'ask' && activeTab === 'ask') {
+                        setActiveTool('hub');
+                      }
+                      setActiveTab(id);
+                    }}
                     aria-current={isActive ? 'page' : undefined}
                     className={`relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-colors duration-200 active:scale-95 ${
                       isActive

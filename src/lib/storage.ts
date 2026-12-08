@@ -2,6 +2,7 @@ import type {
   AppPreferences,
   DidYouKnowItem,
   ExportBundle,
+  FavoritesState,
   MistakeItem,
   SrsProgress,
   Topic,
@@ -18,6 +19,8 @@ const KEYS = {
   DYK_CACHE: 'etmaen_dyk_v1',
   PROCEDURES_DONE: 'etmaen_procedures_done_v1',
   OSCE_DONE: 'etmaen_osce_done_v1',
+  FAVORITES: 'etmaen_favorites_v1',
+  PERSONAL_NOTES: 'etmaen_notes_v1',
 };
 
 export const DEFAULT_PREFS: AppPreferences = {
@@ -29,6 +32,14 @@ export const DEFAULT_PREFS: AppPreferences = {
   currentRotation: 'emergency',
   alarmTime: '21:00',
   alarmEnabled: false,
+  hasCompletedOnboarding: false,
+};
+
+export const DEFAULT_FAVORITES: FavoritesState = {
+  rx: [],
+  drugs: [],
+  procedures: [],
+  topics: [],
 };
 
 function safeRead<T>(key: string, fallback: T): T {
@@ -114,6 +125,35 @@ export function saveCompletedOsce(ids: string[]) {
   safeWrite(KEYS.OSCE_DONE, ids);
 }
 
+export function loadFavorites(): FavoritesState {
+  const saved = safeRead<Partial<FavoritesState>>(KEYS.FAVORITES, {});
+  return {
+    rx: Array.isArray(saved.rx) ? saved.rx : [],
+    drugs: Array.isArray(saved.drugs) ? saved.drugs : [],
+    procedures: Array.isArray(saved.procedures) ? saved.procedures : [],
+    topics: Array.isArray(saved.topics) ? saved.topics : [],
+  };
+}
+
+export function saveFavorites(favorites: FavoritesState) {
+  safeWrite(KEYS.FAVORITES, favorites);
+}
+
+export function loadPersonalNotes(): Record<string, string> {
+  const saved = safeRead<Record<string, unknown>>(KEYS.PERSONAL_NOTES, {});
+  const out: Record<string, string> = {};
+  if (saved && typeof saved === 'object') {
+    for (const [k, v] of Object.entries(saved)) {
+      if (typeof v === 'string' && v.trim()) out[k] = v;
+    }
+  }
+  return out;
+}
+
+export function savePersonalNotes(notes: Record<string, string>) {
+  safeWrite(KEYS.PERSONAL_NOTES, notes);
+}
+
 export function loadOrCreateGuestProfile(): UserProfile {
   const existing = safeRead<UserProfile | null>(KEYS.GUEST_PROFILE, null);
   if (existing && existing.trialEndsAt) {
@@ -191,6 +231,10 @@ export function parseImportedJson(rawText: string): {
   mistakes?: MistakeItem[];
   completedDoseTopicIds?: string[];
   preferences?: Partial<AppPreferences>;
+  favorites?: Partial<FavoritesState>;
+  personalNotes?: Record<string, string>;
+  completedProcedureIds?: string[];
+  completedOsceIds?: string[];
 } {
   const parsed = JSON.parse(rawText) as unknown;
 
@@ -207,6 +251,14 @@ export function parseImportedJson(rawText: string): {
     const obj = parsed as Record<string, unknown>;
     if (Array.isArray(obj.topics)) {
       const valid = (obj.topics as unknown[]).filter(isValidTopic);
+      const rawNotes =
+        obj.personalNotes && typeof obj.personalNotes === 'object'
+          ? Object.fromEntries(
+              Object.entries(obj.personalNotes as Record<string, unknown>).filter(
+                ([, v]) => typeof v === 'string' && v.trim().length > 0
+              ) as Array<[string, string]>
+            )
+          : undefined;
       return {
         topics: valid.map((t) => ({ ...t, source: t.source || 'imported' })),
         srsProgress: Array.isArray(obj.srsProgress) ? (obj.srsProgress as SrsProgress[]) : undefined,
@@ -218,6 +270,17 @@ export function parseImportedJson(rawText: string): {
           obj.preferences && typeof obj.preferences === 'object'
             ? (obj.preferences as Partial<AppPreferences>)
             : undefined,
+        favorites:
+          obj.favorites && typeof obj.favorites === 'object'
+            ? (obj.favorites as Partial<FavoritesState>)
+            : undefined,
+        personalNotes: rawNotes,
+        completedProcedureIds: Array.isArray(obj.completedProcedureIds)
+          ? (obj.completedProcedureIds as string[])
+          : undefined,
+        completedOsceIds: Array.isArray(obj.completedOsceIds)
+          ? (obj.completedOsceIds as string[])
+          : undefined,
       };
     }
     if (isValidTopic(obj)) {

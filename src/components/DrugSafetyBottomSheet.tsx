@@ -10,10 +10,13 @@ import {
   Pill,
   ShieldAlert,
   ShieldCheck,
+  Star,
+  StickyNote,
   X,
 } from 'lucide-react';
 import type { DrugFormularyEntry, SafetyLevel } from '../types';
 import { soundEngine } from '../lib/soundEngine';
+import { useApp } from '../context/AppContext';
 
 interface DrugSafetyBottomSheetProps {
   drug: DrugFormularyEntry | null;
@@ -47,13 +50,17 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
   drug,
   onClose,
 }) => {
+  const { favorites, toggleFavorite, personalNotes, setPersonalNote } = useApp();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const startYRef = useRef<number | null>(null);
 
   useEffect(() => {
     setDragY(0);
     setDragging(false);
+    setNoteOpen(Boolean(drug && personalNotes[`drug:${drug.id}`]?.trim()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drug]);
 
   useEffect(() => {
@@ -147,15 +154,36 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/90 flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0 active:scale-95 transition"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!drug.id.startsWith('fallback-') && (
+              <button
+                type="button"
+                data-sound="soft-tap"
+                aria-label={favorites.drugs.includes(drug.id) ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
+                onClick={() => toggleFavorite('drugs', drug.id)}
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition active:scale-95 ${
+                  favorites.drugs.includes(drug.id)
+                    ? 'bg-amber-400/20 text-amber-500'
+                    : 'bg-slate-100 dark:bg-slate-800/90 text-slate-400 hover:text-amber-500'
+                }`}
+              >
+                <Star
+                  className={`w-4 h-4 ${
+                    favorites.drugs.includes(drug.id) ? 'fill-amber-400' : ''
+                  }`}
+                />
+              </button>
+            )}
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={onClose}
+              aria-label="إغلاق"
+              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/90 flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0 active:scale-95 transition"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Content */}
@@ -228,6 +256,37 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Personal Note on this Drug */}
+          {!drug.id.startsWith('fallback-') && (
+            <div>
+              {!noteOpen ? (
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => setNoteOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 transition"
+                >
+                  <StickyNote className="w-3.5 h-3.5" />
+                  <span>إضافة ملاحظتي عن الدواء</span>
+                </button>
+              ) : (
+                <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 p-2.5 space-y-1.5">
+                  <div className="text-[10px] font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1">
+                    <StickyNote className="w-3 h-3" />
+                    <span>ملاحظتي عن الدواء (تحفظ في شنطة الشفت)</span>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={personalNotes[`drug:${drug.id}`] || ''}
+                    onChange={(e) => setPersonalNote(`drug:${drug.id}`, e.target.value)}
+                    placeholder="اكتب جرعة أو ملاحظة سعر أو بديل متوفر..."
+                    className="w-full rounded-lg bg-white/90 dark:bg-slate-900/70 border border-amber-200/80 dark:border-amber-700/50 px-2.5 py-1.5 text-[11px] text-slate-800 dark:text-slate-100 focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <button

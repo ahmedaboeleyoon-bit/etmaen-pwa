@@ -462,7 +462,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     <div className="font-bold text-xs mb-1">
                       {selectedOption === currentQuestion.correctIndex
                         ? 'إجابة ممتازة يا دكتور!'
-                        : 'ولا يهمك — تم حفظ السؤال تلقائياً في قائمة مراجعة الأخطاء'}
+                        : 'ولا يهمك — تم حفظ السؤال تلقائياً في قائمة «خلي بالك»'}
                     </div>
                     <MedicalText
                       text={currentQuestion.explanation}

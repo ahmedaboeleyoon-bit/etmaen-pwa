@@ -77,4 +77,36 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const norm = id.replace(/\\/g, '/');
+          if (
+            norm.includes('/node_modules/react/') ||
+            norm.includes('/node_modules/react-dom/') ||
+            norm.includes('/node_modules/scheduler/')
+          ) {
+            return 'vendor-react';
+          }
+          if (norm.includes('/node_modules/lucide-react/')) {
+            return 'vendor-icons';
+          }
+          if (norm.includes('/node_modules/@supabase/')) {
+            return 'vendor-supabase';
+          }
+          if (
+            norm.includes('/src/data/seedTopics') ||
+            norm.includes('/src/data/extraSeedTopics') ||
+            norm.includes('/src/data/rxTemplates') ||
+            norm.includes('/src/data/egyptianDrugFormulary') ||
+            norm.includes('/src/data/medicalGlossary') ||
+            norm.includes('/src/data/proceduresData')
+          ) {
+            return 'data-medical';
+          }
+        },
+      },
+    },
+  },
 });

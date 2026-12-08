@@ -1,0 +1,198 @@
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { BellRing, Check, ChevronLeft, Stethoscope, UserRound } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { ROTATIONS, type RotationId } from '../types';
+
+export const OnboardingModal: React.FC = () => {
+  const { showWelcomeSplash, prefs, profile, completeOnboarding } = useApp();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [nameInput, setNameInput] = useState(
+    profile.fullName === 'دكتور امتياز' ? '' : profile.fullName
+  );
+  const [rotation, setRotation] = useState<RotationId>(prefs.currentRotation);
+  const [alarmTime, setAlarmTime] = useState(prefs.alarmTime);
+
+  useEffect(() => {
+    if (!prefs.hasCompletedOnboarding) {
+      setStep(1);
+      setRotation(prefs.currentRotation);
+      setAlarmTime(prefs.alarmTime);
+    }
+  }, [prefs.hasCompletedOnboarding, prefs.currentRotation, prefs.alarmTime]);
+
+  // Never cover the 5-second Welcome Reassurance Splash on initial app open
+  if (showWelcomeSplash || prefs.hasCompletedOnboarding) return null;
+
+  const finish = () => {
+    completeOnboarding({
+      fullName: nameInput.trim() || 'دكتور امتياز',
+      rotation,
+      alarmTime,
+    });
+  };
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="جولة الإعداد السريع"
+      className="fixed inset-0 z-[60] bg-[#040c18]/85 backdrop-blur-2xl flex items-center justify-center p-5 animate-fade-in"
+    >
+      <div className="w-full max-w-sm rounded-[32px] bg-white/95 dark:bg-[#0c1d34]/95 border border-white/80 dark:border-cyan-300/20 shadow-2xl p-6 space-y-5">
+        {/* Top Step Dots & Skip Button */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            {[1, 2, 3].map((idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all ${
+                  step === idx
+                    ? 'w-6 bg-cyan-500'
+                    : step > idx
+                      ? 'w-3 bg-emerald-500'
+                      : 'w-2 bg-slate-300 dark:bg-slate-700'
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => completeOnboarding()}
+            className="text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 px-2 py-1"
+          >
+            تخطي
+          </button>
+        </div>
+
+        {/* Step 1: Doctor Name */}
+        {step === 1 && (
+          <div className="space-y-4 animate-fade-in">
+            <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center">
+              <UserRound className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                أهلاً بك يا دكتور في «اطمئن»
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-6">
+                خلّينا نظبط رفيقك للامتياز في 3 خطوات سريعة (أقل من 15 ثانية). تحب نناديك بإيه؟
+              </p>
+            </div>
+            <input
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="مثلاً: د. أحمد أبو العيون"
+              className="w-full rounded-2xl bg-slate-100/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/45"
+            />
+          </div>
+        )}
+
+        {/* Step 2: Current Internship Rotation */}
+        {step === 2 && (
+          <div className="space-y-4 animate-fade-in">
+            <div className="w-12 h-12 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-300 flex items-center justify-center">
+              <Stethoscope className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                راوندك الحالي إيه؟
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-6">
+                هنرتبلك جرعة اليوم وخريطة الجاهزية بناءً على راوندك (وتقدر تبدّله بضغطة واحدة من الأعلى).
+              </p>
+            </div>
+            <div className="space-y-2">
+              {ROTATIONS.map((rot) => {
+                const selected = rotation === rot.id;
+                return (
+                  <button
+                    key={rot.id}
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => setRotation(rot.id)}
+                    className={`w-full text-right rounded-2xl border px-3.5 py-2.5 flex items-center justify-between transition ${
+                      selected
+                        ? 'bg-cyan-500/15 border-cyan-500 text-cyan-900 dark:text-cyan-100'
+                        : 'bg-slate-50/80 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-xs font-bold">{rot.label}</div>
+                      <div className="text-[10px] text-slate-400" dir="ltr">
+                        {rot.englishName}
+                      </div>
+                    </div>
+                    {selected && <Check className="w-4 h-4 text-cyan-500 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Study Alarm Time */}
+        {step === 3 && (
+          <div className="space-y-4 animate-fade-in">
+            <div className="w-12 h-12 rounded-2xl bg-teal-500/15 text-teal-600 dark:text-teal-300 flex items-center justify-center">
+              <BellRing className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                ميعاد الجرعة اليومية المفضّل؟
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-6">
+                اختر الوقت المناسب بعد الشفت أو بالليل لمراجعة حالة واحدة في 5 دقائق بهدوء.
+              </p>
+            </div>
+            <input
+              type="time"
+              aria-label="ميعاد الجرعة اليومية"
+              value={alarmTime}
+              onChange={(e) => setAlarmTime(e.target.value)}
+              className="w-full rounded-2xl bg-slate-100/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 px-4 py-3 text-base font-extrabold text-center text-slate-900 dark:text-white"
+            />
+          </div>
+        )}
+
+        {/* Navigation Buttons */}
+        <div className="flex items-center gap-2 pt-1">
+          {step > 1 && (
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              className="ios-btn-subtle px-4 py-3 text-xs"
+            >
+              السابق
+            </button>
+          )}
+          {step < 3 ? (
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
+              className="flex-1 ios-btn-primary py-3 text-xs"
+            >
+              <span>التالي</span>
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-sound="correct"
+              onClick={finish}
+              className="flex-1 ios-btn-primary py-3 text-xs"
+            >
+              <Check className="w-4 h-4" />
+              <span>ابدأ اطمئن ✓</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
