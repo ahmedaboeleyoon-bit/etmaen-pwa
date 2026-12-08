@@ -12,6 +12,7 @@ import {
   Moon,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
   Snowflake,
   Sun,
   Type,
@@ -36,6 +37,9 @@ export const SettingsTab: React.FC = () => {
     setFontScale,
     setRotation,
     setAlarmTime,
+    toggleAlarmEnabled,
+    testLoudAlarmNow,
+    alarmStatusMsg,
     profile,
     isPremiumUnlocked,
     trialDaysLeft,
@@ -307,16 +311,43 @@ export const SettingsTab: React.FC = () => {
         </section>
       </div>
 
-      {/* Group 3: iPhone Alarm & Data Backup */}
+      {/* Group 3: Dual Study Alarm (Android Loud In-App Alarm + iPhone Shortcuts) & Backup */}
       <div>
         <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 mb-2">
-          منبه الآيفون والبيانات
+          منبه المذاكرة (أندرويد + آيفون) والبيانات
         </div>
         <section className="ios-card-quiet divide-y divide-slate-200/70 dark:divide-slate-800/80 overflow-hidden">
-          {/* iPhone Shortcuts Alarm */}
-          <div className="p-4 space-y-2.5">
-            <div className="flex items-center gap-2.5">
-              <BellRing className="w-4 h-4 text-amber-500 shrink-0" />
+          {/* Shared Time Picker + Android/In-App Loud Alarm */}
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <BellRing className="w-4 h-4 text-teal-500 shrink-0" />
+                <div>
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    منبه التطبيق الفعلي (صوت عالي للأندرويد)
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    يعمل بصوت منبه عالي (Alarm Stream) حتى في الخلفية
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs.alarmEnabled}
+                data-sound="soft-tap"
+                onClick={() => toggleAlarmEnabled()}
+                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
+                  prefs.alarmEnabled
+                    ? 'bg-teal-600 justify-start'
+                    : 'bg-slate-300 dark:bg-slate-700 justify-end'
+                }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
               <input
                 type="time"
                 aria-label="ميعاد المذاكرة اليومي"
@@ -324,12 +355,36 @@ export const SettingsTab: React.FC = () => {
                 onChange={(e) => setAlarmTime(e.target.value)}
                 className="flex-1 rounded-xl bg-slate-100/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
               />
+              <button
+                type="button"
+                onClick={() => testLoudAlarmNow()}
+                className="ios-btn-subtle px-3.5 py-2.5 text-xs shrink-0 border border-teal-500/25 text-teal-700 dark:text-teal-300"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>جرّب الصوت</span>
+              </button>
+            </div>
+
+            {alarmStatusMsg && (
+              <p className="text-[11px] text-teal-700 dark:text-teal-300 leading-5">
+                {alarmStatusMsg}
+              </p>
+            )}
+          </div>
+
+          {/* iPhone Shortcuts Alarm (Preserved cleanly) */}
+          <div className="p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                <Smartphone className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>منبه الآيفون (Apple Shortcuts)</span>
+              </div>
               <a
                 href={shortcutsUrl}
                 data-sound="soft-tap"
-                className="ios-btn-primary px-3.5 py-2.5 text-xs shrink-0"
+                className="ios-btn-primary px-3 py-2 text-[11px] shrink-0"
               >
-                ضبط منبه الآيفون
+                ضبط على الآيفون
               </a>
             </div>
 

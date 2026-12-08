@@ -8,9 +8,18 @@ import { AskTab } from './components/AskTab';
 import { ReviewTab } from './components/ReviewTab';
 import { SettingsTab } from './components/SettingsTab';
 import { GlossaryBottomSheet } from './components/GlossaryBottomSheet';
+import { AlarmRingingModal } from './components/AlarmRingingModal';
 
 const EtmaenShell: React.FC = () => {
-  const { activeTab, prefs, activeGlossaryTerm, closeGlossaryTerm } = useApp();
+  const {
+    activeTab,
+    prefs,
+    activeGlossaryTerm,
+    closeGlossaryTerm,
+    alarmRinging,
+    stopAlarmAndOpenToday,
+    snoozeAlarmFiveMinutes,
+  } = useApp();
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
@@ -34,6 +43,14 @@ const EtmaenShell: React.FC = () => {
 
       {/* Interactive Medical Glossary Bottom Sheet */}
       <GlossaryBottomSheet term={activeGlossaryTerm} onClose={closeGlossaryTerm} />
+
+      {/* Full-Screen Loud In-App Alarm Ringing Modal */}
+      <AlarmRingingModal
+        open={alarmRinging}
+        alarmTime={prefs.alarmTime}
+        onStopAndStudy={stopAlarmAndOpenToday}
+        onSnooze={snoozeAlarmFiveMinutes}
+      />
     </div>
   );
 };

@@ -148,6 +148,7 @@ export interface AppPreferences {
   fontScale: 'normal' | 'large';
   currentRotation: RotationId;
   alarmTime: string;
+  alarmEnabled: boolean;
 }
 
 export interface ExportBundle {

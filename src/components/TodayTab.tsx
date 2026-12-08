@@ -72,9 +72,9 @@ export const TodayTab: React.FC = () => {
 
   return (
     <div className="space-y-5 animate-fade-in">
-      {/* 1. Slim, Calm Motivational Whisper Strip (Low visual weight, no heavy card box) */}
-      <section className="rounded-2xl bg-rose-500/[0.06] dark:bg-rose-400/[0.08] border border-rose-300/30 dark:border-rose-400/15 backdrop-blur-md px-3.5 py-2.5 flex items-start gap-2.5">
-        <Heart className="w-4 h-4 text-rose-500 dark:text-rose-300 shrink-0 mt-1" />
+      {/* 1. Slim, Calm Motivational Whisper Strip (Serene Teal Tranquility tone) */}
+      <section className="rounded-2xl bg-teal-500/[0.08] dark:bg-teal-400/[0.09] border border-teal-400/30 dark:border-teal-300/20 backdrop-blur-md px-3.5 py-2.5 flex items-start gap-2.5">
+        <Heart className="w-4 h-4 text-teal-600 dark:text-teal-300 shrink-0 mt-1" />
         <p className="flex-1 text-xs text-slate-700 dark:text-slate-200 leading-6">
           <MedicalText
             text={MOTIVATIONAL_MESSAGES[motivationIdx]}
@@ -87,7 +87,7 @@ export const TodayTab: React.FC = () => {
           onClick={() => setMotivationIdx((i) => (i + 1) % MOTIVATIONAL_MESSAGES.length)}
           aria-label="تبديل الرسالة التحفيزية"
           title="رسالة تانية"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-white/60 dark:hover:bg-slate-800/60 shrink-0 active:scale-90 transition"
+          className="w-7 h-7 rounded-full flex items-center justify-center text-teal-600/70 dark:text-teal-300/70 hover:text-teal-700 dark:hover:text-teal-200 hover:bg-teal-500/10 shrink-0 active:scale-90 transition"
         >
           <RefreshCw className="w-3.5 h-3.5" />
         </button>

@@ -15,6 +15,7 @@ import type {
 import { SEED_TOPICS } from '../data/seedTopics';
 import { SEED_DID_YOU_KNOW } from '../data/didYouKnow';
 import { soundEngine } from '../lib/soundEngine';
+import { alarmEngine } from '../lib/alarmEngine';
 import { createInitialSrsProgress, evaluateSrsReview, isReviewDue } from '../lib/srs';
 import {
   downloadExportBundle,
@@ -61,6 +62,12 @@ interface AppContextValue {
   setFontScale: (scale: 'normal' | 'large') => void;
   setRotation: (rot: RotationId) => void;
   setAlarmTime: (time: string) => void;
+  toggleAlarmEnabled: () => Promise<void>;
+  testLoudAlarmNow: () => Promise<void>;
+  stopAlarmAndOpenToday: () => Promise<void>;
+  snoozeAlarmFiveMinutes: () => Promise<void>;
+  alarmRinging: boolean;
+  alarmStatusMsg: string | null;
 
   topics: Topic[];
   didYouKnowList: DidYouKnowItem[];
@@ -127,6 +134,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     navigator.onLine ? 'idle' : 'offline'
   );
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
+  const [alarmRinging, setAlarmRinging] = useState(false);
+  const [alarmStatusMsg, setAlarmStatusMsg] = useState<string | null>(null);
+  const [snoozeUntilMs, setSnoozeUntilMs] = useState<number | null>(null);
 
   // Initialize Web Audio capture listener once & sync mute state
   useEffect(() => {
@@ -349,7 +359,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setAlarmTime = useCallback(
     (time: string) => {
-      setPrefs((p) => ({ ...p, alarmTime: time }));
+      setPrefs((p) => {
+        if (p.alarmEnabled) {
+          alarmEngine.scheduleDailyAlarm(time).then((res) => setAlarmStatusMsg(res.message));
+        }
+        return { ...p, alarmTime: time };
+      });
       setProfile((prev) => {
         const updated = { ...prev, alarmTime: time };
         if (prev.isLocalGuest) saveGuestProfile(updated);
@@ -361,6 +376,68 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     },
     [profile.id, profile.isLocalGuest]
   );
+
+  const toggleAlarmEnabled = useCallback(async () => {
+    const nextEnabled = !prefs.alarmEnabled;
+    setPrefs((p) => ({ ...p, alarmEnabled: nextEnabled }));
+    if (nextEnabled) {
+      const res = await alarmEngine.scheduleDailyAlarm(prefs.alarmTime);
+      setAlarmStatusMsg(res.message);
+    } else {
+      await alarmEngine.cancelDailyAlarm();
+      setSnoozeUntilMs(null);
+      setAlarmRinging(false);
+      setAlarmStatusMsg('تم إيقاف المنبه اليومي.');
+    }
+  }, [prefs.alarmEnabled, prefs.alarmTime]);
+
+  const testLoudAlarmNow = useCallback(async () => {
+    setAlarmRinging(true);
+    await alarmEngine.startLoudAlarm(true);
+  }, []);
+
+  const stopAlarmAndOpenToday = useCallback(async () => {
+    await alarmEngine.stopLoudAlarm();
+    setAlarmRinging(false);
+    setSnoozeUntilMs(null);
+    setActiveTab('today');
+  }, []);
+
+  const snoozeAlarmFiveMinutes = useCallback(async () => {
+    await alarmEngine.stopLoudAlarm();
+    setAlarmRinging(false);
+    setSnoozeUntilMs(Date.now() + 5 * 60 * 1000);
+    setAlarmStatusMsg('تم ضبط غفوة لمدة 5 دقائق.');
+  }, []);
+
+  // In-app active alarm clock watcher (fires loud alarm right on HH:MM or snooze expiry)
+  useEffect(() => {
+    if (!prefs.alarmEnabled && !snoozeUntilMs) return;
+    let lastTriggeredKey = '';
+
+    const checkTick = () => {
+      const now = new Date();
+      if (snoozeUntilMs && now.getTime() >= snoozeUntilMs) {
+        setSnoozeUntilMs(null);
+        setAlarmRinging(true);
+        alarmEngine.startLoudAlarm(true);
+        return;
+      }
+      if (!prefs.alarmEnabled) return;
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentHHMM = `${hh}:${mm}`;
+      const dayKey = `${now.toDateString()}-${currentHHMM}`;
+      if (currentHHMM === prefs.alarmTime && lastTriggeredKey !== dayKey) {
+        lastTriggeredKey = dayKey;
+        setAlarmRinging(true);
+        alarmEngine.startLoudAlarm(true);
+      }
+    };
+
+    const id = window.setInterval(checkTick, 1500);
+    return () => window.clearInterval(id);
+  }, [prefs.alarmEnabled, prefs.alarmTime, snoozeUntilMs]);
 
   const completeTopicFoundation = useCallback(
     (topicId: string) => {
@@ -607,6 +684,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setFontScale,
     setRotation,
     setAlarmTime,
+    toggleAlarmEnabled,
+    testLoudAlarmNow,
+    stopAlarmAndOpenToday,
+    snoozeAlarmFiveMinutes,
+    alarmRinging,
+    alarmStatusMsg,
     topics,
     didYouKnowList,
     srsList,

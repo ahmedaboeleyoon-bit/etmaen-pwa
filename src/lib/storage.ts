@@ -26,6 +26,7 @@ export const DEFAULT_PREFS: AppPreferences = {
   fontScale: 'normal',
   currentRotation: 'emergency',
   alarmTime: '21:00',
+  alarmEnabled: false,
 };
 
 function safeRead<T>(key: string, fallback: T): T {
