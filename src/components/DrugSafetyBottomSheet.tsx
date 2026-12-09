@@ -2,14 +2,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Activity,
+  AlertCircle,
   Baby,
   BadgeCheck,
+  Building2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
   Coins,
   Droplets,
+  FileText,
   HeartHandshake,
   Pill,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Star,
   StickyNote,
   X,
@@ -17,6 +24,7 @@ import {
 import type { DrugFormularyEntry, SafetyLevel } from '../types';
 import { soundEngine } from '../lib/soundEngine';
 import { useApp } from '../context/AppContext';
+import { formatEgpPrice } from '../lib/egyptianDrugsDb';
 
 interface DrugSafetyBottomSheetProps {
   drug: DrugFormularyEntry | null;
@@ -50,18 +58,31 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
   drug,
   onClose,
 }) => {
-  const { favorites, toggleFavorite, personalNotes, setPersonalNote } = useApp();
+  const {
+    favorites,
+    toggleFavorite,
+    personalNotes,
+    setPersonalNote,
+    openMarketDrugById,
+    askGeminiWithPrompt,
+  } = useApp();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [usesExpanded, setUsesExpanded] = useState(false);
   const startYRef = useRef<number | null>(null);
+  const scrollBodyRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setDragY(0);
     setDragging(false);
+    setUsesExpanded(false);
     setNoteOpen(Boolean(drug && personalNotes[`drug:${drug.id}`]?.trim()));
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drug]);
+  }, [drug?.id]);
 
   useEffect(() => {
     if (!drug) return;
@@ -105,6 +126,13 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
     { key: 'hypertension', label: 'الضغط', Icon: Activity, item: drug.safety.hypertension },
   ];
 
+  const liveAlts = drug.liveAlternatives || [];
+  const sameFormAlts = liveAlts.filter((a) => a.sameForm);
+  const otherFormAlts = liveAlts.filter((a) => !a.sameForm);
+  const geminiSafetyPrompt = `ما هي الجرعة المعتادة والأمان في الحمل والرضاعة والقصور الكلوي ومرضى الضغط وأهم التفاعلات لدواء "${drug.name}" (المادة الفعالة: ${drug.activeIngredient}) في السوق المصري؟`;
+
+  const hasLongUses = Boolean(drug.usesArabic && drug.usesArabic.length > 260);
+
   return createPortal(
     <div
       style={{ backgroundColor: `rgba(2, 6, 23, ${0.52 * backdropOpacity})` }}
@@ -123,7 +151,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
           transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
           transition: dragging ? 'none' : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md max-h-[88vh] flex flex-col rounded-t-[32px] bg-white/95 dark:bg-[#0c1b30]/95 backdrop-blur-2xl border-t border-x border-white/80 dark:border-emerald-300/20 shadow-2xl px-5 pt-3 pb-6 safe-bottom animate-sheet-up touch-pan-x"
+        className="w-full max-w-md max-h-[90vh] flex flex-col rounded-t-[32px] bg-white/95 dark:bg-[#0c1b30]/95 backdrop-blur-2xl border-t border-x border-white/80 dark:border-emerald-300/20 shadow-2xl px-5 pt-3 pb-6 safe-bottom animate-sheet-up touch-pan-x"
       >
         {/* Drag Handle */}
         <div className="py-1 -mt-1 mb-3 cursor-grab active:cursor-grabbing shrink-0">
@@ -132,25 +160,73 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/25 border border-emerald-400/35 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/25 border border-emerald-400/35 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5">
               <Pill className="w-5 h-5" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span
                   dir="ltr"
-                  className="text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+                  style={{ unicodeBidi: 'isolate' }}
+                  className="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-snug"
                 >
                   {drug.name}
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                  Rx دليل الأمان
-                </span>
+                {drug.priceEgp && drug.priceEgp > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30">
+                    <span>{formatEgpPrice(drug.priceEgp)} ج.م</span>
+                    {drug.oldPriceEgp && drug.oldPriceEgp > 0 && (
+                      <span className="line-through text-[10px] opacity-65 font-normal">
+                        {formatEgpPrice(drug.oldPriceEgp)}
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    Rx دليل الأمان
+                  </span>
+                )}
               </div>
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300 truncate mt-0.5">
+
+              {drug.arabicName && (
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                  {drug.arabicName}
+                </p>
+              )}
+
+              <p
+                dir="ltr"
+                style={{ unicodeBidi: 'isolate' }}
+                className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 break-words"
+              >
                 {drug.activeIngredient}
               </p>
+
+              {(drug.dosageFormLabel || drug.company || (drug.units && drug.units > 1 && drug.priceEgp)) && (
+                <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                  {drug.dosageFormLabel && (
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/80 font-semibold">
+                      {drug.dosageFormLabel}
+                    </span>
+                  )}
+                  {drug.units && drug.units > 1 && drug.priceEgp && drug.priceEgp > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-semibold">
+                      {drug.units} وحدات · ~{formatEgpPrice(drug.priceEgp / drug.units)} ج.م/وحدة
+                    </span>
+                  )}
+                  {drug.company && (
+                    <span
+                      dir="ltr"
+                      style={{ unicodeBidi: 'isolate' }}
+                      className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 truncate max-w-[180px]"
+                    >
+                      <Building2 className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{drug.company}</span>
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -187,75 +263,215 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto space-y-3.5 pl-0.5">
+        <div ref={scrollBodyRef} className="flex-1 overflow-y-auto space-y-3.5 pl-0.5">
           {/* Standard Dose */}
-          <div className="rounded-2xl bg-slate-50/95 dark:bg-slate-800/60 border border-slate-200/75 dark:border-slate-700/60 p-3.5">
-            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-              الجرعة السريعة في الاستقبال والعيادة
+          <div className="rounded-2xl bg-slate-50/95 dark:bg-slate-800/60 border border-slate-200/75 dark:border-slate-700/60 p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                الجرعة السريعة في الاستقبال والعيادة
+              </div>
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => askGeminiWithPrompt(geminiSafetyPrompt)}
+                className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-700 dark:text-cyan-300 hover:underline"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>اسأل Gemini عن الجرعة</span>
+              </button>
             </div>
             <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-6">
               {drug.standardDose}
             </p>
           </div>
 
-          {/* 4-Card Rapid Safety Grid */}
-          <div>
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-white mb-2">
-              {drug.safety.pregnancy.level === 'avoid' || drug.safety.renal.level === 'avoid' ? (
-                <ShieldAlert className="w-4 h-4 text-rose-500" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              )}
-              <span>فحص الأمان السريع (حمل • رضاعة • كلى • ضغط)</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              {safetyCards.map(({ key, label, Icon, item }) => {
-                const badge = getSafetyBadge(item.level);
-                return (
-                  <div
-                    key={key}
-                    className={`rounded-2xl border p-3 space-y-1.5 ${badge.cls}`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold">
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{label}</span>
-                      </span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badge.pill}`}>
-                        {badge.label}
-                      </span>
-                    </div>
-                    <p className="text-[11px] leading-5 opacity-95">{item.note}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Egyptian Economic Alternatives */}
-          <div className="rounded-2xl bg-gradient-to-l from-amber-50/90 to-emerald-50/75 dark:from-amber-950/35 dark:to-emerald-950/25 border border-amber-200/75 dark:border-amber-700/40 p-3.5 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200">
-              <Coins className="w-4 h-4 text-amber-500" />
-              <span>البدائل الاقتصادية في السوق المصري</span>
-            </div>
-            <div className="space-y-1.5">
-              {drug.economicAlternatives.map((alt, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl bg-white/80 dark:bg-slate-900/60 px-3 py-2 text-xs flex items-start gap-2"
+          {/* Uses in Arabic (from Egyptian Drugs sidecar) */}
+          {drug.usesArabic && (
+            <div className="rounded-2xl bg-sky-50/85 dark:bg-sky-950/25 border border-sky-200/75 dark:border-sky-800/40 p-3.5 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-sky-900 dark:text-sky-200">
+                <FileText className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <span>دواعي الاستعمال</span>
+              </div>
+              <p
+                className={`text-xs text-slate-700 dark:text-slate-200 leading-6 ${
+                  !usesExpanded && hasLongUses ? 'line-clamp-4' : ''
+                }`}
+              >
+                {drug.usesArabic}
+              </p>
+              {hasLongUses && (
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => setUsesExpanded((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300"
                 >
-                  <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-slate-900 dark:text-white">{alt.name}</div>
-                    <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-5">
-                      {alt.note}
+                  {usesExpanded ? (
+                    <>
+                      <span>إخفاء التفاصيل</span>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </>
+                  ) : (
+                    <>
+                      <span>قراءة دواعي الاستعمال بالكامل</span>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* 4-Card Rapid Safety Grid OR Uncurated Caution Banner */}
+          {drug.isSafetyCurated === false ? (
+            <div className="rounded-2xl bg-amber-50/90 dark:bg-amber-950/25 border border-amber-300/60 dark:border-amber-700/45 p-3.5 space-y-2.5">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-amber-950 dark:text-amber-100 leading-6">
+                  فحص الأمان التفصيلي (حمل / رضاعة / كلى / ضغط) لهذه المادة غير مسجل أوفلاين بعد — راجع النشرة أو اسأل Gemini فوراً.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => askGeminiWithPrompt(geminiSafetyPrompt)}
+                className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>اسأل Gemini عن الأمان والجرعة</span>
+              </button>
+            </div>
+          ) : (
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-white mb-2">
+                {drug.safety.pregnancy.level === 'avoid' || drug.safety.renal.level === 'avoid' ? (
+                  <ShieldAlert className="w-4 h-4 text-rose-500" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                )}
+                <span>فحص الأمان السريع (حمل • رضاعة • كلى • ضغط)</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {safetyCards.map(({ key, label, Icon, item }) => {
+                  const badge = getSafetyBadge(item.level);
+                  return (
+                    <div
+                      key={key}
+                      className={`rounded-2xl border p-3 space-y-1.5 ${badge.cls}`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold">
+                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{label}</span>
+                        </span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badge.pill}`}>
+                          {badge.label}
+                        </span>
+                      </div>
+                      <p className="text-[11px] leading-5 opacity-95">{item.note}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Live Egyptian Market Same-Active Alternatives */}
+          {liveAlts.length > 0 && (
+            <div className="rounded-2xl bg-gradient-to-l from-amber-50/90 to-emerald-50/75 dark:from-amber-950/35 dark:to-emerald-950/25 border border-amber-200/75 dark:border-amber-700/40 p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200">
+                  <Coins className="w-4 h-4 text-amber-500" />
+                  <span>المثائل والبدائل الاقتصادية في السوق المصري ({liveAlts.length})</span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                {[...sameFormAlts, ...otherFormAlts].map((alt) => {
+                  const savings =
+                    drug.priceEgp && drug.priceEgp > alt.priceEgp
+                      ? Math.round((drug.priceEgp - alt.priceEgp) * 100) / 100
+                      : 0;
+                  return (
+                    <button
+                      key={alt.marketId}
+                      type="button"
+                      data-sound="term"
+                      onClick={() => openMarketDrugById(alt.marketId)}
+                      className="w-full text-right rounded-xl bg-white/85 dark:bg-slate-900/65 hover:bg-white dark:hover:bg-slate-900 border border-transparent hover:border-emerald-400/50 px-3 py-2 text-xs flex items-center justify-between gap-2 transition active:scale-[0.99]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span
+                            dir="ltr"
+                            style={{ unicodeBidi: 'isolate' }}
+                            className="font-bold text-slate-900 dark:text-white text-xs"
+                          >
+                            {alt.name}
+                          </span>
+                          <span
+                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                              alt.sameForm
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            {alt.sameForm ? 'نفس الشكل' : alt.formLabel}
+                          </span>
+                        </div>
+                        {alt.arabicName && (
+                          <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                            {alt.arabicName}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="text-left">
+                          <div className="font-extrabold text-emerald-700 dark:text-emerald-300 text-xs">
+                            {formatEgpPrice(alt.priceEgp)} ج.م
+                          </div>
+                          {savings >= 1 && (
+                            <div className="text-[9px] font-bold text-amber-700 dark:text-amber-300">
+                              أوفر {formatEgpPrice(savings)} ج.م
+                            </div>
+                          )}
+                        </div>
+                        <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Curated Economic Alternatives & Hospital Notes */}
+          {drug.economicAlternatives.length > 0 && (
+            <div className="rounded-2xl bg-slate-50/90 dark:bg-slate-800/45 border border-slate-200/75 dark:border-slate-700/50 p-3.5 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                <BadgeCheck className="w-4 h-4 text-emerald-500" />
+                <span>بدائل وملاحظات الاستقبال والمستشفى</span>
+              </div>
+              <div className="space-y-1.5">
+                {drug.economicAlternatives.map((alt, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl bg-white/85 dark:bg-slate-900/55 px-3 py-2 text-xs flex items-start gap-2"
+                  >
+                    <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-bold text-slate-900 dark:text-white">{alt.name}</div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-5">
+                        {alt.note}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Personal Note on this Drug */}
           {!drug.id.startsWith('fallback-') && (

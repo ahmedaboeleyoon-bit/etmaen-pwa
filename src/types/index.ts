@@ -255,9 +255,21 @@ export interface ExportBundle {
 
 export type SafetyLevel = 'safe' | 'caution' | 'avoid';
 
+export type DrugDosageFormCode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
 export interface DrugSafetyItem {
   level: SafetyLevel;
   note: string;
+}
+
+export interface MarketAlternativePreview {
+  marketId: number;
+  name: string;
+  arabicName: string;
+  priceEgp: number;
+  company: string;
+  formLabel: string;
+  sameForm: boolean;
 }
 
 export interface DrugFormularyEntry {
@@ -274,6 +286,16 @@ export interface DrugFormularyEntry {
     renal: DrugSafetyItem;
     hypertension: DrugSafetyItem;
   };
+  arabicName?: string;
+  priceEgp?: number;
+  oldPriceEgp?: number;
+  units?: number;
+  company?: string;
+  dosageFormLabel?: string;
+  usesArabic?: string;
+  marketId?: number;
+  isSafetyCurated?: boolean;
+  liveAlternatives?: MarketAlternativePreview[];
 }
 
 export interface RxTemplate {

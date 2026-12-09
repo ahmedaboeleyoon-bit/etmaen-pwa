@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -33,6 +33,14 @@ import {
 } from '../lib/gemini';
 import { loadQaHistory, normalizeQuery, saveQaHistory } from '../lib/storage';
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
+import {
+  EGYPTIAN_DRUGS_TOTAL_COUNT,
+  formatEgpPrice,
+  getCachedEgyptianDrugsIndex,
+  loadEgyptianDrugsIndex,
+  searchEgyptianDrugs,
+  type EgyptianDrugsIndex,
+} from '../lib/egyptianDrugsDb';
 import { RX_TEMPLATES } from '../data/rxTemplates';
 import { PROCEDURES_DATA } from '../data/proceduresData';
 import { BUILTIN_MEDICAL_GLOSSARY } from '../data/medicalGlossary';
@@ -102,6 +110,10 @@ export const AskTab: React.FC = () => {
     activeTool,
     setActiveTool,
     openDrugByName,
+    openMarketDrugById,
+    askGeminiDraft,
+    clearAskGeminiDraft,
+    openDrugsDirectoryWithQuery,
     openGlossaryTerm,
     setSelectedRxId,
     setSelectedProcedureId,
@@ -110,6 +122,10 @@ export const AskTab: React.FC = () => {
   } = useApp();
 
   const [globalSearch, setGlobalSearch] = useState('');
+  const [marketIndex, setMarketIndex] = useState<EgyptianDrugsIndex | null>(() =>
+    getCachedEgyptianDrugsIndex()
+  );
+  const [loadingMarketForSearch, setLoadingMarketForSearch] = useState(false);
   const [askMode, setAskMode] = useState<'qa' | 'deck'>('qa');
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -121,7 +137,79 @@ export const AskTab: React.FC = () => {
   const [expandedQaWhy, setExpandedQaWhy] = useState<Record<string, boolean>>({});
   const [filterText, setFilterText] = useState('');
 
-  // Unified Global Search across Drugs, Rx, Procedures, Topics, Q&A History & Glossary
+  useEffect(() => {
+    if (marketIndex) return;
+    if (globalSearch.trim().length < 2 && activeTool !== 'hub') return;
+    let cancelled = false;
+    if (globalSearch.trim().length >= 2) setLoadingMarketForSearch(true);
+    loadEgyptianDrugsIndex()
+      .then((idx) => {
+        if (!cancelled) setMarketIndex(idx);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingMarketForSearch(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [globalSearch, activeTool, marketIndex]);
+
+  const runGeneralQa = useCallback(
+    async (rawQuestion: string) => {
+      const q = rawQuestion.trim();
+      if (!q || loading) return;
+
+      const qNorm = normalizeQuery(q);
+      const localQaHit = qaHistory.find(
+        (item) => normalizeQuery(item.question) === qNorm || normalizeQuery(item.title) === qNorm
+      );
+      if (localQaHit) {
+        setActiveQa(localQaHit);
+        setQuery('');
+        setError(null);
+        setCacheNotice('تم استرجاع الإجابة فوراً من سجل أسئلتك المحفوظ أوفلاين.');
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+      setCacheNotice(null);
+      setExpandedQaWhy({});
+
+      try {
+        const answer = await askGeneralMedicalQuestion({
+          question: q,
+          rotation: prefs.currentRotation,
+        });
+        setQaHistory((prev) => {
+          const next = [answer, ...prev.filter((item) => item.id !== answer.id)].slice(0, 25);
+          saveQaHistory(next);
+          return next;
+        });
+        setActiveQa(answer);
+        setQuery('');
+        setCacheNotice(`تمت الإجابة عبر ${GEMINI_MODEL} وحفظها في سجل الأسئلة للعمل أوفلاين.`);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'حدث خطأ أثناء جلب الإجابة الطبية.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [loading, qaHistory, prefs.currentRotation]
+  );
+
+  useEffect(() => {
+    if (askGeminiDraft && activeTool === 'gemini') {
+      const draft = askGeminiDraft;
+      clearAskGeminiDraft();
+      setAskMode('qa');
+      setQuery(draft);
+      runGeneralQa(draft);
+    }
+  }, [askGeminiDraft, activeTool, clearAskGeminiDraft, runGeneralQa]);
+
+  // Unified Global Search across Drugs (Curated + 27,617 Market DB), Rx, Procedures, Topics, Q&A & Glossary
   const searchResults = useMemo(() => {
     const raw = globalSearch.trim();
     const norm = normalizeQuery(raw);
@@ -137,7 +225,11 @@ export const AskTab: React.FC = () => {
         d.activeIngredient.toLowerCase().includes(rawLower) ||
         d.aliases.some((a) => a.toLowerCase().includes(rawLower)) ||
         d.economicAlternatives.some((e) => e.name.toLowerCase().includes(rawLower))
-    ).slice(0, 4);
+    ).slice(0, 2);
+
+    const marketSearch = marketIndex
+      ? searchEgyptianDrugs(marketIndex, raw, { limit: 6 })
+      : { items: [], totalMatched: 0 };
 
     const rxs = RX_TEMPLATES.filter(
       (r) =>
@@ -180,54 +272,21 @@ export const AskTab: React.FC = () => {
         (g.fullExpansion && g.fullExpansion.toLowerCase().includes(rawLower))
     ).slice(0, 3);
 
-    return { drugs, rxs, procs, topics: matchedTopics, qa: matchedQa, glossary };
-  }, [globalSearch, topics, qaHistory]);
+    return {
+      drugs,
+      marketHits: marketSearch.items,
+      marketTotal: marketSearch.totalMatched,
+      rxs,
+      procs,
+      topics: matchedTopics,
+      qa: matchedQa,
+      glossary,
+    };
+  }, [globalSearch, marketIndex, topics, qaHistory]);
 
   if (!isPremiumUnlocked) {
     return <PaywallGate featureName="أدواتي السريرية والذكاء الاصطناعي" />;
   }
-
-  const runGeneralQa = async (rawQuestion: string) => {
-    const q = rawQuestion.trim();
-    if (!q || loading) return;
-
-    // Instant offline match if asked identically before
-    const qNorm = normalizeQuery(q);
-    const localQaHit = qaHistory.find(
-      (item) => normalizeQuery(item.question) === qNorm || normalizeQuery(item.title) === qNorm
-    );
-    if (localQaHit) {
-      setActiveQa(localQaHit);
-      setQuery('');
-      setError(null);
-      setCacheNotice('تم استرجاع الإجابة فوراً من سجل أسئلتك المحفوظ أوفلاين.');
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setCacheNotice(null);
-    setExpandedQaWhy({});
-
-    try {
-      const answer = await askGeneralMedicalQuestion({
-        question: q,
-        rotation: prefs.currentRotation,
-      });
-      setQaHistory((prev) => {
-        const next = [answer, ...prev.filter((item) => item.id !== answer.id)].slice(0, 25);
-        saveQaHistory(next);
-        return next;
-      });
-      setActiveQa(answer);
-      setQuery('');
-      setCacheNotice(`تمت الإجابة عبر ${GEMINI_MODEL} وحفظها في سجل الأسئلة للعمل أوفلاين.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'حدث خطأ أثناء جلب الإجابة الطبية.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const runDeckQuery = async (rawInput: string) => {
     const q = rawInput.trim();
@@ -339,8 +398,8 @@ export const AskTab: React.FC = () => {
     {
       id: 'drugs',
       title: 'أمان الأدوية والبدائل',
-      subtitle: 'حمل، رضاعة، كلى، مصري',
-      badge: `${EGYPTIAN_DRUG_FORMULARY.length}`,
+      subtitle: 'أسعار مصر، بدائل، أمان',
+      badge: `${(marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US')}`,
       Icon: Coins,
       iconWrap: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
       badgeCls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
@@ -407,20 +466,69 @@ export const AskTab: React.FC = () => {
             {/* Global Unified Search Results */}
             {searchResults && (
               <div className="rounded-2xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2.5 animate-fade-in">
+                {searchResults.marketHits.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                      <span>السوق المصري بالأسعار ({searchResults.marketTotal.toLocaleString('en-US')})</span>
+                    </div>
+                    {searchResults.marketHits.map((d) => (
+                      <button
+                        key={`mkt-${d.id}`}
+                        type="button"
+                        onClick={() => openMarketDrugById(d.id)}
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2 hover:border-emerald-400 border border-transparent"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <Pill className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                            <span dir="ltr" className="font-bold text-slate-900 dark:text-white truncate">
+                              {d.name}
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate pr-5">
+                            {d.arabic ? `${d.arabic} · ` : ''}
+                            {d.active}
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+                          {d.price > 0 ? `${formatEgpPrice(d.price)} ج.م` : 'غير مسعّر'}
+                        </span>
+                      </button>
+                    ))}
+                    {searchResults.marketTotal > searchResults.marketHits.length && (
+                      <button
+                        type="button"
+                        data-sound="soft-tap"
+                        onClick={() => openDrugsDirectoryWithQuery(globalSearch.trim())}
+                        className="w-full py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 transition"
+                      >
+                        تصفح كل النتائج في السوق المصري ({searchResults.marketTotal.toLocaleString('en-US')}) ←
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {loadingMarketForSearch && searchResults.marketHits.length === 0 && (
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 px-1">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-500" />
+                    <span>جاري البحث في فهرس السوق المصري (27,617 دواء)...</span>
+                  </div>
+                )}
+
                 {searchResults.drugs.length > 0 && (
                   <div className="space-y-1">
-                    <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                      الأدوية والبدائل ({searchResults.drugs.length})
+                    <div className="text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
+                      أدوية أمان الاستقبال ({searchResults.drugs.length})
                     </div>
                     {searchResults.drugs.map((d) => (
                       <button
                         key={d.id}
                         type="button"
                         onClick={() => openDrugByName(d.name)}
-                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2 hover:border-emerald-400 border border-transparent"
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2 hover:border-cyan-400 border border-transparent"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <Pill className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <Pill className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                           <span dir="ltr" className="font-bold text-slate-900 dark:text-white">
                             {d.name}
                           </span>
@@ -428,8 +536,8 @@ export const AskTab: React.FC = () => {
                             · {d.activeIngredient}
                           </span>
                         </div>
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-300 shrink-0">
-                          {d.economicAlternatives.length} بديل
+                        <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-300 shrink-0">
+                          أمان + بدائل
                         </span>
                       </button>
                     ))}

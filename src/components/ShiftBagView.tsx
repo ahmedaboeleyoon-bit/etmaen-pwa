@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BriefcaseMedical,
   ClipboardCheck,
@@ -12,6 +12,21 @@ import { useApp } from '../context/AppContext';
 import { RX_TEMPLATES } from '../data/rxTemplates';
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import { PROCEDURES_DATA } from '../data/proceduresData';
+import {
+  EGYPTIAN_DRUGS_TOTAL_COUNT,
+  formatEgpPrice,
+  getCachedEgyptianDrugsIndex,
+  loadEgyptianDrugsIndex,
+  type EgyptianDrugsIndex,
+} from '../lib/egyptianDrugsDb';
+
+interface StarredDrugViewItem {
+  favId: string;
+  title: string;
+  subtitle: string;
+  priceEgp?: number;
+  marketId?: number;
+}
 
 export const ShiftBagView: React.FC = () => {
   const {
@@ -20,19 +35,72 @@ export const ShiftBagView: React.FC = () => {
     personalNotes,
     setPersonalNote,
     openDrugByName,
+    openMarketDrugById,
     openTool,
     setSelectedRxId,
     setSelectedProcedureId,
   } = useApp();
 
+  const [marketIndex, setMarketIndex] = useState<EgyptianDrugsIndex | null>(() =>
+    getCachedEgyptianDrugsIndex()
+  );
+
+  const hasMarketKeys = useMemo(() => {
+    const inFav = favorites.drugs.some((id) => id.startsWith('eg-'));
+    const inNotes = Object.keys(personalNotes).some(
+      (k) => k.startsWith('drug:eg-') && personalNotes[k]?.trim()
+    );
+    return inFav || inNotes;
+  }, [favorites.drugs, personalNotes]);
+
+  useEffect(() => {
+    if (hasMarketKeys && !marketIndex) {
+      let cancelled = false;
+      loadEgyptianDrugsIndex()
+        .then((idx) => {
+          if (!cancelled) setMarketIndex(idx);
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [hasMarketKeys, marketIndex]);
+
   const starredRx = useMemo(
     () => RX_TEMPLATES.filter((r) => favorites.rx.includes(r.id)),
     [favorites.rx]
   );
-  const starredDrugs = useMemo(
-    () => EGYPTIAN_DRUG_FORMULARY.filter((d) => favorites.drugs.includes(d.id)),
-    [favorites.drugs]
-  );
+
+  const starredDrugs = useMemo<StarredDrugViewItem[]>(() => {
+    const out: StarredDrugViewItem[] = [];
+    for (const favId of favorites.drugs) {
+      if (favId.startsWith('eg-')) {
+        const mId = Number(favId.slice(3));
+        const mDrug = marketIndex?.byId.get(mId);
+        if (mDrug) {
+          out.push({
+            favId,
+            title: mDrug.name,
+            subtitle: mDrug.arabic || mDrug.active,
+            priceEgp: mDrug.price > 0 ? mDrug.price : undefined,
+            marketId: mDrug.id,
+          });
+        }
+      } else {
+        const curated = EGYPTIAN_DRUG_FORMULARY.find((d) => d.id === favId);
+        if (curated) {
+          out.push({
+            favId,
+            title: curated.name,
+            subtitle: curated.activeIngredient,
+          });
+        }
+      }
+    }
+    return out;
+  }, [favorites.drugs, marketIndex]);
+
   const starredProcedures = useMemo(
     () => PROCEDURES_DATA.filter((p) => favorites.procedures.includes(p.id)),
     [favorites.procedures]
@@ -43,6 +111,7 @@ export const ShiftBagView: React.FC = () => {
       key: string;
       kind: 'rx' | 'drug' | 'proc';
       id: string;
+      marketId?: number;
       title: string;
       text: string;
     }> = [];
@@ -54,8 +123,21 @@ export const ShiftBagView: React.FC = () => {
         if (rx) out.push({ key, kind: 'rx', id, title: rx.title, text });
       } else if (key.startsWith('drug:')) {
         const id = key.slice(5);
-        const drug = EGYPTIAN_DRUG_FORMULARY.find((d) => d.id === id);
-        if (drug) out.push({ key, kind: 'drug', id, title: drug.name, text });
+        if (id.startsWith('eg-')) {
+          const mId = Number(id.slice(3));
+          const mDrug = marketIndex?.byId.get(mId);
+          out.push({
+            key,
+            kind: 'drug',
+            id,
+            marketId: mId,
+            title: mDrug ? mDrug.name : `دواء #${mId}`,
+            text,
+          });
+        } else {
+          const drug = EGYPTIAN_DRUG_FORMULARY.find((d) => d.id === id);
+          if (drug) out.push({ key, kind: 'drug', id, title: drug.name, text });
+        }
       } else if (key.startsWith('proc:')) {
         const id = key.slice(5);
         const proc = PROCEDURES_DATA.find((p) => p.id === id);
@@ -63,7 +145,7 @@ export const ShiftBagView: React.FC = () => {
       }
     }
     return out;
-  }, [personalNotes]);
+  }, [personalNotes, marketIndex]);
 
   const isEmpty =
     starredRx.length === 0 &&
@@ -101,7 +183,7 @@ export const ShiftBagView: React.FC = () => {
               onClick={() => openTool('rx')}
               className="ios-btn-subtle py-2.5 text-xs"
             >
-              تصفح الروشتات (40)
+              تصفح الروشتات ({RX_TEMPLATES.length})
             </button>
             <button
               type="button"
@@ -109,7 +191,7 @@ export const ShiftBagView: React.FC = () => {
               onClick={() => openTool('drugs')}
               className="ios-btn-subtle py-2.5 text-xs"
             >
-              دليل الأدوية (43)
+              دليل الأدوية ({(marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US')})
             </button>
           </div>
         </div>
@@ -170,21 +252,33 @@ export const ShiftBagView: React.FC = () => {
               </div>
               {starredDrugs.map((drug) => (
                 <div
-                  key={drug.id}
-                  onClick={() => openDrugByName(drug.name)}
+                  key={drug.favId}
+                  onClick={() =>
+                    drug.marketId ? openMarketDrugById(drug.marketId) : openDrugByName(drug.title)
+                  }
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') openDrugByName(drug.name);
+                    if (e.key === 'Enter') {
+                      if (drug.marketId) openMarketDrugById(drug.marketId);
+                      else openDrugByName(drug.title);
+                    }
                   }}
                   className="ios-card-quiet p-3.5 flex items-center justify-between gap-2 cursor-pointer hover:border-emerald-400/50 transition"
                 >
                   <div className="min-w-0">
-                    <div dir="ltr" className="text-xs font-bold text-slate-900 dark:text-white">
-                      {drug.name}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span dir="ltr" className="text-xs font-bold text-slate-900 dark:text-white">
+                        {drug.title}
+                      </span>
+                      {drug.priceEgp && drug.priceEgp > 0 && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                          {formatEgpPrice(drug.priceEgp)} ج.م
+                        </span>
+                      )}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      {drug.activeIngredient}
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {drug.subtitle}
                     </div>
                   </div>
                   <button
@@ -192,7 +286,7 @@ export const ShiftBagView: React.FC = () => {
                     aria-label="إزالة من الشنطة"
                     onClick={(e) => {
                       e.stopPropagation();
-                      toggleFavorite('drugs', drug.id);
+                      toggleFavorite('drugs', drug.favId);
                     }}
                     className="w-8 h-8 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0"
                   >
@@ -266,6 +360,8 @@ export const ShiftBagView: React.FC = () => {
                     } else if (note.kind === 'proc') {
                       setSelectedProcedureId(note.id);
                       openTool('procedures');
+                    } else if (note.marketId) {
+                      openMarketDrugById(note.marketId);
                     } else {
                       openDrugByName(note.title);
                     }
@@ -280,6 +376,8 @@ export const ShiftBagView: React.FC = () => {
                       } else if (note.kind === 'proc') {
                         setSelectedProcedureId(note.id);
                         openTool('procedures');
+                      } else if (note.marketId) {
+                        openMarketDrugById(note.marketId);
                       } else {
                         openDrugByName(note.title);
                       }

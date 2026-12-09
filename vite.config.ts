@@ -60,6 +60,20 @@ export default defineConfig({
             },
           },
           {
+            urlPattern: /\/data\/egyptian-drugs-.*\.json$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'etmaen-drugs-db-v1',
+              expiration: {
+                maxEntries: 6,
+                maxAgeSeconds: 60 * 60 * 24 * 90,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
             urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
             handler: 'CacheFirst',
             options: {

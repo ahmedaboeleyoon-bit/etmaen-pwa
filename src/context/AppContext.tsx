@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppPreferences,
   ClinicalQuestion,
@@ -19,6 +19,15 @@ import type {
 import { SEED_TOPICS } from '../data/seedTopics';
 import { SEED_DID_YOU_KNOW } from '../data/didYouKnow';
 import { EGYPTIAN_DRUG_FORMULARY, findDrugInFormulary } from '../data/egyptianDrugFormulary';
+import {
+  buildFormularyEntryFromMarketDrug,
+  findMarketAlternativesForCuratedEntry,
+  findMarketDrugByName,
+  getCachedEgyptianDrugsIndex,
+  loadDrugUsesById,
+  loadEgyptianDrugsIndex,
+  warmEgyptianDrugsIndex,
+} from '../lib/egyptianDrugsDb';
 import { soundEngine } from '../lib/soundEngine';
 import { alarmEngine } from '../lib/alarmEngine';
 import { createInitialSrsProgress, evaluateSrsReview, isReviewDue } from '../lib/srs';
@@ -111,10 +120,19 @@ interface AppContextValue {
   openGlossaryTerm: (term: GlossaryTerm) => void;
   closeGlossaryTerm: () => void;
 
-  // Drug Safety & Economic Alternatives Bottom Sheet (#2 & #4)
+  // Drug Safety & Economic Alternatives Bottom Sheet (#2 & #4 + 27,617 Egyptian Market DB)
   activeDrug: DrugFormularyEntry | null;
   openDrugByName: (name: string) => void;
+  openMarketDrugById: (marketId: number) => void;
   closeDrugSheet: () => void;
+
+  // Quick Handoff from Drug Sheet / Global Search -> Gemini / Drugs Directory
+  askGeminiDraft: string | null;
+  askGeminiWithPrompt: (question: string) => void;
+  clearAskGeminiDraft: () => void;
+  drugDirectorySearchPreset: string | null;
+  openDrugsDirectoryWithQuery: (query: string) => void;
+  clearDrugDirectorySearchPreset: () => void;
 
   // Procedures & OSCE Tracking for Readiness Map (#5, #3, #7)
   completedProcedureIds: string[];
@@ -191,6 +209,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
   const [activeDrug, setActiveDrug] = useState<DrugFormularyEntry | null>(null);
+  const [askGeminiDraft, setAskGeminiDraft] = useState<string | null>(null);
+  const [drugDirectorySearchPreset, setDrugDirectorySearchPreset] = useState<string | null>(null);
+  const drugRequestTokenRef = useRef(0);
   const [completedProcedureIds, setCompletedProcedureIds] = useState<string[]>(() =>
     loadCompletedProcedures()
   );
@@ -204,9 +225,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [alarmStatusMsg, setAlarmStatusMsg] = useState<string | null>(null);
   const [snoozeUntilMs, setSnoozeUntilMs] = useState<number | null>(null);
 
-  // Initialize Web Audio capture listener once & sync mute state
+  // Initialize Web Audio capture listener once & warm Egyptian Drugs DB when browser is idle
   useEffect(() => {
     soundEngine.initCaptureListener();
+    warmEgyptianDrugsIndex();
   }, []);
 
   useEffect(() => {
@@ -793,39 +815,162 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const openDrugByName = useCallback((rawName: string) => {
+    const token = ++drugRequestTokenRef.current;
     const found = findDrugInFormulary(rawName);
     if (found) {
-      setActiveDrug(found);
+      const enrichFromIndex = (idx: NonNullable<ReturnType<typeof getCachedEgyptianDrugsIndex>>) => {
+        if (drugRequestTokenRef.current !== token) return;
+        const { marketMatch, liveAlternatives } = findMarketAlternativesForCuratedEntry(idx, found);
+        const enriched: DrugFormularyEntry = {
+          ...found,
+          isSafetyCurated: true,
+          arabicName: marketMatch?.arabic || undefined,
+          priceEgp: marketMatch && marketMatch.price > 0 ? marketMatch.price : undefined,
+          oldPriceEgp: marketMatch && marketMatch.oldprice > 0 ? marketMatch.oldprice : undefined,
+          units: marketMatch?.units,
+          company: marketMatch?.company || undefined,
+          dosageFormLabel: marketMatch?.formLabel,
+          marketId: marketMatch?.id,
+          liveAlternatives,
+        };
+        setActiveDrug(enriched);
+        if (marketMatch?.hasUses) {
+          loadDrugUsesById(marketMatch.id)
+            .then((usesText) => {
+              if (usesText && drugRequestTokenRef.current === token) {
+                setActiveDrug((prev) => (prev ? { ...prev, usesArabic: usesText } : prev));
+              }
+            })
+            .catch(() => {});
+        }
+      };
+
+      const cached = getCachedEgyptianDrugsIndex();
+      if (cached) {
+        enrichFromIndex(cached);
+      } else {
+        setActiveDrug({ ...found, isSafetyCurated: true });
+        loadEgyptianDrugsIndex()
+          .then((idx) => enrichFromIndex(idx))
+          .catch(() => {});
+      }
       return;
     }
-    const clean = rawName.trim();
-    const fallback: DrugFormularyEntry = {
-      id: `fallback-${clean}`,
-      name: clean,
-      aliases: [],
-      activeIngredient: `${clean} — دواء متداول في الاستقبال المصري`,
-      category: 'أدوية الاستقبال',
-      standardDose: 'راجع الجرعة القياسية في كارت العلاج حسب وزن وعمر المريض.',
-      economicAlternatives: EGYPTIAN_DRUG_FORMULARY[0]
-        ? [
-            {
-              name: `اسأل الصيدلية عن البديل المصري لـ ${clean}`,
-              note: 'متاح بدائل محلية بنفس المادة الفعالة بسعر اقتصادي.',
-            },
-          ]
-        : [],
-      safety: {
-        pregnancy: { level: 'caution', note: 'تأكد من أمانه في الحمل قبل الوصف' },
-        lactation: { level: 'caution', note: 'راجع أمانه أثناء الرضاعة' },
-        renal: { level: 'caution', note: 'عدّل الجرعة في القصور الكلوي إذا لزم' },
-        hypertension: { level: 'safe', note: 'راقب الضغط مع الأدوية الطارئة' },
-      },
+
+    const openMarketMatchOrFallback = (idx: ReturnType<typeof getCachedEgyptianDrugsIndex>) => {
+      if (drugRequestTokenRef.current !== token) return;
+      if (idx) {
+        const marketDrug = findMarketDrugByName(idx, rawName);
+        if (marketDrug) {
+          const entry = buildFormularyEntryFromMarketDrug(marketDrug, idx);
+          setActiveDrug(entry);
+          if (marketDrug.hasUses) {
+            loadDrugUsesById(marketDrug.id)
+              .then((usesText) => {
+                if (usesText && drugRequestTokenRef.current === token) {
+                  setActiveDrug((prev) =>
+                    prev && prev.marketId === marketDrug.id ? { ...prev, usesArabic: usesText } : prev
+                  );
+                }
+              })
+              .catch(() => {});
+          }
+          return;
+        }
+      }
+      const clean = rawName.trim();
+      const fallback: DrugFormularyEntry = {
+        id: `fallback-${clean}`,
+        name: clean,
+        aliases: [],
+        activeIngredient: `${clean} — دواء متداول في الاستقبال المصري`,
+        category: 'أدوية الاستقبال',
+        standardDose: 'راجع الجرعة القياسية في كارت العلاج حسب وزن وعمر المريض.',
+        economicAlternatives: EGYPTIAN_DRUG_FORMULARY[0]
+          ? [
+              {
+                name: `اسأل الصيدلية عن البديل المصري لـ ${clean}`,
+                note: 'متاح بدائل محلية بنفس المادة الفعالة بسعر اقتصادي.',
+              },
+            ]
+          : [],
+        safety: {
+          pregnancy: { level: 'caution', note: 'تأكد من أمانه في الحمل قبل الوصف' },
+          lactation: { level: 'caution', note: 'راجع أمانه أثناء الرضاعة' },
+          renal: { level: 'caution', note: 'عدّل الجرعة في القصور الكلوي إذا لزم' },
+          hypertension: { level: 'safe', note: 'راقب الضغط مع الأدوية الطارئة' },
+        },
+        isSafetyCurated: false,
+      };
+      setActiveDrug(fallback);
     };
-    setActiveDrug(fallback);
+
+    const cached = getCachedEgyptianDrugsIndex();
+    if (cached) {
+      openMarketMatchOrFallback(cached);
+    } else {
+      loadEgyptianDrugsIndex()
+        .then((idx) => openMarketMatchOrFallback(idx))
+        .catch(() => openMarketMatchOrFallback(null));
+    }
+  }, []);
+
+  const openMarketDrugById = useCallback((marketId: number) => {
+    const token = ++drugRequestTokenRef.current;
+    const handleIndex = (idx: NonNullable<ReturnType<typeof getCachedEgyptianDrugsIndex>>) => {
+      if (drugRequestTokenRef.current !== token) return;
+      const marketDrug = idx.byId.get(marketId);
+      if (!marketDrug) return;
+      const entry = buildFormularyEntryFromMarketDrug(marketDrug, idx);
+      setActiveDrug(entry);
+      if (marketDrug.hasUses) {
+        loadDrugUsesById(marketId)
+          .then((usesText) => {
+            if (usesText && drugRequestTokenRef.current === token) {
+              setActiveDrug((prev) =>
+                prev && prev.marketId === marketId ? { ...prev, usesArabic: usesText } : prev
+              );
+            }
+          })
+          .catch(() => {});
+      }
+    };
+
+    const cached = getCachedEgyptianDrugsIndex();
+    if (cached) {
+      handleIndex(cached);
+    } else {
+      loadEgyptianDrugsIndex()
+        .then((idx) => handleIndex(idx))
+        .catch(() => {});
+    }
   }, []);
 
   const closeDrugSheet = useCallback(() => {
+    drugRequestTokenRef.current++;
     setActiveDrug(null);
+  }, []);
+
+  const askGeminiWithPrompt = useCallback((question: string) => {
+    drugRequestTokenRef.current++;
+    setActiveDrug(null);
+    setAskGeminiDraft(question);
+    setActiveTab('ask');
+    setActiveTool('gemini');
+  }, []);
+
+  const clearAskGeminiDraft = useCallback(() => {
+    setAskGeminiDraft(null);
+  }, []);
+
+  const openDrugsDirectoryWithQuery = useCallback((query: string) => {
+    setDrugDirectorySearchPreset(query);
+    setActiveTab('ask');
+    setActiveTool('drugs');
+  }, []);
+
+  const clearDrugDirectorySearchPreset = useCallback(() => {
+    setDrugDirectorySearchPreset(null);
   }, []);
 
   const toggleProcedureDone = useCallback((id: string) => {
@@ -956,7 +1101,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     closeGlossaryTerm: () => setActiveGlossaryTerm(null),
     activeDrug,
     openDrugByName,
+    openMarketDrugById,
     closeDrugSheet,
+    askGeminiDraft,
+    askGeminiWithPrompt,
+    clearAskGeminiDraft,
+    drugDirectorySearchPreset,
+    openDrugsDirectoryWithQuery,
+    clearDrugDirectorySearchPreset,
     completedProcedureIds,
     toggleProcedureDone,
     completedOsceIds,
