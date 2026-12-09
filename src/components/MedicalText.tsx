@@ -79,7 +79,11 @@ function escapeRegExp(str: string): string {
 type Segment =
   | string
   | { kind: 'term'; raw: string; entry: GlossaryTerm }
-  | { kind: 'drug'; raw: string };
+  | { kind: 'drug'; raw: string }
+  | { kind: 'ltr_group'; token: { kind: 'term'; raw: string; entry: GlossaryTerm } | { kind: 'drug'; raw: string }; prefix: string; suffix: string };
+
+const LEADING_COMPARISON_RE =
+  /^\s*(?:<=|>=|<>|<|>|≤|≥|=)\s*\d+(?:[.,/–-]\d+)?(?:\s*[A-Za-z/%°]+(?:\/[A-Za-z0-9]+)*)?/;
 
 /**
  * Automatically detects:
@@ -167,8 +171,98 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     if (lastIndex < text.length) {
       parts.push(text.slice(lastIndex));
     }
-    return parts;
+
+    // Group any Glossary/Drug token with an adjacent comparison (e.g. `pH < 7.0`, `K+ = 2.9 mEq/L`)
+    // and matching parentheses `(pH < 7.0)` / `(DKA)` into a single isolated LTR unit so RTL never reverses `<` or `>`.
+    const grouped: Segment[] = [];
+    for (let idx = 0; idx < parts.length; idx++) {
+      const cur = parts[idx];
+      if (typeof cur !== 'string' && (cur.kind === 'term' || cur.kind === 'drug')) {
+        let prefix = '';
+        let suffix = '';
+        const prev = grouped[grouped.length - 1];
+        const next = parts[idx + 1];
+        let nextStr = typeof next === 'string' ? next : null;
+
+        if (nextStr) {
+          const cmpMatch = LEADING_COMPARISON_RE.exec(nextStr);
+          if (cmpMatch) {
+            suffix += cmpMatch[0];
+            nextStr = nextStr.slice(cmpMatch[0].length);
+          }
+        }
+
+        if (typeof prev === 'string' && prev.endsWith('(') && nextStr !== null && nextStr.startsWith(')')) {
+          prefix = '(';
+          suffix += ')';
+          grouped[grouped.length - 1] = prev.slice(0, -1);
+          nextStr = nextStr.slice(1);
+        }
+
+        if (suffix || prefix) {
+          if (nextStr !== null) {
+            parts[idx + 1] = nextStr;
+          }
+          grouped.push({ kind: 'ltr_group', token: cur, prefix, suffix });
+          continue;
+        }
+      }
+      grouped.push(cur);
+    }
+
+    return grouped;
   }, [text, regex, lookupMap, drugSet]);
+
+  const renderTokenButton = (
+    tok: { kind: 'term'; raw: string; entry: GlossaryTerm } | { kind: 'drug'; raw: string },
+    key: React.Key
+  ) => {
+    if (tok.kind === 'drug') {
+      return (
+        <button
+          key={key}
+          type="button"
+          data-sound="term"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDrugTap(tok.raw);
+          }}
+          dir="ltr"
+          style={{ unicodeBidi: 'isolate' }}
+          className={
+            onDarkHero
+              ? 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-white/20 text-white font-semibold text-[0.93em] hover:bg-white/30 active:scale-95 transition cursor-pointer'
+              : 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em] hover:bg-emerald-500/20 active:scale-95 transition cursor-pointer'
+          }
+          title={`${tok.raw} — اضغط لفحص الأمان والبدائل الاقتصادية`}
+        >
+          <span className="text-[9px] font-bold opacity-75">Rx</span>
+          <span>{tok.raw}</span>
+        </button>
+      );
+    }
+    return (
+      <button
+        key={key}
+        type="button"
+        data-sound="term"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelectTerm(tok.entry);
+        }}
+        dir="ltr"
+        style={{ unicodeBidi: 'isolate' }}
+        className={
+          onDarkHero
+            ? 'inline mx-0.5 px-1.5 py-[0.5px] rounded bg-white/20 text-white font-semibold underline decoration-dotted decoration-white/75 underline-offset-4 hover:bg-white/30 active:opacity-80 transition cursor-pointer'
+            : 'inline mx-0.5 px-1 rounded bg-cyan-500/10 dark:bg-cyan-400/10 text-cyan-700 dark:text-cyan-300 font-medium underline decoration-dotted decoration-cyan-500/60 underline-offset-4 hover:bg-cyan-500/20 active:opacity-80 transition cursor-pointer'
+        }
+        title={`${tok.entry.term} — اضغط للشرح`}
+      >
+        {tok.raw}
+      </button>
+    );
+  };
 
   return (
     <span className={className}>
@@ -176,51 +270,16 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
         if (typeof seg === 'string') {
           return <React.Fragment key={i}>{renderBidiSafePlainText(seg, `s${i}`)}</React.Fragment>;
         }
-        if (seg.kind === 'drug') {
+        if (seg.kind === 'ltr_group') {
           return (
-            <button
-              key={i}
-              type="button"
-              data-sound="term"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDrugTap(seg.raw);
-              }}
-              dir="ltr"
-              style={{ unicodeBidi: 'isolate' }}
-              className={
-                onDarkHero
-                  ? 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-white/20 text-white font-semibold text-[0.93em] hover:bg-white/30 active:scale-95 transition cursor-pointer'
-                  : 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em] hover:bg-emerald-500/20 active:scale-95 transition cursor-pointer'
-              }
-              title={`${seg.raw} — اضغط لفحص الأمان والبدائل الاقتصادية`}
-            >
-              <span className="text-[9px] font-bold opacity-75">Rx</span>
-              <span>{seg.raw}</span>
-            </button>
+            <span key={i} dir="ltr" style={{ unicodeBidi: 'isolate' }} className="inline">
+              {seg.prefix}
+              {renderTokenButton(seg.token, `g${i}`)}
+              {seg.suffix}
+            </span>
           );
         }
-        return (
-          <button
-            key={i}
-            type="button"
-            data-sound="term"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectTerm(seg.entry);
-            }}
-            dir="ltr"
-            style={{ unicodeBidi: 'isolate' }}
-            className={
-              onDarkHero
-                ? 'inline mx-0.5 px-1.5 py-[0.5px] rounded bg-white/20 text-white font-semibold underline decoration-dotted decoration-white/75 underline-offset-4 hover:bg-white/30 active:opacity-80 transition cursor-pointer'
-                : 'inline mx-0.5 px-1 rounded bg-cyan-500/10 dark:bg-cyan-400/10 text-cyan-700 dark:text-cyan-300 font-medium underline decoration-dotted decoration-cyan-500/60 underline-offset-4 hover:bg-cyan-500/20 active:opacity-80 transition cursor-pointer'
-            }
-            title={`${seg.entry.term} — اضغط للشرح`}
-          >
-            {seg.raw}
-          </button>
-        );
+        return renderTokenButton(seg, i);
       })}
     </span>
   );
