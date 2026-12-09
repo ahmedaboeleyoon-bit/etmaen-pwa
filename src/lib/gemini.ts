@@ -1,13 +1,16 @@
 import { Capacitor } from '@capacitor/core';
 import type {
   ClinicalQuestion,
+  GeneralMedicalAnswer,
   LabEcgAnalysis,
   OsceEvaluation,
   OsceMessage,
   RotationId,
   Topic,
+  TopicStations,
 } from '../types';
 import { findCachedTopicByQuery, normalizeQuery } from './storage';
+import { resolveTopicStations } from './stationsBuilder';
 import {
   findRemoteTopicByQuery,
   isSupabaseConfigured,
@@ -149,121 +152,98 @@ function buildTopicPrompt(query: string, rotation: RotationId): string {
   };
 
   return `أنت استشاري مصري خبير ورفيق دافئ لأطباء الامتياز في المستشفيات المصرية.
-اكتب شرحاً إكلينيكياً منظماً لموضوع: "${query}" ضمن سياق راوند: "${rotationNames[rotation]}".
+اكتب شرحاً إكلينيكياً تفاعلياً منظماً بنظام 5 محطات مريح للعين لموضوع: "${query}" ضمن سياق راوند: "${rotationNames[rotation]}".
 
 شروط صارمة:
-1) اللغة عربية طبية مصرية واضحة ومطمئنة، مع إبقاء المصطلحات والاختصارات الطبية الإنجليزية بوضوح داخل النص (مثل DKA, ECG, ABG, NSAIDs, SpO2, BP, IV, IM, DDx) لتعمل مع القاموس التفاعلي.
-2) اذكر أسماء تجارية مصرية حقيقية ودقيقة للأدوية في كارت خطة العلاج والبدائل الاقتصادية.
-3) أرجِع JSON صالح فقط مطابق تماماً لهذا الهيكل بدون أي نص خارجه:
+1) اللغة عربية طبية مصرية واضحة ومطمئنة ومختصرة، مع إبقاء المصطلحات والاختصارات الطبية الإنجليزية بوضوح داخل النص (مثل DKA, ECG, ABG, NSAIDs, SpO2, BP, IV, IM, DDx) لتعمل مع القاموس التفاعلي.
+2) في المحطة 3 (labs): اذكر القيمة النورمال "normalRange" والمتوقعة "expectedHere"، وضع "isCritical": true لصف واحد فقط هو الأخطر مع "redFlagReveal" و "whyNote".
+3) في المحطة 4: اذكر أسماء تجارية مصرية حقيقية في روشتة الاستقبال وروشتة البيت مع السعر التقريبي في مصر ("egpPrice": "~XX–YY ج.م").
+4) أرجِع JSON صالح فقط مطابق تماماً لهذا الهيكل بدون أي نص خارجه:
 
 {
   "title": "عنوان الموضوع بالعربي مع الاختصار الإنجليزي",
   "rotation": "${rotation}",
   "summary": "ملخص سطر واحد مطمئن وعملي لطبيب الامتياز",
   "cards": [
-    {
-      "id": "scenario",
-      "title": "سيناريو الحالة في الاستقبال",
-      "subtitle": "الكارت 1 من 4",
-      "content": "وصف حالة واقعية في الاستقبال المصري",
-      "bullets": ["نقطة 1", "نقطة 2", "نقطة 3"],
-      "pearl": "نصيحة ذهبية سريعة"
-    },
-    {
-      "id": "red_flags",
-      "title": "علامات الخطر (Red Flags)",
-      "subtitle": "الكارت 2 من 4",
-      "content": "مقدمة قصيرة لعلامات الخطر",
-      "bullets": ["علامة 1", "علامة 2", "علامة 3", "علامة 4"],
-      "pearl": "متى تستدعي النائب أو العناية فوراً"
-    },
-    {
-      "id": "labs",
-      "title": "التحاليل والفحوصات المطلوبة",
-      "subtitle": "الكارت 3 من 4",
-      "content": "التحاليل الأساسية المطلوبة بالترتيب",
-      "bullets": ["فحص 1", "فحص 2", "فحص 3"],
-      "pearl": "تفصيلة معملية مهمة"
-    },
-    {
-      "id": "treatment",
-      "title": "خطة العلاج بالأسماء التجارية المصرية",
-      "subtitle": "الكارت 4 من 4",
-      "content": "خطة العلاج العملية خطوة بخطوة",
-      "bullets": ["خطوة 1 بأسماء تجارية مصرية وجرعات", "خطوة 2", "خطوة 3", "خطوة 4"],
-      "pearl": "تحذير دوائي مهم"
-    }
+    {"id": "scenario", "title": "سيناريو الحالة", "subtitle": "الكارت 1 من 4", "content": "...", "bullets": ["..."], "pearl": "..."},
+    {"id": "red_flags", "title": "علامات الخطر (Red Flags)", "subtitle": "الكارت 2 من 4", "content": "...", "bullets": ["..."], "pearl": "..."},
+    {"id": "labs", "title": "التحاليل والفحوصات", "subtitle": "الكارت 3 من 4", "content": "...", "bullets": ["..."], "pearl": "..."},
+    {"id": "treatment", "title": "خطة العلاج", "subtitle": "الكارت 4 من 4", "content": "...", "bullets": ["..."], "pearl": "..."}
   ],
+  "stations": {
+    "station1": {
+      "vitals": [
+        {"label": "BP", "value": "90/60", "unit": "mmHg", "status": "critical"},
+        {"label": "HR", "value": "120", "unit": "bpm", "status": "warning"},
+        {"label": "SpO2", "value": "97", "unit": "%", "status": "normal"},
+        {"label": "Temp", "value": "37.5", "unit": "°C", "status": "normal"}
+      ],
+      "patientQuote": "جملة قصيرة واقعية بالعامية المصرية على لسان المريض أو أهله",
+      "decisionQuestion": "أول حركة تعملها حالاً في أول دقيقة؟",
+      "options": ["التصرف الأول الصحيح فوراً", "تصرف آخر خاطئ"],
+      "correctIndex": 0,
+      "instantFeedback": "تغذية راجعة فورية مطمئنة",
+      "whyPhysiology": "السبب العلمي المختصر في سطرين لزر ليه؟"
+    },
+    "station2": {
+      "whatHappens": "إيه اللي بيحصل في الجسم في سطرين لـ 3 أسطر",
+      "commonCauses": ["سبب شائع 1", "سبب شائع 2", "سبب شائع 3"],
+      "redFlags": [
+        {"text": "علامة خطر 1", "whyNote": "السبب الطبي المختصر"},
+        {"text": "علامة خطر 2", "whyNote": "السبب الطبي المختصر"}
+      ]
+    },
+    "station3": {
+      "subtitle": "اضغط على القيمة الحرجة المميزة بالأحمر لاكتشاف خطورتها",
+      "labs": [
+        {"id": "lab-1", "name": "تحليل 1", "normalRange": "الطبيعي", "expectedHere": "المتوقع", "whyNote": "ملاحظة مختصرة"},
+        {"id": "lab-2", "name": "التحليل الحرج", "normalRange": "الطبيعي", "expectedHere": "القيمة الحرجة", "isCritical": true, "redFlagReveal": "تحذير Red Flag واضح", "whyNote": "ليه ده أخطر رقم"},
+        {"id": "lab-3", "name": "فحص 3", "normalRange": "الطبيعي", "expectedHere": "المتوقع"}
+      ]
+    },
+    "station4": {
+      "erRx": [{"drug": "دواء الاستقبال التجاري المصري", "dose": "الجرعة الدقيقة", "egpPrice": "~XX–YY ج.م", "whyNote": "السبب المختصر"}],
+      "homeRx": [{"drug": "دواء البيت المصري", "dose": "الجرعة والمدة", "egpPrice": "~XX–YY ج.م"}],
+      "neverDo": [{"text": "إوعى تعمل كده — ممنوع قاتل", "whyNote": "السبب"}]
+    },
+    "goldenRule": "القاعدة الذهبية في سطر واحد يلزق في المخ للأبد"
+  },
   "questions": [
-    {
-      "id": "q1",
-      "stem": "سؤال حالة إكلينيكية (Clinical Case)",
-      "options": ["خيار أ", "خيار ب", "خيار ج", "خيار د"],
-      "correctIndex": 1,
-      "explanation": "تفسير فوري واضح ومركز",
-      "deepExplanation": "شرح أعمق للفيسيولوجيا الإكلينيكية والتصرف العملي (لزر فهمني أكتر)"
-    }
+    {"id": "q1", "stem": "حالة إكلينيكية 1", "options": ["أ", "ب", "ج", "د"], "correctIndex": 1, "explanation": "...", "deepExplanation": "..."}
   ],
   "stages": {
-    "stage2": {
-      "stage": 2,
-      "title": "أشهر الأخطاء الشائعة في الاستقبال",
-      "subtitle": "المرحلة 2 — مراجعة اليوم الأول",
-      "dayLabel": "يوم 1",
-      "highlights": ["خطأ شائع 1 وتصحيحه", "خطأ شائع 2 وتصحيحه", "خطأ شائع 3 وتصحيحه"],
-      "clinicalBody": "خلاصة عملية لتفادي أخطاء النبطشية",
-      "question": {
-        "id": "s2-q",
-        "stem": "سؤال متقدم حول خطأ شائع في الاستقبال",
-        "options": ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],
-        "correctIndex": 1,
-        "explanation": "تفسير الإجابة",
-        "deepExplanation": "شرح إضافي أعمق"
-      }
-    },
-    "stage3": {
-      "stage": 3,
-      "title": "التشخيص التفريقي (DDx) وحالة فيها لفة",
-      "subtitle": "المرحلة 3 — مراجعة اليوم الثالث",
-      "dayLabel": "يوم 3",
-      "highlights": ["تشخيص تفريقي 1", "تشخيص تفريقي 2", "تشخيص تفريقي 3"],
-      "clinicalBody": "كيف تفرّق إكلينيكياً ولا تقع في الفخ",
-      "question": {
-        "id": "s3-q",
-        "stem": "حالة إكلينيكية فيها لفة (Twist Case)",
-        "options": ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],
-        "correctIndex": 1,
-        "explanation": "تفسير الإجابة",
-        "deepExplanation": "شرح إضافي أعمق"
-      }
-    },
-    "stage4": {
-      "stage": 4,
-      "title": "البدائل الاقتصادية والمضاعفات",
-      "subtitle": "المرحلة 4 — مراجعة اليوم السابع",
-      "dayLabel": "يوم 7",
-      "highlights": ["بديل مصري اقتصادي 1", "مضاعفة خطيرة وكيفية رصدها", "متابعة ما بعد الخروج"],
-      "clinicalBody": "إرشادات واقعية لظروف المستشفيات والعيادات المصرية",
-      "question": {
-        "id": "s4-q",
-        "stem": "سؤال بمستوى أعلى حول مضاعفة أو بديل اقتصادي",
-        "options": ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],
-        "correctIndex": 1,
-        "explanation": "تفسير الإجابة",
-        "deepExplanation": "شرح إضافي أعمق"
-      }
-    }
+    "stage2": {"stage": 2, "title": "أشهر الأخطاء الشائعة في الاستقبال", "subtitle": "المرحلة 2 — مراجعة اليوم الأول", "dayLabel": "يوم 1", "highlights": ["..."], "clinicalBody": "...", "question": {"id": "s2-q", "stem": "...", "options": ["1", "2", "3", "4"], "correctIndex": 1, "explanation": "...", "deepExplanation": "..."}},
+    "stage3": {"stage": 3, "title": "التشخيص التفريقي (DDx) وحالة فيها لفة", "subtitle": "المرحلة 3 — مراجعة اليوم الثالث", "dayLabel": "يوم 3", "highlights": ["..."], "clinicalBody": "...", "question": {"id": "s3-q", "stem": "...", "options": ["1", "2", "3", "4"], "correctIndex": 1, "explanation": "...", "deepExplanation": "..."}},
+    "stage4": {"stage": 4, "title": "البدائل الاقتصادية والمضاعفات", "subtitle": "المرحلة 4 — مراجعة اليوم السابع", "dayLabel": "يوم 7", "highlights": ["..."], "clinicalBody": "...", "question": {"id": "s4-q", "stem": "...", "options": ["1", "2", "3", "4"], "correctIndex": 1, "explanation": "...", "deepExplanation": "..."}}
   },
   "glossary": [
-    {
-      "term": "مصطلح أو اختصار إنجليزي ورد في النص",
-      "fullExpansion": "الاسم الكامل بالإنجليزية إن كان اختصاراً",
-      "arabicMeaning": "المعنى بالعربية",
-      "clinicalNote": "شرح إكلينيكي سريع ومفيد في الاستقبال"
-    }
+    {"term": "...", "fullExpansion": "...", "arabicMeaning": "...", "clinicalNote": "..."}
   ]
 }
-اجعل مصفوفة questions تحتوي على 3 إلى 4 أسئلة حالات إكلينيكية، ومصفوفة glossary تحتوي على 5 إلى 8 مصطلحات واختصارات وردت بالفعل في الشرح.`;
+مهم جداً: اجعل مصفوفة questions تحتوي على 4 أسئلة حالات إكلينيكية، وضع صفاً واحداً فقط isCritical = true، ومصفوفة glossary تحتوي على 5 إلى 8 مصطلحات.`;
+}
+
+function buildGeneralQaPrompt(question: string, rotation: RotationId): string {
+  const rotationNames: Record<RotationId, string> = {
+    emergency: 'الطوارئ والاستقبال',
+    internal: 'الباطنة العامة',
+    pediatrics: 'الأطفال',
+    surgery: 'الجراحة العامة',
+    obgyn: 'النساء والتوليد',
+  };
+  return `أنت استشاري مصري خبير ومعلم ذكي لطبيب امتياز يسألك أي سؤال طبي عام أو دوائي أو فسيولوجي أو في التحاليل أو أساسيات الطب.
+السؤال: "${question}" (سياق الراوند: ${rotationNames[rotation]}).
+أرجع JSON صالح فقط:
+{
+  "title": "عنوان واضح للسؤال",
+  "directAnswer": "إجابة مباشرة واضحة في 2-4 أسطر بالعامية الطبية المصرية مع الإنجليزية",
+  "keyPoints": [{"heading": "نقطة مهمة", "detail": "شرح مختصر في سطرين", "whyNote": "تفسير علمي لزر ليه؟"}],
+  "egyptianExamples": ["مثال مصري عملي أو اسم تجاري بالاستخدام"],
+  "clinicalPearl": "القاعدة الذهبية في سطر واحد",
+  "relatedQuestions": ["سؤال متابعة 1", "سؤال متابعة 2", "سؤال متابعة 3"],
+  "glossary": [{"term": "...", "fullExpansion": "...", "arabicMeaning": "...", "clinicalNote": "..."}],
+  "canConvertToStudyDeck": true
+}`;
 }
 
 function slugifyTopic(title: string): string {
@@ -357,7 +337,7 @@ function sanitizeGeneratedTopic(raw: Record<string, unknown>, fallbackQuery: str
         .filter((g) => g.term.length >= 2)
     : [];
 
-  return {
+  const draftTopic: Topic = {
     id,
     slug,
     title,
@@ -373,6 +353,154 @@ function sanitizeGeneratedTopic(raw: Record<string, unknown>, fallbackQuery: str
     glossary,
     source: 'gemini',
     createdAt: new Date().toISOString(),
+  };
+
+  draftTopic.stations = sanitizeGeneratedStations(raw.stations, draftTopic);
+  return draftTopic;
+}
+
+function sanitizeGeneratedStations(rawStations: unknown, fallbackTopic: Topic): TopicStations {
+  const fb = resolveTopicStations(fallbackTopic);
+  if (!rawStations || typeof rawStations !== 'object') {
+    return fb;
+  }
+  const rs = rawStations as Record<string, Record<string, unknown>>;
+
+  const s1Raw = rs.station1 || {};
+  const rawVitals = Array.isArray(s1Raw.vitals) ? s1Raw.vitals : [];
+  const vitals =
+    rawVitals.length > 0
+      ? rawVitals.slice(0, 4).map((v) => {
+          const item = (v as Record<string, unknown>) || {};
+          const st = item.status === 'critical' || item.status === 'warning' ? item.status : 'normal';
+          return {
+            label: String(item.label || 'Vital'),
+            value: String(item.value || '--'),
+            unit: item.unit ? String(item.unit) : undefined,
+            status: st as 'critical' | 'warning' | 'normal',
+          };
+        })
+      : fb.station1.vitals;
+
+  const optsRaw = Array.isArray(s1Raw.options) ? s1Raw.options.map(String) : [];
+  const options: [string, string] =
+    optsRaw.length >= 2 ? [optsRaw[0], optsRaw[1]] : fb.station1.options;
+  const s1Idx: 0 | 1 = s1Raw.correctIndex === 1 ? 1 : 0;
+
+  const s2Raw = rs.station2 || {};
+  const s3Raw = rs.station3 || {};
+  const rawLabs = Array.isArray(s3Raw.labs) ? s3Raw.labs : [];
+  let labs =
+    rawLabs.length > 0
+      ? rawLabs.map((l, idx) => {
+          const item = (l as Record<string, unknown>) || {};
+          return {
+            id: String(item.id || `gem-lab-${idx}`),
+            name: String(item.name || `تحليل ${idx + 1}`),
+            normalRange: String(item.normalRange || 'ضمن المعدل الطبيعي'),
+            expectedHere: String(item.expectedHere || 'تغيّر متوافق مع الحالة'),
+            isCritical: Boolean(item.isCritical),
+            redFlagReveal: item.redFlagReveal ? String(item.redFlagReveal) : undefined,
+            whyNote: item.whyNote ? String(item.whyNote) : undefined,
+          };
+        })
+      : fb.station3.labs;
+
+  if (labs.length > 0 && !labs.some((l) => l.isCritical)) {
+    labs = labs.map((l, idx) =>
+      idx === 0
+        ? {
+            ...l,
+            isCritical: true,
+            redFlagReveal: l.redFlagReveal || l.whyNote || 'راجع هذه القيمة بدقة مع حالة المريض.',
+          }
+        : l
+    );
+  }
+
+  const s4Raw = rs.station4 || {};
+  const mapRx = (arr: unknown, fallback: TopicStations['station4']['erRx']) => {
+    if (!Array.isArray(arr) || arr.length === 0) return fallback;
+    return arr.map((r) => {
+      const item = (r as Record<string, unknown>) || {};
+      return {
+        drug: String(item.drug || 'دواء علاجي'),
+        dose: String(item.dose || 'حسب البروتوكول'),
+        egpPrice: String(item.egpPrice || 'تقديري بالصيدلية'),
+        whyNote: item.whyNote ? String(item.whyNote) : undefined,
+      };
+    });
+  };
+
+  return {
+    station1: {
+      vitals,
+      patientQuote:
+        typeof s1Raw.patientQuote === 'string' && s1Raw.patientQuote.trim()
+          ? s1Raw.patientQuote
+          : fb.station1.patientQuote,
+      decisionQuestion:
+        typeof s1Raw.decisionQuestion === 'string' && s1Raw.decisionQuestion.trim()
+          ? s1Raw.decisionQuestion
+          : fb.station1.decisionQuestion,
+      options,
+      correctIndex: s1Idx,
+      instantFeedback:
+        typeof s1Raw.instantFeedback === 'string' && s1Raw.instantFeedback.trim()
+          ? s1Raw.instantFeedback
+          : fb.station1.instantFeedback,
+      whyPhysiology:
+        typeof s1Raw.whyPhysiology === 'string' && s1Raw.whyPhysiology.trim()
+          ? s1Raw.whyPhysiology
+          : fb.station1.whyPhysiology,
+    },
+    station2: {
+      whatHappens:
+        typeof s2Raw.whatHappens === 'string' && s2Raw.whatHappens.trim()
+          ? s2Raw.whatHappens
+          : fb.station2.whatHappens,
+      commonCauses:
+        Array.isArray(s2Raw.commonCauses) && s2Raw.commonCauses.length > 0
+          ? s2Raw.commonCauses.map(String)
+          : fb.station2.commonCauses,
+      redFlags:
+        Array.isArray(s2Raw.redFlags) && s2Raw.redFlags.length > 0
+          ? s2Raw.redFlags.map((rf) => {
+              if (typeof rf === 'string') return { text: rf };
+              const obj = (rf as Record<string, unknown>) || {};
+              return {
+                text: String(obj.text || ''),
+                whyNote: obj.whyNote ? String(obj.whyNote) : undefined,
+              };
+            })
+          : fb.station2.redFlags,
+    },
+    station3: {
+      subtitle:
+        typeof s3Raw.subtitle === 'string' && s3Raw.subtitle.trim()
+          ? s3Raw.subtitle
+          : fb.station3.subtitle,
+      labs,
+    },
+    station4: {
+      erRx: mapRx(s4Raw.erRx, fb.station4.erRx),
+      homeRx: mapRx(s4Raw.homeRx, fb.station4.homeRx),
+      neverDo:
+        Array.isArray(s4Raw.neverDo) && s4Raw.neverDo.length > 0
+          ? s4Raw.neverDo.map((n) => {
+              if (typeof n === 'string') return { text: n };
+              const obj = (n as Record<string, unknown>) || {};
+              return {
+                text: String(obj.text || ''),
+                whyNote: obj.whyNote ? String(obj.whyNote) : undefined,
+              };
+            })
+          : fb.station4.neverDo,
+    },
+    goldenRule:
+      typeof rs.goldenRule === 'string' && String(rs.goldenRule).trim()
+        ? String(rs.goldenRule)
+        : fb.goldenRule,
   };
 }
 
@@ -700,5 +828,70 @@ export async function evaluateOsceSession(params: {
     goodPoints: Array.isArray(raw.goodPoints) ? raw.goodPoints.map(String) : [],
     missedRedFlags: Array.isArray(raw.missedRedFlags) ? raw.missedRedFlags.map(String) : [],
     idealManagement: Array.isArray(raw.idealManagement) ? raw.idealManagement.map(String) : [],
+  };
+}
+
+/**
+ * General Medical Q&A mode: answers ANY medical, pharmacological, lab, or clinical question cleanly.
+ */
+export async function askGeneralMedicalQuestion(params: {
+  question: string;
+  rotation: RotationId;
+}): Promise<GeneralMedicalAnswer> {
+  const { question, rotation } = params;
+  const trimmed = question.trim();
+  if (!trimmed) {
+    throw new Error('اكتب سؤالك الطبي أولاً.');
+  }
+
+  const raw = await invokeGeminiMode(
+    {
+      mode: 'general_qa',
+      question: trimmed,
+      rotation,
+    },
+    () => buildGeneralQaPrompt(trimmed, rotation),
+    0.35
+  );
+
+  const keyPoints = Array.isArray(raw.keyPoints)
+    ? raw.keyPoints
+        .filter((k): k is Record<string, unknown> => Boolean(k && typeof k === 'object'))
+        .map((k) => ({
+          heading: String(k.heading || 'نقطة مهمة'),
+          detail: String(k.detail || ''),
+          whyNote: k.whyNote ? String(k.whyNote) : undefined,
+        }))
+        .filter((k) => k.detail.trim().length > 0)
+    : [];
+
+  const glossary = Array.isArray(raw.glossary)
+    ? raw.glossary
+        .filter((g): g is Record<string, unknown> => Boolean(g && typeof g === 'object'))
+        .map((g) => ({
+          term: String(g.term || '').trim(),
+          fullExpansion: g.fullExpansion ? String(g.fullExpansion) : undefined,
+          arabicMeaning: String(g.arabicMeaning || ''),
+          clinicalNote: String(g.clinicalNote || ''),
+        }))
+        .filter((g) => g.term.length >= 2)
+    : [];
+
+  return {
+    id: `qa-${Date.now().toString(36)}`,
+    question: trimmed,
+    title: String(raw.title || trimmed),
+    directAnswer: String(raw.directAnswer || ''),
+    keyPoints,
+    egyptianExamples: Array.isArray(raw.egyptianExamples)
+      ? raw.egyptianExamples.map(String)
+      : [],
+    clinicalPearl: String(raw.clinicalPearl || ''),
+    relatedQuestions: Array.isArray(raw.relatedQuestions)
+      ? raw.relatedQuestions.map(String).slice(0, 4)
+      : [],
+    glossary,
+    canConvertToStudyDeck: Boolean(raw.canConvertToStudyDeck ?? true),
+    createdAt: new Date().toISOString(),
   };
 }

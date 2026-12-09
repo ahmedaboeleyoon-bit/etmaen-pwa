@@ -84,6 +84,71 @@ export interface ReviewStageContent {
   question: ClinicalQuestion;
 }
 
+export interface VitalChip {
+  label: string;
+  value: string;
+  unit?: string;
+  status?: 'critical' | 'warning' | 'normal';
+}
+
+export interface LabRowItem {
+  id: string;
+  name: string;
+  normalRange: string;
+  expectedHere: string;
+  isCritical?: boolean;
+  redFlagReveal?: string;
+  whyNote?: string;
+}
+
+export interface RxItemWithPrice {
+  drug: string;
+  dose: string;
+  egpPrice: string;
+  whyNote?: string;
+}
+
+export interface TopicStations {
+  station1: {
+    vitals: VitalChip[];
+    patientQuote: string;
+    decisionQuestion: string;
+    options: [string, string];
+    correctIndex: 0 | 1;
+    instantFeedback: string;
+    whyPhysiology: string;
+  };
+  station2: {
+    whatHappens: string;
+    commonCauses: string[];
+    redFlags: Array<{ text: string; whyNote?: string }>;
+  };
+  station3: {
+    subtitle?: string;
+    labs: LabRowItem[];
+  };
+  station4: {
+    erRx: RxItemWithPrice[];
+    homeRx: RxItemWithPrice[];
+    neverDo: Array<{ text: string; whyNote?: string }>;
+  };
+  goldenRule: string;
+}
+
+export interface GeneralMedicalAnswer {
+  id: string;
+  question: string;
+  title: string;
+  directAnswer: string;
+  keyPoints: Array<{ heading: string; detail: string; whyNote?: string }>;
+  egyptianExamples: string[];
+  clinicalPearl: string;
+  relatedQuestions: string[];
+  glossary: GlossaryTerm[];
+  canConvertToStudyDeck: boolean;
+  createdAt: string;
+}
+
 export interface Topic {
   id: string;
   slug: string;
@@ -91,6 +156,7 @@ export interface Topic {
   rotation: RotationId;
   summary: string;
   cards: [StudyCard, StudyCard, StudyCard, StudyCard];
+  stations?: TopicStations;
   questions: ClinicalQuestion[];
   stages: {
     stage2: ReviewStageContent;

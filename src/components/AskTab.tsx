@@ -6,11 +6,14 @@ import {
   Calculator,
   Camera,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   Coins,
   Database,
   FileText,
+  HelpCircle,
   Loader2,
+  MessageCircleQuestion,
   MessageSquareHeart,
   Pill,
   Search,
@@ -22,13 +25,23 @@ import {
 import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
-import { GEMINI_MODEL, generateOrFetchTopic } from '../lib/gemini';
-import { normalizeQuery } from '../lib/storage';
+import { MedicalText } from './MedicalText';
+import {
+  GEMINI_MODEL,
+  askGeneralMedicalQuestion,
+  generateOrFetchTopic,
+} from '../lib/gemini';
+import { loadQaHistory, normalizeQuery, saveQaHistory } from '../lib/storage';
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import { RX_TEMPLATES } from '../data/rxTemplates';
 import { PROCEDURES_DATA } from '../data/proceduresData';
 import { BUILTIN_MEDICAL_GLOSSARY } from '../data/medicalGlossary';
-import { ROTATIONS, type ToolId, type Topic } from '../types';
+import {
+  ROTATIONS,
+  type GeneralMedicalAnswer,
+  type ToolId,
+  type Topic,
+} from '../types';
 
 const TopicStudyModal = lazy(() =>
   import('./TopicStudyModal').then((m) => ({ default: m.TopicStudyModal }))
@@ -55,13 +68,20 @@ const ShiftBagView = lazy(() =>
   import('./ShiftBagView').then((m) => ({ default: m.ShiftBagView }))
 );
 
-const QUICK_SUGGESTIONS = [
+const QA_SUGGESTIONS = [
+  'يعني إيه Antibiotic وإزاي أختار الصح؟',
+  'الفرق بين Augmentin و Hibiotic',
+  'إزاي أقرأ ورقة CBC بسرعة؟',
+  'ليه البوتاسيوم بينزل مع الأنسولين؟',
+  'الفرق بين ACEi و ARBs في الضغط',
+];
+
+const DECK_SUGGESTIONS = [
   'Hypertensive Emergency',
   'Hyperkalemia',
-  'Anaphylaxis',
-  'Upper GI Bleeding (UGIB)',
-  'Febrile Seizures',
-  'Postpartum Hemorrhage (PPH)',
+  'Acute Pancreatitis',
+  'DVT & PE',
+  'Migraine & Red Flags',
 ];
 
 const ToolSuspenseFallback: React.FC = () => (
@@ -90,14 +110,18 @@ export const AskTab: React.FC = () => {
   } = useApp();
 
   const [globalSearch, setGlobalSearch] = useState('');
+  const [askMode, setAskMode] = useState<'qa' | 'deck'>('qa');
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cacheNotice, setCacheNotice] = useState<string | null>(null);
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
+  const [qaHistory, setQaHistory] = useState<GeneralMedicalAnswer[]>(() => loadQaHistory());
+  const [activeQa, setActiveQa] = useState<GeneralMedicalAnswer | null>(null);
+  const [expandedQaWhy, setExpandedQaWhy] = useState<Record<string, boolean>>({});
   const [filterText, setFilterText] = useState('');
 
-  // Unified Global Search across Drugs, Rx, Procedures, Topics & Glossary
+  // Unified Global Search across Drugs, Rx, Procedures, Topics, Q&A History & Glossary
   const searchResults = useMemo(() => {
     const raw = globalSearch.trim();
     const norm = normalizeQuery(raw);
@@ -140,6 +164,15 @@ export const AskTab: React.FC = () => {
       )
       .slice(0, 4);
 
+    const matchedQa = qaHistory
+      .filter(
+        (qa) =>
+          normalizeQuery(qa.title).includes(norm) ||
+          normalizeQuery(qa.question).includes(norm) ||
+          qa.title.toLowerCase().includes(rawLower)
+      )
+      .slice(0, 3);
+
     const glossary = BUILTIN_MEDICAL_GLOSSARY.filter(
       (g) =>
         g.term.toLowerCase().includes(rawLower) ||
@@ -147,14 +180,56 @@ export const AskTab: React.FC = () => {
         (g.fullExpansion && g.fullExpansion.toLowerCase().includes(rawLower))
     ).slice(0, 3);
 
-    return { drugs, rxs, procs, topics: matchedTopics, glossary };
-  }, [globalSearch, topics]);
+    return { drugs, rxs, procs, topics: matchedTopics, qa: matchedQa, glossary };
+  }, [globalSearch, topics, qaHistory]);
 
   if (!isPremiumUnlocked) {
     return <PaywallGate featureName="أدواتي السريرية والذكاء الاصطناعي" />;
   }
 
-  const runQuery = async (rawInput: string) => {
+  const runGeneralQa = async (rawQuestion: string) => {
+    const q = rawQuestion.trim();
+    if (!q || loading) return;
+
+    // Instant offline match if asked identically before
+    const qNorm = normalizeQuery(q);
+    const localQaHit = qaHistory.find(
+      (item) => normalizeQuery(item.question) === qNorm || normalizeQuery(item.title) === qNorm
+    );
+    if (localQaHit) {
+      setActiveQa(localQaHit);
+      setQuery('');
+      setError(null);
+      setCacheNotice('تم استرجاع الإجابة فوراً من سجل أسئلتك المحفوظ أوفلاين.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setCacheNotice(null);
+    setExpandedQaWhy({});
+
+    try {
+      const answer = await askGeneralMedicalQuestion({
+        question: q,
+        rotation: prefs.currentRotation,
+      });
+      setQaHistory((prev) => {
+        const next = [answer, ...prev.filter((item) => item.id !== answer.id)].slice(0, 25);
+        saveQaHistory(next);
+        return next;
+      });
+      setActiveQa(answer);
+      setQuery('');
+      setCacheNotice(`تمت الإجابة عبر ${GEMINI_MODEL} وحفظها في سجل الأسئلة للعمل أوفلاين.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حدث خطأ أثناء جلب الإجابة الطبية.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const runDeckQuery = async (rawInput: string) => {
     const q = rawInput.trim();
     if (!q || loading) return;
 
@@ -180,7 +255,7 @@ export const AskTab: React.FC = () => {
         setCacheNotice('تم استرجاع الموضوع من مكتبة Supabase وحفظه على جهازك للعمل أوفلاين.');
       } else {
         setCacheNotice(
-          `تم توليد الموضوع بنجاح عبر ${GEMINI_MODEL} وحفظه في جهازك و Supabase للعمل أوفلاين في الاستقبال!`
+          `تم توليد جرعة الـ 5 محطات عبر ${GEMINI_MODEL} وحفظها في جهازك و Supabase للعمل أوفلاين!`
         );
       }
     } catch (err) {
@@ -192,7 +267,11 @@ export const AskTab: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    runQuery(query);
+    if (askMode === 'qa') {
+      runGeneralQa(query);
+    } else {
+      runDeckQuery(query);
+    }
   };
 
   const filteredTopics = topics.filter((t) => {
@@ -215,7 +294,7 @@ export const AskTab: React.FC = () => {
     {
       id: 'gemini',
       title: 'اسأل Gemini',
-      subtitle: 'شرح وحالات أي مرض',
+      subtitle: 'أي سؤال طبي أو حالة استقبال',
       badge: `${topics.length} موضوع`,
       Icon: Sparkles,
       iconWrap: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300',
@@ -310,7 +389,7 @@ export const AskTab: React.FC = () => {
                 type="text"
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
-                placeholder="ابحث في التطبيق كله: دواء، روشتة، مهارة، موضوع..."
+                placeholder="ابحث في التطبيق أو اسأل أي سؤال طبي (مثلاً: يعني إيه antibiotic)..."
                 className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-700/80 pr-10 pl-9 py-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/45"
               />
               {globalSearch && (
@@ -422,6 +501,29 @@ export const AskTab: React.FC = () => {
                   </div>
                 )}
 
+                {searchResults.qa.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold text-teal-700 dark:text-teal-300">
+                      إجاباتك الطبية السابقة ({searchResults.qa.length})
+                    </div>
+                    {searchResults.qa.map((qa) => (
+                      <button
+                        key={qa.id}
+                        type="button"
+                        onClick={() => {
+                          setGlobalSearch('');
+                          setAskMode('qa');
+                          setActiveQa(qa);
+                          setActiveTool('gemini');
+                        }}
+                        className="w-full text-right rounded-xl bg-white/90 dark:bg-slate-800/80 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white block truncate"
+                      >
+                        {qa.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {searchResults.glossary.length > 0 && (
                   <div className="space-y-1">
                     <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
@@ -445,21 +547,41 @@ export const AskTab: React.FC = () => {
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  onClick={() => {
-                    const q = globalSearch.trim();
-                    setGlobalSearch('');
-                    setActiveTool('gemini');
-                    setQuery(q);
-                    runQuery(q);
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>اسأل Gemini عن «{globalSearch.trim()}»</span>
-                </button>
+                <div className="space-y-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => {
+                      const q = globalSearch.trim();
+                      setGlobalSearch('');
+                      setAskMode('qa');
+                      setActiveTool('gemini');
+                      setQuery(q);
+                      runGeneralQa(q);
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <MessageCircleQuestion className="w-3.5 h-3.5 shrink-0" />
+                    <span>اسأل Gemini عن «{globalSearch.trim()}» (إجابة فورية)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => {
+                      const q = globalSearch.trim();
+                      setGlobalSearch('');
+                      setAskMode('deck');
+                      setActiveTool('gemini');
+                      setQuery(q);
+                      runDeckQuery(q);
+                    }}
+                    className="w-full py-2 rounded-xl ios-btn-subtle text-[11px] font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-violet-500 shrink-0" />
+                    <span>توليد جرعة 5 محطات + اختبار عن «{globalSearch.trim()}»</span>
+                  </button>
+                </div>
               </div>
             )}
           </section>
@@ -521,18 +643,18 @@ export const AskTab: React.FC = () => {
 
           {activeTool === 'gemini' ? (
             <>
-              {/* Ask Gemini Card */}
-              <section className="ios-card p-5 overflow-visible">
+              {/* Ask Gemini Card (2 Modes: General Medical Q&A vs 5-Station Study Deck) */}
+              <section className="ios-card p-5 overflow-visible space-y-3.5">
                 <SnowDrift enabled={prefs.snowEnabled} seed={0} />
 
-                <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/25 border border-cyan-400/35 flex items-center justify-center text-cyan-700 dark:text-cyan-300">
+                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/25 border border-cyan-400/35 flex items-center justify-center text-cyan-700 dark:text-cyan-300 shrink-0">
                       <Sparkles className="w-5 h-5" />
                     </div>
                     <div>
                       <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                        اسأل Gemini عن أي حالة
+                        اسأل Gemini في أي سؤال طبي
                       </h2>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         مدعوم بـ{' '}
@@ -545,13 +667,51 @@ export const AskTab: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Mode Switcher */}
+                <div className="rounded-2xl bg-slate-100/90 dark:bg-slate-900/70 p-1 grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => {
+                      setAskMode('qa');
+                      setError(null);
+                    }}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition ${
+                      askMode === 'qa'
+                        ? 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    سؤال طبي عام (أي سؤال)
+                  </button>
+                  <button
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => {
+                      setAskMode('deck');
+                      setError(null);
+                    }}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition ${
+                      askMode === 'deck'
+                        ? 'bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    جرعة حالة (5 محطات + اختبار)
+                  </button>
+                </div>
+
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <div className="relative">
                     <input
                       type="text"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="مثلاً: Hyperkalemia أو أزمة ربو أو تسمم حمل..."
+                      placeholder={
+                        askMode === 'qa'
+                          ? 'اسأل أي سؤال: يعني إيه antibiotic؟ الفرق بين X و Y؟ قراءة CBC...'
+                          : 'اكتب اسم مرض أو حالة استقبال: Hyperkalemia، أزمة ربو، تسمم حمل...'
+                      }
                       disabled={loading}
                       className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700/80 pr-4 pl-12 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
                     />
@@ -570,17 +730,16 @@ export const AskTab: React.FC = () => {
                     </button>
                   </div>
 
-                  {/* Quick suggestions */}
+                  {/* Quick suggestions per mode */}
                   <div className="flex flex-wrap gap-1.5">
-                    {QUICK_SUGGESTIONS.map((s) => (
+                    {(askMode === 'qa' ? QA_SUGGESTIONS : DECK_SUGGESTIONS).map((s) => (
                       <button
                         key={s}
                         type="button"
                         disabled={loading}
                         data-sound="soft-tap"
-                        onClick={() => runQuery(s)}
-                        dir="ltr"
-                        className="text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 hover:bg-cyan-500/15 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60 transition active:scale-95"
+                        onClick={() => (askMode === 'qa' ? runGeneralQa(s) : runDeckQuery(s))}
+                        className="text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 hover:bg-cyan-500/15 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/60 transition active:scale-95 text-right"
                       >
                         {s}
                       </button>
@@ -589,28 +748,235 @@ export const AskTab: React.FC = () => {
                 </form>
 
                 {loading && (
-                  <div className="mt-3 rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200/70 dark:border-cyan-800/50 p-3.5 flex items-center gap-3 text-xs text-cyan-900 dark:text-cyan-200">
+                  <div className="rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200/70 dark:border-cyan-800/50 p-3.5 flex items-center gap-3 text-xs text-cyan-900 dark:text-cyan-200">
                     <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     <span>
-                      جاري تجهيز الـ 4 كروت + الحالات الإكلينيكية + مراحل المراجعة + قاموس الاختصارات بصيغة JSON...
+                      {askMode === 'qa'
+                        ? 'جاري صياغة إجابة طبية شاملة ومباشرة مع أمثلة مصرية...'
+                        : 'جاري تجهيز الـ 5 محطات التفاعلية + أسعار الصيدلية + 4 حالات إكلينيكية...'}
                     </span>
                   </div>
                 )}
 
                 {cacheNotice && (
-                  <div className="mt-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+                  <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{cacheNotice}</span>
                   </div>
                 )}
 
                 {error && (
-                  <div className="mt-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2 leading-6">
+                  <div className="rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2 leading-6">
                     <WifiOff className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{error}</span>
                   </div>
                 )}
               </section>
+
+              {/* General Medical Q&A Live Result Card */}
+              {activeQa && askMode === 'qa' && (
+                <section className="ios-card p-5 space-y-4 animate-fade-in">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
+                        <MessageCircleQuestion className="w-3 h-3" />
+                        <span>إجابة طبية فورية</span>
+                      </span>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                        <MedicalText
+                          text={activeQa.title}
+                          extraGlossary={activeQa.glossary}
+                          onSelectTerm={openGlossaryTerm}
+                        />
+                      </h3>
+                    </div>
+                  </div>
+
+                  {/* Direct Answer */}
+                  <div className="rounded-2xl bg-slate-50/90 dark:bg-slate-800/65 border border-slate-200/75 dark:border-slate-700/60 p-3.5 text-xs text-slate-800 dark:text-slate-100 leading-7">
+                    <MedicalText
+                      text={activeQa.directAnswer}
+                      extraGlossary={activeQa.glossary}
+                      onSelectTerm={openGlossaryTerm}
+                    />
+                  </div>
+
+                  {/* Key Points with expandable Why? */}
+                  {activeQa.keyPoints.length > 0 && (
+                    <div className="space-y-2">
+                      {activeQa.keyPoints.map((kp, idx) => {
+                        const whyKey = `${activeQa.id}-${idx}`;
+                        const whyOpen = Boolean(expandedQaWhy[whyKey]);
+                        return (
+                          <div
+                            key={whyKey}
+                            className="rounded-2xl bg-white/90 dark:bg-slate-900/55 border border-slate-200/70 dark:border-slate-800 p-3 space-y-1"
+                          >
+                            <div className="text-xs font-bold text-cyan-800 dark:text-cyan-300">
+                              <MedicalText
+                                text={kp.heading}
+                                extraGlossary={activeQa.glossary}
+                                onSelectTerm={openGlossaryTerm}
+                              />
+                            </div>
+                            <p className="text-xs text-slate-700 dark:text-slate-200 leading-6">
+                              <MedicalText
+                                text={kp.detail}
+                                extraGlossary={activeQa.glossary}
+                                onSelectTerm={openGlossaryTerm}
+                              />
+                            </p>
+                            {kp.whyNote && (
+                              <div>
+                                <button
+                                  type="button"
+                                  data-sound="soft-tap"
+                                  onClick={() =>
+                                    setExpandedQaWhy((p) => ({ ...p, [whyKey]: !p[whyKey] }))
+                                  }
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 text-[10px] font-bold mt-1"
+                                >
+                                  <HelpCircle className="w-3 h-3" />
+                                  <span>ليه؟</span>
+                                  <ChevronDown
+                                    className={`w-3 h-3 transition-transform ${
+                                      whyOpen ? 'rotate-180' : ''
+                                    }`}
+                                  />
+                                </button>
+                                {whyOpen && (
+                                  <div className="mt-1.5 rounded-xl bg-sky-50/85 dark:bg-sky-950/35 border border-sky-200/70 dark:border-sky-800/50 p-2.5 text-[11px] text-slate-700 dark:text-slate-200 leading-6">
+                                    <MedicalText
+                                      text={kp.whyNote}
+                                      extraGlossary={activeQa.glossary}
+                                      onSelectTerm={openGlossaryTerm}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Egyptian Practical Examples */}
+                  {activeQa.egyptianExamples.length > 0 && (
+                    <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 space-y-1.5">
+                      <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-200">
+                        أمثلة عملية بالأسماء المصرية:
+                      </div>
+                      <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-200 leading-6">
+                        {activeQa.egyptianExamples.map((ex, idx) => (
+                          <li key={idx} className="flex items-start gap-1.5">
+                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">•</span>
+                            <span>
+                              <MedicalText
+                                text={ex}
+                                extraGlossary={activeQa.glossary}
+                                onSelectTerm={openGlossaryTerm}
+                              />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Clinical Pearl / Golden Rule */}
+                  {activeQa.clinicalPearl && (
+                    <div className="rounded-2xl bg-gradient-to-br from-amber-500/15 via-violet-500/10 to-cyan-500/15 border border-amber-400/35 p-3.5 space-y-1">
+                      <div className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                        القاعدة الذهبية في سطر واحد
+                      </div>
+                      <p className="text-xs font-extrabold text-slate-900 dark:text-white leading-6">
+                        <MedicalText
+                          text={activeQa.clinicalPearl}
+                          extraGlossary={activeQa.glossary}
+                          onSelectTerm={openGlossaryTerm}
+                        />
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Related Questions */}
+                  {activeQa.relatedQuestions.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                        أسئلة متابعة مقترحة:
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeQa.relatedQuestions.map((rq, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={loading}
+                            data-sound="soft-tap"
+                            onClick={() => runGeneralQa(rq)}
+                            className="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-800 dark:text-cyan-200 transition text-right"
+                          >
+                            {rq}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Convert to 5-Station Study Deck */}
+                  {activeQa.canConvertToStudyDeck && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      data-sound="card-nav"
+                      onClick={() => {
+                        setAskMode('deck');
+                        runDeckQuery(activeQa.title);
+                      }}
+                      className="w-full py-2.5 rounded-xl ios-btn-subtle text-xs font-bold text-violet-700 dark:text-violet-300 border border-violet-400/30"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>حوّل الموضوع لجرعة 5 محطات + اختبار 4 حالات</span>
+                    </button>
+                  )}
+                </section>
+              )}
+
+              {/* Saved Q&A History (Offline) */}
+              {qaHistory.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between gap-2 px-2 mb-2">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      <MessageCircleQuestion className="w-3.5 h-3.5 text-teal-500" />
+                      <span>سجل أسئلتك الطبية الأخيرة (أوفلاين · {qaHistory.length})</span>
+                    </div>
+                  </div>
+                  <section className="ios-card-quiet p-3.5 divide-y divide-slate-200/70 dark:divide-slate-800/80">
+                    {qaHistory.slice(0, 6).map((qa) => (
+                      <button
+                        key={qa.id}
+                        type="button"
+                        data-sound="soft-tap"
+                        onClick={() => {
+                          setAskMode('qa');
+                          setActiveQa(qa);
+                        }}
+                        className="w-full text-right py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-2 hover:opacity-85"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {qa.title}
+                          </div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                            {qa.question}
+                          </div>
+                        </div>
+                        <MessageCircleQuestion className="w-4 h-4 text-teal-500 shrink-0" />
+                      </button>
+                    ))}
+                  </section>
+                </div>
+              )}
 
               {/* Cached Offline & Saved Topics Library */}
               <div>

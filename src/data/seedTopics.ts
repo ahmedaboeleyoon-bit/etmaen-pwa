@@ -1,5 +1,6 @@
 import type { Topic } from '../types';
 import { EXTRA_SEED_TOPICS } from './extraSeedTopics';
+import { TOPIC_STATIONS_MAP } from './topicStationsMap';
 
 const BASE_SEED_TOPICS: Topic[] = [
   {
@@ -1279,4 +1280,14 @@ const BASE_SEED_TOPICS: Topic[] = [
   },
 ];
 
-export const SEED_TOPICS: Topic[] = [...BASE_SEED_TOPICS, ...EXTRA_SEED_TOPICS];
+export const SEED_TOPICS: Topic[] = [...BASE_SEED_TOPICS, ...EXTRA_SEED_TOPICS].map((t) => {
+  const pack = TOPIC_STATIONS_MAP[t.id];
+  if (!pack) return t;
+  const questions =
+    t.questions.length < 4 ? [...t.questions, pack.extraQuestion4] : t.questions;
+  return {
+    ...t,
+    stations: pack.stations,
+    questions,
+  };
+});

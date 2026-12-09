@@ -14,6 +14,64 @@ interface MedicalTextProps {
   className?: string;
 }
 
+export const Ltr: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className,
+}) => (
+  <span dir="ltr" style={{ unicodeBidi: 'isolate' }} className={className}>
+    {children}
+  </span>
+);
+
+const BIDI_SAFE_LTR_REGEX = new RegExp(
+  [
+    // 1) Parenthesized Latin/numeric phrases with no Arabic inside e.g. (DKA), (pH < 7.0)
+    '\\((?=[^()\\u0600-\\u06FF]*[A-Za-z0-9])[^()\\u0600-\\u06FF]+\\)',
+    // 2) Comparisons / equations e.g. pH < 7.3, = 2.9 mEq/L, >= 90/60 mmHg
+    '(?:[A-Za-z][A-Za-z0-9+\\-/.]*\\s*)?(?:<=|>=|<>|<|>|≤|≥|=)\\s*\\d+(?:[.,/–-]\\d+)?(?:\\s*[A-Za-z/%°]+(?:\\/[A-Za-z0-9]+)*)?',
+    // 3) Blood-pressure/fraction ratios e.g. 90/60 mmHg or numbers with percentages/Latin units e.g. 15 mg/kg/dose, 0.9%, 18G
+    '\\d+(?:[.,/–-]\\d+)*(?:%|\\s*°[CF]?|\\s+[A-Za-z]+(?:\\/[A-Za-z0-9]+)*|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*)',
+    '\\d+\\/\\d+(?:\\s*[A-Za-z/%]+)?',
+    // 4) Standalone Latin medical words/acronyms (multi-word sequences kept together cleanly)
+    '[A-Za-z][A-Za-z0-9+/\\-°\']*(?:\\s+[A-Za-z][A-Za-z0-9+/\\-°\']*)*',
+  ].join('|'),
+  'g'
+);
+
+function renderBidiSafePlainText(chunk: string, keyPrefix: string): React.ReactNode {
+  if (!chunk || !/[A-Za-z<>=≤≥/]/.test(chunk)) {
+    return chunk;
+  }
+  const nodes: React.ReactNode[] = [];
+  let lastIdx = 0;
+  BIDI_SAFE_LTR_REGEX.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  let count = 0;
+
+  while ((m = BIDI_SAFE_LTR_REGEX.exec(chunk)) !== null) {
+    if (m.index > lastIdx) {
+      nodes.push(chunk.slice(lastIdx, m.index));
+    }
+    const token = m[0];
+    nodes.push(
+      <span
+        key={`${keyPrefix}-b-${count++}`}
+        dir="ltr"
+        style={{ unicodeBidi: 'isolate' }}
+        className="inline-block align-baseline"
+      >
+        {token}
+      </span>
+    );
+    lastIdx = BIDI_SAFE_LTR_REGEX.lastIndex;
+  }
+
+  if (lastIdx < chunk.length) {
+    nodes.push(chunk.slice(lastIdx));
+  }
+  return nodes;
+}
+
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -116,7 +174,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     <span className={className}>
       {segments.map((seg, i) => {
         if (typeof seg === 'string') {
-          return <React.Fragment key={i}>{seg}</React.Fragment>;
+          return <React.Fragment key={i}>{renderBidiSafePlainText(seg, `s${i}`)}</React.Fragment>;
         }
         if (seg.kind === 'drug') {
           return (
@@ -129,6 +187,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
                 handleDrugTap(seg.raw);
               }}
               dir="ltr"
+              style={{ unicodeBidi: 'isolate' }}
               className={
                 onDarkHero
                   ? 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-white/20 text-white font-semibold text-[0.93em] hover:bg-white/30 active:scale-95 transition cursor-pointer'
@@ -151,6 +210,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
               onSelectTerm(seg.entry);
             }}
             dir="ltr"
+            style={{ unicodeBidi: 'isolate' }}
             className={
               onDarkHero
                 ? 'inline mx-0.5 px-1.5 py-[0.5px] rounded bg-white/20 text-white font-semibold underline decoration-dotted decoration-white/75 underline-offset-4 hover:bg-white/30 active:opacity-80 transition cursor-pointer'

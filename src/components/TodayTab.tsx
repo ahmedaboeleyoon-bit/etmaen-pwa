@@ -149,7 +149,7 @@ export const TodayTab: React.FC = () => {
           >
             {isDoseDone && !reviewGateActive
               ? 'مكتملة ✓'
-              : `4 كروت · ${todayDoseTopic.questions.length} حالات`}
+              : `5 محطات · ${todayDoseTopic.questions.length} حالات`}
           </span>
         </div>
 

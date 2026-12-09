@@ -98,6 +98,7 @@ export default defineConfig({
           if (
             norm.includes('/src/data/seedTopics') ||
             norm.includes('/src/data/extraSeedTopics') ||
+            norm.includes('/src/data/topicStationsMap') ||
             norm.includes('/src/data/rxTemplates') ||
             norm.includes('/src/data/egyptianDrugFormulary') ||
             norm.includes('/src/data/medicalGlossary') ||

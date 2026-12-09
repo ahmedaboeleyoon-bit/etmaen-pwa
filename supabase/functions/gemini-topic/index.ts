@@ -69,6 +69,27 @@ Deno.serve(async (req: Request) => {
       prompt = `اشرح لطبيب امتياز مصري بلغة بسيطة ومطمئنة وبعمق إكلينيكي سبب صحة الإجابة "${body.correctAnswer}" للسؤال التالي حول "${body.topicTitle}":
 "${body.questionStem}"
 أرجع JSON فقط بالشكل: {"deepExplanation": "الشرح العميق في 4-5 أسطر عملية"}`;
+    } else if (body.mode === 'general_qa') {
+      const question = String(body.question || body.query || '').trim();
+      const rotation = String(body.rotation || 'emergency');
+      if (!question) {
+        return new Response(JSON.stringify({ error: 'question is required' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      prompt = `أنت استشاري مصري خبير ومعلم ذكي لطبيب امتياز يسألك سؤالاً طبياً عاماً أو دوائياً: "${question}" (راوند السياق: ${rotation}).
+أرجِع JSON صالح فقط بالمفاتيح التالية:
+{
+  "title": "عنوان واضح للسؤال",
+  "directAnswer": "إجابة مباشرة واضحة في 2-4 أسطر بالعامية الطبية المصرية مع المصطلحات الإنجليزية",
+  "keyPoints": [{"heading": "...", "detail": "...", "whyNote": "..."}],
+  "egyptianExamples": ["مثال مصري عملي أو اسم تجاري"],
+  "clinicalPearl": "القاعدة الذهبية في سطر واحد",
+  "relatedQuestions": ["سؤال متابعة 1", "سؤال متابعة 2", "سؤال متابعة 3"],
+  "glossary": [{"term": "...", "fullExpansion": "...", "arabicMeaning": "...", "clinicalNote": "..."}],
+  "canConvertToStudyDeck": true
+}`;
     } else {
       const query = String(body.query || '').trim();
       const rotation = String(body.rotation || 'emergency');
@@ -80,9 +101,9 @@ Deno.serve(async (req: Request) => {
       }
 
       prompt = `أنت استشاري مصري خبير ورفيق دافئ لأطباء الامتياز في المستشفيات المصرية.
-اكتب شرحاً إكلينيكياً منظماً لموضوع: "${query}" ضمن راوند: "${rotation}".
-استخدم أسماء تجارية مصرية حقيقية للأدوية، وأبقِ المصطلحات والاختصارات الإنجليزية واضحة داخل النص.
-أرجِع JSON صالح فقط بالمفاتيح التالية بالضبط:
+اكتب شرحاً إكلينيكياً تفاعلياً بنظام 5 محطات لموضوع: "${query}" ضمن راوند: "${rotation}".
+استخدم أسماء تجارية مصرية حقيقية للأدوية مع الأسعار التقريبية بالجنيه المصري (egpPrice)، وأبقِ المصطلحات الإنجليزية واضحة داخل النص.
+أرجِع JSON صالح فقط بالمفاتيح التالية:
 {
   "title": "...",
   "rotation": "${rotation}",
@@ -93,6 +114,13 @@ Deno.serve(async (req: Request) => {
     {"id": "labs", "title": "التحاليل والفحوصات المطلوبة", "subtitle": "الكارت 3 من 4", "content": "...", "bullets": ["..."], "pearl": "..."},
     {"id": "treatment", "title": "خطة العلاج بالأسماء التجارية المصرية", "subtitle": "الكارت 4 من 4", "content": "...", "bullets": ["..."], "pearl": "..."}
   ],
+  "stations": {
+    "station1": {"vitals": [{"label": "BP", "value": "90/60", "unit": "mmHg", "status": "critical"}], "patientQuote": "...", "decisionQuestion": "...", "options": ["...", "..."], "correctIndex": 0, "instantFeedback": "...", "whyPhysiology": "..."},
+    "station2": {"whatHappens": "...", "commonCauses": ["..."], "redFlags": [{"text": "...", "whyNote": "..."}]},
+    "station3": {"subtitle": "...", "labs": [{"id": "lab-1", "name": "...", "normalRange": "...", "expectedHere": "...", "isCritical": true, "redFlagReveal": "...", "whyNote": "..."}]},
+    "station4": {"erRx": [{"drug": "...", "dose": "...", "egpPrice": "~XX ج.م", "whyNote": "..."}], "homeRx": [{"drug": "...", "dose": "...", "egpPrice": "~XX ج.م"}], "neverDo": [{"text": "...", "whyNote": "..."}]},
+    "goldenRule": "..."
+  },
   "questions": [
     {"id": "q1", "stem": "...", "options": ["...", "...", "...", "..."], "correctIndex": 0, "explanation": "...", "deepExplanation": "..."}
   ],
@@ -105,7 +133,7 @@ Deno.serve(async (req: Request) => {
     {"term": "...", "fullExpansion": "...", "arabicMeaning": "...", "clinicalNote": "..."}
   ]
 }
-اجعل questions تحتوي على 3–4 حالات إكلينيكية، و glossary تحتوي على 5–8 مصطلحات واختصارات.`;
+اجعل questions تحتوي على 4 حالات إكلينيكية، و glossary تحتوي على 5–8 مصطلحات.`;
     }
 
     const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(

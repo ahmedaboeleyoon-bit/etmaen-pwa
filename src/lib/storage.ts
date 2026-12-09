@@ -3,6 +3,7 @@ import type {
   DidYouKnowItem,
   ExportBundle,
   FavoritesState,
+  GeneralMedicalAnswer,
   MistakeItem,
   SrsProgress,
   Topic,
@@ -21,6 +22,7 @@ const KEYS = {
   OSCE_DONE: 'etmaen_osce_done_v1',
   FAVORITES: 'etmaen_favorites_v1',
   PERSONAL_NOTES: 'etmaen_notes_v1',
+  QA_HISTORY: 'etmaen_qa_history_v1',
 };
 
 export const DEFAULT_PREFS: AppPreferences = {
@@ -152,6 +154,15 @@ export function loadPersonalNotes(): Record<string, string> {
 
 export function savePersonalNotes(notes: Record<string, string>) {
   safeWrite(KEYS.PERSONAL_NOTES, notes);
+}
+
+export function loadQaHistory(): GeneralMedicalAnswer[] {
+  const saved = safeRead<GeneralMedicalAnswer[]>(KEYS.QA_HISTORY, []);
+  return Array.isArray(saved) ? saved : [];
+}
+
+export function saveQaHistory(items: GeneralMedicalAnswer[]) {
+  safeWrite(KEYS.QA_HISTORY, items.slice(0, 25));
 }
 
 export function loadOrCreateGuestProfile(): UserProfile {
