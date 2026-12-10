@@ -24,7 +24,7 @@ interface ReviewSessionModalProps {
 }
 
 export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session, onClose }) => {
-  const { openGlossaryTerm, recordMistake, submitSrsEvaluation } = useApp();
+  const { openGlossaryTerm, recordMistake, submitSrsEvaluation, registerModalOpen } = useApp();
   const [step, setStep] = useState<'content' | 'question' | 'rate'>('content');
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [showDeep, setShowDeep] = useState(false);
@@ -42,6 +42,11 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
       setSheetDragY(0);
     }
   }, [session]);
+
+  useEffect(() => {
+    if (!session) return;
+    return registerModalOpen();
+  }, [session, registerModalOpen]);
 
   useEffect(() => {
     if (!session) return;
@@ -114,10 +119,10 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
     >
       <div
         style={{
-          transform: sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
-          transition: isDraggingSheet ? 'none' : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: sheetDragY > 0 ? `translate3d(0, ${sheetDragY}px, 0)` : undefined,
+          transition: isDraggingSheet ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
+        className="w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up will-change-transform"
       >
         {/* Header + Drag Handle */}
         <div

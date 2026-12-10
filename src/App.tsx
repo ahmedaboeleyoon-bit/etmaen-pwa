@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { SnowCanvas } from './components/SnowCanvas';
 import { LiquidGlassDefs } from './components/LiquidGlassDefs';
@@ -37,18 +37,42 @@ const EtmaenShell: React.FC = () => {
     closeGlossaryTerm,
     activeDrug,
     closeDrugSheet,
+    isAnyModalOpen,
     alarmRinging,
     stopAlarmAndOpenToday,
     snoozeAlarmFiveMinutes,
   } = useApp();
+
+  // Idle-warm the 3 secondary tab JS chunks (never touches the 4.5MB drug JSON) so tab switching is 0ms instant
+  useEffect(() => {
+    const warmTabs = () => {
+      void import('./components/AskTab');
+      void import('./components/ReviewTab');
+      void import('./components/SettingsTab');
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(warmTabs, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warmTabs, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       {/* Shared hidden SVG optical definitions for Apple Liquid Glass */}
       <LiquidGlassDefs />
 
-      {/* Layer z-0: Realistic Canvas 2D hexagonal snowfall behind all cards */}
-      <SnowCanvas enabled={prefs.snowEnabled} darkMode={prefs.theme === 'dark'} />
+      {/* Layer z-0: Realistic Canvas 2D hexagonal snowfall (auto-pauses when any modal is open or tab is hidden) */}
+      <SnowCanvas
+        enabled={prefs.snowEnabled}
+        paused={isAnyModalOpen}
+        darkMode={prefs.theme === 'dark'}
+      />
 
       {/* Layer z-10+: All readable UI content sits cleanly above snowfall */}
       <div className="relative z-10 min-h-screen flex flex-col">

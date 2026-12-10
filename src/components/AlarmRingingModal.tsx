@@ -19,12 +19,12 @@ export const AlarmRingingModal: React.FC<AlarmRingingModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] bg-[#040c18]/90 backdrop-blur-2xl lg-backdrop flex items-center justify-center p-5 animate-fade-in"
+      className="fixed inset-0 z-[60] bg-[#040c18]/90 backdrop-blur-md lg-backdrop flex items-center justify-center p-5 animate-fade-in"
       role="alertdialog"
       aria-modal="true"
       aria-label="منبه المذاكرة اليومي"
     >
-      <div className="w-full max-w-sm rounded-[34px] bg-gradient-to-b from-[#0d223d]/92 to-[#081527]/95 backdrop-blur-2xl border border-cyan-200/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.26),0_26px_60px_-14px_rgba(0,0,0,0.8)] p-6 text-center space-y-6 animate-glass-pop">
+      <div className="w-full max-w-sm rounded-[34px] bg-gradient-to-b from-[#0d223d]/96 to-[#081527]/98 border border-cyan-200/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.26),0_26px_60px_-14px_rgba(0,0,0,0.8)] p-6 text-center space-y-6 animate-glass-pop will-change-transform">
         {/* Pulsing Loud Alarm Icon */}
         <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
           <span className="absolute inset-0 rounded-full bg-teal-400/25 animate-ping" />

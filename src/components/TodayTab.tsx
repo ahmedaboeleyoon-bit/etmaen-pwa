@@ -77,6 +77,24 @@ export const TodayTab: React.FC = () => {
   const isDoseDone = completedDoseTopicIds.includes(todayDoseTopic.id);
   const liquidEnabled = prefs.liquidGlass !== false;
 
+  // Quietly pre-warm TopicStudyModal & ReviewSessionModal JS chunks on idle so opening feels 0ms instant
+  useEffect(() => {
+    const warm = () => {
+      void import('./TopicStudyModal');
+      void import('./ReviewSessionModal');
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(warm, { timeout: 1500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(warm, 800);
+    return () => window.clearTimeout(t);
+  }, []);
+
   // Trigger Unlock Shimmer + Calm Frost Sparkles when Review-First Gate unlocks Today's Dose
   const prevGateRef = useRef(reviewGateActive);
   const [justUnlocked, setJustUnlocked] = useState(false);
@@ -143,7 +161,7 @@ export const TodayTab: React.FC = () => {
 
       {/* 2. HERO CARD — Today's Dose (Apple Liquid Violet Prism Card) */}
       <section
-        className={`relative p-5 overflow-visible transition-all duration-300 ${
+        className={`relative p-5 overflow-visible transition-transform transition-opacity duration-150 ease-out ${
           reviewGateActive ? 'lg-card-quiet opacity-90' : 'lg-hero-violet'
         } ${justUnlocked ? 'unlock-shimmer ring-2 ring-violet-300/80' : ''}`}
       >

@@ -20,6 +20,7 @@ import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
 import { GlassButton } from '@/components/liquid-glass';
 import { normalizeQuery } from '../lib/storage';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import {
   EGYPTIAN_DRUGS_TOTAL_COUNT,
@@ -84,17 +85,19 @@ export const AskTab: React.FC = () => {
   } = useApp();
 
   const [globalSearch, setGlobalSearch] = useState('');
+  const debouncedGlobalSearch = useDebouncedValue(globalSearch, 150);
   const [marketIndex, setMarketIndex] = useState<EgyptianDrugsIndex | null>(() =>
     getCachedEgyptianDrugsIndex()
   );
   const [loadingMarketForSearch, setLoadingMarketForSearch] = useState(false);
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
 
+  // Strictly lazy-load the 27,617-drug database ONLY when the user types 2+ chars in global search
   useEffect(() => {
     if (marketIndex) return;
-    if (globalSearch.trim().length < 2 && activeTool !== 'hub') return;
+    if (debouncedGlobalSearch.trim().length < 2) return;
     let cancelled = false;
-    if (globalSearch.trim().length >= 2) setLoadingMarketForSearch(true);
+    setLoadingMarketForSearch(true);
     loadEgyptianDrugsIndex()
       .then((idx) => {
         if (!cancelled) setMarketIndex(idx);
@@ -106,11 +109,11 @@ export const AskTab: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [globalSearch, activeTool, marketIndex]);
+  }, [debouncedGlobalSearch, marketIndex]);
 
   // Unified Offline Search across Drugs (Curated + 27,617 Market DB), Rx, Procedures, Topics & Glossary
   const searchResults = useMemo(() => {
-    const raw = globalSearch.trim();
+    const raw = debouncedGlobalSearch.trim();
     const norm = normalizeQuery(raw);
     const rawLower = raw.toLowerCase();
     if (!raw || (norm.length < 2 && rawLower.length < 2)) {
@@ -180,7 +183,7 @@ export const AskTab: React.FC = () => {
       glossary,
       hasAnyHit,
     };
-  }, [globalSearch, marketIndex, topics]);
+  }, [debouncedGlobalSearch, marketIndex, topics]);
 
   if (!isPremiumUnlocked) {
     return <PaywallGate featureName="أدواتي السريرية في الاستقبال" />;

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import { useApp } from '../context/AppContext';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { GlassTabs } from '@/components/liquid-glass';
 import type { DrugDosageFormCode, SafetyLevel } from '../types';
 import {
@@ -73,9 +74,10 @@ export const DrugDirectoryView: React.FC = () => {
 
   const [directoryTab, setDirectoryTab] = useState<DirectoryTab>('market');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 150);
   const [safetyFilter, setSafetyFilter] = useState<SafetyFilterId>('all');
   const [marketFilter, setMarketFilter] = useState<MarketFilterId>('all');
-  const [visibleLimit, setVisibleLimit] = useState(40);
+  const [visibleLimit, setVisibleLimit] = useState(30);
 
   const [marketIndex, setMarketIndex] = useState<EgyptianDrugsIndex | null>(() =>
     getCachedEgyptianDrugsIndex()
@@ -119,8 +121,8 @@ export const DrugDirectoryView: React.FC = () => {
   }, [marketIndex]);
 
   useEffect(() => {
-    setVisibleLimit(40);
-  }, [search, marketFilter, directoryTab]);
+    setVisibleLimit(30);
+  }, [debouncedSearch, marketFilter, directoryTab]);
 
   const favoriteMarketIds = useMemo(() => {
     const ids = new Set<number>();
@@ -143,17 +145,17 @@ export const DrugDirectoryView: React.FC = () => {
     const maxPrice = marketFilter === 'under50' ? 50 : null;
     const onlyIds = marketFilter === 'favorites' ? favoriteMarketIds : undefined;
 
-    return searchEgyptianDrugs(marketIndex, search, {
+    return searchEgyptianDrugs(marketIndex, debouncedSearch, {
       formCode,
       maxPrice,
       onlyIds,
       limit: visibleLimit,
       offset: 0,
     });
-  }, [marketIndex, search, marketFilter, favoriteMarketIds, visibleLimit]);
+  }, [marketIndex, debouncedSearch, marketFilter, favoriteMarketIds, visibleLimit]);
 
   const filteredCuratedDrugs = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return EGYPTIAN_DRUG_FORMULARY.filter((drug) => {
       if (safetyFilter === 'preg_safe' && drug.safety.pregnancy.level !== 'safe') return false;
       if (safetyFilter === 'lact_safe' && drug.safety.lactation.level !== 'safe') return false;
@@ -169,7 +171,7 @@ export const DrugDirectoryView: React.FC = () => {
         drug.economicAlternatives.some((e) => e.name.toLowerCase().includes(q))
       );
     });
-  }, [search, safetyFilter, favorites.drugs]);
+  }, [debouncedSearch, safetyFilter, favorites.drugs]);
 
   const totalCatalogCount = (marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US');
 
@@ -346,7 +348,7 @@ export const DrugDirectoryView: React.FC = () => {
                   عرض {marketSearchResult.items.length} من أصل{' '}
                   {marketSearchResult.totalMatched.toLocaleString('en-US')} دواء
                 </span>
-                {marketFilter === 'all' && !search.trim() && (
+                {marketFilter === 'all' && !debouncedSearch.trim() && (
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-300 font-semibold">
                     مرتبة من الأوفر سعراً
                   </span>
@@ -377,7 +379,7 @@ export const DrugDirectoryView: React.FC = () => {
                             openMarketDrugById(drug.id);
                           }
                         }}
-                        className="w-full text-right ios-card-quiet p-3.5 hover:border-emerald-400/50 transition active:scale-[0.99] cursor-pointer space-y-2"
+                        className="drug-row-virtual w-full text-right ios-card-quiet p-3.5 hover:border-emerald-400/50 transition-transform transition-opacity duration-150 ease-out active:scale-[0.99] cursor-pointer space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1 space-y-0.5">
@@ -474,12 +476,12 @@ export const DrugDirectoryView: React.FC = () => {
                     <button
                       type="button"
                       data-sound="soft-tap"
-                      onClick={() => setVisibleLimit((prev) => prev + 40)}
+                      onClick={() => setVisibleLimit((prev) => prev + 30)}
                       className="w-full py-3 rounded-2xl ios-btn-subtle text-xs font-bold flex items-center justify-center gap-1.5"
                     >
                       <ChevronDown className="w-4 h-4" />
                       <span>
-                        عرض {Math.min(40, marketSearchResult.totalMatched - visibleLimit)} دواء إضافي
+                        عرض المزيد ({Math.min(30, marketSearchResult.totalMatched - visibleLimit)} دواء إضافي)
                       </span>
                     </button>
                   )}

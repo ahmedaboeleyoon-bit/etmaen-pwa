@@ -13,37 +13,30 @@ export const WelcomeReassuranceSplash: React.FC = () => {
   const [msgIndex, setMsgIndex] = useState(
     () => Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % MOTIVATIONAL_MESSAGES.length
   );
-  const [elapsedMs, setElapsedMs] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState(5);
 
   useEffect(() => {
     if (!showWelcomeSplash) {
-      setElapsedMs(0);
+      setRemainingSeconds(5);
       return;
     }
 
-    setElapsedMs(0);
-    const start = Date.now();
+    setRemainingSeconds(5);
+    let left = 5;
     const interval = window.setInterval(() => {
-      const diff = Date.now() - start;
-      if (diff >= SPLASH_DURATION_MS) {
+      left -= 1;
+      if (left <= 0) {
         window.clearInterval(interval);
-        setElapsedMs(SPLASH_DURATION_MS);
         closeWelcomeSplash();
       } else {
-        setElapsedMs(diff);
+        setRemainingSeconds(left);
       }
-    }, 50);
+    }, 1000);
 
     return () => window.clearInterval(interval);
   }, [showWelcomeSplash, msgIndex, closeWelcomeSplash]);
 
   if (!showWelcomeSplash) return null;
-
-  const remainingSeconds = Math.max(
-    1,
-    Math.ceil((SPLASH_DURATION_MS - elapsedMs) / 1000)
-  );
-  const progressPct = Math.min(100, (elapsedMs / SPLASH_DURATION_MS) * 100);
 
   return createPortal(
     <div
@@ -51,17 +44,18 @@ export const WelcomeReassuranceSplash: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="رسالة طمأنينة"
-      className="fixed inset-0 z-[70] bg-[#040c18]/86 backdrop-blur-2xl lg-backdrop flex items-center justify-center p-5 animate-fade-in"
+      className="fixed inset-0 z-[70] bg-[#040c18]/86 backdrop-blur-md lg-backdrop flex items-center justify-center p-5 animate-fade-in"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-sm rounded-[34px] bg-gradient-to-b from-[#0d243b]/90 via-[#091a2e]/92 to-[#061221]/95 backdrop-blur-2xl border border-teal-200/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.28),0_26px_60px_-14px_rgba(0,0,0,0.75)] p-6 text-center space-y-5 overflow-hidden animate-glass-pop"
+        className="relative w-full max-w-sm rounded-[34px] bg-gradient-to-b from-[#0d243b]/95 via-[#091a2e]/96 to-[#061221]/98 border border-teal-200/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.28),0_26px_60px_-14px_rgba(0,0,0,0.75)] p-6 text-center space-y-5 overflow-hidden animate-glass-pop will-change-transform"
       >
-        {/* Top smooth 5-second countdown progress track */}
+        {/* Top smooth GPU-composited 5-second countdown progress track */}
         <div className="absolute top-0 inset-x-0 h-1 bg-white/10">
           <div
-            style={{ width: `${100 - progressPct}%` }}
-            className="h-full bg-gradient-to-l from-teal-300 via-cyan-300 to-emerald-300 transition-[width] duration-75"
+            key={msgIndex}
+            style={{ animation: `splash-drain ${SPLASH_DURATION_MS}ms linear forwards` }}
+            className="h-full origin-right bg-gradient-to-l from-teal-300 via-cyan-300 to-emerald-300 will-change-transform"
           />
         </div>
 

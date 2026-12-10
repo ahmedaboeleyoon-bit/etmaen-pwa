@@ -57,7 +57,8 @@ export const FloatingDock: React.FC = () => {
                   aria-hidden="true"
                   style={{
                     width: 'calc(25% - 4px)',
-                    right: `calc(${activeIndex * 25}% + 2px)`,
+                    right: '2px',
+                    transform: `translate3d(-${activeIndex * 100}%, 0, 0)`,
                   }}
                   className="pointer-events-none absolute top-0 bottom-0 rounded-full lg-dock-lens"
                 />
@@ -79,7 +80,7 @@ export const FloatingDock: React.FC = () => {
                       setActiveTab(id);
                     }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-colors duration-200 [[data-glass-moving]_&]:transition-none outline-none select-none active:scale-95 ${
+                    className={`relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-colors duration-150 ease-out [[data-glass-moving]_&]:transition-none outline-none select-none active:scale-95 ${
                       isActive
                         ? 'text-cyan-800 dark:text-cyan-200 [[data-glass-traveling]_&]:text-slate-500 dark:[[data-glass-traveling]_&]:text-slate-400'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -96,7 +97,7 @@ export const FloatingDock: React.FC = () => {
                     <div className="relative z-20">
                       <Icon
                         aria-hidden={true}
-                        className={`w-5 h-5 transition-transform duration-200 ${
+                        className={`w-5 h-5 transition-transform duration-150 ease-out ${
                           isActive ? 'scale-105 stroke-[2.3]' : 'stroke-[1.9]'
                         }`}
                       />

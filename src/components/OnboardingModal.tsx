@@ -37,16 +37,16 @@ export const OnboardingModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="جولة الإعداد السريع"
-      className="fixed inset-0 z-[60] bg-[#040c18]/80 backdrop-blur-2xl lg-backdrop flex items-center justify-center p-5 animate-fade-in"
+      className="fixed inset-0 z-[60] bg-[#040c18]/84 backdrop-blur-md lg-backdrop flex items-center justify-center p-5 animate-fade-in"
     >
-      <div className="w-full max-w-sm rounded-[34px] lg-sheet p-6 space-y-5 animate-glass-pop">
+      <div className="w-full max-w-sm rounded-[34px] lg-sheet p-6 space-y-5 animate-glass-pop will-change-transform">
         {/* Top Step Dots & Skip Button */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             {[1, 2, 3].map((idx) => (
               <span
                 key={idx}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-150 ease-out ${
                   step === idx
                     ? 'w-6 bg-cyan-500'
                     : step > idx

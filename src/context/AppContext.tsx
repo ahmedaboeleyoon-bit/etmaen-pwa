@@ -26,7 +26,6 @@ import {
   getCachedEgyptianDrugsIndex,
   loadDrugUsesById,
   loadEgyptianDrugsIndex,
-  warmEgyptianDrugsIndex,
 } from '../lib/egyptianDrugsDb';
 import { soundEngine } from '../lib/soundEngine';
 import { alarmEngine } from '../lib/alarmEngine';
@@ -163,6 +162,10 @@ interface AppContextValue {
   openWelcomeSplash: () => void;
   closeWelcomeSplash: () => void;
 
+  // Global Modal Overlay Tracking (pauses SnowCanvas automatically for 60fps modals)
+  isAnyModalOpen: boolean;
+  registerModalOpen: () => () => void;
+
   // Auth, Trial & Subscription
   profile: UserProfile;
   isPremiumUnlocked: boolean;
@@ -222,14 +225,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     loadPersonalNotes()
   );
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(true);
+  const [openModalCount, setOpenModalCount] = useState(0);
   const [alarmRinging, setAlarmRinging] = useState(false);
   const [alarmStatusMsg, setAlarmStatusMsg] = useState<string | null>(null);
   const [snoozeUntilMs, setSnoozeUntilMs] = useState<number | null>(null);
 
-  // Initialize Web Audio capture listener once & warm Egyptian Drugs DB when browser is idle
+  const registerModalOpen = useCallback(() => {
+    setOpenModalCount((c) => c + 1);
+    return () => {
+      setOpenModalCount((c) => Math.max(0, c - 1));
+    };
+  }, []);
+
+  // Initialize Web Audio capture listener once (Egyptian Drugs DB stays strictly lazy-loaded)
   useEffect(() => {
     soundEngine.initCaptureListener();
-    warmEgyptianDrugsIndex();
   }, []);
 
   useEffect(() => {
@@ -1133,6 +1143,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showWelcomeSplash,
     openWelcomeSplash: () => setShowWelcomeSplash(true),
     closeWelcomeSplash: () => setShowWelcomeSplash(false),
+    isAnyModalOpen: Boolean(
+      activeGlossaryTerm ||
+        activeDrug ||
+        showWelcomeSplash ||
+        !prefs.hasCompletedOnboarding ||
+        alarmRinging ||
+        openModalCount > 0
+    ),
+    registerModalOpen,
     profile,
     isPremiumUnlocked,
     trialDaysLeft,

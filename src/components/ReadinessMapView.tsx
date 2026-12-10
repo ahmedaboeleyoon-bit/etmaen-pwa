@@ -118,7 +118,7 @@ export const ReadinessMapView: React.FC = () => {
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
-            className="transition-all duration-700"
+            className="transition-[stroke-dashoffset] duration-500 ease-out"
           />
           <defs>
             <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -178,7 +178,7 @@ export const ReadinessMapView: React.FC = () => {
           <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
             <div
               style={{ width: `${stats.procPct}%` }}
-              className="h-full rounded-full bg-gradient-to-l from-cyan-500 to-sky-500 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-l from-cyan-500 to-sky-500 transition-[width] duration-300 ease-out"
             />
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400">
@@ -249,7 +249,7 @@ export const ReadinessMapView: React.FC = () => {
                   style={{ width: `${Math.max(4, item.pct)}%` }}
                   className={`h-full rounded-full bg-gradient-to-l ${
                     ROTATION_GRADIENTS[item.rot.id]
-                  } transition-all duration-500`}
+                  } transition-[width] duration-300 ease-out`}
                 />
               </div>
 

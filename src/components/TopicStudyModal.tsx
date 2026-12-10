@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Activity,
@@ -87,7 +87,7 @@ const WhyDisclosure: React.FC<WhyDisclosureProps> = ({
 };
 
 export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose }) => {
-  const { prefs, openGlossaryTerm, recordMistake, completeTopicFoundation } = useApp();
+  const { prefs, openGlossaryTerm, recordMistake, completeTopicFoundation, registerModalOpen } = useApp();
   const liquidEnabled = prefs.liquidGlass !== false;
 
   const [stationIndex, setStationIndex] = useState<0 | 1 | 2 | 3 | 4>(0);
@@ -144,9 +144,18 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [topic, onClose]);
 
-  if (!topic) return null;
+  useEffect(() => {
+    if (!topic) return;
+    return registerModalOpen();
+  }, [topic, registerModalOpen]);
 
-  const stations = resolveTopicStations(topic);
+  const stations = useMemo(
+    () => (topic ? resolveTopicStations(topic) : null),
+    [topic]
+  );
+
+  if (!topic || !stations) return null;
+
   const activeMeta = STATION_META[stationIndex];
   const StationIcon = activeMeta.Icon;
   const currentQuestion = topic.questions[questionIndex];
@@ -280,17 +289,17 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     >
       <div
         style={{
-          transform: sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
-          transition: isDraggingSheet ? 'none' : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: sheetDragY > 0 ? `translate3d(0, ${sheetDragY}px, 0)` : undefined,
+          transition: isDraggingSheet ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="relative w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
+        className="relative w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up will-change-transform"
       >
         {/* Top Modal Header + Drag-to-Dismiss Handle */}
         <div
           onTouchStart={onSheetTouchStart}
           onTouchMove={onSheetTouchMove}
           onTouchEnd={onSheetTouchEnd}
-          className="px-5 pt-2.5 pb-3 border-b border-slate-200/70 dark:border-slate-800 bg-white/75 dark:bg-slate-900/60 backdrop-blur-xl cursor-grab active:cursor-grabbing shrink-0"
+          className="px-5 pt-2.5 pb-3 border-b border-slate-200/70 dark:border-slate-800 bg-white/92 dark:bg-[#0b182e]/92 backdrop-blur-md cursor-grab active:cursor-grabbing shrink-0"
         >
           <div className="w-11 h-1.5 rounded-full bg-slate-300/90 dark:bg-slate-600/80 mx-auto mb-2.5" />
 
@@ -341,7 +350,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   setStationIndex(idx as 0 | 1 | 2 | 3 | 4);
                 }
               }}
-              className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
+              className={`h-1.5 flex-1 rounded-full transition-colors duration-150 ease-out ${
                 completedDone || idx < stationIndex
                   ? 'bg-emerald-500'
                   : idx === stationIndex
@@ -364,12 +373,13 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
               style={{
                 transform:
                   cardDragX !== 0
-                    ? `translateX(${cardDragX}px) rotate(${cardDragX * 0.015}deg)`
+                    ? `translate3d(${cardDragX}px, 0, 0) rotate(${cardDragX * 0.015}deg)`
                     : undefined,
                 transition: isSwipingCard
                   ? 'none'
-                  : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  : 'transform 150ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
+              className="will-change-transform"
             >
               {/* ==================== STATION 1 / 5 ==================== */}
               {stationIndex === 0 && (
@@ -1051,7 +1061,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
         </div>
 
         {/* Bottom Navigation Bar */}
-        <div className="px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl safe-bottom shrink-0">
+        <div className="px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-800 bg-white/92 dark:bg-[#0b182e]/92 backdrop-blur-md safe-bottom shrink-0">
           {!completedDone && stationIndex < 4 && (
             <div className="flex items-center gap-3">
               {liquidEnabled ? (

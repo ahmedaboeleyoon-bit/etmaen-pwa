@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 interface SnowCanvasProps {
   enabled: boolean;
   darkMode: boolean;
+  paused?: boolean;
 }
 
 interface Flake {
@@ -126,8 +127,19 @@ function createSoftFlakeSprite(size: number, darkMode: boolean): HTMLCanvasEleme
   return canvas;
 }
 
-export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => {
+export const SnowCanvas: React.FC<SnowCanvasProps> = ({
+  enabled,
+  darkMode,
+  paused = false,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pausedPropRef = useRef(paused);
+  const syncLoopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    pausedPropRef.current = paused;
+    syncLoopRef.current?.();
+  }, [paused]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -139,12 +151,12 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
     let rafId = 0;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -187,12 +199,14 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
     });
 
     let lastTime = performance.now();
-    let paused = document.hidden;
     let lastScrollY = window.scrollY;
     let scrollBreezeX = 0;
     let scrollBreezeY = 0;
 
+    const shouldPause = () => document.hidden || pausedPropRef.current;
+
     const onScroll = () => {
+      if (shouldPause()) return;
       const currY = window.scrollY;
       const dy = currY - lastScrollY;
       lastScrollY = currY;
@@ -202,24 +216,18 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (shouldPause()) return;
       // Soft directional puff relative to tap side of viewport
       const side = e.clientX < width / 2 ? 1 : -1;
       scrollBreezeX = Math.max(-2.2, Math.min(2.2, scrollBreezeX + side * 0.65));
     };
 
-    const onVisibilityChange = () => {
-      paused = document.hidden;
-      if (!paused) {
-        lastTime = performance.now();
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
     const render = (now: number) => {
+      if (shouldPause()) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(render);
-      if (paused) return;
 
       const dt = Math.min((now - lastTime) / 16.67, 2.5);
       lastTime = now;
@@ -274,14 +282,32 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
       }
     };
 
-    rafId = requestAnimationFrame(render);
+    const syncLoop = () => {
+      if (shouldPause()) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    syncLoopRef.current = syncLoop;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('visibilitychange', syncLoop);
+
+    syncLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      syncLoopRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', syncLoop);
     };
   }, [enabled, darkMode]);
 
@@ -291,7 +317,8 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none select-none"
+      data-snow-paused={paused ? 'true' : 'false'}
+      className="fixed inset-0 z-0 pointer-events-none select-none will-change-transform"
     />
   );
 };
