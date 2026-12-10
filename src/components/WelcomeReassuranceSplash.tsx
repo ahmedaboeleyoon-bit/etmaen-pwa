@@ -95,7 +95,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
                 size="lg"
                 data-sound="soft-tap"
                 onClick={closeWelcomeSplash}
-                className="w-full rounded-2xl bg-teal-400 text-slate-950 font-extrabold shadow-lg shadow-teal-950/40"
+                className="w-full rounded-full bg-teal-400 text-slate-950 font-extrabold shadow-lg shadow-teal-950/40"
               >
                 ابدأ الآن ({remainingSeconds})
               </GlassButton>
@@ -107,7 +107,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
                 iconPosition="start"
                 data-sound="soft-tap"
                 onClick={() => setMsgIndex((i) => (i + 1) % MOTIVATIONAL_MESSAGES.length)}
-                className="w-full rounded-2xl text-teal-100 text-xs font-semibold"
+                className="w-full rounded-full text-teal-100 text-xs font-semibold"
               >
                 رسالة طمأنينة أخرى
               </GlassButton>
@@ -118,7 +118,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
                 type="button"
                 data-sound="soft-tap"
                 onClick={closeWelcomeSplash}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-teal-400 to-cyan-400 hover:from-teal-300 hover:to-cyan-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-teal-950/40 active:scale-[0.98] transition"
+                className="w-full py-3.5 rounded-full bg-gradient-to-l from-teal-400 to-cyan-400 hover:from-teal-300 hover:to-cyan-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-teal-950/40 active:scale-[0.98] transition"
               >
                 ابدأ الآن ({remainingSeconds})
               </button>
@@ -127,7 +127,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
                 type="button"
                 data-sound="soft-tap"
                 onClick={() => setMsgIndex((i) => (i + 1) % MOTIVATIONAL_MESSAGES.length)}
-                className="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-teal-100 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+                className="w-full py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-teal-100 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>رسالة طمأنينة أخرى</span>

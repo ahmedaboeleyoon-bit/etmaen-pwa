@@ -28,7 +28,6 @@ import { PaywallGate } from './PaywallGate';
 import { MedicalText } from './MedicalText';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
-  GEMINI_MODEL,
   askGeneralMedicalQuestion,
   generateOrFetchTopic,
 } from '../lib/gemini';
@@ -190,7 +189,7 @@ export const AskTab: React.FC = () => {
         });
         setActiveQa(answer);
         setQuery('');
-        setCacheNotice(`تمت الإجابة عبر ${GEMINI_MODEL} وحفظها في سجل الأسئلة للعمل أوفلاين.`);
+        setCacheNotice('تمت الإجابة وحفظها في سجل الأسئلة للعمل أوفلاين.');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'حدث خطأ أثناء جلب الإجابة الطبية.');
       } finally {
@@ -315,7 +314,7 @@ export const AskTab: React.FC = () => {
         setCacheNotice('تم استرجاع الموضوع من مكتبة Supabase وحفظه على جهازك للعمل أوفلاين.');
       } else {
         setCacheNotice(
-          `تم توليد جرعة الـ 5 محطات عبر ${GEMINI_MODEL} وحفظها في جهازك و Supabase للعمل أوفلاين!`
+          'تم توليد جرعة الـ 5 محطات وحفظها على جهازك للعمل أوفلاين!'
         );
       }
     } catch (err) {
@@ -350,24 +349,27 @@ export const AskTab: React.FC = () => {
     Icon: React.FC<{ className?: string }>;
     iconWrap: string;
     badgeCls: string;
+    cardTint: string;
   }> = [
     {
       id: 'gemini',
-      title: 'اسأل Gemini',
+      title: 'اسألني',
       subtitle: 'أي سؤال طبي أو حالة استقبال',
-      badge: `${topics.length} موضوع`,
+      badge: 'سيتوفر قريباً',
       Icon: Sparkles,
-      iconWrap: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300',
-      badgeCls: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300',
+      iconWrap: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-400/30',
+      badgeCls: 'bg-amber-500/18 text-amber-800 dark:text-amber-200 border border-amber-400/30',
+      cardTint: 'ios-card-cyan',
     },
     {
       id: 'reader',
       title: 'تحاليل و ECG',
       subtitle: 'قراءة بالكاميرا فوراً',
-      badge: 'كاميرا AI',
+      badge: 'سيتوفر قريباً',
       Icon: Camera,
-      iconWrap: 'bg-sky-500/15 text-sky-600 dark:text-sky-300',
-      badgeCls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+      iconWrap: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-400/30',
+      badgeCls: 'bg-amber-500/18 text-amber-800 dark:text-amber-200 border border-amber-400/30',
+      cardTint: 'ios-card-cyan',
     },
     {
       id: 'osce',
@@ -375,8 +377,9 @@ export const AskTab: React.FC = () => {
       subtitle: 'مريض مصري بالعامية',
       badge: 'تدريب حي',
       Icon: MessageSquareHeart,
-      iconWrap: 'bg-rose-500/15 text-rose-600 dark:text-rose-300',
+      iconWrap: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-400/30',
       badgeCls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+      cardTint: 'ios-card-rose',
     },
     {
       id: 'calculators',
@@ -384,8 +387,9 @@ export const AskTab: React.FC = () => {
       subtitle: 'أطفال، كلى، DKA، حروق',
       badge: 'أوفلاين',
       Icon: Calculator,
-      iconWrap: 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
+      iconWrap: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-400/30',
       badgeCls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+      cardTint: 'ios-card-amber',
     },
     {
       id: 'rx',
@@ -393,8 +397,9 @@ export const AskTab: React.FC = () => {
       subtitle: 'جرعات جاهزة ونصائح',
       badge: `${RX_TEMPLATES.length}`,
       Icon: FileText,
-      iconWrap: 'bg-violet-500/15 text-violet-600 dark:text-violet-300',
+      iconWrap: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-400/30',
       badgeCls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+      cardTint: 'ios-card-violet',
     },
     {
       id: 'drugs',
@@ -402,8 +407,9 @@ export const AskTab: React.FC = () => {
       subtitle: 'أسعار مصر، بدائل، أمان',
       badge: `${(marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US')}`,
       Icon: Coins,
-      iconWrap: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+      iconWrap: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-400/30',
       badgeCls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+      cardTint: 'ios-card-emerald',
     },
     {
       id: 'procedures',
@@ -411,8 +417,9 @@ export const AskTab: React.FC = () => {
       subtitle: 'ECG، غرز، ABG، قسطرة',
       badge: `${completedProcedureIds.length}/${PROCEDURES_DATA.length}`,
       Icon: ClipboardCheck,
-      iconWrap: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
+      iconWrap: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-400/30',
       badgeCls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
+      cardTint: 'ios-card-violet',
     },
     {
       id: 'shiftbag',
@@ -420,8 +427,9 @@ export const AskTab: React.FC = () => {
       subtitle: 'مفضلاتك وملاحظات النايب',
       badge: `${totalFavoritesCount}`,
       Icon: BriefcaseMedical,
-      iconWrap: 'bg-yellow-500/15 text-amber-600 dark:text-amber-300',
+      iconWrap: 'bg-yellow-500/15 text-amber-600 dark:text-amber-300 border-amber-400/30',
       badgeCls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+      cardTint: 'ios-card-amber',
     },
   ];
 
@@ -449,7 +457,7 @@ export const AskTab: React.FC = () => {
                 type="text"
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
-                placeholder="ابحث في التطبيق أو اسأل أي سؤال طبي (مثلاً: يعني إيه antibiotic)..."
+                placeholder="ابحث في التطبيق أو اسألني أي سؤال طبي (مثلاً: يعني إيه antibiotic)..."
                 className="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-700/80 pr-10 pl-9 py-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/45"
               />
               {globalSearch && (
@@ -668,10 +676,10 @@ export const AskTab: React.FC = () => {
                       setQuery(q);
                       runGeneralQa(q);
                     }}
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 rounded-full bg-gradient-to-l from-cyan-600 to-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition"
                   >
                     <MessageCircleQuestion className="w-3.5 h-3.5 shrink-0" />
-                    <span>اسأل Gemini عن «{globalSearch.trim()}» (إجابة فورية)</span>
+                    <span>اسألني عن «{globalSearch.trim()}» (سيتوفر قريباً)</span>
                   </button>
 
                   <button
@@ -685,7 +693,7 @@ export const AskTab: React.FC = () => {
                       setQuery(q);
                       runDeckQuery(q);
                     }}
-                    className="w-full py-2 rounded-xl ios-btn-subtle text-[11px] font-bold flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 ios-btn-subtle text-[11px] font-bold flex items-center justify-center gap-1.5"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-violet-500 shrink-0" />
                     <span>توليد جرعة 5 محطات + اختبار عن «{globalSearch.trim()}»</span>
@@ -697,17 +705,17 @@ export const AskTab: React.FC = () => {
 
           {/* Symmetrical 2x4 Apple Liquid Glass Bento Grid */}
           <section aria-label="أدوات الاستقبال السريرية" className="grid grid-cols-2 gap-3">
-            {BENTO_TOOLS.map(({ id, title, subtitle, badge, Icon, iconWrap, badgeCls }) => (
+            {BENTO_TOOLS.map(({ id, title, subtitle, badge, Icon, iconWrap, badgeCls, cardTint }) => (
               <button
                 key={id}
                 type="button"
                 data-sound="card-nav"
                 onClick={() => setActiveTool(id)}
-                className="lg-card-quiet p-4 text-right flex flex-col justify-between gap-3 hover:border-cyan-400/55 active:scale-[0.98] transition min-h-[112px]"
+                className={`lg-card-quiet ${cardTint} rounded-[22px] p-4 text-right flex flex-col justify-between gap-3 hover:border-cyan-400/55 active:scale-[0.97] transition min-h-[116px]`}
               >
                 <div className="flex items-start justify-between gap-2 w-full">
                   <span
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border border-white/30 dark:border-white/10 ${iconWrap}`}
+                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] ${iconWrap}`}
                   >
                     <Icon className="w-5 h-5" />
                   </span>
@@ -766,45 +774,62 @@ export const AskTab: React.FC = () => {
 
           {activeTool === 'gemini' ? (
             <>
-              {/* Ask Gemini Card (2 Modes: General Medical Q&A vs 5-Station Study Deck) */}
+              {/* Ask Me Card (2 Modes: General Medical Q&A vs 5-Station Study Deck) */}
               <section className="ios-card p-5 overflow-visible space-y-3.5">
                 <SnowDrift enabled={prefs.snowEnabled} seed={0} />
 
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/25 border border-cyan-400/35 flex items-center justify-center text-cyan-700 dark:text-cyan-300 shrink-0">
                       <Sparkles className="w-5 h-5" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                        اسأل Gemini في أي سؤال طبي
+                        اسألني في أي سؤال طبي
                       </h2>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        مدعوم بـ{' '}
-                        <code dir="ltr" className="font-semibold text-cyan-700 dark:text-cyan-300">
-                          {GEMINI_MODEL}
-                        </code>{' '}
-                        • يُحفظ تلقائياً أوفلاين
+                        إجابات طبية سريعة وحالات استقبال • يُحفظ تلقائياً أوفلاين
                       </p>
                     </div>
                   </div>
+                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/18 text-amber-800 dark:text-amber-200 border border-amber-400/35 shrink-0">
+                    سيتوفر قريباً
+                  </span>
                 </div>
 
                 {/* Official WebGL2 GlassTabs Mode Switcher */}
                 {prefs.liquidGlass !== false ? (
                   <GlassTabs
-                    aria-label="وضع سؤال Gemini"
+                    aria-label="وضع اسألني"
                     size="md"
                     value={askMode}
                     onValueChange={(next) => {
                       setAskMode(next);
                       setError(null);
                     }}
-                    highlightClassName="bg-white dark:bg-slate-800"
+                    highlightClassName={
+                      askMode === 'qa'
+                        ? 'bg-cyan-500/22 dark:bg-cyan-500/32 ring-1 ring-inset ring-cyan-500/45'
+                        : 'bg-violet-500/22 dark:bg-violet-500/32 ring-1 ring-inset ring-violet-500/45'
+                    }
                     className="w-full [&_button]:flex-1"
                     options={[
-                      { value: 'qa', label: 'سؤال طبي عام' },
-                      { value: 'deck', label: 'جرعة 5 محطات' },
+                      {
+                        value: 'qa',
+                        label: (
+                          <span className={askMode === 'qa' ? 'text-cyan-800 dark:text-cyan-100' : ''}>
+                            سؤال طبي عام
+                          </span>
+                        ),
+                      },
+                      {
+                        value: 'deck',
+                        label: (
+                          <span className={askMode === 'deck' ? 'text-violet-800 dark:text-violet-100' : ''}>
+                            جرعة 5 محطات
+                          </span>
+                        ),
+                      },
                     ]}
                   />
                 ) : (
@@ -1158,7 +1183,6 @@ export const AskTab: React.FC = () => {
                                 {rot?.shortLabel || 'عام'}
                               </span>
                               {inSrs && <span>· في المراجعة</span>}
-                              {topic.source === 'gemini' && <span>· Gemini</span>}
                             </div>
                             <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug truncate">
                               {topic.title}

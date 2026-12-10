@@ -32,9 +32,9 @@ import { useApp } from '../context/AppContext';
 import { ROTATIONS } from '../types';
 import { SnowDrift } from './SnowDrift';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { GEMINI_MODEL, getUserGeminiKey, saveUserGeminiKey } from '../lib/gemini';
+import { getUserGeminiKey, saveUserGeminiKey } from '../lib/gemini';
 import { Switch as GlassSwitch } from '@/components/liquid-glass/controls/Switch';
-import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 type AccordionId = 'rotation_alarm' | 'comfort' | 'account' | 'advanced';
 
@@ -163,7 +163,7 @@ export const SettingsTab: React.FC = () => {
     saveUserGeminiKey(geminiKeyInput);
     setGeminiKeySavedMsg(
       geminiKeyInput.trim()
-        ? `تم حفظ مفتاح ${GEMINI_MODEL} على جهازك بنجاح ✨ جرّب الآن تبويب «أدواتي»!`
+        ? 'تم حفظ المفتاح الشخصي على جهازك بنجاح ✨'
         : 'تم مسح المفتاح الشخصي وسيستخدم التطبيق خادم Vercel.'
     );
   };
@@ -253,22 +253,36 @@ export const SettingsTab: React.FC = () => {
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <input
           type="time"
           aria-label="ميعاد المذاكرة اليومي"
           value={prefs.alarmTime}
           onChange={(e) => setAlarmTime(e.target.value)}
-          className="flex-1 rounded-xl bg-slate-100/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+          className="flex-1 rounded-2xl bg-slate-100/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-700/70 px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white"
         />
-        <button
-          type="button"
-          onClick={() => testLoudAlarmNow()}
-          className="ios-btn-subtle px-3.5 py-2.5 text-xs shrink-0 border border-teal-500/25 text-teal-700 dark:text-teal-300"
-        >
-          <Volume2 className="w-3.5 h-3.5" />
-          <span>جرّب الصوت</span>
-        </button>
+        {isGlassEnabled ? (
+          <GlassButton
+            material="clear"
+            size="md"
+            icon={<Volume2 className="text-teal-600 dark:text-teal-300" aria-hidden="true" />}
+            iconPosition="start"
+            data-sound="soft-tap"
+            onClick={() => testLoudAlarmNow()}
+            className="!px-3.5 text-xs font-bold text-teal-700 dark:text-teal-200 shrink-0"
+          >
+            جرّب الصوت
+          </GlassButton>
+        ) : (
+          <button
+            type="button"
+            onClick={() => testLoudAlarmNow()}
+            className="ios-btn-subtle px-3.5 py-2.5 text-xs shrink-0 border border-teal-500/25 text-teal-700 dark:text-teal-300"
+          >
+            <Volume2 className="w-3.5 h-3.5" />
+            <span>جرّب الصوت</span>
+          </button>
+        )}
       </div>
 
       {alarmStatusMsg && (
@@ -286,13 +300,26 @@ export const SettingsTab: React.FC = () => {
           <Smartphone className="w-4 h-4 text-amber-500 shrink-0" />
           <span>منبه الآيفون (Apple Shortcuts)</span>
         </div>
-        <a
-          href={shortcutsUrl}
-          data-sound="soft-tap"
-          className="ios-btn-primary px-3 py-2 text-[11px] shrink-0"
-        >
-          ضبط على الآيفون
-        </a>
+        {isGlassEnabled ? (
+          <GlassButton
+            asChild
+            material="tinted"
+            size="sm"
+            className="bg-cyan-600 text-white text-[11px] font-bold !px-3.5 shrink-0"
+          >
+            <a href={shortcutsUrl} data-sound="soft-tap">
+              ضبط على الآيفون
+            </a>
+          </GlassButton>
+        ) : (
+          <a
+            href={shortcutsUrl}
+            data-sound="soft-tap"
+            className="ios-btn-primary px-3 py-2 text-[11px] shrink-0"
+          >
+            ضبط على الآيفون
+          </a>
+        )}
       </div>
 
       {isIosDevice && !showOtherAlarmPlatform && (
@@ -449,26 +476,51 @@ export const SettingsTab: React.FC = () => {
               <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 تغيير الراوند الحالي
               </div>
-              <div className="grid grid-cols-5 gap-1.5">
-                {ROTATIONS.map((rot) => {
-                  const selected = prefs.currentRotation === rot.id;
-                  return (
-                    <button
-                      key={rot.id}
-                      type="button"
-                      data-sound="soft-tap"
-                      onClick={() => setRotation(rot.id)}
-                      className={`py-2.5 px-1 rounded-2xl text-xs font-bold transition active:scale-95 ${
-                        selected
-                          ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
-                          : 'text-slate-600 dark:text-slate-300 bg-slate-100/70 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      {rot.shortLabel}
-                    </button>
-                  );
-                })}
-              </div>
+              {isGlassEnabled ? (
+                <GlassTabs
+                  aria-label="تغيير الراوند الحالي"
+                  size="sm"
+                  value={prefs.currentRotation}
+                  onValueChange={(next) => setRotation(next)}
+                  highlightClassName="bg-cyan-500/22 dark:bg-cyan-500/32 ring-1 ring-inset ring-cyan-500/45"
+                  className="w-full [&_button]:flex-1 [&_button]:!px-1"
+                  options={ROTATIONS.map((rot) => ({
+                    value: rot.id,
+                    label: (
+                      <span
+                        className={
+                          prefs.currentRotation === rot.id
+                            ? 'text-cyan-800 dark:text-cyan-100'
+                            : ''
+                        }
+                      >
+                        {rot.shortLabel}
+                      </span>
+                    ),
+                  }))}
+                />
+              ) : (
+                <div className="grid grid-cols-5 gap-1.5">
+                  {ROTATIONS.map((rot) => {
+                    const selected = prefs.currentRotation === rot.id;
+                    return (
+                      <button
+                        key={rot.id}
+                        type="button"
+                        data-sound="soft-tap"
+                        onClick={() => setRotation(rot.id)}
+                        className={`py-2.5 px-1 rounded-full text-xs font-bold transition active:scale-95 ${
+                          selected
+                            ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300 bg-slate-100/70 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        {rot.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Primary Platform-Detected Alarm */}
@@ -694,14 +746,26 @@ export const SettingsTab: React.FC = () => {
                   جولة الإعداد الشخصي السريع
                 </span>
               </div>
-              <button
-                type="button"
-                data-sound="soft-tap"
-                onClick={reopenOnboarding}
-                className="ios-btn-subtle px-3 py-1.5 text-[11px]"
-              >
-                إعادة الجولة
-              </button>
+              {isGlassEnabled ? (
+                <GlassButton
+                  material="clear"
+                  size="sm"
+                  data-sound="soft-tap"
+                  onClick={reopenOnboarding}
+                  className="!px-3.5 text-[11px] font-bold shrink-0"
+                >
+                  إعادة الجولة
+                </GlassButton>
+              ) : (
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={reopenOnboarding}
+                  className="ios-btn-subtle px-3.5 py-1.5 text-[11px]"
+                >
+                  إعادة الجولة
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -926,7 +990,7 @@ export const SettingsTab: React.FC = () => {
                 إعدادات متقدمة (للمطور)
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                النسخ الاحتياطي JSON ومفتاح Gemini التجريبي
+                النسخ الاحتياطي JSON وإعدادات المطور
               </div>
             </div>
           </div>
@@ -989,7 +1053,7 @@ export const SettingsTab: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
                   <Sparkles className="w-4 h-4 text-cyan-500 shrink-0" />
-                  <span>محرك أدواتي — {GEMINI_MODEL}</span>
+                  <span>محرك الإجابات السحابية المتقدم</span>
                 </div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
                   {geminiKeyInput.trim() ? 'مفتاح محلي مفعّل ✓' : 'خادم آمن'}

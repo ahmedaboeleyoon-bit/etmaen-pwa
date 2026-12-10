@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../public";
+@source not "../android";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -455,15 +457,27 @@ html.dark[data-liquid-glass='off'] {
   }
 
   .ios-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 active:scale-[0.98] text-white font-semibold shadow-md shadow-cyan-900/20 transition-all duration-150;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 active:scale-[0.97] text-white font-bold shadow-md shadow-cyan-900/20 border border-white/25 transition-all duration-150;
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
-      0 8px 20px -8px rgba(8, 145, 178, 0.50);
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.38),
+      inset 0 -1px 0 0 rgba(8, 145, 178, 0.35),
+      0 10px 24px -8px rgba(8, 145, 178, 0.52);
   }
 
   .ios-btn-subtle {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-white/75 hover:bg-white/95 dark:bg-slate-800/75 dark:hover:bg-slate-700/85 active:scale-[0.98] text-slate-700 dark:text-slate-200 font-medium border border-slate-200/70 dark:border-slate-700/60 transition-all duration-150;
-    box-shadow: inset 0 1px 0 0 var(--lg-rim-top);
+    @apply inline-flex items-center justify-center gap-2 rounded-full active:scale-[0.97] text-slate-700 dark:text-slate-100 font-semibold transition-all duration-150;
+    background-color: var(--lg-orb-bg);
+    border: 1px solid var(--lg-orb-border);
+    backdrop-filter: blur(18px) saturate(var(--lg-saturate));
+    -webkit-backdrop-filter: blur(18px) saturate(var(--lg-saturate));
+    box-shadow:
+      inset 0 1.5px 0 0 var(--lg-rim-top),
+      inset 0 -1px 0 0 var(--lg-rim-bottom),
+      0 6px 18px -8px rgba(15, 23, 42, 0.16);
+  }
+
+  .ios-btn-subtle:hover {
+    background-color: var(--lg-bg-elevated);
   }
 }
 

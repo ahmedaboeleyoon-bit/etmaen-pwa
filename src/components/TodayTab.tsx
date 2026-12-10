@@ -115,7 +115,7 @@ export const TodayTab: React.FC = () => {
               iconPosition="start"
               data-sound="card-nav"
               onClick={() => setActiveReview(dueReviews[0])}
-              className="mt-4 w-full rounded-2xl bg-white text-[#4338ca] font-extrabold shadow-lg shadow-indigo-950/25"
+              className="mt-4 w-full rounded-full bg-white text-[#4338ca] font-extrabold shadow-lg shadow-indigo-950/25"
             >
               ابدأ المراجعة الآن
             </GlassButton>
@@ -124,7 +124,7 @@ export const TodayTab: React.FC = () => {
               type="button"
               data-sound="card-nav"
               onClick={() => setActiveReview(dueReviews[0])}
-              className="mt-4 w-full py-3.5 rounded-2xl bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
+              className="mt-4 w-full py-3.5 rounded-full bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
             >
               <Layers className="w-4 h-4" aria-hidden="true" />
               <span>ابدأ المراجعة الآن</span>
@@ -203,7 +203,7 @@ export const TodayTab: React.FC = () => {
             type="button"
             data-sound="soft-tap"
             onClick={() => setActiveTab('settings')}
-            className="w-full py-3.5 rounded-2xl bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
+            className="w-full py-3.5 rounded-full bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
           >
             <Lock className="w-4 h-4" aria-hidden="true" />
             <span>فعّل اشتراكك لفتح جرعة النهاردة</span>
@@ -216,7 +216,7 @@ export const TodayTab: React.FC = () => {
             iconPosition="start"
             data-sound="card-nav"
             onClick={() => setStudyingTopic(todayDoseTopic)}
-            className="w-full rounded-2xl bg-white text-[#4338ca] font-extrabold shadow-lg shadow-indigo-950/25"
+            className="w-full rounded-full bg-white text-[#4338ca] font-extrabold shadow-lg shadow-indigo-950/25"
           >
             {isDoseDone ? 'تصفح الجرعة مجدداً' : 'ابدأ جرعة النهاردة الآن'}
           </GlassButton>
@@ -225,7 +225,7 @@ export const TodayTab: React.FC = () => {
             type="button"
             data-sound="card-nav"
             onClick={() => setStudyingTopic(todayDoseTopic)}
-            className="w-full py-3.5 rounded-2xl bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
+            className="w-full py-3.5 rounded-full bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
             <span>{isDoseDone ? 'تصفح الجرعة مجدداً' : 'ابدأ جرعة النهاردة الآن'}</span>
@@ -239,9 +239,9 @@ export const TodayTab: React.FC = () => {
           type="button"
           data-sound="card-nav"
           onClick={() => openTool('drugs')}
-          className="lg-card-quiet ios-card-emerald p-3.5 text-right flex items-center gap-3 hover:border-emerald-400/55 active:scale-[0.98] transition"
+          className="lg-card-quiet ios-card-emerald rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-emerald-400/55 active:scale-[0.97] transition"
         >
-          <span className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-400/25 flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
             <Pill className="w-5 h-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -258,9 +258,9 @@ export const TodayTab: React.FC = () => {
           type="button"
           data-sound="card-nav"
           onClick={() => openTool('rx')}
-          className="lg-card-quiet ios-card-violet p-3.5 text-right flex items-center gap-3 hover:border-violet-400/55 active:scale-[0.98] transition"
+          className="lg-card-quiet ios-card-violet rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-violet-400/55 active:scale-[0.97] transition"
         >
-          <span className="w-10 h-10 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-400/25 flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
             <FileText className="w-5 h-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -277,17 +277,17 @@ export const TodayTab: React.FC = () => {
           type="button"
           data-sound="card-nav"
           onClick={() => openTool('reader')}
-          className="lg-card-quiet ios-card-cyan p-3.5 text-right flex items-center gap-3 hover:border-cyan-400/55 active:scale-[0.98] transition"
+          className="lg-card-quiet ios-card-cyan rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-cyan-400/55 active:scale-[0.97] transition"
         >
-          <span className="w-10 h-10 rounded-2xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-400/25 flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-2xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
             <Camera className="w-5 h-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug truncate">
-              تحليل / ECG
+              تحاليل و ECG
             </div>
-            <div className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 mt-0.5">
-              قراءة بالكاميرا
+            <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-0.5">
+              سيتوفر قريباً
             </div>
           </div>
         </button>
@@ -296,9 +296,9 @@ export const TodayTab: React.FC = () => {
           type="button"
           data-sound="card-nav"
           onClick={() => openTool('calculators')}
-          className="lg-card-quiet ios-card-amber p-3.5 text-right flex items-center gap-3 hover:border-amber-400/55 active:scale-[0.98] transition"
+          className="lg-card-quiet ios-card-amber rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-amber-400/55 active:scale-[0.97] transition"
         >
-          <span className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/25 flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
             <Calculator className="w-5 h-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -356,10 +356,10 @@ export const TodayTab: React.FC = () => {
           >
             <span className="inline-flex items-center gap-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>اسأل AI</span>
+              <span>اسألني</span>
             </span>
-            <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
-              أي سؤال طبي
+            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
+              سيتوفر قريباً
             </span>
           </button>
         </GlassCard>
@@ -402,10 +402,10 @@ export const TodayTab: React.FC = () => {
           >
             <span className="inline-flex items-center gap-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>اسأل AI</span>
+              <span>اسألني</span>
             </span>
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-              أي سؤال طبي
+            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
+              سيتوفر قريباً
             </span>
           </button>
         </section>
@@ -424,10 +424,30 @@ export const TodayTab: React.FC = () => {
               size="sm"
               value={readingMode}
               onValueChange={setReadingMode}
-              highlightClassName="bg-white dark:bg-slate-800"
+              highlightClassName={
+                readingMode === 'dyk'
+                  ? 'bg-emerald-500/20 dark:bg-emerald-500/30 ring-1 ring-inset ring-emerald-500/40'
+                  : 'bg-violet-500/20 dark:bg-violet-500/30 ring-1 ring-inset ring-violet-500/40'
+              }
               options={[
-                { value: 'dyk', label: 'معلومة طبية', icon: <Lightbulb aria-hidden="true" /> },
-                { value: 'break', label: 'فاصل خارج الطب', icon: <Coffee aria-hidden="true" /> },
+                {
+                  value: 'dyk',
+                  label: (
+                    <span className={readingMode === 'dyk' ? 'text-emerald-800 dark:text-emerald-100' : ''}>
+                      معلومة طبية
+                    </span>
+                  ),
+                  icon: <Lightbulb className="text-emerald-600 dark:text-emerald-300" aria-hidden="true" />,
+                },
+                {
+                  value: 'break',
+                  label: (
+                    <span className={readingMode === 'break' ? 'text-violet-800 dark:text-violet-100' : ''}>
+                      فاصل خارج الطب
+                    </span>
+                  ),
+                  icon: <Coffee className="text-violet-600 dark:text-violet-300" aria-hidden="true" />,
+                },
               ]}
             />
           ) : (
@@ -470,7 +490,7 @@ export const TodayTab: React.FC = () => {
                 : setBreakIdx((i) => (i + 1) % NON_MEDICAL_BREAKS.length)
             }
             aria-label="تبديل المحتوى"
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-cyan-700 dark:text-slate-400 dark:hover:text-cyan-300 px-2.5 py-2 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/70 active:scale-95 transition"
+            className="ios-btn-subtle px-3 py-1.5 text-[11px] text-slate-600 hover:text-cyan-700 dark:text-slate-300 dark:hover:text-cyan-300"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>تبديل</span>

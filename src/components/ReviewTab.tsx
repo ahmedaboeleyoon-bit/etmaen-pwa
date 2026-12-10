@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
+  BookOpen,
   CheckCircle2,
   Clock,
   HelpCircle,
@@ -18,7 +19,7 @@ import { MedicalText } from './MedicalText';
 import { formatArabicNextReview, getStageMeta } from '../lib/srs';
 import { soundEngine } from '../lib/soundEngine';
 import type { MistakeItem, SrsProgress, Topic } from '../types';
-import { GlassTabs } from '@/components/liquid-glass';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 const ReviewSessionModal = lazy(() =>
   import('./ReviewSessionModal').then((m) => ({ default: m.ReviewSessionModal }))
@@ -64,26 +65,48 @@ export const ReviewTab: React.FC = () => {
             size="md"
             value={subTab}
             onValueChange={setSubTab}
-            highlightClassName="bg-white dark:bg-[#132c4e]"
+            highlightClassName={
+              subTab === 'srs'
+                ? 'bg-cyan-500/22 dark:bg-cyan-500/32 ring-1 ring-inset ring-cyan-500/45'
+                : subTab === 'mistakes'
+                  ? 'bg-amber-500/22 dark:bg-amber-500/32 ring-1 ring-inset ring-amber-500/45'
+                  : 'bg-violet-500/22 dark:bg-violet-500/32 ring-1 ring-inset ring-violet-500/45'
+            }
             className="w-full [&_button]:flex-1"
             options={[
               {
                 value: 'srs',
-                label: dueReviews.length > 0 ? `المراجعة (${dueReviews.length})` : 'المراجعة',
-                icon: <Layers aria-hidden="true" />,
+                label: (
+                  <span className={subTab === 'srs' ? 'text-cyan-800 dark:text-cyan-100' : ''}>
+                    {dueReviews.length > 0 ? `المراجعة (${dueReviews.length})` : 'المراجعة'}
+                  </span>
+                ),
+                icon: <Layers className="text-cyan-600 dark:text-cyan-300" aria-hidden="true" />,
               },
               {
                 value: 'mistakes',
-                label:
-                  unresolvedMistakes.length > 0
-                    ? `خلي بالك (${unresolvedMistakes.length})`
-                    : 'خلي بالك',
-                icon: <AlertTriangle aria-hidden="true" />,
+                label: (
+                  <span className={subTab === 'mistakes' ? 'text-amber-900 dark:text-amber-100' : ''}>
+                    {unresolvedMistakes.length > 0
+                      ? `خلي بالك (${unresolvedMistakes.length})`
+                      : 'خلي بالك'}
+                  </span>
+                ),
+                icon: (
+                  <AlertTriangle
+                    className="text-amber-600 dark:text-amber-300"
+                    aria-hidden="true"
+                  />
+                ),
               },
               {
                 value: 'readiness',
-                label: 'الجاهزية',
-                icon: <BarChart3 aria-hidden="true" />,
+                label: (
+                  <span className={subTab === 'readiness' ? 'text-violet-800 dark:text-violet-100' : ''}>
+                    الجاهزية
+                  </span>
+                ),
+                icon: <BarChart3 className="text-violet-600 dark:text-violet-300" aria-hidden="true" />,
               },
             ]}
           />
@@ -197,14 +220,29 @@ export const ReviewTab: React.FC = () => {
                   بمجرد ما تخلص <strong>«جرعة النهاردة»</strong> أو أي موضوع من <strong>«أدواتي»</strong>،
                   هيتسجل هنا تلقائياً بجدول (يوم 1 ← يوم 3 ← يوم 7 ← يوم 21).
                 </p>
-                <button
-                  type="button"
-                  data-sound="dock-today"
-                  onClick={() => setActiveTab('today')}
-                  className="ios-btn-primary px-5 py-2.5 text-xs"
-                >
-                  ابدأ جرعة النهاردة
-                </button>
+                {liquidEnabled ? (
+                  <GlassButton
+                    material="tinted"
+                    size="lg"
+                    icon={<BookOpen aria-hidden="true" />}
+                    iconPosition="start"
+                    data-sound="dock-today"
+                    onClick={() => setActiveTab('today')}
+                    className="rounded-full bg-cyan-600 text-white text-xs font-bold !px-6"
+                  >
+                    ابدأ جرعة النهاردة
+                  </GlassButton>
+                ) : (
+                  <button
+                    type="button"
+                    data-sound="dock-today"
+                    onClick={() => setActiveTab('today')}
+                    className="ios-btn-primary px-6 py-3 text-xs"
+                  >
+                    <BookOpen className="w-4 h-4" aria-hidden="true" />
+                    <span>ابدأ جرعة النهاردة</span>
+                  </button>
+                )}
               </div>
             )}
 
@@ -242,7 +280,7 @@ export const ReviewTab: React.FC = () => {
                         type="button"
                         data-sound="card-nav"
                         onClick={() => setActiveSession(item)}
-                        className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm active:scale-95 transition shrink-0"
+                        className="px-4 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm active:scale-95 transition shrink-0"
                       >
                         راجع الآن
                       </button>

@@ -152,7 +152,7 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
             size="lg"
             data-sound="soft-tap"
             onClick={onClose}
-            className="mt-5 w-full rounded-2xl bg-slate-900 dark:bg-cyan-600 text-white font-semibold"
+            className="mt-5 w-full rounded-full bg-slate-900 dark:bg-cyan-600 text-white font-semibold"
           >
             فهمت، كمّل مذاكرة
           </GlassButton>
@@ -161,7 +161,7 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
             type="button"
             data-sound="soft-tap"
             onClick={onClose}
-            className="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-cyan-600 text-white font-semibold text-sm active:scale-[0.98] transition"
+            className="mt-5 w-full py-3 rounded-full bg-slate-900 dark:bg-cyan-600 text-white font-semibold text-sm active:scale-[0.98] transition"
           >
             فهمت، كمّل مذاكرة
           </button>

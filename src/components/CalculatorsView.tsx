@@ -10,9 +10,12 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { GlassTabs } from '@/components/liquid-glass';
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
 
 export const CalculatorsView: React.FC = () => {
-  const { openTool } = useApp();
+  const { prefs, openTool } = useApp();
+  const liquidEnabled = prefs.liquidGlass !== false;
   const [calcTab, setCalcTab] = useState<'peds' | 'er'>('peds');
 
   // 1) Pediatrics weight-based calculator
@@ -137,40 +140,75 @@ export const CalculatorsView: React.FC = () => {
   return (
     <div className="space-y-4 animate-fade-in">
       {/* Segmented Switcher: Pediatrics vs Emergency/Internal */}
-      <div className="ios-card-quiet p-1 grid grid-cols-2 gap-1">
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => setCalcTab('peds')}
-          className={`py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+      {liquidEnabled ? (
+        <GlassTabs
+          aria-label="نوع الحاسبة الطبية"
+          size="md"
+          value={calcTab}
+          onValueChange={setCalcTab}
+          highlightClassName={
             calcTab === 'peds'
-              ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-300'
-          }`}
-        >
-          <Baby className="w-4 h-4 shrink-0" />
-          <span>جرعات الأطفال بالوزن</span>
-        </button>
+              ? 'bg-amber-500/22 dark:bg-amber-500/32 ring-1 ring-inset ring-amber-500/45'
+              : 'bg-cyan-500/22 dark:bg-cyan-500/32 ring-1 ring-inset ring-cyan-500/45'
+          }
+          className="w-full [&_button]:flex-1"
+          options={[
+            {
+              value: 'peds',
+              label: (
+                <span className={calcTab === 'peds' ? 'text-amber-900 dark:text-amber-100' : ''}>
+                  جرعات الأطفال بالوزن
+                </span>
+              ),
+              icon: <Baby className="text-amber-600 dark:text-amber-300" aria-hidden="true" />,
+            },
+            {
+              value: 'er',
+              label: (
+                <span className={calcTab === 'er' ? 'text-cyan-800 dark:text-cyan-100' : ''}>
+                  الطوارئ والباطنة
+                </span>
+              ),
+              icon: <Calculator className="text-cyan-600 dark:text-cyan-300" aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : (
+        <div className="ios-card-quiet p-1 grid grid-cols-2 gap-1 rounded-full">
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setCalcTab('peds')}
+            className={`py-2.5 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+              calcTab === 'peds'
+                ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <Baby className="w-4 h-4 shrink-0" />
+            <span>جرعات الأطفال بالوزن</span>
+          </button>
 
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => setCalcTab('er')}
-          className={`py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-            calcTab === 'er'
-              ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-300'
-          }`}
-        >
-          <Calculator className="w-4 h-4 shrink-0" />
-          <span>حاسبات الطوارئ والباطنة</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setCalcTab('er')}
+            className={`py-2.5 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+              calcTab === 'er'
+                ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <Calculator className="w-4 h-4 shrink-0" />
+            <span>الطوارئ والباطنة</span>
+          </button>
+        </div>
+      )}
 
       {calcTab === 'peds' ? (
         <div className="space-y-3">
-          {/* Weight Selector */}
-          <section className="ios-card p-4 space-y-3">
+          {/* Weight Selector (Official WebGL2 Liquid Glass RangeSlider) */}
+          <section className="ios-card ios-card-amber p-4 space-y-3 overflow-visible">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-bold text-slate-900 dark:text-white">
@@ -189,22 +227,38 @@ export const CalculatorsView: React.FC = () => {
                   aria-label="وزن الطفل بالكيلوجرام"
                   value={weightKg}
                   onChange={(e) => setWeightKg(Number(e.target.value))}
-                  className="w-20 text-center rounded-xl bg-amber-500/15 border border-amber-400/35 px-2 py-2 text-sm font-extrabold text-amber-800 dark:text-amber-200"
+                  className="w-20 text-center rounded-2xl bg-amber-500/15 border border-amber-400/35 px-2 py-2 text-sm font-extrabold text-amber-800 dark:text-amber-200 tabular-nums"
                 />
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">كجم</span>
               </div>
             </div>
 
-            <input
-              type="range"
-              min={3}
-              max={45}
-              step={0.5}
-              aria-label="شريط وزن الطفل"
-              value={pedsDoses.w}
-              onChange={(e) => setWeightKg(Number(e.target.value))}
-              className="w-full accent-amber-500 cursor-pointer"
-            />
+            {liquidEnabled ? (
+              <div dir="ltr" className="w-full py-1" aria-label="شريط وزن الطفل">
+                <RangeSlider
+                  value={pedsDoses.w}
+                  onChange={(v) => setWeightKg(v)}
+                  min={3}
+                  max={45}
+                  step={0.5}
+                  size="sm"
+                  color="#f59e0b"
+                  label=""
+                  showValue={false}
+                />
+              </div>
+            ) : (
+              <input
+                type="range"
+                min={3}
+                max={45}
+                step={0.5}
+                aria-label="شريط وزن الطفل"
+                value={pedsDoses.w}
+                onChange={(e) => setWeightKg(Number(e.target.value))}
+                className="w-full accent-amber-500 cursor-pointer"
+              />
+            )}
             <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
               <span>3 كجم (حديث ولادة)</span>
               <span>12 كجم (~سنتين)</span>

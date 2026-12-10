@@ -25,6 +25,7 @@ import { FrostSparkles } from './FrostSparkles';
 import { soundEngine } from '../lib/soundEngine';
 import { fetchDeepExplanationLive } from '../lib/gemini';
 import { resolveTopicStations } from '../lib/stationsBuilder';
+import { GlassButton } from '@/components/liquid-glass';
 
 interface TopicStudyModalProps {
   topic: Topic | null;
@@ -87,7 +88,8 @@ const WhyDisclosure: React.FC<WhyDisclosureProps> = ({
 };
 
 export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose }) => {
-  const { openGlossaryTerm, recordMistake, completeTopicFoundation } = useApp();
+  const { prefs, openGlossaryTerm, recordMistake, completeTopicFoundation } = useApp();
+  const liquidEnabled = prefs.liquidGlass !== false;
 
   const [stationIndex, setStationIndex] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [completedDone, setCompletedDone] = useState(false);
@@ -1010,7 +1012,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           </p>
                           {loadingLiveDeep && (
                             <p className="text-[11px] text-cyan-600 dark:text-cyan-400 animate-pulse">
-                              جاري جلب تفصيل إضافي من Gemini...
+                              جاري تجهيز تفصيل إضافي...
                             </p>
                           )}
                           {liveDeepText && (
@@ -1078,72 +1080,149 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
         <div className="px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl safe-bottom shrink-0">
           {!completedDone && stationIndex < 4 && (
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                data-sound="card-nav"
-                disabled={stationIndex === 0}
-                onClick={goPrevStation}
-                className="ios-btn-subtle px-4 py-3 text-sm disabled:opacity-40"
-              >
-                <ChevronRight className="w-4 h-4" />
-                <span>السابق</span>
-              </button>
+              {liquidEnabled ? (
+                <>
+                  <GlassButton
+                    material="clear"
+                    size="lg"
+                    icon={<ChevronRight aria-hidden="true" />}
+                    iconPosition="start"
+                    data-sound="card-nav"
+                    disabled={stationIndex === 0}
+                    onClick={goPrevStation}
+                    className="!px-4 text-sm font-bold shrink-0 disabled:opacity-40"
+                  >
+                    السابق
+                  </GlassButton>
 
-              <button
-                type="button"
-                data-sound="card-nav"
-                onClick={goNextStation}
-                className="ios-btn-primary flex-1 py-3 text-sm"
-              >
-                <span>
-                  {stationIndex < 3
-                    ? `المحطة التالية (${stationIndex + 2}/5)`
-                    : `ابدأ اختبار الـ ${topic.questions.length} حالات`}
-                </span>
-                <ChevronLeft className="w-4 h-4" />
-              </button>
+                  <GlassButton
+                    material="tinted"
+                    size="lg"
+                    icon={<ChevronLeft aria-hidden="true" />}
+                    iconPosition="end"
+                    data-sound="card-nav"
+                    onClick={goNextStation}
+                    className="flex-1 bg-cyan-600 text-white text-sm font-bold"
+                  >
+                    {stationIndex < 3
+                      ? `المحطة التالية (${stationIndex + 2}/5)`
+                      : `ابدأ اختبار الـ ${topic.questions.length} حالات`}
+                  </GlassButton>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    data-sound="card-nav"
+                    disabled={stationIndex === 0}
+                    onClick={goPrevStation}
+                    className="ios-btn-subtle px-4 py-3 text-sm disabled:opacity-40 shrink-0"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                    <span>السابق</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-sound="card-nav"
+                    onClick={goNextStation}
+                    className="ios-btn-primary flex-1 py-3 text-sm"
+                  >
+                    <span>
+                      {stationIndex < 3
+                        ? `المحطة التالية (${stationIndex + 2}/5)`
+                        : `ابدأ اختبار الـ ${topic.questions.length} حالات`}
+                    </span>
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                </>
+              )}
             </div>
           )}
 
           {!completedDone && stationIndex === 4 && (
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                data-sound="card-nav"
-                onClick={goPrevStation}
-                className="ios-btn-subtle px-4 py-3 text-sm"
-              >
-                <ChevronRight className="w-4 h-4" />
-                <span>الروشتة</span>
-              </button>
+              {liquidEnabled ? (
+                <>
+                  <GlassButton
+                    material="clear"
+                    size="lg"
+                    icon={<ChevronRight aria-hidden="true" />}
+                    iconPosition="start"
+                    data-sound="card-nav"
+                    onClick={goPrevStation}
+                    className="!px-4 text-sm font-bold shrink-0"
+                  >
+                    الروشتة
+                  </GlassButton>
 
-              <button
-                type="button"
-                data-sound="card-nav"
-                disabled={selectedOption === null}
-                onClick={handleNextQuestion}
-                className="ios-btn-primary flex-1 py-3 text-sm disabled:opacity-45"
-              >
-                <span>
-                  {questionIndex < topic.questions.length - 1
-                    ? 'الحالة التالية'
-                    : 'إنهاء المحطات والقاعدة الذهبية'}
-                </span>
-                <ChevronLeft className="w-4 h-4" />
-              </button>
+                  <GlassButton
+                    material="tinted"
+                    size="lg"
+                    icon={<ChevronLeft aria-hidden="true" />}
+                    iconPosition="end"
+                    data-sound="card-nav"
+                    disabled={selectedOption === null}
+                    onClick={handleNextQuestion}
+                    className="flex-1 bg-cyan-600 text-white text-sm font-bold disabled:opacity-45"
+                  >
+                    {questionIndex < topic.questions.length - 1
+                      ? 'الحالة التالية'
+                      : 'إنهاء المحطات والقاعدة الذهبية'}
+                  </GlassButton>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    data-sound="card-nav"
+                    onClick={goPrevStation}
+                    className="ios-btn-subtle px-4 py-3 text-sm shrink-0"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                    <span>الروشتة</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-sound="card-nav"
+                    disabled={selectedOption === null}
+                    onClick={handleNextQuestion}
+                    className="ios-btn-primary flex-1 py-3 text-sm disabled:opacity-45"
+                  >
+                    <span>
+                      {questionIndex < topic.questions.length - 1
+                        ? 'الحالة التالية'
+                        : 'إنهاء المحطات والقاعدة الذهبية'}
+                    </span>
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                </>
+              )}
             </div>
           )}
 
-          {completedDone && (
-            <button
-              type="button"
-              data-sound="soft-tap"
-              onClick={onClose}
-              className="ios-btn-primary w-full py-3.5 text-sm"
-            >
-              العودة للشاشة الرئيسية
-            </button>
-          )}
+          {completedDone &&
+            (liquidEnabled ? (
+              <GlassButton
+                material="tinted"
+                size="lg"
+                data-sound="soft-tap"
+                onClick={onClose}
+                className="w-full bg-cyan-600 text-white text-sm font-bold"
+              >
+                العودة للشاشة الرئيسية
+              </GlassButton>
+            ) : (
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={onClose}
+                className="ios-btn-primary w-full py-3.5 text-sm"
+              >
+                العودة للشاشة الرئيسية
+              </button>
+            ))}
         </div>
       </div>
     </div>,

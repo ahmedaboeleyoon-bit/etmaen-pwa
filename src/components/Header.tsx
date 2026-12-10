@@ -13,6 +13,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { ROTATIONS } from '../types';
 import {
+  GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
@@ -72,22 +73,45 @@ export const Header: React.FC = () => {
               <h1 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
                 اطمئن
               </h1>
-              <button
-                type="button"
-                data-sound="soft-tap"
-                onClick={() => setSwitcherOpen((o) => !o)}
-                aria-expanded={switcherOpen}
-                aria-label="تبديل الراوند الحالي"
-                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/14 hover:bg-cyan-500/22 dark:bg-cyan-400/16 dark:hover:bg-cyan-400/24 text-cyan-800 dark:text-cyan-200 border border-cyan-500/25 transition active:scale-95"
-              >
-                <span>{activeRotation.shortLabel}</span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`w-3 h-3 transition-transform duration-200 ${
-                    switcherOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+              {liquidEnabled ? (
+                <GlassButton
+                  material="clear"
+                  size="sm"
+                  icon={
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-3 h-3 transition-transform duration-200 ${
+                        switcherOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  }
+                  iconPosition="end"
+                  data-sound="soft-tap"
+                  onClick={() => setSwitcherOpen((o) => !o)}
+                  aria-expanded={switcherOpen}
+                  aria-label="تبديل الراوند الحالي"
+                  className="!h-7 !px-2.5 text-[11px] font-bold text-cyan-800 dark:text-cyan-200"
+                >
+                  {activeRotation.shortLabel}
+                </GlassButton>
+              ) : (
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => setSwitcherOpen((o) => !o)}
+                  aria-expanded={switcherOpen}
+                  aria-label="تبديل الراوند الحالي"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/14 hover:bg-cyan-500/22 dark:bg-cyan-400/16 dark:hover:bg-cyan-400/24 text-cyan-800 dark:text-cyan-200 border border-cyan-500/25 transition active:scale-95"
+                >
+                  <span>{activeRotation.shortLabel}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-3 h-3 transition-transform duration-200 ${
+                      switcherOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              )}
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300/80 mt-0.5 flex items-center gap-1.5 truncate">
               <span>ليطمئن قلبك</span>

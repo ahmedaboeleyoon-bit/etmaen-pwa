@@ -284,7 +284,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
                 className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-700 dark:text-cyan-300 hover:underline"
               >
                 <Sparkles className="w-3 h-3" />
-                <span>اسأل Gemini عن الجرعة</span>
+                <span>اسألني عن الجرعة</span>
               </button>
             </div>
             <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-6">
@@ -335,7 +335,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <p className="text-xs text-amber-950 dark:text-amber-100 leading-6">
-                  فحص الأمان التفصيلي (حمل / رضاعة / كلى / ضغط) لهذه المادة غير مسجل أوفلاين بعد — راجع النشرة أو اسأل Gemini فوراً.
+                  فحص الأمان التفصيلي (حمل / رضاعة / كلى / ضغط) لهذه المادة غير مسجل أوفلاين بعد — راجع النشرة أو استخدم «اسألني» (قريباً).
                 </p>
               </div>
               {liquidEnabled ? (
@@ -346,19 +346,19 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
                   iconPosition="start"
                   data-sound="soft-tap"
                   onClick={() => askGeminiWithPrompt(geminiSafetyPrompt)}
-                  className="w-full rounded-xl bg-amber-500 text-slate-950 font-bold text-xs"
+                  className="w-full rounded-full bg-amber-500 text-slate-950 font-bold text-xs"
                 >
-                  اسأل Gemini عن الأمان والجرعة
+                  اسألني عن الأمان والجرعة
                 </GlassButton>
               ) : (
                 <button
                   type="button"
                   data-sound="soft-tap"
                   onClick={() => askGeminiWithPrompt(geminiSafetyPrompt)}
-                  className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+                  className="w-full py-2.5 px-3 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>اسأل Gemini عن الأمان والجرعة</span>
+                  <span>اسألني عن الأمان والجرعة</span>
                 </button>
               )}
             </div>
@@ -532,7 +532,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
             size="lg"
             data-sound="soft-tap"
             onClick={onClose}
-            className="mt-4 w-full rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white font-semibold shrink-0"
+            className="mt-4 w-full rounded-full bg-slate-900 dark:bg-emerald-600 text-white font-semibold shrink-0"
           >
             تمام، اطمئنيت ✓
           </GlassButton>
@@ -541,7 +541,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
             type="button"
             data-sound="soft-tap"
             onClick={onClose}
-            className="mt-4 w-full py-3 rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white font-semibold text-sm active:scale-[0.98] transition shrink-0"
+            className="mt-4 w-full py-3 rounded-full bg-slate-900 dark:bg-emerald-600 text-white font-semibold text-sm active:scale-[0.98] transition shrink-0"
           >
             تمام، اطمئنيت ✓
           </button>

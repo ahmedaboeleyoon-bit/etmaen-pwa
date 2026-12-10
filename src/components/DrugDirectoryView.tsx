@@ -212,18 +212,30 @@ export const DrugDirectoryView: React.FC = () => {
           size="md"
           value={directoryTab}
           onValueChange={setDirectoryTab}
-          highlightClassName="bg-white dark:bg-slate-800"
+          highlightClassName={
+            directoryTab === 'market'
+              ? 'bg-emerald-500/20 dark:bg-emerald-500/30 ring-1 ring-inset ring-emerald-500/45'
+              : 'bg-cyan-500/20 dark:bg-cyan-500/30 ring-1 ring-inset ring-cyan-500/45'
+          }
           className="w-full [&_button]:flex-1"
           options={[
             {
               value: 'market',
-              label: `السوق المصري (${totalCatalogCount})`,
-              icon: <Coins aria-hidden="true" />,
+              label: (
+                <span className={directoryTab === 'market' ? 'text-emerald-800 dark:text-emerald-100' : ''}>
+                  السوق المصري ({totalCatalogCount})
+                </span>
+              ),
+              icon: <Coins className="text-emerald-600 dark:text-emerald-300" aria-hidden="true" />,
             },
             {
               value: 'safety',
-              label: `أمان الاستقبال (${EGYPTIAN_DRUG_FORMULARY.length})`,
-              icon: <ShieldCheck aria-hidden="true" />,
+              label: (
+                <span className={directoryTab === 'safety' ? 'text-cyan-800 dark:text-cyan-100' : ''}>
+                  أمان الاستقبال ({EGYPTIAN_DRUG_FORMULARY.length})
+                </span>
+              ),
+              icon: <ShieldCheck className="text-cyan-600 dark:text-cyan-300" aria-hidden="true" />,
             },
           ]}
         />
