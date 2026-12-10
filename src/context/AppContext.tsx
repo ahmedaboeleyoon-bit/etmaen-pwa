@@ -958,12 +958,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActiveDrug(null);
   }, []);
 
-  const askGeminiWithPrompt = useCallback((question: string) => {
+  const askGeminiWithPrompt = useCallback((_question: string) => {
+    // AI features are locked for v1 ("سيتوفر قريباً")
     drugRequestTokenRef.current++;
     setActiveDrug(null);
-    setAskGeminiDraft(question);
-    setActiveTab('ask');
-    setActiveTool('gemini');
   }, []);
 
   const clearAskGeminiDraft = useCallback(() => {
@@ -991,6 +989,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const openTool = useCallback((tool: ToolId) => {
+    // Lock AI-powered tools in v1 ("سيتوفر قريباً")
+    if (tool === 'gemini' || tool === 'reader' || tool === 'osce') return;
     setActiveTool(tool);
     setActiveTab('ask');
   }, []);

@@ -32,7 +32,6 @@ import { useApp } from '../context/AppContext';
 import { ROTATIONS } from '../types';
 import { SnowDrift } from './SnowDrift';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { getUserGeminiKey, saveUserGeminiKey } from '../lib/gemini';
 import { Switch as GlassSwitch } from '@/components/liquid-glass/controls/Switch';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
@@ -92,8 +91,6 @@ export const SettingsTab: React.FC = () => {
   const [redeeming, setRedeeming] = useState(false);
 
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [geminiKeyInput, setGeminiKeyInput] = useState(() => getUserGeminiKey());
-  const [geminiKeySavedMsg, setGeminiKeySavedMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const lastGlassSwitchToggleAtRef = useRef<number>(0);
 
@@ -156,16 +153,6 @@ export const SettingsTab: React.FC = () => {
     e.preventDefault();
     updateDisplayName(nameDraft);
     setEditingName(false);
-  };
-
-  const onSaveGeminiKey = (e: React.FormEvent) => {
-    e.preventDefault();
-    saveUserGeminiKey(geminiKeyInput);
-    setGeminiKeySavedMsg(
-      geminiKeyInput.trim()
-        ? 'تم حفظ المفتاح الشخصي على جهازك بنجاح ✨'
-        : 'تم مسح المفتاح الشخصي وسيستخدم التطبيق خادم Vercel.'
-    );
   };
 
   const shortcutsUrl = `shortcuts://run-shortcut?name=SetStudyAlarm&input=${encodeURIComponent(
@@ -1048,45 +1035,20 @@ export const SettingsTab: React.FC = () => {
               )}
             </div>
 
-            {/* Optional Gemini API Key Override */}
-            <div className="p-4 space-y-2.5">
+            {/* AI Features v1 Status Note */}
+            <div className="p-4 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                  <Sparkles className="w-4 h-4 text-cyan-500 shrink-0" />
-                  <span>محرك الإجابات السحابية المتقدم</span>
+                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span>الميزات الذكية (اسألني · تحاليل و ECG · محاكي OSCE)</span>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
-                  {geminiKeyInput.trim() ? 'مفتاح محلي مفعّل ✓' : 'خادم آمن'}
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/18 text-amber-800 dark:text-amber-200 border border-amber-400/30 shrink-0">
+                  سيتوفر قريباً
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
-                يتصل تلقائياً بخادم Vercel الآمن (عند إضافة <code dir="ltr">GEMINI_API_KEY</code>)، أو يمكنك لصق مفتاحك من Google AI Studio هنا للتجربة الفورية على جهازك:
+                مغلقة مؤقتاً في الإصدار الأول للتركيز على السرعة والعمل الأوفلاين الكامل، وستتوفر في التحديث القادم.
               </p>
-              <form onSubmit={onSaveGeminiKey} className="flex gap-2">
-                <input
-                  type="password"
-                  dir="ltr"
-                  value={geminiKeyInput}
-                  onChange={(e) => {
-                    setGeminiKeyInput(e.target.value);
-                    setGeminiKeySavedMsg(null);
-                  }}
-                  placeholder="AIzaSy... (اختياري للتجربة الفورية)"
-                  className="flex-1 rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-mono"
-                />
-                <button
-                  type="submit"
-                  data-sound="soft-tap"
-                  className="ios-btn-primary px-4 py-2 text-xs shrink-0"
-                >
-                  حفظ
-                </button>
-              </form>
-              {geminiKeySavedMsg && (
-                <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
-                  {geminiKeySavedMsg}
-                </p>
-              )}
             </div>
           </div>
         )}

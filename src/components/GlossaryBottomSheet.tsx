@@ -3,8 +3,6 @@ import { createPortal } from 'react-dom';
 import { BookOpen, Stethoscope, X } from 'lucide-react';
 import type { GlossaryTerm } from '../types';
 import { soundEngine } from '../lib/soundEngine';
-import { useApp } from '../context/AppContext';
-import { GlassButton } from '@/components/liquid-glass';
 
 interface GlossaryBottomSheetProps {
   term: GlossaryTerm | null;
@@ -12,8 +10,6 @@ interface GlossaryBottomSheetProps {
 }
 
 export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, onClose }) => {
-  const { prefs } = useApp();
-  const liquidEnabled = prefs.liquidGlass !== false;
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const startYRef = useRef<number | null>(null);
@@ -146,26 +142,14 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
           </p>
         </div>
 
-        {liquidEnabled ? (
-          <GlassButton
-            material="tinted"
-            size="lg"
-            data-sound="soft-tap"
-            onClick={onClose}
-            className="mt-5 w-full rounded-full bg-slate-900 dark:bg-cyan-600 text-white font-semibold"
-          >
-            فهمت، كمّل مذاكرة
-          </GlassButton>
-        ) : (
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={onClose}
-            className="mt-5 w-full py-3 rounded-full bg-slate-900 dark:bg-cyan-600 text-white font-semibold text-sm active:scale-[0.98] transition"
-          >
-            فهمت، كمّل مذاكرة
-          </button>
-        )}
+        <button
+          type="button"
+          data-sound="soft-tap"
+          onClick={onClose}
+          className="mt-5 w-full py-3.5 ios-btn-primary text-sm"
+        >
+          فهمت، كمّل مذاكرة
+        </button>
       </div>
     </div>,
     document.body

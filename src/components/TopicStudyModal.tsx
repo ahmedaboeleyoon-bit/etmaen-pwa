@@ -23,7 +23,6 @@ import { useApp } from '../context/AppContext';
 import { Ltr, MedicalText } from './MedicalText';
 import { FrostSparkles } from './FrostSparkles';
 import { soundEngine } from '../lib/soundEngine';
-import { fetchDeepExplanationLive } from '../lib/gemini';
 import { resolveTopicStations } from '../lib/stationsBuilder';
 import { GlassButton } from '@/components/liquid-glass';
 
@@ -108,8 +107,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [showDeepExplain, setShowDeepExplain] = useState(false);
-  const [liveDeepText, setLiveDeepText] = useState<string | null>(null);
-  const [loadingLiveDeep, setLoadingLiveDeep] = useState(false);
 
   // Horizontal tactile swipe state across Stations 1-4
   const touchStartX = useRef<number | null>(null);
@@ -133,7 +130,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
       setSelectedOption(null);
       setCorrectCount(0);
       setShowDeepExplain(false);
-      setLiveDeepText(null);
       setCardDragX(0);
       setSheetDragY(0);
     }
@@ -162,7 +158,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
         setQuestionIndex(0);
         setSelectedOption(null);
         setShowDeepExplain(false);
-        setLiveDeepText(null);
       }
     }
   };
@@ -261,15 +256,9 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     }
   };
 
-  const handleExplainMore = async () => {
+  const handleExplainMore = () => {
     if (!currentQuestion) return;
     setShowDeepExplain(true);
-    if (!liveDeepText && navigator.onLine) {
-      setLoadingLiveDeep(true);
-      const extra = await fetchDeepExplanationLive(topic.title, currentQuestion);
-      if (extra) setLiveDeepText(extra);
-      setLoadingLiveDeep(false);
-    }
   };
 
   const handleNextQuestion = () => {
@@ -277,7 +266,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
       setQuestionIndex((q) => q + 1);
       setSelectedOption(null);
       setShowDeepExplain(false);
-      setLiveDeepText(null);
     } else {
       completeTopicFoundation(topic.id);
       setCompletedDone(true);
@@ -1010,20 +998,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                               onSelectTerm={openGlossaryTerm}
                             />
                           </p>
-                          {loadingLiveDeep && (
-                            <p className="text-[11px] text-cyan-600 dark:text-cyan-400 animate-pulse">
-                              جاري تجهيز تفصيل إضافي...
-                            </p>
-                          )}
-                          {liveDeepText && (
-                            <div className="pt-2 border-t border-sky-200/60 dark:border-sky-800/50">
-                              <MedicalText
-                                text={liveDeepText}
-                                extraGlossary={topic.glossary}
-                                onSelectTerm={openGlossaryTerm}
-                              />
-                            </div>
-                          )}
                         </div>
                       )}
                     </div>

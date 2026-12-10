@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Award, CheckCircle2, ClipboardCheck, Layers, MessageSquareHeart, Stethoscope } from 'lucide-react';
+import { Award, CheckCircle2, ClipboardCheck, Layers, Lock, MessageSquareHeart, Stethoscope } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ROTATIONS, type RotationId } from '../types';
 import { PROCEDURES_DATA } from '../data/proceduresData';
@@ -21,7 +21,6 @@ export const ReadinessMapView: React.FC = () => {
     srsList,
     mistakes,
     completedProcedureIds,
-    completedOsceIds,
     prefs,
     setRotation,
     setActiveTab,
@@ -84,16 +83,12 @@ export const ReadinessMapView: React.FC = () => {
     const procPct = Math.round(
       (completedProcedureIds.length / Math.max(1, PROCEDURES_DATA.length)) * 100
     );
-    const oscePct = Math.round((completedOsceIds.length / 5) * 100);
     const avgRotPct =
       perRotation.reduce((acc, r) => acc + r.pct, 0) / Math.max(1, perRotation.length);
-    const overallPct = Math.min(
-      100,
-      Math.round(avgRotPct * 0.65 + procPct * 0.2 + oscePct * 0.15)
-    );
+    const overallPct = Math.min(100, Math.round(avgRotPct * 0.78 + procPct * 0.22));
 
-    return { perRotation, procPct, oscePct, overallPct };
-  }, [topics, completedDoseTopicIds, srsList, mistakes, completedProcedureIds, completedOsceIds]);
+    return { perRotation, procPct, overallPct };
+  }, [topics, completedDoseTopicIds, srsList, mistakes, completedProcedureIds]);
 
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
@@ -153,7 +148,7 @@ export const ReadinessMapView: React.FC = () => {
               : 'بداية موفقة! ابدأ بجرعة النهاردة ومهارات الإيد'}
         </h3>
         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
-          تُحسب تلقائياً من الجرعات، مراحل SM-2، مهارات الإيد، وحالات OSCE.
+          تُحسب تلقائياً من الجرعات، مراحل SM-2، ومهارات الإيد.
         </p>
       </div>
     </>
@@ -191,22 +186,17 @@ export const ReadinessMapView: React.FC = () => {
           </div>
         </div>
 
-        <div className="ios-card-quiet p-3.5 space-y-2">
+        <div className="ios-card-quiet p-3.5 space-y-2 opacity-75">
           <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
             <span className="inline-flex items-center gap-1">
               <MessageSquareHeart className="w-3.5 h-3.5 text-violet-500" />
               <span>محاكي OSCE</span>
             </span>
-            <span className="text-violet-700 dark:text-violet-300">{stats.oscePct}%</span>
+            <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
           </div>
-          <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
-            <div
-              style={{ width: `${stats.oscePct}%` }}
-              className="h-full rounded-full bg-gradient-to-l from-violet-500 to-indigo-500 transition-all duration-500"
-            />
-          </div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400">
-            {completedOsceIds.length} من 5 حالات مكتملة
+          <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden" />
+          <div className="text-[10px] font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1">
+            <span>سيتوفر قريباً</span>
           </div>
         </div>
       </div>
