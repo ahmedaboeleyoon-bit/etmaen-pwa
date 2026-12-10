@@ -59,7 +59,7 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
   return createPortal(
     <div
       style={{ backgroundColor: `rgba(2, 6, 23, ${0.5 * backdropOpacity})` }}
-      className="fixed inset-0 z-50 flex items-end justify-center backdrop-blur-sm transition-colors"
+      className="fixed inset-0 z-50 flex items-end justify-center backdrop-blur-md lg-backdrop transition-colors"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -74,7 +74,7 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
           transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
           transition: dragging ? 'none' : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md rounded-t-[32px] bg-white/95 dark:bg-[#0c1b30]/95 backdrop-blur-2xl border-t border-x border-white/80 dark:border-cyan-200/15 shadow-2xl px-6 pt-3 pb-7 safe-bottom animate-sheet-up touch-pan-x"
+        className="w-full max-w-md rounded-t-[34px] lg-sheet px-6 pt-3 pb-7 safe-bottom animate-sheet-up touch-pan-x"
       >
         {/* iOS Drag-to-Dismiss Handle */}
         <div className="py-1 -mt-1 mb-4 cursor-grab active:cursor-grabbing">
@@ -115,9 +115,9 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
             data-sound="soft-tap"
             onClick={onClose}
             aria-label="إغلاق"
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/90 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition"
+            className="w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

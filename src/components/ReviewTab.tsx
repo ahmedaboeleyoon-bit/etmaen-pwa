@@ -53,8 +53,8 @@ export const ReviewTab: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* iOS Segmented Control (3 crisp tabs: SRS, Mistakes, Readiness Map) */}
-      <div className="ios-card p-1.5 overflow-visible">
+      {/* Apple Liquid Glass Segmented Control (3 crisp tabs: SRS, Mistakes, Readiness Map) */}
+      <div className="lg-card p-1.5 overflow-visible">
         <SnowDrift enabled={prefs.snowEnabled} seed={0} />
         <div className="grid grid-cols-3 gap-1 relative z-10">
           <button
@@ -64,13 +64,13 @@ export const ReviewTab: React.FC = () => {
             className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
               subTab === 'srs'
                 ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
             }`}
           >
-            <Layers className="w-3.5 h-3.5 shrink-0" />
+            <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>المراجعة</span>
             {dueReviews.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px] tabular-nums">
                 {dueReviews.length}
               </span>
             )}
@@ -83,14 +83,14 @@ export const ReviewTab: React.FC = () => {
             className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
               subTab === 'mistakes'
                 ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
             }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>خلي بالك</span>
             {unresolvedMistakes.length > 0 && (
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
                   subTab === 'mistakes'
                     ? 'bg-white/25 text-white'
                     : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
@@ -108,10 +108,10 @@ export const ReviewTab: React.FC = () => {
             className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
               subTab === 'readiness'
                 ? 'bg-gradient-to-l from-violet-600 to-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5 shrink-0" />
+            <BarChart3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>الجاهزية</span>
           </button>
         </div>
@@ -130,16 +130,19 @@ export const ReviewTab: React.FC = () => {
       ) : subTab === 'srs' ? (
         <div className="space-y-4">
           {/* Compact Forgetting Curve Bar */}
-          <div className="rounded-2xl bg-slate-100/70 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800/70 px-3.5 py-2.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+          <div className="lg-card-quiet px-3.5 py-2.5 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-300">
             <span className="font-bold text-cyan-700 dark:text-cyan-300">يوم 0 تأسيس</span>
-            <span>←</span>
+            <span aria-hidden="true">←</span>
             <span>يوم 1 أخطاء</span>
-            <span>←</span>
+            <span aria-hidden="true">←</span>
             <span>يوم 3 DDx</span>
-            <span>←</span>
+            <span aria-hidden="true">←</span>
             <span>يوم 7 بدائل</span>
-            <span>←</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400">21 🏆</span>
+            <span aria-hidden="true">←</span>
+            <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <span>21</span>
+              <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
           </div>
 
           {/* Empty state if no topics entered SRS yet */}

@@ -37,9 +37,9 @@ export const OnboardingModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="جولة الإعداد السريع"
-      className="fixed inset-0 z-[60] bg-[#040c18]/85 backdrop-blur-2xl flex items-center justify-center p-5 animate-fade-in"
+      className="fixed inset-0 z-[60] bg-[#040c18]/80 backdrop-blur-2xl lg-backdrop flex items-center justify-center p-5 animate-fade-in"
     >
-      <div className="w-full max-w-sm rounded-[32px] bg-white/95 dark:bg-[#0c1d34]/95 border border-white/80 dark:border-cyan-300/20 shadow-2xl p-6 space-y-5">
+      <div className="w-full max-w-sm rounded-[34px] lg-sheet p-6 space-y-5 animate-glass-pop">
         {/* Top Step Dots & Skip Button */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">

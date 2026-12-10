@@ -27,6 +27,7 @@ const KEYS = {
 
 export const DEFAULT_PREFS: AppPreferences = {
   theme: 'dark',
+  liquidGlass: true,
   snowEnabled: true,
   soundEnabled: true,
   hapticsEnabled: true,

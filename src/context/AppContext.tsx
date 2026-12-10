@@ -85,6 +85,7 @@ interface AppContextValue {
   setSelectedProcedureId: (id: string | null) => void;
   prefs: AppPreferences;
   toggleTheme: () => void;
+  toggleLiquidGlass: () => void;
   toggleSnow: () => void;
   toggleSound: () => void;
   toggleHaptics: () => void;
@@ -236,7 +237,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     soundEngine.setHapticsEnabled(prefs.hapticsEnabled);
   }, [prefs.soundEnabled, prefs.hapticsEnabled]);
 
-  // Apply Dark/Light class & comfortable font scale to <html>
+  // Apply Dark/Light class, color-scheme, Apple Liquid Glass mode & comfortable font scale to <html>
   useEffect(() => {
     const root = document.documentElement;
     if (prefs.theme === 'dark') {
@@ -244,6 +245,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else {
       root.classList.remove('dark');
     }
+    root.style.colorScheme = prefs.theme;
+    root.setAttribute('data-liquid-glass', prefs.liquidGlass === false ? 'off' : 'on');
     root.setAttribute('data-font-scale', prefs.fontScale);
     savePrefs(prefs);
   }, [prefs]);
@@ -428,6 +431,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const toggleTheme = useCallback(() => {
     setPrefs((p) => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }));
+  }, []);
+
+  const toggleLiquidGlass = useCallback(() => {
+    setPrefs((p) => ({ ...p, liquidGlass: p.liquidGlass === false ? true : false }));
   }, []);
 
   const toggleSnow = useCallback(() => {
@@ -1070,6 +1077,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSelectedProcedureId,
     prefs,
     toggleTheme,
+    toggleLiquidGlass,
     toggleSnow,
     toggleSound,
     toggleHaptics,

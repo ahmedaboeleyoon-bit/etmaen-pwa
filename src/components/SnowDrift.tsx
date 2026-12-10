@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface SnowDriftProps {
   enabled: boolean;
@@ -14,9 +14,11 @@ export const SnowDrift: React.FC<SnowDriftProps> = ({
   variant = 'card',
   seed = 0,
 }) => {
+  const uid = useId().replace(/:/g, '');
   if (!enabled) return null;
 
   if (variant === 'dock') {
+    const dockGradId = `dockSnowGrad-${uid}`;
     return (
       <div
         aria-hidden="true"
@@ -28,7 +30,7 @@ export const SnowDrift: React.FC<SnowDriftProps> = ({
           className="w-full h-full drop-shadow-[0_3px_6px_rgba(14,116,144,0.18)]"
         >
           <defs>
-            <linearGradient id="dockSnowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <linearGradient id={dockGradId} x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
               <stop offset="55%" stopColor="#ecfeff" stopOpacity="0.82" />
               <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.14" />
@@ -36,7 +38,7 @@ export const SnowDrift: React.FC<SnowDriftProps> = ({
           </defs>
           <path
             d="M4,16 C22,5 46,3 74,8 C98,12 120,4 154,5 C190,6 208,13 240,8 C266,4 294,4 316,15 C308,19 292,16 276,18 C256,20 242,15 218,17 C194,19 178,14 152,17 C128,20 108,15 82,18 C56,21 30,15 12,18 Z"
-            fill="url(#dockSnowGrad)"
+            fill={`url(#${dockGradId})`}
           />
           {/* Subtle crystalline micro-glints */}
           <circle cx="88" cy="10" r="1.4" fill="#ffffff" opacity="0.9" />
@@ -53,8 +55,8 @@ export const SnowDrift: React.FC<SnowDriftProps> = ({
     'M14,16 C42,4 90,6 134,10 C176,14 216,3 266,5 C306,8 346,4 386,15 C372,19 354,16 330,19 C302,21 278,15 246,18 C216,21 188,15 158,19 C128,21 96,15 66,18 C40,20 24,16 14,16 Z',
   ];
 
-  const gradId = `cardSnowGrad-${seed}`;
-  const sheenId = `cardSnowSheen-${seed}`;
+  const gradId = `cardSnowGrad-${seed}-${uid}`;
+  const sheenId = `cardSnowSheen-${seed}-${uid}`;
 
   return (
     <div

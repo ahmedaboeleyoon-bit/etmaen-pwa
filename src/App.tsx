@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { SnowCanvas } from './components/SnowCanvas';
+import { LiquidGlassDefs } from './components/LiquidGlassDefs';
 import { Header } from './components/Header';
 import { FloatingDock } from './components/FloatingDock';
 import { TodayTab } from './components/TodayTab';
@@ -43,6 +44,9 @@ const EtmaenShell: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
+      {/* Shared hidden SVG optical definitions for Apple Liquid Glass */}
+      <LiquidGlassDefs />
+
       {/* Layer z-0: Realistic Canvas 2D hexagonal snowfall behind all cards */}
       <SnowCanvas enabled={prefs.snowEnabled} darkMode={prefs.theme === 'dark'} />
 

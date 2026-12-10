@@ -136,7 +136,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
   return createPortal(
     <div
       style={{ backgroundColor: `rgba(2, 6, 23, ${0.52 * backdropOpacity})` }}
-      className="fixed inset-0 z-50 flex items-end justify-center backdrop-blur-sm transition-colors"
+      className="fixed inset-0 z-50 flex items-end justify-center backdrop-blur-md lg-backdrop transition-colors"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -151,7 +151,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
           transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
           transition: dragging ? 'none' : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md max-h-[90vh] flex flex-col rounded-t-[32px] bg-white/95 dark:bg-[#0c1b30]/95 backdrop-blur-2xl border-t border-x border-white/80 dark:border-emerald-300/20 shadow-2xl px-5 pt-3 pb-6 safe-bottom animate-sheet-up touch-pan-x"
+        className="w-full max-w-md max-h-[90vh] flex flex-col rounded-t-[34px] lg-sheet px-5 pt-3 pb-6 safe-bottom animate-sheet-up touch-pan-x"
       >
         {/* Drag Handle */}
         <div className="py-1 -mt-1 mb-3 cursor-grab active:cursor-grabbing shrink-0">
@@ -174,13 +174,8 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
                   {drug.name}
                 </span>
                 {drug.priceEgp && drug.priceEgp > 0 ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30">
-                    <span>{formatEgpPrice(drug.priceEgp)} ج.م</span>
-                    {drug.oldPriceEgp && drug.oldPriceEgp > 0 && (
-                      <span className="line-through text-[10px] opacity-65 font-normal">
-                        {formatEgpPrice(drug.oldPriceEgp)}
-                      </span>
-                    )}
+                  <span className="inline-flex items-center text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30 tabular-nums">
+                    {formatEgpPrice(drug.priceEgp)} ج.م
                   </span>
                 ) : (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
@@ -203,15 +198,23 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
                 {drug.activeIngredient}
               </p>
 
-              {(drug.dosageFormLabel || drug.company || (drug.units && drug.units > 1 && drug.priceEgp)) && (
+              {(drug.dosageFormLabel ||
+                drug.company ||
+                (drug.oldPriceEgp && drug.oldPriceEgp > 0) ||
+                (drug.units && drug.units > 1 && drug.priceEgp)) && (
                 <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
                   {drug.dosageFormLabel && (
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/80 font-semibold">
                       {drug.dosageFormLabel}
                     </span>
                   )}
+                  {drug.oldPriceEgp && drug.oldPriceEgp > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-semibold tabular-nums">
+                      السعر السابق: {formatEgpPrice(drug.oldPriceEgp)} ج.م
+                    </span>
+                  )}
                   {drug.units && drug.units > 1 && drug.priceEgp && drug.priceEgp > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-semibold">
+                    <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-semibold tabular-nums">
                       {drug.units} وحدات · ~{formatEgpPrice(drug.priceEgp / drug.units)} ج.م/وحدة
                     </span>
                   )}
@@ -221,7 +224,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
                       style={{ unicodeBidi: 'isolate' }}
                       className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 truncate max-w-[180px]"
                     >
-                      <Building2 className="w-3 h-3 shrink-0" />
+                      <Building2 className="w-3 h-3 shrink-0" aria-hidden="true" />
                       <span className="truncate">{drug.company}</span>
                     </span>
                   )}
@@ -230,20 +233,21 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {!drug.id.startsWith('fallback-') && (
               <button
                 type="button"
                 data-sound="soft-tap"
                 aria-label={favorites.drugs.includes(drug.id) ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
                 onClick={() => toggleFavorite('drugs', drug.id)}
-                className={`w-9 h-9 rounded-full flex items-center justify-center transition active:scale-95 ${
+                className={`w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center transition ${
                   favorites.drugs.includes(drug.id)
-                    ? 'bg-amber-400/20 text-amber-500'
-                    : 'bg-slate-100 dark:bg-slate-800/90 text-slate-400 hover:text-amber-500'
+                    ? 'text-amber-500'
+                    : 'text-slate-400 hover:text-amber-500'
                 }`}
               >
                 <Star
+                  aria-hidden="true"
                   className={`w-4 h-4 ${
                     favorites.drugs.includes(drug.id) ? 'fill-amber-400' : ''
                   }`}
@@ -255,9 +259,9 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
               data-sound="soft-tap"
               onClick={onClose}
               aria-label="إغلاق"
-              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/90 flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0 active:scale-95 transition"
+              className="w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>

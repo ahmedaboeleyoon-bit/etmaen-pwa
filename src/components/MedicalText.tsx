@@ -27,9 +27,10 @@ const BIDI_SAFE_LTR_REGEX = new RegExp(
   [
     // 1) Parenthesized Latin/numeric phrases with no Arabic inside e.g. (DKA), (pH < 7.0)
     '\\((?=[^()\\u0600-\\u06FF]*[A-Za-z0-9])[^()\\u0600-\\u06FF]+\\)',
-    // 2) Comparisons / equations e.g. pH < 7.3, = 2.9 mEq/L, >= 90/60 mmHg
-    '(?:[A-Za-z][A-Za-z0-9+\\-/.]*\\s*)?(?:<=|>=|<>|<|>|≤|≥|=)\\s*\\d+(?:[.,/–-]\\d+)?(?:\\s*[A-Za-z/%°]+(?:\\/[A-Za-z0-9]+)*)?',
-    // 3) Blood-pressure/fraction ratios e.g. 90/60 mmHg or numbers with percentages/Latin units e.g. 15 mg/kg/dose, 0.9%, 18G
+    // 2) Comparisons / equations including spaced ranges e.g. pH < 7.3, HCO3 < 15 - 18, = 2.9 mEq/L, >= 90/60 mmHg
+    '(?:[A-Za-z][A-Za-z0-9+\\-/.]*\\s*)?(?:<=|>=|<>|<|>|≤|≥|=)\\s*\\d+(?:[.,/]\\d+)?(?:\\s*[–-]\\s*\\d+(?:[.,/]\\d+)?)?(?:\\s*[A-Za-z/%°]+(?:\\/[A-Za-z0-9]+)*)?',
+    // 3) Numeric ranges with optional Latin units e.g. 70 - 140 mg/dL, 3.5 - 5.2 mEq/L, 15 mg/kg/dose, 0.9%, 18G
+    '\\d+(?:[.,/]\\d+)?\\s*[–-]\\s*\\d+(?:[.,/]\\d+)?(?:\\s*(?:%|°[CF]?|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*))?',
     '\\d+(?:[.,/–-]\\d+)*(?:%|\\s*°[CF]?|\\s+[A-Za-z]+(?:\\/[A-Za-z0-9]+)*|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*)',
     '\\d+\\/\\d+(?:\\s*[A-Za-z/%]+)?',
     // 4) Standalone Latin medical words/acronyms (multi-word sequences kept together cleanly)
@@ -83,7 +84,7 @@ type Segment =
   | { kind: 'ltr_group'; token: { kind: 'term'; raw: string; entry: GlossaryTerm } | { kind: 'drug'; raw: string }; prefix: string; suffix: string };
 
 const LEADING_COMPARISON_RE =
-  /^\s*(?:<=|>=|<>|<|>|≤|≥|=)\s*\d+(?:[.,/–-]\d+)?(?:\s*[A-Za-z/%°]+(?:\/[A-Za-z0-9]+)*)?/;
+  /^\s*(?:<=|>=|<>|<|>|≤|≥|=)\s*\d+(?:[.,/]\d+)?(?:\s*[–-]\s*\d+(?:[.,/]\d+)?)?(?:\s*[A-Za-z/%°]+(?:\/[A-Za-z0-9]+)*)?/;
 
 /**
  * Automatically detects:

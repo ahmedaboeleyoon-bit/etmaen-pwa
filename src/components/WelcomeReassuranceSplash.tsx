@@ -49,11 +49,11 @@ export const WelcomeReassuranceSplash: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="رسالة طمأنينة"
-      className="fixed inset-0 z-[70] bg-[#040c18]/90 backdrop-blur-2xl flex items-center justify-center p-5 animate-fade-in"
+      className="fixed inset-0 z-[70] bg-[#040c18]/86 backdrop-blur-2xl lg-backdrop flex items-center justify-center p-5 animate-fade-in"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-sm rounded-[32px] bg-gradient-to-b from-[#0d243b]/95 via-[#091a2e]/95 to-[#061221]/95 border border-teal-300/25 shadow-2xl p-6 text-center space-y-5 overflow-hidden"
+        className="relative w-full max-w-sm rounded-[34px] bg-gradient-to-b from-[#0d243b]/90 via-[#091a2e]/92 to-[#061221]/95 backdrop-blur-2xl border border-teal-200/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.28),0_26px_60px_-14px_rgba(0,0,0,0.75)] p-6 text-center space-y-5 overflow-hidden animate-glass-pop"
       >
         {/* Top smooth 5-second countdown progress track */}
         <div className="absolute top-0 inset-x-0 h-1 bg-white/10">

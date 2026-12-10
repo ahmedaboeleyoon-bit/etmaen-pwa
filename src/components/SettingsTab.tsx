@@ -40,6 +40,7 @@ export const SettingsTab: React.FC = () => {
   const {
     prefs,
     toggleTheme,
+    toggleLiquidGlass,
     toggleSnow,
     toggleSound,
     toggleHaptics,
@@ -473,7 +474,7 @@ export const SettingsTab: React.FC = () => {
                 المظهر والراحة النفسية
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                الثلج، الوضع الليلي، الأصوات، الخط، جولة البداية
+                الزجاج السائل، الثلج، الوضع الليلي، الأصوات، الخط
               </div>
             </div>
           </div>
@@ -486,6 +487,38 @@ export const SettingsTab: React.FC = () => {
 
         {openSection === 'comfort' && (
           <div className="border-t border-slate-200/70 dark:border-slate-800/80 divide-y divide-slate-200/70 dark:divide-slate-800/80 animate-fade-in">
+            {/* Apple Liquid Glass Toggle */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Sparkles className="w-4 h-4 text-cyan-500 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    الزجاج السائل (Apple Liquid Glass)
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    {prefs.liquidGlass !== false
+                      ? 'مفعّل — شفافية وانعكاس زجاجي فائق السلاسة'
+                      : 'هادئ — أسطح معتمة عالية التباين لتوفير البطارية'}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-label="تفعيل أو إيقاف الزجاج السائل Apple Liquid Glass"
+                aria-checked={prefs.liquidGlass !== false}
+                data-sound="soft-tap"
+                onClick={toggleLiquidGlass}
+                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
+                  prefs.liquidGlass !== false
+                    ? 'bg-cyan-600 justify-start'
+                    : 'bg-slate-300 dark:bg-slate-700 justify-end'
+                }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+              </button>
+            </div>
+
             {/* Snow Toggle */}
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex items-center gap-2.5">

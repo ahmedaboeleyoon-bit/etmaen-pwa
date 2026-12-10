@@ -251,7 +251,7 @@ export const ProceduresLibraryView: React.FC = () => {
                   {proc.subtitle}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0 mt-0.5">
+              <div className="flex items-center gap-2 shrink-0 mt-0.5">
                 <button
                   type="button"
                   data-sound="soft-tap"
@@ -260,16 +260,20 @@ export const ProceduresLibraryView: React.FC = () => {
                     e.stopPropagation();
                     toggleFavorite('procedures', proc.id);
                   }}
-                  className={`w-7 h-7 rounded-full flex items-center justify-center transition active:scale-90 ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition active:scale-90 ${
                     starred
                       ? 'bg-amber-400/20 text-amber-500'
                       : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-400 hover:text-amber-500'
                   }`}
                 >
-                  <Star className={`w-3.5 h-3.5 ${starred ? 'fill-amber-400' : ''}`} />
+                  <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
                 </button>
-                <span className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
-                  {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                <span className="w-9 h-9 rounded-full bg-slate-100/85 dark:bg-slate-800/85 flex items-center justify-center text-slate-500">
+                  {isOpen ? (
+                    <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                  )}
                 </span>
               </div>
             </div>

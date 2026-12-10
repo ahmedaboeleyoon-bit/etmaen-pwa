@@ -202,34 +202,34 @@ export const DrugDirectoryView: React.FC = () => {
         </span>
       </div>
 
-      {/* 2-Tab Toggle: Egyptian Market Full DB vs Curated ER Safety */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800/75 p-1">
+      {/* 2-Tab Apple Liquid Glass Segmented Toggle */}
+      <div className="lg-segmented grid grid-cols-2 gap-1.5">
         <button
           type="button"
           data-sound="soft-tap"
           onClick={() => setDirectoryTab('market')}
-          className={`py-2 px-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
             directoryTab === 'market'
-              ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-sm'
+              ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
               : 'text-slate-600 dark:text-slate-300'
           }`}
         >
-          <Coins className="w-3.5 h-3.5" />
-          <span>السوق المصري ({totalCatalogCount})</span>
+          <Coins className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="tabular-nums">السوق المصري ({totalCatalogCount})</span>
         </button>
 
         <button
           type="button"
           data-sound="soft-tap"
           onClick={() => setDirectoryTab('safety')}
-          className={`py-2 px-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
             directoryTab === 'safety'
-              ? 'bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-300 shadow-sm'
+              ? 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
               : 'text-slate-600 dark:text-slate-300'
           }`}
         >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>أمان الاستقبال ({EGYPTIAN_DRUG_FORMULARY.length})</span>
+          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="tabular-nums">أمان الاستقبال ({EGYPTIAN_DRUG_FORMULARY.length})</span>
         </button>
       </div>
 
@@ -370,21 +370,16 @@ export const DrugDirectoryView: React.FC = () => {
                             )}
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex items-center gap-2 shrink-0">
                             <div className="text-left">
                               {drug.price > 0 ? (
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30 text-xs font-extrabold">
+                                <span className="inline-block px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30 text-xs font-extrabold tabular-nums">
                                   {formatEgpPrice(drug.price)} ج.م
                                 </span>
                               ) : (
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 text-[10px] font-semibold">
+                                <span className="inline-block px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 text-[10px] font-semibold">
                                   غير مسعّر
                                 </span>
-                              )}
-                              {drug.oldprice > 0 && (
-                                <div className="text-[10px] text-slate-400 line-through text-center">
-                                  {formatEgpPrice(drug.oldprice)}
-                                </div>
                               )}
                             </div>
 
@@ -396,13 +391,13 @@ export const DrugDirectoryView: React.FC = () => {
                                 e.stopPropagation();
                                 toggleFavorite('drugs', favKey);
                               }}
-                              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 ${
+                              className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 ${
                                 starred
                                   ? 'bg-amber-400/20 text-amber-500'
                                   : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-400 hover:text-amber-500'
                               }`}
                             >
-                              <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} />
+                              <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
                             </button>
                           </div>
                         </div>
@@ -537,13 +532,13 @@ export const DrugDirectoryView: React.FC = () => {
                           e.stopPropagation();
                           toggleFavorite('drugs', drug.id);
                         }}
-                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 ${
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 ${
                           starred
                             ? 'bg-amber-400/20 text-amber-500'
                             : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-400 hover:text-amber-500'
                         }`}
                       >
-                        <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} />
+                        <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
                       </button>
                     </div>
 

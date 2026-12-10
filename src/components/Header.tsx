@@ -16,8 +16,16 @@ import { ROTATIONS } from '../types';
 export const Header: React.FC = () => {
   const { prefs, setRotation, toggleSound, toggleTheme, syncStatus, openWelcomeSplash } = useApp();
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const switcherRef = useRef<HTMLDivElement | null>(null);
   const activeRotation = ROTATIONS.find((r) => r.id === prefs.currentRotation) || ROTATIONS[0];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!switcherOpen) return;
@@ -40,16 +48,22 @@ export const Header: React.FC = () => {
   }, [switcherOpen]);
 
   return (
-    <header className="relative z-30 safe-top px-4 pt-3 pb-3">
-      <div className="max-w-md mx-auto flex items-center justify-between gap-2">
-        {/* Clean Minimal Brand Header + Quick Rotation Switcher */}
-        <div className="flex items-center gap-2.5 relative" ref={switcherRef}>
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500 via-sky-600 to-slate-900 shadow-sm shadow-cyan-900/25 flex items-center justify-center text-white border border-white/20 shrink-0">
-            <HeartPulse className="w-[18px] h-[18px] text-cyan-100" />
+    <header className="sticky top-0 z-30 safe-top px-3.5 pt-2.5 pb-2">
+      <div
+        className={`max-w-md mx-auto flex items-center justify-between gap-2 px-3 py-2 transition-all duration-300 ${
+          scrolled
+            ? 'lg-header-pill'
+            : 'rounded-full bg-white/45 dark:bg-[#0b182e]/45 backdrop-blur-xl border border-white/65 dark:border-cyan-200/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+        }`}
+      >
+        {/* Brand Crest + Quick Rotation Switcher */}
+        <div className="flex items-center gap-2.5 relative min-w-0" ref={switcherRef}>
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 shadow-md shadow-cyan-900/25 flex items-center justify-center text-white border border-white/35 shrink-0">
+            <HeartPulse className="w-[19px] h-[19px] text-white" aria-hidden="true" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h1 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
                 اطمئن
               </h1>
               <button
@@ -58,21 +72,22 @@ export const Header: React.FC = () => {
                 onClick={() => setSwitcherOpen((o) => !o)}
                 aria-expanded={switcherOpen}
                 aria-label="تبديل الراوند الحالي"
-                className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 dark:bg-cyan-400/15 dark:hover:bg-cyan-400/25 text-cyan-800 dark:text-cyan-200 border border-cyan-500/20 transition active:scale-95"
+                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/14 hover:bg-cyan-500/22 dark:bg-cyan-400/16 dark:hover:bg-cyan-400/24 text-cyan-800 dark:text-cyan-200 border border-cyan-500/25 transition active:scale-95"
               >
                 <span>{activeRotation.shortLabel}</span>
                 <ChevronDown
+                  aria-hidden="true"
                   className={`w-3 h-3 transition-transform duration-200 ${
                     switcherOpen ? 'rotate-180' : ''
                   }`}
                 />
               </button>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300/80 mt-0.5 flex items-center gap-1.5 truncate">
               <span>ليطمئن قلبك</span>
               {syncStatus === 'offline' && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] text-amber-600 dark:text-amber-400">
-                  • <WifiOff className="w-2.5 h-2.5" /> أوفلاين
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+                  • <WifiOff className="w-2.5 h-2.5" aria-hidden="true" /> أوفلاين
                 </span>
               )}
             </p>
@@ -82,9 +97,9 @@ export const Header: React.FC = () => {
             <div
               role="menu"
               aria-label="اختيار التخصص السريع"
-              className="absolute right-0 top-12 w-56 rounded-2xl bg-white/95 dark:bg-[#0c1d34]/95 backdrop-blur-2xl border border-white/80 dark:border-cyan-300/20 shadow-2xl p-1.5 z-50 animate-fade-in"
+              className="absolute right-0 top-14 w-60 rounded-[24px] lg-sheet p-1.5 z-50 animate-glass-pop"
             >
-              <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-400">
+              <div className="px-3 py-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 تبديل الراوند فوراً
               </div>
               {ROTATIONS.map((rot) => {
@@ -100,19 +115,24 @@ export const Header: React.FC = () => {
                       setRotation(rot.id);
                       setSwitcherOpen(false);
                     }}
-                    className={`w-full text-right px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition ${
+                    className={`w-full text-right px-3 py-2.5 rounded-2xl text-xs flex items-center justify-between gap-2 transition ${
                       selected
-                        ? 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 font-bold'
-                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70'
+                        ? 'bg-cyan-500/16 text-cyan-800 dark:text-cyan-200 font-bold'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/70'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold">{rot.shortLabel}</span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-bold shrink-0">{rot.shortLabel}</span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                         · {rot.label}
                       </span>
                     </div>
-                    {selected && <Check className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-300 shrink-0" />}
+                    {selected && (
+                      <Check
+                        aria-hidden="true"
+                        className="w-4 h-4 text-cyan-600 dark:text-cyan-300 shrink-0"
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -120,17 +140,17 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* Minimal Reassurance Heart, Mute & Theme Controls */}
-        <div className="flex items-center gap-1.5">
+        {/* Liquid Glass Circular Icon Orbs (40x40px comfortable touch targets, gap-2) */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             data-sound="soft-tap"
             onClick={openWelcomeSplash}
             aria-label="رسالة طمأنينة"
             title="رسالة طمأنينة"
-            className="w-9 h-9 rounded-full bg-white/70 dark:bg-slate-800/60 backdrop-blur-xl border border-white/70 dark:border-slate-700/50 text-teal-600 dark:text-teal-300 flex items-center justify-center transition active:scale-95"
+            className="w-10 h-10 rounded-full lg-orb-btn text-teal-600 dark:text-teal-300 flex items-center justify-center"
           >
-            <Heart className="w-4 h-4" />
+            <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
           </button>
 
           <button
@@ -138,17 +158,18 @@ export const Header: React.FC = () => {
             data-sound="soft-tap"
             onClick={toggleSound}
             aria-label={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
+            aria-pressed={prefs.soundEnabled}
             title={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
-            className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-xl border transition active:scale-95 ${
+            className={`w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center ${
               prefs.soundEnabled
-                ? 'bg-white/70 dark:bg-slate-800/60 border-white/70 dark:border-slate-700/50 text-cyan-700 dark:text-cyan-300'
-                : 'bg-slate-200/60 dark:bg-slate-800/40 border-transparent text-slate-400 dark:text-slate-500'
+                ? 'text-cyan-700 dark:text-cyan-300'
+                : 'text-slate-400 dark:text-slate-500 opacity-75'
             }`}
           >
             {prefs.soundEnabled ? (
-              <Volume2 className="w-4 h-4" />
+              <Volume2 className="w-[18px] h-[18px]" aria-hidden="true" />
             ) : (
-              <VolumeX className="w-4 h-4" />
+              <VolumeX className="w-[18px] h-[18px]" aria-hidden="true" />
             )}
           </button>
 
@@ -158,12 +179,12 @@ export const Header: React.FC = () => {
             onClick={toggleTheme}
             aria-label={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
             title={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
-            className="w-9 h-9 rounded-full bg-white/70 dark:bg-slate-800/60 backdrop-blur-xl border border-white/70 dark:border-slate-700/50 text-slate-700 dark:text-amber-300 flex items-center justify-center transition active:scale-95"
+            className="w-10 h-10 rounded-full lg-orb-btn text-slate-700 dark:text-amber-300 flex items-center justify-center"
           >
             {prefs.theme === 'dark' ? (
-              <Sun className="w-4 h-4" />
+              <Sun className="w-[18px] h-[18px]" aria-hidden="true" />
             ) : (
-              <Moon className="w-4 h-4" />
+              <Moon className="w-[18px] h-[18px]" aria-hidden="true" />
             )}
           </button>
         </div>

@@ -228,6 +228,7 @@ export interface UserProfile {
 
 export interface AppPreferences {
   theme: 'light' | 'dark';
+  liquidGlass?: boolean;
   snowEnabled: boolean;
   soundEnabled: boolean;
   hapticsEnabled: boolean;

@@ -43,6 +43,15 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
     }
   }, [session]);
 
+  useEffect(() => {
+    if (!session) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [session, onClose]);
+
   if (!session) return null;
 
   const { progress, topic } = session;
@@ -99,7 +108,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
     >
@@ -108,7 +117,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
           transform: sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
           transition: isDraggingSheet ? 'none' : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[32px] sm:rounded-[32px] bg-[#f4f9fd] dark:bg-[#091628] border border-white/80 dark:border-slate-700/70 shadow-2xl overflow-hidden animate-sheet-up"
+        className="w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
       >
         {/* Header + Drag Handle */}
         <div
@@ -136,9 +145,9 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
               data-sound="soft-tap"
               onClick={onClose}
               aria-label="إغلاق"
-              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0"
+              className="w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>

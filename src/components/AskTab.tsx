@@ -694,23 +694,23 @@ export const AskTab: React.FC = () => {
             )}
           </section>
 
-          {/* Symmetrical 2x4 Bento Grid */}
-          <section aria-label="أدوات الاستقبال السريرية" className="grid grid-cols-2 gap-2.5">
+          {/* Symmetrical 2x4 Apple Liquid Glass Bento Grid */}
+          <section aria-label="أدوات الاستقبال السريرية" className="grid grid-cols-2 gap-3">
             {BENTO_TOOLS.map(({ id, title, subtitle, badge, Icon, iconWrap, badgeCls }) => (
               <button
                 key={id}
                 type="button"
                 data-sound="card-nav"
                 onClick={() => setActiveTool(id)}
-                className="ios-card-quiet p-3.5 text-right flex flex-col justify-between gap-2.5 hover:border-cyan-400/50 active:scale-[0.97] transition min-h-[106px]"
+                className="lg-card-quiet p-4 text-right flex flex-col justify-between gap-3 hover:border-cyan-400/55 active:scale-[0.98] transition min-h-[112px]"
               >
                 <div className="flex items-start justify-between gap-2 w-full">
                   <span
-                    className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${iconWrap}`}
+                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border border-white/30 dark:border-white/10 ${iconWrap}`}
                   >
-                    <Icon className="w-[18px] h-[18px]" />
+                    <Icon className="w-5 h-5" />
                   </span>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}`}>
+                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${badgeCls}`}>
                     {badge}
                   </span>
                 </div>
@@ -719,7 +719,7 @@ export const AskTab: React.FC = () => {
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
                     {title}
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-4">
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-4">
                     {subtitle}
                   </div>
                 </div>
@@ -728,21 +728,21 @@ export const AskTab: React.FC = () => {
           </section>
         </>
       ) : (
-        /* Focused Single-Tool View with Back-to-Tools Header */
+        /* Focused Single-Tool View with Sticky Liquid Glass Back Capsule */
         <>
-          <div className="ios-card-quiet px-3 py-2 flex items-center justify-between gap-2">
+          <div className="sticky top-[74px] z-20 lg-header-pill px-2.5 py-1.5 flex items-center justify-between gap-2">
             <button
               type="button"
               data-sound="soft-tap"
               onClick={() => setActiveTool('hub')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-cyan-500/15 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 dark:bg-slate-800/85 border border-white/75 dark:border-slate-700/70 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-cyan-500/15 active:scale-95 transition"
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               <span>رجوع لأدواتي</span>
             </button>
 
             {activeToolMeta && (
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white pl-2">
                 <activeToolMeta.Icon className="w-4 h-4 text-cyan-600 dark:text-cyan-300" />
                 <span>{activeToolMeta.title}</span>
               </div>

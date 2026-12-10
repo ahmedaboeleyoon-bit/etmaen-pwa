@@ -235,7 +235,7 @@ export const ShiftBagView: React.FC = () => {
                       e.stopPropagation();
                       toggleFavorite('rx', rx.id);
                     }}
-                    className="w-8 h-8 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0"
+                    className="w-10 h-10 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 active:scale-90 transition"
                   >
                     <Star className="w-4 h-4 fill-amber-400" />
                   </button>
@@ -288,7 +288,7 @@ export const ShiftBagView: React.FC = () => {
                       e.stopPropagation();
                       toggleFavorite('drugs', drug.favId);
                     }}
-                    className="w-8 h-8 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0"
+                    className="w-10 h-10 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 active:scale-90 transition"
                   >
                     <Star className="w-4 h-4 fill-amber-400" />
                   </button>
@@ -335,7 +335,7 @@ export const ShiftBagView: React.FC = () => {
                       e.stopPropagation();
                       toggleFavorite('procedures', proc.id);
                     }}
-                    className="w-8 h-8 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0"
+                    className="w-10 h-10 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 active:scale-90 transition"
                   >
                     <Star className="w-4 h-4 fill-amber-400" />
                   </button>
