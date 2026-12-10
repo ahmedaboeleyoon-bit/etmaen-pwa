@@ -22,6 +22,7 @@ import { SnowDrift } from './SnowDrift';
 import { FrostSparkles } from './FrostSparkles';
 import { MedicalText } from './MedicalText';
 import { getStageMeta } from '../lib/srs';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 
 const TopicStudyModal = lazy(() =>
   import('./TopicStudyModal').then((m) => ({ default: m.TopicStudyModal }))
@@ -66,6 +67,7 @@ export const TodayTab: React.FC = () => {
 
   const reviewGateActive = isPremiumUnlocked && dueReviews.length > 0;
   const isDoseDone = completedDoseTopicIds.includes(todayDoseTopic.id);
+  const liquidEnabled = prefs.liquidGlass !== false;
 
   // Trigger Unlock Shimmer + Calm Frost Sparkles when Review-First Gate unlocks Today's Dose
   const prevGateRef = useRef(reviewGateActive);
@@ -105,15 +107,29 @@ export const TodayTab: React.FC = () => {
             خلّص مراجعة اليوم ({getStageMeta(dueReviews[0].progress.stage).title}) عشان تتفتحلك جرعة النهاردة الجديدة تلقائياً.
           </p>
 
-          <button
-            type="button"
-            data-sound="card-nav"
-            onClick={() => setActiveReview(dueReviews[0])}
-            className="mt-4 w-full py-3.5 rounded-2xl bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
-          >
-            <Layers className="w-4 h-4" aria-hidden="true" />
-            <span>ابدأ المراجعة الآن</span>
-          </button>
+          {liquidEnabled ? (
+            <GlassButton
+              material="tinted"
+              size="lg"
+              icon={<Layers aria-hidden="true" />}
+              iconPosition="start"
+              data-sound="card-nav"
+              onClick={() => setActiveReview(dueReviews[0])}
+              className="mt-4 w-full rounded-2xl bg-white text-[#4338ca] font-extrabold shadow-lg shadow-indigo-950/25"
+            >
+              ابدأ المراجعة الآن
+            </GlassButton>
+          ) : (
+            <button
+              type="button"
+              data-sound="card-nav"
+              onClick={() => setActiveReview(dueReviews[0])}
+              className="mt-4 w-full py-3.5 rounded-2xl bg-white/95 hover:bg-white text-[#4338ca] font-extrabold text-sm shadow-lg shadow-indigo-950/25 flex items-center justify-center gap-2 active:scale-[0.98] transition"
+            >
+              <Layers className="w-4 h-4" aria-hidden="true" />
+              <span>ابدأ المراجعة الآن</span>
+            </button>
+          )}
         </section>
       )}
 
@@ -192,6 +208,18 @@ export const TodayTab: React.FC = () => {
             <Lock className="w-4 h-4" aria-hidden="true" />
             <span>فعّل اشتراكك لفتح جرعة النهاردة</span>
           </button>
+        ) : liquidEnabled ? (
+          <GlassButton
+            material="tinted"
+            size="lg"
+            icon={<BookOpen aria-hidden="true" />}
+            iconPosition="start"
+            data-sound="card-nav"
+            onClick={() => setStudyingTopic(todayDoseTopic)}
+            className="w-full rounded-2xl bg-white text-[#4338ca] font-extrabold shadow-lg shadow-indigo-950/25"
+          >
+            {isDoseDone ? 'تصفح الجرعة مجدداً' : 'ابدأ جرعة النهاردة الآن'}
+          </GlassButton>
         ) : (
           <button
             type="button"
@@ -284,52 +312,104 @@ export const TodayTab: React.FC = () => {
         </button>
       </section>
 
-      {/* 4. Compact Liquid Glass Shift Pulse Strip */}
-      <section aria-label="ملخص الشفت السريع" className="lg-card p-2 grid grid-cols-3 gap-1.5">
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => setActiveTab('review')}
-          className="rounded-2xl py-2.5 px-2 hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
+      {/* 4. Compact WebGL2 GlassCard Shift Pulse Strip */}
+      {liquidEnabled ? (
+        <GlassCard
+          aria-label="ملخص الشفت السريع"
+          blur={4}
+          className="rounded-[26px] p-2 grid grid-cols-3 gap-1.5"
         >
-          <span className="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
-            {dueReviews.length}
-          </span>
-          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-            مراجعة اليوم
-          </span>
-        </button>
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setActiveTab('review')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/40 dark:hover:bg-white/10 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
+          >
+            <span className="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
+              {dueReviews.length}
+            </span>
+            <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
+              مراجعة اليوم
+            </span>
+          </button>
 
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => openTool('shiftbag')}
-          className="rounded-2xl py-2.5 px-2 hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
-        >
-          <span className="inline-flex items-center gap-1 text-sm font-extrabold text-amber-600 dark:text-amber-300 tabular-nums">
-            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-            <span>{totalFavoritesCount}</span>
-          </span>
-          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-            شنطة الشفت
-          </span>
-        </button>
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => openTool('shiftbag')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/40 dark:hover:bg-white/10 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
+          >
+            <span className="inline-flex items-center gap-1 text-sm font-extrabold text-amber-600 dark:text-amber-300 tabular-nums">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+              <span>{totalFavoritesCount}</span>
+            </span>
+            <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
+              شنطة الشفت
+            </span>
+          </button>
 
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => openTool('gemini')}
-          className="rounded-2xl py-2.5 px-2 hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
-        >
-          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>اسأل AI</span>
-          </span>
-          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-            أي سؤال طبي
-          </span>
-        </button>
-      </section>
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => openTool('gemini')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/40 dark:hover:bg-white/10 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
+          >
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>اسأل AI</span>
+            </span>
+            <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
+              أي سؤال طبي
+            </span>
+          </button>
+        </GlassCard>
+      ) : (
+        <section aria-label="ملخص الشفت السريع" className="lg-card p-2 grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setActiveTab('review')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
+          >
+            <span className="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
+              {dueReviews.length}
+            </span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              مراجعة اليوم
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => openTool('shiftbag')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
+          >
+            <span className="inline-flex items-center gap-1 text-sm font-extrabold text-amber-600 dark:text-amber-300 tabular-nums">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+              <span>{totalFavoritesCount}</span>
+            </span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              شنطة الشفت
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => openTool('gemini')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex flex-col items-center justify-center gap-0.5 active:scale-95"
+          >
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>اسأل AI</span>
+            </span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              أي سؤال طبي
+            </span>
+          </button>
+        </section>
+      )}
 
       {/* 5. Unified Quiet Frosted Reading Card: Did You Know + Non-Medical Break */}
       <section
@@ -338,34 +418,48 @@ export const TodayTab: React.FC = () => {
         }`}
       >
         <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="lg-segmented inline-flex gap-1">
-            <button
-              type="button"
-              data-sound="soft-tap"
-              onClick={() => setReadingMode('dyk')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition ${
-                readingMode === 'dyk'
-                  ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>معلومة طبية</span>
-            </button>
-            <button
-              type="button"
-              data-sound="soft-tap"
-              onClick={() => setReadingMode('break')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition ${
-                readingMode === 'break'
-                  ? 'bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Coffee className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>فاصل خارج الطب</span>
-            </button>
-          </div>
+          {liquidEnabled ? (
+            <GlassTabs
+              aria-label="نوع القراءة"
+              size="sm"
+              value={readingMode}
+              onValueChange={setReadingMode}
+              highlightClassName="bg-white dark:bg-slate-800"
+              options={[
+                { value: 'dyk', label: 'معلومة طبية', icon: <Lightbulb aria-hidden="true" /> },
+                { value: 'break', label: 'فاصل خارج الطب', icon: <Coffee aria-hidden="true" /> },
+              ]}
+            />
+          ) : (
+            <div className="lg-segmented inline-flex gap-1">
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => setReadingMode('dyk')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition ${
+                  readingMode === 'dyk'
+                    ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>معلومة طبية</span>
+              </button>
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => setReadingMode('break')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition ${
+                  readingMode === 'break'
+                    ? 'bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <Coffee className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>فاصل خارج الطب</span>
+              </button>
+            </div>
+          )}
 
           <button
             type="button"

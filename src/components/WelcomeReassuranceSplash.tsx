@@ -3,11 +3,13 @@ import { createPortal } from 'react-dom';
 import { Heart, RefreshCw, Sparkles } from 'lucide-react';
 import { MOTIVATIONAL_MESSAGES } from '../data/motivationalMessages';
 import { useApp } from '../context/AppContext';
+import { GlassButton } from '@/components/liquid-glass';
 
 const SPLASH_DURATION_MS = 5000;
 
 export const WelcomeReassuranceSplash: React.FC = () => {
-  const { showWelcomeSplash, closeWelcomeSplash } = useApp();
+  const { prefs, showWelcomeSplash, closeWelcomeSplash } = useApp();
+  const liquidEnabled = prefs.liquidGlass !== false;
   const [msgIndex, setMsgIndex] = useState(
     () => Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % MOTIVATIONAL_MESSAGES.length
   );
@@ -86,24 +88,52 @@ export const WelcomeReassuranceSplash: React.FC = () => {
 
         {/* Controls */}
         <div className="space-y-2.5 pt-1">
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={closeWelcomeSplash}
-            className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-teal-400 to-cyan-400 hover:from-teal-300 hover:to-cyan-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-teal-950/40 active:scale-[0.98] transition"
-          >
-            ابدأ الآن ({remainingSeconds})
-          </button>
+          {liquidEnabled ? (
+            <>
+              <GlassButton
+                material="tinted"
+                size="lg"
+                data-sound="soft-tap"
+                onClick={closeWelcomeSplash}
+                className="w-full rounded-2xl bg-teal-400 text-slate-950 font-extrabold shadow-lg shadow-teal-950/40"
+              >
+                ابدأ الآن ({remainingSeconds})
+              </GlassButton>
 
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={() => setMsgIndex((i) => (i + 1) % MOTIVATIONAL_MESSAGES.length)}
-            className="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-teal-100 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>رسالة طمأنينة أخرى</span>
-          </button>
+              <GlassButton
+                material="clear"
+                size="md"
+                icon={<RefreshCw aria-hidden="true" />}
+                iconPosition="start"
+                data-sound="soft-tap"
+                onClick={() => setMsgIndex((i) => (i + 1) % MOTIVATIONAL_MESSAGES.length)}
+                className="w-full rounded-2xl text-teal-100 text-xs font-semibold"
+              >
+                رسالة طمأنينة أخرى
+              </GlassButton>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={closeWelcomeSplash}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-teal-400 to-cyan-400 hover:from-teal-300 hover:to-cyan-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-teal-950/40 active:scale-[0.98] transition"
+              >
+                ابدأ الآن ({remainingSeconds})
+              </button>
+
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => setMsgIndex((i) => (i + 1) % MOTIVATIONAL_MESSAGES.length)}
+                className="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-teal-100 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>رسالة طمأنينة أخرى</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>,

@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { ROTATIONS, type RotationId } from '../types';
 import { PROCEDURES_DATA } from '../data/proceduresData';
 import { RX_TEMPLATES } from '../data/rxTemplates';
+import { GlassCard } from '@/components/liquid-glass';
 
 const ROTATION_GRADIENTS: Record<RotationId, string> = {
   emergency: 'from-rose-500 to-orange-500',
@@ -97,66 +98,77 @@ export const ReadinessMapView: React.FC = () => {
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (stats.overallPct / 100) * circumference;
+  const liquidEnabled = prefs.liquidGlass !== false;
+
+  const gaugeInner = (
+    <>
+      <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+          <circle
+            cx="50"
+            cy="50"
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="9"
+            className="text-slate-200 dark:text-slate-800"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r={radius}
+            fill="none"
+            stroke="url(#readinessGrad)"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            className="transition-all duration-700"
+          />
+          <defs>
+            <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#7c3aed" />
+              <stop offset="100%" stopColor="#06b6d4" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-xl font-extrabold text-slate-900 dark:text-white leading-none tabular-nums">
+            {stats.overallPct}%
+          </span>
+          <span className="text-[9px] font-semibold text-slate-400 mt-0.5">جاهزية</span>
+        </div>
+      </div>
+
+      <div className="min-w-0 space-y-1">
+        <div className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 dark:text-violet-300">
+          <Award className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>خريطة جاهزيتك للامتياز</span>
+        </div>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+          {stats.overallPct >= 75
+            ? 'مستوى مطمئن وممتاز في الاستقبال!'
+            : stats.overallPct >= 35
+              ? 'ماشي بخطوات ثابتة — كل مراجعة بترفع جاهزيتك!'
+              : 'بداية موفقة! ابدأ بجرعة النهاردة ومهارات الإيد'}
+        </h3>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
+          تُحسب تلقائياً من الجرعات، مراحل SM-2، مهارات الإيد، وحالات OSCE.
+        </p>
+      </div>
+    </>
+  );
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Overall Readiness Gauge Card */}
-      <section className="ios-card p-5 flex items-center gap-4">
-        <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-          <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-            <circle
-              cx="50"
-              cy="50"
-              r={radius}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="9"
-              className="text-slate-200 dark:text-slate-800"
-            />
-            <circle
-              cx="50"
-              cy="50"
-              r={radius}
-              fill="none"
-              stroke="url(#readinessGrad)"
-              strokeWidth="9"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              className="transition-all duration-700"
-            />
-            <defs>
-              <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#7c3aed" />
-                <stop offset="100%" stopColor="#06b6d4" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-extrabold text-slate-900 dark:text-white leading-none">
-              {stats.overallPct}%
-            </span>
-            <span className="text-[9px] font-semibold text-slate-400 mt-0.5">جاهزية</span>
-          </div>
-        </div>
-
-        <div className="min-w-0 space-y-1">
-          <div className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 dark:text-violet-300">
-            <Award className="w-3.5 h-3.5" />
-            <span>خريطة جاهزيتك للامتياز</span>
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-            {stats.overallPct >= 75
-              ? 'مستوى مطمئن وممتاز في الاستقبال!'
-              : stats.overallPct >= 35
-                ? 'ماشي بخطوات ثابتة — كل مراجعة بترفع جاهزيتك!'
-                : 'بداية موفقة! ابدأ بجرعة النهاردة ومهارات الإيد'}
-          </h3>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
-            تُحسب تلقائياً من الجرعات، مراحل SM-2، مهارات الإيد، وحالات OSCE.
-          </p>
-        </div>
-      </section>
+      {/* Overall Readiness Gauge Card (Official WebGL2 GlassCard) */}
+      {liquidEnabled ? (
+        <GlassCard blur={4} className="p-5 flex items-center gap-4">
+          {gaugeInner}
+        </GlassCard>
+      ) : (
+        <section className="ios-card p-5 flex items-center gap-4">{gaugeInner}</section>
+      )}
 
       {/* Sub-Domain Summary Bars: Procedures + OSCE */}
       <div className="grid grid-cols-2 gap-2.5">

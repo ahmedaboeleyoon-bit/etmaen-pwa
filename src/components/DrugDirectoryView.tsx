@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import { useApp } from '../context/AppContext';
+import { GlassTabs } from '@/components/liquid-glass';
 import type { DrugDosageFormCode, SafetyLevel } from '../types';
 import {
   EGYPTIAN_DRUGS_TOTAL_COUNT,
@@ -60,6 +61,7 @@ function safetyShortText(level: SafetyLevel): string {
 
 export const DrugDirectoryView: React.FC = () => {
   const {
+    prefs,
     openDrugByName,
     openMarketDrugById,
     favorites,
@@ -67,6 +69,7 @@ export const DrugDirectoryView: React.FC = () => {
     drugDirectorySearchPreset,
     clearDrugDirectorySearchPreset,
   } = useApp();
+  const liquidEnabled = prefs.liquidGlass !== false;
 
   const [directoryTab, setDirectoryTab] = useState<DirectoryTab>('market');
   const [search, setSearch] = useState('');
@@ -202,36 +205,59 @@ export const DrugDirectoryView: React.FC = () => {
         </span>
       </div>
 
-      {/* 2-Tab Apple Liquid Glass Segmented Toggle */}
-      <div className="lg-segmented grid grid-cols-2 gap-1.5">
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => setDirectoryTab('market')}
-          className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-            directoryTab === 'market'
-              ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
-              : 'text-slate-600 dark:text-slate-300'
-          }`}
-        >
-          <Coins className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="tabular-nums">السوق المصري ({totalCatalogCount})</span>
-        </button>
+      {/* 2-Tab Official WebGL2 GlassTabs Toggle */}
+      {liquidEnabled ? (
+        <GlassTabs
+          aria-label="نوع دليل الأدوية"
+          size="md"
+          value={directoryTab}
+          onValueChange={setDirectoryTab}
+          highlightClassName="bg-white dark:bg-slate-800"
+          className="w-full [&_button]:flex-1"
+          options={[
+            {
+              value: 'market',
+              label: `السوق المصري (${totalCatalogCount})`,
+              icon: <Coins aria-hidden="true" />,
+            },
+            {
+              value: 'safety',
+              label: `أمان الاستقبال (${EGYPTIAN_DRUG_FORMULARY.length})`,
+              icon: <ShieldCheck aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : (
+        <div className="lg-segmented grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setDirectoryTab('market')}
+            className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+              directoryTab === 'market'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <Coins className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="tabular-nums">السوق المصري ({totalCatalogCount})</span>
+          </button>
 
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={() => setDirectoryTab('safety')}
-          className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-            directoryTab === 'safety'
-              ? 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
-              : 'text-slate-600 dark:text-slate-300'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="tabular-nums">أمان الاستقبال ({EGYPTIAN_DRUG_FORMULARY.length})</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setDirectoryTab('safety')}
+            className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+              directoryTab === 'safety'
+                ? 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="tabular-nums">أمان الاستقبال ({EGYPTIAN_DRUG_FORMULARY.length})</span>
+          </button>
+        </div>
+      )}
 
       {/* Search Bar */}
       <div className="relative">

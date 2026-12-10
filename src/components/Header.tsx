@@ -12,6 +12,11 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ROTATIONS } from '../types';
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+} from '@/components/liquid-glass';
 
 export const Header: React.FC = () => {
   const { prefs, setRotation, toggleSound, toggleTheme, syncStatus, openWelcomeSplash } = useApp();
@@ -19,6 +24,7 @@ export const Header: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const switcherRef = useRef<HTMLDivElement | null>(null);
   const activeRotation = ROTATIONS.find((r) => r.id === prefs.currentRotation) || ROTATIONS[0];
+  const liquidEnabled = prefs.liquidGlass !== false;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -140,54 +146,98 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* Liquid Glass Circular Icon Orbs (40x40px comfortable touch targets, gap-2) */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={openWelcomeSplash}
-            aria-label="رسالة طمأنينة"
-            title="رسالة طمأنينة"
-            className="w-10 h-10 rounded-full lg-orb-btn text-teal-600 dark:text-teal-300 flex items-center justify-center"
+        {/* Official WebGL2 GlassButtonGroup (Shared Liquid Lens) or CSS Orbs fallback */}
+        {liquidEnabled ? (
+          <GlassButtonGroup
+            aria-label="أدوات سريعة"
+            size="md"
+            material="clear"
+            className="shrink-0"
           >
-            <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
-          </button>
+            <GlassButtonGroupItem
+              data-sound="soft-tap"
+              onClick={openWelcomeSplash}
+              aria-label="رسالة طمأنينة"
+              title="رسالة طمأنينة"
+              className="!px-2.5 text-teal-600 dark:text-teal-300"
+            >
+              <Heart aria-hidden="true" />
+            </GlassButtonGroupItem>
+            <GlassButtonGroupSeparator />
+            <GlassButtonGroupItem
+              data-sound="soft-tap"
+              onClick={toggleSound}
+              aria-label={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
+              aria-pressed={prefs.soundEnabled}
+              title={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
+              className={`!px-2.5 ${
+                prefs.soundEnabled
+                  ? 'text-cyan-700 dark:text-cyan-300'
+                  : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
+              {prefs.soundEnabled ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+            </GlassButtonGroupItem>
+            <GlassButtonGroupSeparator />
+            <GlassButtonGroupItem
+              data-sound="soft-tap"
+              onClick={toggleTheme}
+              aria-label={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+              title={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+              className="!px-2.5 text-slate-700 dark:text-amber-300"
+            >
+              {prefs.theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
+        ) : (
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={openWelcomeSplash}
+              aria-label="رسالة طمأنينة"
+              title="رسالة طمأنينة"
+              className="w-10 h-10 rounded-full lg-orb-btn text-teal-600 dark:text-teal-300 flex items-center justify-center"
+            >
+              <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
+            </button>
 
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={toggleSound}
-            aria-label={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
-            aria-pressed={prefs.soundEnabled}
-            title={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
-            className={`w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center ${
-              prefs.soundEnabled
-                ? 'text-cyan-700 dark:text-cyan-300'
-                : 'text-slate-400 dark:text-slate-500 opacity-75'
-            }`}
-          >
-            {prefs.soundEnabled ? (
-              <Volume2 className="w-[18px] h-[18px]" aria-hidden="true" />
-            ) : (
-              <VolumeX className="w-[18px] h-[18px]" aria-hidden="true" />
-            )}
-          </button>
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={toggleSound}
+              aria-label={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
+              aria-pressed={prefs.soundEnabled}
+              title={prefs.soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
+              className={`w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center ${
+                prefs.soundEnabled
+                  ? 'text-cyan-700 dark:text-cyan-300'
+                  : 'text-slate-400 dark:text-slate-500 opacity-75'
+              }`}
+            >
+              {prefs.soundEnabled ? (
+                <Volume2 className="w-[18px] h-[18px]" aria-hidden="true" />
+              ) : (
+                <VolumeX className="w-[18px] h-[18px]" aria-hidden="true" />
+              )}
+            </button>
 
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={toggleTheme}
-            aria-label={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
-            title={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
-            className="w-10 h-10 rounded-full lg-orb-btn text-slate-700 dark:text-amber-300 flex items-center justify-center"
-          >
-            {prefs.theme === 'dark' ? (
-              <Sun className="w-[18px] h-[18px]" aria-hidden="true" />
-            ) : (
-              <Moon className="w-[18px] h-[18px]" aria-hidden="true" />
-            )}
-          </button>
-        </div>
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={toggleTheme}
+              aria-label={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+              title={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+              className="w-10 h-10 rounded-full lg-orb-btn text-slate-700 dark:text-amber-300 flex items-center justify-center"
+            >
+              {prefs.theme === 'dark' ? (
+                <Sun className="w-[18px] h-[18px]" aria-hidden="true" />
+              ) : (
+                <Moon className="w-[18px] h-[18px]" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

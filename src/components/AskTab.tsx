@@ -26,6 +26,7 @@ import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
 import { MedicalText } from './MedicalText';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   GEMINI_MODEL,
   askGeneralMedicalQuestion,
@@ -731,15 +732,29 @@ export const AskTab: React.FC = () => {
         /* Focused Single-Tool View with Sticky Liquid Glass Back Capsule */
         <>
           <div className="sticky top-[74px] z-20 lg-header-pill px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              data-sound="soft-tap"
-              onClick={() => setActiveTool('hub')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 dark:bg-slate-800/85 border border-white/75 dark:border-slate-700/70 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-cyan-500/15 active:scale-95 transition"
-            >
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>رجوع لأدواتي</span>
-            </button>
+            {prefs.liquidGlass !== false ? (
+              <GlassButton
+                material="clear"
+                size="md"
+                icon={<ArrowRight aria-hidden="true" />}
+                iconPosition="start"
+                data-sound="soft-tap"
+                onClick={() => setActiveTool('hub')}
+                className="text-xs font-bold !px-3.5"
+              >
+                رجوع لأدواتي
+              </GlassButton>
+            ) : (
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => setActiveTool('hub')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 dark:bg-slate-800/85 border border-white/75 dark:border-slate-700/70 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-cyan-500/15 active:scale-95 transition"
+              >
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>رجوع لأدواتي</span>
+              </button>
+            )}
 
             {activeToolMeta && (
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white pl-2">
@@ -775,39 +790,57 @@ export const AskTab: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Mode Switcher */}
-                <div className="rounded-2xl bg-slate-100/90 dark:bg-slate-900/70 p-1 grid grid-cols-2 gap-1">
-                  <button
-                    type="button"
-                    data-sound="soft-tap"
-                    onClick={() => {
-                      setAskMode('qa');
+                {/* Official WebGL2 GlassTabs Mode Switcher */}
+                {prefs.liquidGlass !== false ? (
+                  <GlassTabs
+                    aria-label="وضع سؤال Gemini"
+                    size="md"
+                    value={askMode}
+                    onValueChange={(next) => {
+                      setAskMode(next);
                       setError(null);
                     }}
-                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition ${
-                      askMode === 'qa'
-                        ? 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
-                        : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    سؤال طبي عام (أي سؤال)
-                  </button>
-                  <button
-                    type="button"
-                    data-sound="soft-tap"
-                    onClick={() => {
-                      setAskMode('deck');
-                      setError(null);
-                    }}
-                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition ${
-                      askMode === 'deck'
-                        ? 'bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 shadow-sm'
-                        : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    جرعة حالة (5 محطات + اختبار)
-                  </button>
-                </div>
+                    highlightClassName="bg-white dark:bg-slate-800"
+                    className="w-full [&_button]:flex-1"
+                    options={[
+                      { value: 'qa', label: 'سؤال طبي عام' },
+                      { value: 'deck', label: 'جرعة 5 محطات' },
+                    ]}
+                  />
+                ) : (
+                  <div className="rounded-2xl bg-slate-100/90 dark:bg-slate-900/70 p-1 grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      data-sound="soft-tap"
+                      onClick={() => {
+                        setAskMode('qa');
+                        setError(null);
+                      }}
+                      className={`py-2 px-2 rounded-xl text-[11px] font-bold transition ${
+                        askMode === 'qa'
+                          ? 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      سؤال طبي عام (أي سؤال)
+                    </button>
+                    <button
+                      type="button"
+                      data-sound="soft-tap"
+                      onClick={() => {
+                        setAskMode('deck');
+                        setError(null);
+                      }}
+                      className={`py-2 px-2 rounded-xl text-[11px] font-bold transition ${
+                        askMode === 'deck'
+                          ? 'bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 shadow-sm'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      جرعة حالة (5 محطات + اختبار)
+                    </button>
+                  </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <div className="relative">

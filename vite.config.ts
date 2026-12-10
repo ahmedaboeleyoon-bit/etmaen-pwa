@@ -1,9 +1,20 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
   plugins: [
+    tailwindcss(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -108,6 +119,12 @@ export default defineConfig({
           }
           if (norm.includes('/node_modules/@supabase/')) {
             return 'vendor-supabase';
+          }
+          if (
+            norm.includes('/node_modules/@ui-sdk/') ||
+            norm.includes('/src/components/liquid-glass/')
+          ) {
+            return 'vendor-liquid-glass';
           }
           if (
             norm.includes('/src/data/seedTopics') ||

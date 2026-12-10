@@ -33,6 +33,8 @@ import { ROTATIONS } from '../types';
 import { SnowDrift } from './SnowDrift';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { GEMINI_MODEL, getUserGeminiKey, saveUserGeminiKey } from '../lib/gemini';
+import { Switch as GlassSwitch } from '@/components/liquid-glass/controls/Switch';
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 
 type AccordionId = 'rotation_alarm' | 'comfort' | 'account' | 'advanced';
 
@@ -93,8 +95,58 @@ export const SettingsTab: React.FC = () => {
   const [geminiKeyInput, setGeminiKeyInput] = useState(() => getUserGeminiKey());
   const [geminiKeySavedMsg, setGeminiKeySavedMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const lastGlassSwitchToggleAtRef = useRef<number>(0);
 
+  const isGlassEnabled = prefs.liquidGlass !== false;
   const currentRot = ROTATIONS.find((r) => r.id === prefs.currentRotation) || ROTATIONS[0];
+
+  const renderToggleSwitch = (
+    checked: boolean,
+    onToggle: () => void,
+    colorHex: string,
+    fallbackBgClass: string,
+    ariaLabel: string
+  ) => {
+    if (isGlassEnabled) {
+      return (
+        <div dir="ltr" className="shrink-0" title={ariaLabel} data-sound="soft-tap">
+          <GlassSwitch
+            checked={checked}
+            onChange={(next) => {
+              if (next !== checked) {
+                lastGlassSwitchToggleAtRef.current = performance.now();
+                onToggle();
+              }
+            }}
+            label=""
+            size="md"
+            color={colorHex}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-label={ariaLabel}
+        aria-checked={checked}
+        data-sound="soft-tap"
+        onClick={() => {
+          if (performance.now() - lastGlassSwitchToggleAtRef.current < 80) return;
+          onToggle();
+        }}
+        className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
+          checked
+            ? `${fallbackBgClass} justify-start`
+            : 'bg-slate-300 dark:bg-slate-700 justify-end'
+        }`}
+      >
+        <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+      </button>
+    );
+  };
 
   const toggleSection = (id: AccordionId) => {
     setOpenSection((prev) => (prev === id ? null : id));
@@ -192,20 +244,13 @@ export const SettingsTab: React.FC = () => {
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={prefs.alarmEnabled}
-          data-sound="soft-tap"
-          onClick={() => toggleAlarmEnabled()}
-          className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-            prefs.alarmEnabled
-              ? 'bg-teal-600 justify-start'
-              : 'bg-slate-300 dark:bg-slate-700 justify-end'
-          }`}
-        >
-          <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-        </button>
+        {renderToggleSwitch(
+          prefs.alarmEnabled,
+          toggleAlarmEnabled,
+          '#0d9488',
+          'bg-teal-600',
+          'تفعيل أو إيقاف منبه التطبيق الفعلي'
+        )}
       </div>
 
       <div className="flex items-center gap-2">
@@ -369,7 +414,7 @@ export const SettingsTab: React.FC = () => {
       </section>
 
       {/* Accordion 1: Rotation & Smart Study Alarm */}
-      <section className="ios-card-quiet overflow-hidden">
+      <section className="ios-card-quiet overflow-visible">
         <button
           type="button"
           data-sound="soft-tap"
@@ -430,7 +475,11 @@ export const SettingsTab: React.FC = () => {
             {isIosDevice ? renderIosShortcutsAlarmBlock() : renderAndroidAlarmBlock()}
 
             {/* Optional Secondary Platform Toggle */}
-            <div className="px-4 py-2.5 bg-slate-50/60 dark:bg-slate-900/35">
+            <div
+              className={`px-4 py-2.5 bg-slate-50/60 dark:bg-slate-900/35 ${
+                !showOtherAlarmPlatform ? 'rounded-b-[24px]' : ''
+              }`}
+            >
               <button
                 type="button"
                 data-sound="soft-tap"
@@ -457,7 +506,7 @@ export const SettingsTab: React.FC = () => {
       </section>
 
       {/* Accordion 2: Appearance & Comfort */}
-      <section className="ios-card-quiet overflow-hidden">
+      <section className="ios-card-quiet overflow-visible">
         <button
           type="button"
           data-sound="soft-tap"
@@ -502,21 +551,13 @@ export const SettingsTab: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-label="تفعيل أو إيقاف الزجاج السائل Apple Liquid Glass"
-                aria-checked={prefs.liquidGlass !== false}
-                data-sound="soft-tap"
-                onClick={toggleLiquidGlass}
-                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                  prefs.liquidGlass !== false
-                    ? 'bg-cyan-600 justify-start'
-                    : 'bg-slate-300 dark:bg-slate-700 justify-end'
-                }`}
-              >
-                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-              </button>
+              {renderToggleSwitch(
+                prefs.liquidGlass !== false,
+                toggleLiquidGlass,
+                '#0891b2',
+                'bg-cyan-600',
+                'تفعيل أو إيقاف الزجاج السائل Apple Liquid Glass'
+              )}
             </div>
 
             {/* Snow Toggle */}
@@ -527,20 +568,13 @@ export const SettingsTab: React.FC = () => {
                   خلفية الثلج والتراكم الثلجي
                 </span>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={prefs.snowEnabled}
-                data-sound="soft-tap"
-                onClick={toggleSnow}
-                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                  prefs.snowEnabled
-                    ? 'bg-cyan-600 justify-start'
-                    : 'bg-slate-300 dark:bg-slate-700 justify-end'
-                }`}
-              >
-                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-              </button>
+              {renderToggleSwitch(
+                prefs.snowEnabled,
+                toggleSnow,
+                '#0284c7',
+                'bg-cyan-600',
+                'تفعيل أو إيقاف خلفية الثلج والتراكم الثلجي'
+              )}
             </div>
 
             {/* Theme Toggle */}
@@ -555,20 +589,13 @@ export const SettingsTab: React.FC = () => {
                   الوضع الليلي
                 </span>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={prefs.theme === 'dark'}
-                data-sound="soft-tap"
-                onClick={toggleTheme}
-                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                  prefs.theme === 'dark'
-                    ? 'bg-indigo-600 justify-start'
-                    : 'bg-slate-300 dark:bg-slate-700 justify-end'
-                }`}
-              >
-                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-              </button>
+              {renderToggleSwitch(
+                prefs.theme === 'dark',
+                toggleTheme,
+                '#4f46e5',
+                'bg-indigo-600',
+                'تفعيل أو إيقاف الوضع الليلي'
+              )}
             </div>
 
             {/* Sound Toggle */}
@@ -583,20 +610,13 @@ export const SettingsTab: React.FC = () => {
                   الأصوات النفسية المريحة
                 </span>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={prefs.soundEnabled}
-                data-sound="soft-tap"
-                onClick={toggleSound}
-                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                  prefs.soundEnabled
-                    ? 'bg-cyan-600 justify-start'
-                    : 'bg-slate-300 dark:bg-slate-700 justify-end'
-                }`}
-              >
-                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-              </button>
+              {renderToggleSwitch(
+                prefs.soundEnabled,
+                toggleSound,
+                '#0891b2',
+                'bg-cyan-600',
+                'تفعيل أو إيقاف الأصوات النفسية المريحة'
+              )}
             </div>
 
             {/* Haptics Toggle */}
@@ -607,20 +627,13 @@ export const SettingsTab: React.FC = () => {
                   الاهتزاز اللمسي الخفيف
                 </span>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={prefs.hapticsEnabled}
-                data-sound="soft-tap"
-                onClick={toggleHaptics}
-                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                  prefs.hapticsEnabled
-                    ? 'bg-emerald-600 justify-start'
-                    : 'bg-slate-300 dark:bg-slate-700 justify-end'
-                }`}
-              >
-                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-              </button>
+              {renderToggleSwitch(
+                prefs.hapticsEnabled,
+                toggleHaptics,
+                '#059669',
+                'bg-emerald-600',
+                'تفعيل أو إيقاف الاهتزاز اللمسي الخفيف'
+              )}
             </div>
 
             {/* Font Scale */}
@@ -631,32 +644,46 @@ export const SettingsTab: React.FC = () => {
                   حجم خط القراءة
                 </span>
               </div>
-              <div className="inline-flex rounded-xl bg-slate-200/75 dark:bg-slate-900/70 p-0.5 shrink-0">
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  onClick={() => setFontScale('normal')}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${
-                    prefs.fontScale === 'normal'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  عادي
-                </button>
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  onClick={() => setFontScale('large')}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${
-                    prefs.fontScale === 'large'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  كبير
-                </button>
-              </div>
+              {isGlassEnabled ? (
+                <GlassTabs<'normal' | 'large'>
+                  aria-label="حجم خط القراءة"
+                  size="sm"
+                  value={prefs.fontScale}
+                  onValueChange={(next) => setFontScale(next)}
+                  className="shrink-0"
+                  options={[
+                    { value: 'normal', label: 'عادي' },
+                    { value: 'large', label: 'كبير' },
+                  ]}
+                />
+              ) : (
+                <div className="inline-flex rounded-xl bg-slate-200/75 dark:bg-slate-900/70 p-0.5 shrink-0">
+                  <button
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => setFontScale('normal')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${
+                      prefs.fontScale === 'normal'
+                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    عادي
+                  </button>
+                  <button
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => setFontScale('large')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${
+                      prefs.fontScale === 'large'
+                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    كبير
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Re-run Onboarding */}

@@ -18,6 +18,7 @@ import { MedicalText } from './MedicalText';
 import { formatArabicNextReview, getStageMeta } from '../lib/srs';
 import { soundEngine } from '../lib/soundEngine';
 import type { MistakeItem, SrsProgress, Topic } from '../types';
+import { GlassTabs } from '@/components/liquid-glass';
 
 const ReviewSessionModal = lazy(() =>
   import('./ReviewSessionModal').then((m) => ({ default: m.ReviewSessionModal }))
@@ -50,72 +51,107 @@ export const ReviewTab: React.FC = () => {
   }
 
   const unresolvedMistakes = mistakes.filter((m) => !m.resolved);
+  const liquidEnabled = prefs.liquidGlass !== false;
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Apple Liquid Glass Segmented Control (3 crisp tabs: SRS, Mistakes, Readiness Map) */}
-      <div className="lg-card p-1.5 overflow-visible">
-        <SnowDrift enabled={prefs.snowEnabled} seed={0} />
-        <div className="grid grid-cols-3 gap-1 relative z-10">
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={() => setSubTab('srs')}
-            className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
-              subTab === 'srs'
-                ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>المراجعة</span>
-            {dueReviews.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px] tabular-nums">
-                {dueReviews.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={() => setSubTab('mistakes')}
-            className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
-              subTab === 'mistakes'
-                ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
-            }`}
-          >
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>خلي بالك</span>
-            {unresolvedMistakes.length > 0 && (
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
-                  subTab === 'mistakes'
-                    ? 'bg-white/25 text-white'
-                    : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                }`}
-              >
-                {unresolvedMistakes.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={() => setSubTab('readiness')}
-            className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
-              subTab === 'readiness'
-                ? 'bg-gradient-to-l from-violet-600 to-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>الجاهزية</span>
-          </button>
+      {/* Official WebGL2 GlassTabs Segmented Control (SRS, Mistakes, Readiness Map) */}
+      {liquidEnabled ? (
+        <div className="relative overflow-visible">
+          <SnowDrift enabled={prefs.snowEnabled} seed={0} />
+          <GlassTabs
+            aria-label="أقسام المراجعة"
+            size="md"
+            value={subTab}
+            onValueChange={setSubTab}
+            highlightClassName="bg-white dark:bg-[#132c4e]"
+            className="w-full [&_button]:flex-1"
+            options={[
+              {
+                value: 'srs',
+                label: dueReviews.length > 0 ? `المراجعة (${dueReviews.length})` : 'المراجعة',
+                icon: <Layers aria-hidden="true" />,
+              },
+              {
+                value: 'mistakes',
+                label:
+                  unresolvedMistakes.length > 0
+                    ? `خلي بالك (${unresolvedMistakes.length})`
+                    : 'خلي بالك',
+                icon: <AlertTriangle aria-hidden="true" />,
+              },
+              {
+                value: 'readiness',
+                label: 'الجاهزية',
+                icon: <BarChart3 aria-hidden="true" />,
+              },
+            ]}
+          />
         </div>
-      </div>
+      ) : (
+        <div className="lg-card p-1.5 overflow-visible">
+          <SnowDrift enabled={prefs.snowEnabled} seed={0} />
+          <div className="grid grid-cols-3 gap-1 relative z-10">
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setSubTab('srs')}
+              className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
+                subTab === 'srs'
+                  ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>المراجعة</span>
+              {dueReviews.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px] tabular-nums">
+                  {dueReviews.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setSubTab('mistakes')}
+              className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
+                subTab === 'mistakes'
+                  ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
+              }`}
+            >
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>خلي بالك</span>
+              {unresolvedMistakes.length > 0 && (
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
+                    subTab === 'mistakes'
+                      ? 'bg-white/25 text-white'
+                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                  }`}
+                >
+                  {unresolvedMistakes.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setSubTab('readiness')}
+              className={`py-2.5 px-2 rounded-[20px] text-[11px] font-bold flex items-center justify-center gap-1 transition ${
+                subTab === 'readiness'
+                  ? 'bg-gradient-to-l from-violet-600 to-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/60'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>الجاهزية</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {subTab === 'readiness' ? (
         <Suspense

@@ -25,6 +25,7 @@ import type { DrugFormularyEntry, SafetyLevel } from '../types';
 import { soundEngine } from '../lib/soundEngine';
 import { useApp } from '../context/AppContext';
 import { formatEgpPrice } from '../lib/egyptianDrugsDb';
+import { GlassButton } from '@/components/liquid-glass';
 
 interface DrugSafetyBottomSheetProps {
   drug: DrugFormularyEntry | null;
@@ -59,6 +60,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
   onClose,
 }) => {
   const {
+    prefs,
     favorites,
     toggleFavorite,
     personalNotes,
@@ -66,6 +68,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
     openMarketDrugById,
     askGeminiWithPrompt,
   } = useApp();
+  const liquidEnabled = prefs.liquidGlass !== false;
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -335,15 +338,29 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
                   فحص الأمان التفصيلي (حمل / رضاعة / كلى / ضغط) لهذه المادة غير مسجل أوفلاين بعد — راجع النشرة أو اسأل Gemini فوراً.
                 </p>
               </div>
-              <button
-                type="button"
-                data-sound="soft-tap"
-                onClick={() => askGeminiWithPrompt(geminiSafetyPrompt)}
-                className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>اسأل Gemini عن الأمان والجرعة</span>
-              </button>
+              {liquidEnabled ? (
+                <GlassButton
+                  material="tinted"
+                  size="md"
+                  icon={<Sparkles aria-hidden="true" />}
+                  iconPosition="start"
+                  data-sound="soft-tap"
+                  onClick={() => askGeminiWithPrompt(geminiSafetyPrompt)}
+                  className="w-full rounded-xl bg-amber-500 text-slate-950 font-bold text-xs"
+                >
+                  اسأل Gemini عن الأمان والجرعة
+                </GlassButton>
+              ) : (
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => askGeminiWithPrompt(geminiSafetyPrompt)}
+                  className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>اسأل Gemini عن الأمان والجرعة</span>
+                </button>
+              )}
             </div>
           ) : (
             <div>
@@ -509,14 +526,26 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
           )}
         </div>
 
-        <button
-          type="button"
-          data-sound="soft-tap"
-          onClick={onClose}
-          className="mt-4 w-full py-3 rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white font-semibold text-sm active:scale-[0.98] transition shrink-0"
-        >
-          تمام، اطمئنيت ✓
-        </button>
+        {liquidEnabled ? (
+          <GlassButton
+            material="tinted"
+            size="lg"
+            data-sound="soft-tap"
+            onClick={onClose}
+            className="mt-4 w-full rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white font-semibold shrink-0"
+          >
+            تمام، اطمئنيت ✓
+          </GlassButton>
+        ) : (
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={onClose}
+            className="mt-4 w-full py-3 rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white font-semibold text-sm active:scale-[0.98] transition shrink-0"
+          >
+            تمام، اطمئنيت ✓
+          </button>
+        )}
       </div>
     </div>,
     document.body

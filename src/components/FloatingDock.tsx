@@ -3,6 +3,7 @@ import { Layers, LayoutGrid, Settings, Sun, type LucideIcon } from 'lucide-react
 import type { SoundType, TabId } from '../types';
 import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
+import { GlassLens } from '@/components/liquid-glass';
 
 const DOCK_ITEMS: Array<{
   id: TabId;
@@ -19,6 +20,7 @@ const DOCK_ITEMS: Array<{
 export const FloatingDock: React.FC = () => {
   const { activeTab, setActiveTab, setActiveTool, prefs, dueReviews, isPremiumUnlocked } = useApp();
   const dueCount = isPremiumUnlocked ? dueReviews.length : 0;
+  const liquidEnabled = prefs.liquidGlass !== false;
   const activeIndex = Math.max(
     0,
     DOCK_ITEMS.findIndex((item) => item.id === activeTab)
@@ -29,7 +31,7 @@ export const FloatingDock: React.FC = () => {
       {/* Smooth Bottom Fade Vignette so scrolling cards melt seamlessly behind the Liquid Glass dock */}
       <div
         aria-hidden="true"
-        className="fixed bottom-0 inset-x-0 h-28 pointer-events-none z-20 bg-gradient-to-t from-[#eaf2fa] via-[#eaf2fa]/70 to-transparent dark:from-[#050c17] dark:via-[#050c17]/78 to-transparent"
+        className="fixed bottom-0 inset-x-0 h-28 pointer-events-none z-20 bg-gradient-to-t from-[#eaf2fa] via-[#eaf2fa]/70 to-transparent dark:from-[#050c17] dark:via-[#050c17]/78 dark:to-transparent"
       />
 
       <nav
@@ -41,16 +43,25 @@ export const FloatingDock: React.FC = () => {
             {/* Organic SVG snowdrift resting naturally on top of the Apple Liquid Glass dock */}
             <SnowDrift enabled={prefs.snowEnabled} variant="dock" />
 
-            <div className="relative grid grid-cols-4 gap-1 z-10">
-              {/* Fluid Luminous Apple Liquid Glass Lens Capsule (RTL right offset) */}
-              <div
-                aria-hidden="true"
-                style={{
-                  width: 'calc(25% - 4px)',
-                  right: `calc(${activeIndex * 25}% + 2px)`,
-                }}
-                className="pointer-events-none absolute top-0 bottom-0 rounded-full lg-dock-lens"
-              />
+            <div
+              role="radiogroup"
+              aria-label="أقسام التطبيق"
+              data-glass-host={liquidEnabled ? '' : undefined}
+              className="relative isolate grid grid-cols-4 gap-1 z-10"
+            >
+              {/* Official WebGL2 Traveling Optical Magnifying Lens (or CSS fallback when Liquid Glass is OFF) */}
+              {liquidEnabled ? (
+                <GlassLens value={activeTab} orientation="horizontal" />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    width: 'calc(25% - 4px)',
+                    right: `calc(${activeIndex * 25}% + 2px)`,
+                  }}
+                  className="pointer-events-none absolute top-0 bottom-0 rounded-full lg-dock-lens"
+                />
+              )}
 
               {DOCK_ITEMS.map(({ id, label, sound, Icon }) => {
                 const isActive = activeTab === id;
@@ -58,6 +69,8 @@ export const FloatingDock: React.FC = () => {
                   <button
                     key={id}
                     type="button"
+                    role="radio"
+                    aria-checked={isActive}
                     data-sound={sound}
                     onClick={() => {
                       if (id === 'ask' && activeTab === 'ask') {
@@ -66,17 +79,25 @@ export const FloatingDock: React.FC = () => {
                       setActiveTab(id);
                     }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative z-10 min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-colors duration-200 active:scale-95 ${
+                    className={`relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-colors duration-200 [[data-glass-moving]_&]:transition-none outline-none select-none active:scale-95 ${
                       isActive
-                        ? 'text-cyan-800 dark:text-cyan-200'
+                        ? 'text-cyan-800 dark:text-cyan-200 [[data-glass-traveling]_&]:text-slate-500 dark:[[data-glass-traveling]_&]:text-slate-400'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
-                    <div className="relative">
+                    {liquidEnabled && isActive && (
+                      <span
+                        aria-hidden="true"
+                        data-glass-highlight=""
+                        className="absolute inset-0 rounded-full bg-white dark:bg-[#132c4e] shadow-sm [[data-glass-moving]_&]:opacity-0"
+                      />
+                    )}
+
+                    <div className="relative z-20">
                       <Icon
                         aria-hidden={true}
                         className={`w-5 h-5 transition-transform duration-200 ${
-                          isActive ? 'scale-110 stroke-[2.3]' : 'stroke-[1.9]'
+                          isActive ? 'scale-105 stroke-[2.3]' : 'stroke-[1.9]'
                         }`}
                       />
                       {id === 'review' && dueCount > 0 && (
@@ -86,7 +107,7 @@ export const FloatingDock: React.FC = () => {
                       )}
                     </div>
                     <span
-                      className={`text-[11px] leading-tight ${
+                      className={`relative z-20 text-[11px] leading-tight ${
                         isActive ? 'font-extrabold' : 'font-semibold'
                       }`}
                     >
