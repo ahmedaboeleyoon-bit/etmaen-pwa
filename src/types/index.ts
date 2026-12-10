@@ -152,6 +152,9 @@ export interface GeneralMedicalAnswer {
 export interface Topic {
   id: string;
   slug: string;
+  dayNumber?: number;
+  stageNumber?: number;
+  stageTitle?: string;
   title: string;
   rotation: RotationId;
   summary: string;

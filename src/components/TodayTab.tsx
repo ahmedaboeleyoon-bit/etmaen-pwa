@@ -1,13 +1,15 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Calculator,
   Camera,
+  ChevronLeft,
   Coffee,
   FileText,
   Layers,
   Lightbulb,
   Lock,
+  Map as MapIcon,
   Pill,
   Sparkles,
   Star,
@@ -29,10 +31,14 @@ const TopicStudyModal = lazy(() =>
 const ReviewSessionModal = lazy(() =>
   import('./ReviewSessionModal').then((m) => ({ default: m.ReviewSessionModal }))
 );
+const RotationCurriculumSheet = lazy(() =>
+  import('./RotationCurriculumSheet').then((m) => ({ default: m.RotationCurriculumSheet }))
+);
 
 export const TodayTab: React.FC = () => {
   const {
     prefs,
+    topics,
     dueReviews,
     todayDoseTopic,
     didYouKnowList,
@@ -63,10 +69,24 @@ export const TodayTab: React.FC = () => {
   }, []);
 
   const [studyingTopic, setStudyingTopic] = useState<Topic | null>(null);
+  const [curriculumOpen, setCurriculumOpen] = useState(false);
   const [activeReview, setActiveReview] = useState<{
     progress: SrsProgress;
     topic: Topic;
   } | null>(null);
+
+  const rotationTopics = useMemo(
+    () => topics.filter((t) => t.rotation === prefs.currentRotation),
+    [topics, prefs.currentRotation]
+  );
+  const hasStructuredCurriculum = useMemo(
+    () => rotationTopics.some((t) => typeof t.dayNumber === 'number'),
+    [rotationTopics]
+  );
+  const rotationDoneCount = useMemo(
+    () => rotationTopics.filter((t) => completedDoseTopicIds.includes(t.id)).length,
+    [rotationTopics, completedDoseTopicIds]
+  );
 
   const currentDyk = didYouKnowList[daySeed % Math.max(1, didYouKnowList.length)];
   const currentBreak = NON_MEDICAL_BREAKS[daySeed % NON_MEDICAL_BREAKS.length];
@@ -184,7 +204,11 @@ export const TodayTab: React.FC = () => {
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>جرعة النهاردة · {currentRotationMeta.shortLabel}</span>
+            <span>
+              {todayDoseTopic.dayNumber
+                ? `اليوم ${todayDoseTopic.dayNumber} · ${currentRotationMeta.shortLabel}`
+                : `جرعة النهاردة · ${currentRotationMeta.shortLabel}`}
+            </span>
           </span>
 
           <span
@@ -255,6 +279,32 @@ export const TodayTab: React.FC = () => {
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
             <span>{isDoseDone ? 'تصفح الجرعة مجدداً' : 'ابدأ جرعة النهاردة الآن'}</span>
+          </button>
+        )}
+
+        {hasStructuredCurriculum && (
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setCurriculumOpen(true)}
+            className={`mt-2.5 w-full py-2 px-3.5 rounded-full text-[11px] font-bold flex items-center justify-between gap-2 transition-transform transition-opacity duration-150 ease-out active:scale-[0.98] ${
+              reviewGateActive
+                ? 'bg-slate-200/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200'
+                : 'bg-white/15 hover:bg-white/22 border border-white/20 text-white'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              <MapIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                خريطة منهج {currentRotationMeta.label} ({rotationTopics.length} موضوعاً)
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1 shrink-0 tabular-nums opacity-95">
+              <span>
+                {rotationDoneCount}/{rotationTopics.length}
+              </span>
+              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
           </button>
         )}
       </section>
@@ -554,6 +604,19 @@ export const TodayTab: React.FC = () => {
         )}
         {activeReview && (
           <ReviewSessionModal session={activeReview} onClose={() => setActiveReview(null)} />
+        )}
+        {curriculumOpen && (
+          <RotationCurriculumSheet
+            open={curriculumOpen}
+            onClose={() => setCurriculumOpen(false)}
+            rotationMeta={currentRotationMeta}
+            topics={rotationTopics}
+            todayDoseTopicId={todayDoseTopic.id}
+            completedTopicIds={completedDoseTopicIds}
+            isPremiumUnlocked={isPremiumUnlocked}
+            onSelectTopic={(t) => setStudyingTopic(t)}
+            onLockedTap={() => setActiveTab('settings')}
+          />
         )}
       </Suspense>
     </div>

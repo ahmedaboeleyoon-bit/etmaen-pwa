@@ -310,7 +310,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   <>
                     <StationIcon className="w-3.5 h-3.5 shrink-0" />
                     <span>
-                      المحطة {stationIndex + 1} / 5 — {activeMeta.label}
+                      {topic.dayNumber ? `اليوم ${topic.dayNumber} · ` : ''}المحطة {stationIndex + 1} / 5 — {activeMeta.label}
                     </span>
                   </>
                 ) : (

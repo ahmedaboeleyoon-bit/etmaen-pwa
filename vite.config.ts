@@ -126,6 +126,9 @@ export default defineConfig({
           ) {
             return 'vendor-liquid-glass';
           }
+          if (norm.includes('/src/data/pediatricsCurriculum')) {
+            return 'data-pediatrics';
+          }
           if (
             norm.includes('/src/data/seedTopics') ||
             norm.includes('/src/data/extraSeedTopics') ||
