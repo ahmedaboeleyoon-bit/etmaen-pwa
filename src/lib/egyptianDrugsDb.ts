@@ -566,7 +566,7 @@ export function buildFormularyEntryFromMarketDrug(
     activeIngredient: drug.active || 'راجع النشرة الداخلية للمادة الفعالة',
     category: drug.desc || 'السوق المصري',
     standardDose:
-      'راجع الجرعة القياسية حسب العمر والوزن والحالة الإكلينيكية — أو اسأل Gemini فوراً من الزر بالأسفل.',
+      'راجع الجرعة القياسية حسب العمر والوزن والحالة الإكلينيكية والنشرة الدوائية.',
     economicAlternatives: [],
     safety: {
       pregnancy: { level: 'caution', note: 'راجع تصنيف الحمل قبل الوصف' },
