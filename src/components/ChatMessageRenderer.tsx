@@ -888,7 +888,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                           }`}
                         >
                           <Calculator className="w-3 h-3" aria-hidden="true" />
-                          <span>تفاصيل الحسبة</span>
+                          <span>الحسبة</span>
                         </button>
                       )}
                     </div>
@@ -978,13 +978,11 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
             <details className="thinking-disclosure">
               <summary
                 data-sound="soft-tap"
-                className="py-2 px-0.5 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
+                className="py-1.5 px-0.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
               >
-                <span className="inline-flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
-                  <span>تنبيهات الأمان الدوائي ({safetyAlerts.length})</span>
-                </span>
-                <ChevronDown className="thinking-chevron w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+                <ShieldAlert className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+                <span>تنبيهات الأمان الدوائي ({safetyAlerts.length})</span>
+                <ChevronDown className="thinking-chevron w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               </summary>
 
               <div className="pr-6 pb-2.5 pt-1 space-y-3">
@@ -1013,13 +1011,11 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
             <details className="thinking-disclosure">
               <summary
                 data-sound="soft-tap"
-                className="py-2 px-0.5 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
+                className="py-1.5 px-0.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
               >
-                <span className="inline-flex items-center gap-2">
-                  <Pill className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
-                  <span>الأسماء التجارية وأسعار مصر ({marketMatches.length})</span>
-                </span>
-                <ChevronDown className="thinking-chevron w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+                <Pill className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+                <span>الأسماء التجارية وأسعار مصر ({marketMatches.length})</span>
+                <ChevronDown className="thinking-chevron w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               </summary>
 
               <div className="pr-6 pb-2 pt-1 space-y-2.5">
@@ -1075,12 +1071,12 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               data-sound="soft-tap"
               aria-expanded={showSources}
               onClick={() => setShowSources((v) => !v)}
-              className="px-2.5 py-1 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2 py-1 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+              <BookOpen className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               <span className="tabular-nums">المصادر ({uniqueSources.length})</span>
               <ChevronDown
-                className={`w-3 h-3 text-[#64748B] transition-transform duration-150 ${
+                className={`w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 transition-transform duration-150 ${
                   showSources ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
