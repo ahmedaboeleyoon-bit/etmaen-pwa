@@ -101,7 +101,7 @@ export function deduplicateSources(
 }
 
 const DOSE_HIGHLIGHT_RE =
-  /(\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|%|مجم|مل|سم|وحدة))/gi;
+  /(\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu)\s*\/\s*\d*(?:\.\d+)?\s*ml|\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|%|مجم|مل|سم|وحدة))/gi;
 
 function renderDoseHighlightedText(
   segment: string,
@@ -609,6 +609,27 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                         openGlossaryTerm,
                         onSelectCitation
                       )}
+                      {pt.citations && pt.citations.length > 0 && allSources.length > 0 &&
+                        pt.citations
+                          .filter((cid) => !pt.text.includes(`[${cid}]`))
+                          .map((cid) => {
+                            const src = allSources.find((s) => s.id === cid);
+                            if (!src) return null;
+                            return (
+                              <sup key={`pt-cit-${idx}-${cid}`} className="mx-0.5 leading-none">
+                                <button
+                                  type="button"
+                                  data-sound="soft-tap"
+                                  data-citation-id={cid}
+                                  aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
+                                  onClick={() => onSelectCitation(src)}
+                                  className="text-[10.5px] font-semibold text-sky-600 dark:text-sky-400 hover:underline underline-offset-2 tabular-nums cursor-pointer"
+                                >
+                                  [{cid}]
+                                </button>
+                              </sup>
+                            );
+                          })}
                       {pt.why_detail && (
                         <button
                           type="button"
