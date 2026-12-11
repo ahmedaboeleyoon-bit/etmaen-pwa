@@ -105,14 +105,24 @@ function renderBidiDoseText(
   return parts.map((part, idx) => {
     if (!part) return null;
     if (idx % 2 === 1) {
-      const isLatinOrRatio = /[A-Za-z:/]/.test(part);
+      const isPureLatinOrRatio = /[A-Za-z:/]/.test(part) && !/[\u0600-\u06FF]/.test(part);
+      if (isPureLatinOrRatio) {
+        return (
+          <span
+            key={`${keyPrefix}-d-${idx}`}
+            dir="ltr"
+            className={`inline-block align-baseline ${
+              emphasizeDoses ? 'font-bold text-[#0F172A] dark:text-[#F1F5F9]' : ''
+            }`}
+          >
+            {part}
+          </span>
+        );
+      }
       return (
         <span
           key={`${keyPrefix}-d-${idx}`}
-          dir={isLatinOrRatio ? 'ltr' : 'rtl'}
-          className={`inline-block align-baseline ${
-            emphasizeDoses ? 'font-bold text-[#0F172A] dark:text-[#F1F5F9]' : ''
-          }`}
+          className={emphasizeDoses ? 'font-bold text-[#0F172A] dark:text-[#F1F5F9]' : ''}
         >
           {part}
         </span>
@@ -526,10 +536,10 @@ export const ThinkingLoadingBar: React.FC = () => {
         </span>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] p-4 space-y-2.5">
-        <div className="h-3.5 w-2/3 rounded-full bg-[#E2E8F0] dark:bg-[#334155] animate-pulse" />
-        <div className="h-3.5 w-full rounded-full bg-[#E2E8F0]/80 dark:bg-[#334155]/80 animate-pulse" />
-        <div className="h-3.5 w-4/5 rounded-full bg-[#E2E8F0]/60 dark:bg-[#334155]/60 animate-pulse" />
+      <div className="space-y-2.5 pt-1">
+        <div className="h-3.5 w-2/3 rounded-full bg-[#E2E8F0] dark:bg-[#1E293B] animate-pulse" />
+        <div className="h-3.5 w-full rounded-full bg-[#E2E8F0]/80 dark:bg-[#1E293B]/80 animate-pulse" />
+        <div className="h-3.5 w-4/5 rounded-full bg-[#E2E8F0]/60 dark:bg-[#1E293B]/60 animate-pulse" />
       </div>
     </div>
   );
@@ -756,189 +766,191 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
       </header>
 
       {/* ================================================================
-          BLOCK 2: Unified Action & Dose Cards (Merged Plan + Math, ZERO Duplication)
+          BLOCK 2: Unboxed Flowing Action & Dose Steps (Gemini-Native Layout, ZERO Duplication)
          ================================================================ */}
       {unifiedCards.length > 0 && (
-        <section aria-label="الأوامر التنفيذية والجرعات" className="space-y-3">
-          {unifiedCards.map((card, idx) => {
-            const whyOpen = Boolean(openWhyMap[card.key]);
-            const calcOpen = Boolean(openCalcMap[card.key]);
-            const hasCalc = Boolean(card.calc);
+        <section aria-label="الأوامر التنفيذية والجرعات" className="space-y-4">
+          <ol className="divide-y divide-[#E2E8F0]/75 dark:divide-[#334155]/55">
+            {unifiedCards.map((card, idx) => {
+              const whyOpen = Boolean(openWhyMap[card.key]);
+              const calcOpen = Boolean(openCalcMap[card.key]);
+              const hasCalc = Boolean(card.calc);
 
-            return (
-              <div
-                key={card.key}
-                className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] p-4 space-y-2.5"
-              >
-                {/* Ready-to-Execute Bold Order + Neutral Verified Code Badge */}
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                    <span className="text-[13px] font-bold text-[#64748B] dark:text-[#94A3B8] tabular-nums shrink-0 leading-[1.75]">
-                      {idx + 1}.
-                    </span>
+              return (
+                <li
+                  key={card.key}
+                  className="py-4 first:pt-1 last:pb-1 space-y-2"
+                >
+                  {/* Ready-to-Execute Bold Order + Tidy Neutral Pills */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                      <span className="text-[14px] font-bold text-[#64748B] dark:text-[#94A3B8] tabular-nums shrink-0 leading-[1.75] min-w-[1.15rem]">
+                        {idx + 1}.
+                      </span>
 
-                    <div
-                      dir="auto"
-                      className="text-[15px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9] flex-1 min-w-0"
-                    >
-                      {card.heading && (
-                        <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
-                          {renderBidiDoseText(
-                            card.heading,
-                            answer.glossary || [],
-                            openGlossaryTerm,
-                            `hd-${card.key}`,
-                            false
-                          )}
-                          :
-                        </strong>
-                      )}
-                      {renderTextWithCitations(
-                        card.orderText,
-                        allSources,
-                        answer.glossary || [],
-                        openGlossaryTerm,
-                        onSelectCitation
-                      )}
-                      {card.citations.length > 0 &&
-                        allSources.length > 0 &&
-                        card.citations
-                          .filter((cid) => !card.orderText.includes(`[${cid}]`))
-                          .map((cid) => {
-                            const src = allSources.find((s) => s.id === cid);
-                            if (!src) return null;
-                            return (
-                              <sup key={`cit-${card.key}-${cid}`} className="mx-0.5 leading-none">
-                                <button
-                                  type="button"
-                                  data-sound="soft-tap"
-                                  data-citation-id={cid}
-                                  aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
-                                  onClick={() => onSelectCitation(src)}
-                                  className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
-                                >
-                                  [{cid}]
-                                </button>
-                              </sup>
-                            );
-                          })}
-                    </div>
-                  </div>
-
-                  {hasCalc && (
-                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] text-[10.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] whitespace-nowrap">
-                      ✓ محسب بالكود
-                    </span>
-                  )}
-                </div>
-
-                {/* Single Critical Drug Warning directly on that drug's card (Shown ONCE only) */}
-                {card.calc?.warning && (
-                  <p
-                    dir="auto"
-                    className="pr-5 text-[13.5px] font-bold leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]"
-                  >
-                    تنبيه: {renderBidiDoseText(
-                      card.calc.warning,
-                      answer.glossary || [],
-                      openGlossaryTerm,
-                      `wrn-${card.key}`,
-                      false
-                    )}
-                  </p>
-                )}
-
-                {/* Compact Neutral Action Chips right on the card: "ليه؟" + "تفاصيل الحسبة" */}
-                {(card.whyDetail || hasCalc) && (
-                  <div className="pr-5 flex items-center gap-2 flex-wrap pt-0.5">
-                    {card.whyDetail && (
-                      <button
-                        type="button"
-                        data-sound="soft-tap"
-                        aria-expanded={whyOpen}
-                        onClick={() =>
-                          setOpenWhyMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
-                        }
-                        className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                          whyOpen
-                            ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
-                            : 'bg-[#F8FAFC] dark:bg-[#0F172A] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
-                        }`}
+                      <div
+                        dir="auto"
+                        className="text-[15px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9] flex-1 min-w-0"
                       >
-                        <HelpCircle className="w-3 h-3" aria-hidden="true" />
-                        <span>ليه؟</span>
-                      </button>
-                    )}
+                        {card.heading && (
+                          <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
+                            {renderBidiDoseText(
+                              card.heading,
+                              answer.glossary || [],
+                              openGlossaryTerm,
+                              `hd-${card.key}`,
+                              false
+                            )}
+                            :
+                          </strong>
+                        )}
+                        {renderTextWithCitations(
+                          card.orderText,
+                          allSources,
+                          answer.glossary || [],
+                          openGlossaryTerm,
+                          onSelectCitation
+                        )}
+                        {card.citations.length > 0 &&
+                          allSources.length > 0 &&
+                          card.citations
+                            .filter((cid) => !card.orderText.includes(`[${cid}]`))
+                            .map((cid) => {
+                              const src = allSources.find((s) => s.id === cid);
+                              if (!src) return null;
+                              return (
+                                <sup key={`cit-${card.key}-${cid}`} className="mx-0.5 leading-none">
+                                  <button
+                                    type="button"
+                                    data-sound="soft-tap"
+                                    data-citation-id={cid}
+                                    aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
+                                    onClick={() => onSelectCitation(src)}
+                                    className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
+                                  >
+                                    [{cid}]
+                                  </button>
+                                </sup>
+                              );
+                            })}
+                      </div>
+                    </div>
 
                     {hasCalc && (
-                      <button
-                        type="button"
-                        data-sound="soft-tap"
-                        aria-expanded={calcOpen}
-                        onClick={() =>
-                          setOpenCalcMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
-                        }
-                        className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                          calcOpen
-                            ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
-                            : 'bg-[#F8FAFC] dark:bg-[#0F172A] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
-                        }`}
-                      >
-                        <Calculator className="w-3 h-3" aria-hidden="true" />
-                        <span>تفاصيل الحسبة</span>
-                      </button>
+                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-[10.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] whitespace-nowrap mt-0.5">
+                        ✓ محسب بالكود
+                      </span>
                     )}
                   </div>
-                )}
 
-                {/* Expanded Inline "ليه؟" Rationale */}
-                {card.whyDetail && whyOpen && (
-                  <div className="mr-5 mt-1 pr-3 border-r-2 border-[#CBD5E1] dark:border-[#475569] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
-                    {renderBidiDoseText(
-                      card.whyDetail,
-                      answer.glossary || [],
-                      openGlossaryTerm,
-                      `why-${card.key}`,
-                      false
-                    )}
-                  </div>
-                )}
+                  {/* Single Critical Drug Warning directly under that step (Shown ONCE only) */}
+                  {card.calc?.warning && (
+                    <p
+                      dir="auto"
+                      className="pr-6 text-[13.5px] font-bold leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]"
+                    >
+                      تنبيه: {renderBidiDoseText(
+                        card.calc.warning,
+                        answer.glossary || [],
+                        openGlossaryTerm,
+                        `wrn-${card.key}`,
+                        false
+                      )}
+                    </p>
+                  )}
 
-                {/* Expanded Inline "تفاصيل الحسبة" Math Breakdown (Hidden until tapped) */}
-                {card.calc && calcOpen && (
-                  <div className="mr-5 mt-1 rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3 space-y-1.5 text-[13px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
-                    <div className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  {/* Tidy Neutral Action Pills below step: "ليه؟" + "تفاصيل الحسبة" */}
+                  {(card.whyDetail || hasCalc) && (
+                    <div className="pr-6 flex items-center gap-2 flex-wrap pt-0.5">
+                      {card.whyDetail && (
+                        <button
+                          type="button"
+                          data-sound="soft-tap"
+                          aria-expanded={whyOpen}
+                          onClick={() =>
+                            setOpenWhyMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
+                          }
+                          className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                            whyOpen
+                              ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
+                              : 'bg-white dark:bg-[#1E293B] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                          }`}
+                        >
+                          <HelpCircle className="w-3 h-3" aria-hidden="true" />
+                          <span>ليه؟</span>
+                        </button>
+                      )}
+
+                      {hasCalc && (
+                        <button
+                          type="button"
+                          data-sound="soft-tap"
+                          aria-expanded={calcOpen}
+                          onClick={() =>
+                            setOpenCalcMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
+                          }
+                          className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                            calcOpen
+                              ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
+                              : 'bg-white dark:bg-[#1E293B] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                          }`}
+                        >
+                          <Calculator className="w-3 h-3" aria-hidden="true" />
+                          <span>تفاصيل الحسبة</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Expanded Inline "ليه؟" Rationale */}
+                  {card.whyDetail && whyOpen && (
+                    <div className="mr-6 mt-1.5 pr-3 border-r-2 border-[#CBD5E1] dark:border-[#475569] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
                       {renderBidiDoseText(
-                        card.calc.result,
+                        card.whyDetail,
                         answer.glossary || [],
                         openGlossaryTerm,
-                        `cres-${card.key}`,
+                        `why-${card.key}`,
                         false
                       )}
                     </div>
-                    <div className="text-[#0F172A] dark:text-[#F1F5F9]">
-                      {renderBidiDoseText(
-                        card.calc.egyptianPractical,
-                        answer.glossary || [],
-                        openGlossaryTerm,
-                        `cpr-${card.key}`,
-                        false
-                      )}
+                  )}
+
+                  {/* Expanded Inline "تفاصيل الحسبة" Math Breakdown (Hidden until tapped) */}
+                  {card.calc && calcOpen && (
+                    <div className="mr-6 mt-1.5 pr-3 border-r-2 border-[#CBD5E1] dark:border-[#475569] space-y-1 text-[13px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
+                      <div className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                        {renderBidiDoseText(
+                          card.calc.result,
+                          answer.glossary || [],
+                          openGlossaryTerm,
+                          `cres-${card.key}`,
+                          false
+                        )}
+                      </div>
+                      <div className="text-[#0F172A] dark:text-[#F1F5F9]">
+                        {renderBidiDoseText(
+                          card.calc.egyptianPractical,
+                          answer.glossary || [],
+                          openGlossaryTerm,
+                          `cpr-${card.key}`,
+                          false
+                        )}
+                      </div>
+                      <div className="text-[12px]">
+                        {renderBidiDoseText(
+                          `${card.calc.formula} · ${card.calc.maxCap}`,
+                          answer.glossary || [],
+                          openGlossaryTerm,
+                          `cfrm-${card.key}`,
+                          false
+                        )}
+                      </div>
                     </div>
-                    <div className="text-[12px]">
-                      {renderBidiDoseText(
-                        `${card.calc.formula} · ${card.calc.maxCap}`,
-                        answer.glossary || [],
-                        openGlossaryTerm,
-                        `cfrm-${card.key}`,
-                        false
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  )}
+                </li>
+              );
+            })}
+          </ol>
 
           {/* Optional Non-Obvious Bedside Pearl (Neutral monochrome, suppressed if redundant) */}
           {showPearl && answer.clinicalPearl && (
