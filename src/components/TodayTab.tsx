@@ -427,19 +427,20 @@ export const TodayTab: React.FC = () => {
             </span>
           </button>
 
-          <div
-            aria-disabled="true"
-            title="اسألني — سيتوفر قريباً"
-            className="rounded-2xl py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 opacity-70 select-none cursor-not-allowed"
+          <button
+            type="button"
+            data-sound="card-nav"
+            onClick={() => openTool('gemini')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/40 dark:hover:bg-white/10 transition-transform duration-150 ease-out flex flex-col items-center justify-center gap-0.5 active:scale-95"
           >
             <span className="inline-flex items-center gap-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
-              <Lock className="w-3 h-3 text-amber-500 dark:text-amber-300" aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-300" aria-hidden="true" />
               <span>اسألني</span>
             </span>
-            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
-              سيتوفر قريباً
+            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+              بحث موثّق
             </span>
-          </div>
+          </button>
         </GlassCard>
       ) : (
         <section aria-label="ملخص الشفت السريع" className="lg-card p-2 grid grid-cols-3 gap-1.5">
@@ -472,19 +473,20 @@ export const TodayTab: React.FC = () => {
             </span>
           </button>
 
-          <div
-            aria-disabled="true"
-            title="اسألني — سيتوفر قريباً"
-            className="rounded-2xl py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 opacity-70 select-none cursor-not-allowed"
+          <button
+            type="button"
+            data-sound="card-nav"
+            onClick={() => openTool('gemini')}
+            className="rounded-2xl py-2.5 px-2 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-transform duration-150 ease-out flex flex-col items-center justify-center gap-0.5 active:scale-95"
           >
             <span className="inline-flex items-center gap-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
-              <Lock className="w-3 h-3 text-amber-500 dark:text-amber-300" aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-300" aria-hidden="true" />
               <span>اسألني</span>
             </span>
-            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
-              سيتوفر قريباً
+            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+              بحث موثّق
             </span>
-          </div>
+          </button>
         </section>
       )}
 

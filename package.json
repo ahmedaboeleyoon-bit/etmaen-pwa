@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:kb": "node scripts/build-clinical-kb.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

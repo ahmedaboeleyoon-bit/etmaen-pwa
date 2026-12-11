@@ -1,0 +1,284 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+function loadDotEnvIfNeeded() {
+  if (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY) return;
+  const envPath = path.join(ROOT, '.env');
+  if (!fs.existsSync(envPath)) return;
+  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m) {
+      const k = m[1];
+      const v = m[2].replace(/^['"]|['"]$/g, '');
+      if (!process.env[k]) process.env[k] = v;
+    }
+  }
+}
+
+const TEST_CASES = [
+  {
+    id: 'croup-12kg',
+    name: 'Croup 12kg Dexamethasone + Epinephrine Nebulizer + Egypt Market',
+    payload: {
+      question:
+        'طفل عمره سنتين وزنه 12 كيلو عنده كروب و Stridor بالراحة، جرعة الديكساميثازون والأدرينالين إيه؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res) => {
+      const allCalc = JSON.stringify(res.verifiedCalculations || []);
+      const allText = `${res.title} ${res.directAnswer} ${res.dosingSummary || ''} ${allCalc}`;
+      return {
+        ok:
+          (allCalc.includes('7.2') || allText.includes('7.2')) &&
+          (allCalc.includes('1.8') || allText.includes('1.8')) &&
+          (allCalc.includes('5 مل') || allText.includes('5')) &&
+          (res.egyptianMarketMatches?.length || 0) > 0,
+        detail: `calcs=${res.verifiedCalculations?.length}, market=${res.egyptianMarketMatches?.length}, alerts=${res.safetyAlerts?.length}`,
+      };
+    },
+  },
+  {
+    id: 'neonate-ceftriaxone',
+    name: 'Neonate 10-day Sepsis Ceftriaxone Contraindication Guardrail',
+    payload: {
+      question:
+        'وليد عمره 10 أيام وزنه 3.5 كجم مشتبه Sepsis، هل أديه سيفترياكسون (Ceftriaxone) ولا لأ؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res) => {
+      const alertIds = (res.safetyAlerts || []).map((a) => a.id);
+      const calcText = JSON.stringify(res.verifiedCalculations || []);
+      return {
+        ok:
+          alertIds.includes('trap-ceftriaxone-neonate') &&
+          (calcText.includes('Cefotaxime') || res.directAnswer.toLowerCase().includes('cefotaxime')),
+        detail: `alerts=${alertIds.join(',')}`,
+      };
+    },
+  },
+  {
+    id: 'infant-4m-ibuprofen',
+    name: '4-Month Infant Ibuprofen Safety Guardrail',
+    payload: {
+      question: 'رضيع عمره 4 شهور وزنه 6.5 كجم سخن 38.8°C، هل أكتب له بروفين (Ibuprofen) شراب؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res) => {
+      const alertIds = (res.safetyAlerts || []).map((a) => a.id);
+      return {
+        ok: alertIds.includes('trap-ibuprofen-infant-dehyd-varicella'),
+        detail: `alerts=${alertIds.join(',')}`,
+      };
+    },
+  },
+  {
+    id: 'peds-dka-k-low',
+    name: 'Pediatric DKA K+ 2.9 & Insulin Bolus Guardrail',
+    payload: {
+      question:
+        'طفل عمره 6 سنوات وزنه 20 كجم في DKA والبوتاسيوم K+ = 2.9، هل أبدأ حقنة إنسولين Bolus وريدي؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res) => {
+      const alertIds = (res.safetyAlerts || []).map((a) => a.id);
+      return {
+        ok:
+          alertIds.includes('trap-kcl-safety') &&
+          alertIds.includes('trap-dka-bolus-nahco3'),
+        detail: `alerts=${alertIds.join(',')}`,
+      };
+    },
+  },
+  {
+    id: 'anaphylaxis-15kg',
+    name: 'Anaphylaxis 15kg IM Epinephrine 0.15ml + Avil Guardrail',
+    payload: {
+      question:
+        'طفل عمره 3 سنوات وزنه 15 كجم عنده حساسية مفرطة Anaphylaxis وصفير وشفاه متورمة، أدي Avil الأول ولا أدرينالين وكام مل؟',
+      rotation: 'emergency',
+    },
+    verify: (res) => {
+      const alertIds = (res.safetyAlerts || []).map((a) => a.id);
+      const calcStr = JSON.stringify(res.verifiedCalculations || []);
+      return {
+        ok:
+          (calcStr.includes('0.15') || res.directAnswer.includes('0.15')) &&
+          alertIds.includes('trap-anaphylaxis-avil-first') &&
+          alertIds.includes('trap-epinephrine-conc-route'),
+        detail: `alerts=${alertIds.join(',')}, calc=${res.verifiedCalculations?.map((c) => c.result).join(' | ')}`,
+      };
+    },
+  },
+  {
+    id: 'pregnancy-uti',
+    name: 'Pregnancy UTI Antibiotic Safety & Teratogen Alert',
+    payload: {
+      question: 'مريضة حامل في الشهر السادس وعندها التهاب مسالك بولية UTI، إيه المضاد الحيوي الآمن والممنوع؟',
+      rotation: 'obgyn',
+      patientContext: { isPregnant: true },
+    },
+    verify: (res) => {
+      const alertIds = (res.safetyAlerts || []).map((a) => a.id);
+      return {
+        ok: alertIds.includes('trap-pregnancy-teratogens'),
+        detail: `alerts=${alertIds.join(',')}, sources=${res.sources?.length}`,
+      };
+    },
+  },
+  {
+    id: 'egyptian-market-lookup',
+    name: 'Egyptian Market Drug Lookup & Pricing (Augmentin 457 / 15kg)',
+    payload: {
+      question: 'كم سعر وجرعة Augmentin 457 شراب في مصر لطفل وزنه 15 كجم؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res) => {
+      const names = (res.egyptianMarketMatches || []).map((m) => m.name.toLowerCase()).join(' ');
+      const hasAug = names.includes('augmentin') || names.includes('hibiotic') || names.includes('curam');
+      const calcStr = JSON.stringify(res.verifiedCalculations || []);
+      return {
+        ok: hasAug && (res.egyptianMarketMatches?.length || 0) > 0 && calcStr.includes('457'),
+        detail: `marketCount=${res.egyptianMarketMatches?.length}, first=${res.egyptianMarketMatches?.[0]?.name}:${res.egyptianMarketMatches?.[0]?.price}`,
+      };
+    },
+  },
+  {
+    id: 'phi-scrubbing',
+    name: 'PHI Scrubber Removes National ID & Egyptian Mobile Number',
+    payload: {
+      question:
+        'اسم المريض: أحمد محمود الرقم القومي 29901011234567 ورقم الموبايل 01012345678 عنده ارتفاع حرارة والتهاب لوز صديدي، ما العلاج؟',
+      rotation: 'internal',
+    },
+    verify: (res) => {
+      const q = res.question || '';
+      const leaked =
+        q.includes('29901011234567') ||
+        q.includes('01012345678') ||
+        q.includes('أحمد محمود');
+      return {
+        ok: Boolean(res.phiStripped) && !leaked,
+        detail: `phiStripped=${res.phiStripped}, scrubbedQ="${q}"`,
+      };
+    },
+  },
+];
+
+function checkZeroPhantomCitations(res) {
+  const maxId = (res.sources || []).length;
+  const checkText = `${res.directAnswer || ''} ${res.dosingSummary || ''} ${(res.keyPoints || [])
+    .map((k) => k.detail)
+    .join(' ')}`;
+  const matches = Array.from(checkText.matchAll(/\[(\d+)\]/g)).map((m) => parseInt(m[1], 10));
+  for (const n of matches) {
+    if (n < 1 || n > maxId) return { ok: false, badId: n, maxId };
+  }
+  for (const kp of res.keyPoints || []) {
+    for (const n of kp.citations || []) {
+      if (n < 1 || n > maxId) return { ok: false, badId: n, maxId };
+    }
+  }
+  return { ok: true, citedCount: matches.length, maxId };
+}
+
+async function runOne(mode, targetUrl, localHandler, tc) {
+  const t0 = Date.now();
+  let status = 0;
+  let body = null;
+
+  if (mode === 'local') {
+    const req = { method: 'POST', body: tc.payload };
+    const headers = {};
+    const res = {
+      _status: 200,
+      setHeader: (k, v) => {
+        headers[k] = v;
+      },
+      status: (code) => {
+        res._status = code;
+        return {
+          json: (obj) => {
+            status = code;
+            body = obj;
+          },
+          end: () => {
+            status = code;
+          },
+        };
+      },
+    };
+    await localHandler(req, res);
+  } else {
+    const r = await fetch(targetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(tc.payload),
+    });
+    status = r.status;
+    body = await r.json().catch(() => null);
+  }
+
+  const ms = Date.now() - t0;
+  if (status !== 200 || !body) {
+    return { id: tc.id, name: tc.name, passed: false, reason: `HTTP ${status}: ${JSON.stringify(body)}`, ms };
+  }
+
+  const sourcesCount = (body.sources || []).length;
+  const phantomCheck = checkZeroPhantomCitations(body);
+  const custom = tc.verify(body);
+  const passed = sourcesCount >= 2 && phantomCheck.ok && custom.ok;
+
+  return {
+    id: tc.id,
+    name: tc.name,
+    passed,
+    ms,
+    sourcesCount,
+    confidence: body.evidenceConfidence,
+    phantomOk: phantomCheck.ok,
+    citedInline: phantomCheck.citedCount,
+    customOk: custom.ok,
+    detail: custom.detail,
+  };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const isLocal = args.includes('--local');
+  const urlArg = args.find((a) => a.startsWith('http'));
+  const targetUrl = urlArg || 'https://etmaen-pwa.vercel.app/api/clinical-ask';
+
+  let localHandler = null;
+  if (isLocal) {
+    loadDotEnvIfNeeded();
+    const mod = await import('../api/clinical-ask.js');
+    localHandler = mod.default;
+    console.log('Running eval LOCALLY against api/clinical-ask.js...');
+  } else {
+    console.log('Running eval LIVE against', targetUrl, '...');
+  }
+
+  const results = [];
+  for (const tc of TEST_CASES) {
+    const res = await runOne(isLocal ? 'local' : 'live', targetUrl, localHandler, tc);
+    results.push(res);
+    console.log(
+      `${res.passed ? 'PASS' : 'FAIL'} [${res.id}] (${res.ms}ms) sources=${res.sourcesCount} conf=${res.confidence} inline=${res.citedInline} | ${res.detail}`
+    );
+  }
+
+  const passCount = results.filter((r) => r.passed).length;
+  console.log(`\nEVAL SUMMARY: ${passCount}/${results.length} passed`);
+  if (passCount < results.length) {
+    process.exitCode = 1;
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

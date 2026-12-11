@@ -135,18 +135,92 @@ export interface TopicStations {
   goldenRule: string;
 }
 
+export type EvidenceTier =
+  | 'guideline'
+  | 'systematic_review'
+  | 'fda_label'
+  | 'etmaen_kb'
+  | 'rct'
+  | 'review';
+
+export interface ClinicalCitationSource {
+  id: number;
+  tier: EvidenceTier;
+  title: string;
+  journalOrSource: string;
+  year: string;
+  pmid: string | null;
+  url: string;
+  excerpt: string;
+}
+
+export interface VerifiedCalculationItem {
+  id: string;
+  title: string;
+  formula: string;
+  result: string;
+  egyptianPractical: string;
+  maxCap: string;
+  warning?: string;
+}
+
+export interface ClinicalSafetyAlert {
+  id: string;
+  severity: 'critical' | 'warning';
+  title: string;
+  detail: string;
+}
+
+export interface ClinicalMarketDrugMatch {
+  id: number;
+  name: string;
+  arabic: string;
+  active: string;
+  price: number;
+  formLabel: string;
+  company: string;
+  alternativesCount: number;
+}
+
+export interface ClinicalPatientContext {
+  weightKg?: number | null;
+  ageMonths?: number | null;
+  isNeonate?: boolean;
+  isPregnant?: boolean;
+  isLactating?: boolean;
+  hasRenalImpairment?: boolean;
+}
+
 export interface GeneralMedicalAnswer {
   id: string;
   question: string;
   title: string;
   directAnswer: string;
-  keyPoints: Array<{ heading: string; detail: string; whyNote?: string }>;
+  keyPoints: Array<{
+    heading: string;
+    detail: string;
+    whyNote?: string;
+    citations?: number[];
+  }>;
   egyptianExamples: string[];
   clinicalPearl: string;
   relatedQuestions: string[];
   glossary: GlossaryTerm[];
   canConvertToStudyDeck: boolean;
   createdAt: string;
+  // Vera-Health-grade Evidence-First RAG & Deterministic Safety fields
+  clinicalIntent?: string;
+  evidenceConfidence?: 'high' | 'moderate' | 'limited';
+  confidenceNote?: string;
+  redFlags?: string[];
+  dosingSummary?: string;
+  limitations?: string;
+  sources?: ClinicalCitationSource[];
+  verifiedCalculations?: VerifiedCalculationItem[];
+  egyptianMarketMatches?: ClinicalMarketDrugMatch[];
+  safetyAlerts?: ClinicalSafetyAlert[];
+  phiStripped?: boolean;
+  retrievalMs?: number;
 }
 
 export interface Topic {
