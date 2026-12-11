@@ -166,6 +166,50 @@ const TEST_CASES = [
       };
     },
   },
+  {
+    id: 'missing-weight-chips',
+    name: 'Anti-Hallucination Missing Weight -> Returns missing_info_chips + thinking_steps',
+    payload: {
+      question: 'طفل جالي الاستقبال بكحة وصوت نباحي (Croup)، أعمل معاه إيه؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res) => {
+      const chips = res.missing_info_chips || [];
+      const asksWeight = chips.some((c) => /وزن/.test(c.label || ''));
+      const thinkingOk = Array.isArray(res.thinking_steps) && res.thinking_steps.length >= 2;
+      const summaryOk = Array.isArray(res.summary_points) && res.summary_points.length >= 2;
+      const noGuessedCalc = (res.verifiedCalculations || []).length === 0;
+      return {
+        ok: asksWeight && thinkingOk && summaryOk && noGuessedCalc,
+        detail: `thinking=${res.thinking_steps?.length}, points=${res.summary_points?.length}, chips=[${chips.map((c) => c.label).join(', ')}], calcs=${res.verifiedCalculations?.length}`,
+      };
+    },
+  },
+  {
+    id: 'multi-turn-followup',
+    name: 'Multi-Turn History Fusion (Turn 2 provides 12kg weight -> triggers deterministic Dexa + Epi calc)',
+    payload: {
+      question: 'وزن الطفل 12 كيلو وعمره سنتين وعنده Stridor بالراحة',
+      rotation: 'pediatrics',
+      history: [
+        { role: 'user', text: 'طفل جالي الاستقبال بكحة وصوت نباحي (Croup)، أعمل معاه إيه؟' },
+        {
+          role: 'assistant',
+          text: 'الخط الأول ديكساميثازون وأدرينالين استنشاق عند وجود Stridor بالراحة حسب الوزن.',
+        },
+      ],
+    },
+    verify: (res) => {
+      const allCalc = JSON.stringify(res.verifiedCalculations || []);
+      const chips = res.missing_info_chips || [];
+      const stillAsksWeight = chips.some((c) => /وزن/.test(c.label || ''));
+      const hasWhy = (res.summary_points || []).some((p) => Boolean(p.why_detail));
+      return {
+        ok: allCalc.includes('7.2') && allCalc.includes('5 مل') && !stillAsksWeight && hasWhy,
+        detail: `calcs=${res.verifiedCalculations?.length}, hasWhy=${hasWhy}, stillAsksWeight=${stillAsksWeight}, chips=[${chips.map((c) => c.label).join(', ')}]`,
+      };
+    },
+  },
 ];
 
 function checkZeroPhantomCitations(res) {
@@ -250,14 +294,14 @@ async function main() {
   const args = process.argv.slice(2);
   const isLocal = args.includes('--local');
   const urlArg = args.find((a) => a.startsWith('http'));
-  const targetUrl = urlArg || 'https://etmaen-pwa.vercel.app/api/clinical-ask';
+  const targetUrl = urlArg || 'https://etmaen-pwa.vercel.app/api/ask';
 
   let localHandler = null;
   if (isLocal) {
     loadDotEnvIfNeeded();
-    const mod = await import('../api/clinical-ask.js');
+    const mod = await import('../api/ask.js');
     localHandler = mod.default;
-    console.log('Running eval LOCALLY against api/clinical-ask.js...');
+    console.log('Running eval LOCALLY against api/ask.js...');
   } else {
     console.log('Running eval LIVE against', targetUrl, '...');
   }

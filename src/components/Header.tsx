@@ -20,7 +20,8 @@ import {
 } from '@/components/liquid-glass';
 
 export const Header: React.FC = () => {
-  const { prefs, setRotation, toggleSound, toggleTheme, syncStatus, openWelcomeSplash } = useApp();
+  const { activeTab, activeTool, prefs, setRotation, toggleSound, toggleTheme, syncStatus, openWelcomeSplash } = useApp();
+  const isWideChat = activeTab === 'ask' && activeTool === 'gemini';
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const switcherRef = useRef<HTMLDivElement | null>(null);
@@ -57,7 +58,9 @@ export const Header: React.FC = () => {
   return (
     <header className="sticky top-0 z-30 safe-top px-3.5 pt-2.5 pb-2">
       <div
-        className={`max-w-md mx-auto flex items-center justify-between gap-2 px-3 py-2 transition-colors duration-150 ease-out ${
+        className={`${
+          isWideChat ? 'max-w-md lg:max-w-5xl' : 'max-w-md'
+        } mx-auto flex items-center justify-between gap-2 px-3 py-2 transition-colors duration-150 ease-out ${
           scrolled
             ? 'lg-header-pill'
             : 'rounded-full bg-white/70 dark:bg-[#0b182e]/72 backdrop-blur-md border border-white/65 dark:border-cyan-200/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'

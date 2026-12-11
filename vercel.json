@@ -7,6 +7,10 @@
     "api/gemini-topic.js": {
       "maxDuration": 60
     },
+    "api/ask.js": {
+      "maxDuration": 60,
+      "includeFiles": "{api/_data/**,public/data/egyptian-drugs-index-v1.json}"
+    },
     "api/clinical-ask.js": {
       "maxDuration": 60,
       "includeFiles": "{api/_data/**,public/data/egyptian-drugs-index-v1.json}"

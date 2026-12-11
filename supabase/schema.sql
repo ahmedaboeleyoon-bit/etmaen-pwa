@@ -258,3 +258,134 @@ values
   ('ETMAEN-WELCOME-001', 365, 'كود تجريبي أول — InstaPay / Vodafone Cash'),
   ('ETMAEN-INTERN-2026', 365, 'كود تفعيل سنة الامتياز 2026')
 on conflict (code) do nothing;
+
+-- ----------------------------------------------------------------------------
+-- 6. جداول محادثات «اسألني» متعددة الأدوار والمشاركة العامة (chat_sessions / chat_messages)
+-- ----------------------------------------------------------------------------
+create table if not exists public.chat_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  title text not null default 'محادثة طبية جديدة',
+  is_public boolean not null default false,
+  share_token uuid unique not null default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_chat_sessions_user_updated
+  on public.chat_sessions (user_id, updated_at desc);
+
+create index if not exists idx_chat_sessions_share_token
+  on public.chat_sessions (share_token)
+  where is_public = true;
+
+alter table public.chat_sessions enable row level security;
+
+drop policy if exists "Users view own chat sessions" on public.chat_sessions;
+create policy "Users view own chat sessions"
+  on public.chat_sessions for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users insert own chat sessions" on public.chat_sessions;
+create policy "Users insert own chat sessions"
+  on public.chat_sessions for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users update own chat sessions" on public.chat_sessions;
+create policy "Users update own chat sessions"
+  on public.chat_sessions for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users delete own chat sessions" on public.chat_sessions;
+create policy "Users delete own chat sessions"
+  on public.chat_sessions for delete
+  to authenticated
+  using (auth.uid() = user_id);
+
+create table if not exists public.chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references public.chat_sessions (id) on delete cascade,
+  role text not null check (role in ('user', 'assistant')),
+  content_json jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_chat_messages_session_created
+  on public.chat_messages (session_id, created_at asc);
+
+alter table public.chat_messages enable row level security;
+
+drop policy if exists "Users manage messages of own chat sessions" on public.chat_messages;
+create policy "Users manage messages of own chat sessions"
+  on public.chat_messages for all
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.chat_sessions s
+      where s.id = session_id and s.user_id = auth.uid()
+    )
+  )
+  with check (
+    exists (
+      select 1
+      from public.chat_sessions s
+      where s.id = session_id and s.user_id = auth.uid()
+    )
+  );
+
+-- دالة آمنة لقراءة المحادثة المُشارَكة فقط عبر share_token دون كشف user_id أو البريد الإلكتروني
+create or replace function public.get_shared_chat(p_share_token uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_session public.chat_sessions%rowtype;
+  v_messages jsonb;
+begin
+  select * into v_session
+  from public.chat_sessions
+  where share_token = p_share_token
+    and is_public = true
+  limit 1;
+
+  if not found then
+    return null;
+  end if;
+
+  select coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'id', m.id,
+        'role', m.role,
+        'content_json', m.content_json,
+        'created_at', m.created_at
+      )
+      order by m.created_at asc
+    ),
+    '[]'::jsonb
+  )
+  into v_messages
+  from public.chat_messages m
+  where m.session_id = v_session.id;
+
+  return jsonb_build_object(
+    'session', jsonb_build_object(
+      'id', v_session.id,
+      'title', v_session.title,
+      'share_token', v_session.share_token,
+      'created_at', v_session.created_at,
+      'updated_at', v_session.updated_at
+    ),
+    'messages', v_messages
+  );
+end;
+$$;
+
+grant execute on function public.get_shared_chat(uuid) to anon, authenticated;

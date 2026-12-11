@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { SnowCanvas } from './components/SnowCanvas';
 import { LiquidGlassDefs } from './components/LiquidGlassDefs';
@@ -22,6 +22,15 @@ const SettingsTab = lazy(() =>
 const OnboardingModal = lazy(() =>
   import('./components/OnboardingModal').then((m) => ({ default: m.OnboardingModal }))
 );
+const SharedChatPage = lazy(() =>
+  import('./components/SharedChatPage').then((m) => ({ default: m.SharedChatPage }))
+);
+
+function extractShareTokenFromPath(): string | null {
+  if (typeof window === 'undefined') return null;
+  const m = window.location.pathname.match(/^\/share\/([a-zA-Z0-9-]+)\/?$/);
+  return m?.[1] || null;
+}
 
 const TabFallback: React.FC = () => (
   <div className="ios-card-quiet p-8 text-center text-xs text-slate-500 dark:text-slate-400">
@@ -32,6 +41,8 @@ const TabFallback: React.FC = () => (
 const EtmaenShell: React.FC = () => {
   const {
     activeTab,
+    activeTool,
+    openTool,
     prefs,
     activeGlossaryTerm,
     closeGlossaryTerm,
@@ -42,6 +53,26 @@ const EtmaenShell: React.FC = () => {
     stopAlarmAndOpenToday,
     snoozeAlarmFiveMinutes,
   } = useApp();
+
+  const [shareToken, setShareToken] = useState<string | null>(() => extractShareTokenFromPath());
+
+  useEffect(() => {
+    const onPop = () => setShareToken(extractShareTokenFromPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const handleExitShareToAskMe = useCallback(() => {
+    try {
+      window.history.pushState({}, '', '/');
+    } catch {
+      // ignore
+    }
+    setShareToken(null);
+    openTool('gemini');
+  }, [openTool]);
+
+  const isFocusedClinicalChat = !shareToken && activeTab === 'ask' && activeTool === 'gemini';
 
   // Idle-warm the 3 secondary tab JS chunks (never touches the 4.5MB drug JSON) so tab switching is 0ms instant
   useEffect(() => {
@@ -74,46 +105,59 @@ const EtmaenShell: React.FC = () => {
         darkMode={prefs.theme === 'dark'}
       />
 
-      {/* Layer z-10+: All readable UI content sits cleanly above snowfall */}
-      <div className="relative z-10 min-h-screen flex flex-col">
-        <Header />
+      {/* Public Read-Only Shared Chat View (/share/[share_token]) */}
+      {shareToken ? (
+        <Suspense fallback={<TabFallback />}>
+          <SharedChatPage shareToken={shareToken} onTryAskMe={handleExitShareToAskMe} />
+        </Suspense>
+      ) : (
+        <>
+          {/* Layer z-10+: All readable UI content sits cleanly above snowfall */}
+          <div className="relative z-10 min-h-screen flex flex-col">
+            <Header />
 
-        <main className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-32">
-          {activeTab === 'today' && <TodayTab />}
-          {activeTab !== 'today' && (
-            <Suspense fallback={<TabFallback />}>
-              {activeTab === 'ask' && <AskTab />}
-              {activeTab === 'review' && <ReviewTab />}
-              {activeTab === 'settings' && <SettingsTab />}
-            </Suspense>
-          )}
-        </main>
-      </div>
+            <main
+              className={`flex-1 w-full mx-auto px-4 pt-2 ${
+                isFocusedClinicalChat ? 'max-w-md lg:max-w-5xl pb-6' : 'max-w-md pb-32'
+              }`}
+            >
+              {activeTab === 'today' && <TodayTab />}
+              {activeTab !== 'today' && (
+                <Suspense fallback={<TabFallback />}>
+                  {activeTab === 'ask' && <AskTab />}
+                  {activeTab === 'review' && <ReviewTab />}
+                  {activeTab === 'settings' && <SettingsTab />}
+                </Suspense>
+              )}
+            </main>
+          </div>
 
-      {/* Floating Frosted-Glass Pill Dock (4 icons only) */}
-      <FloatingDock />
+          {/* Floating Frosted-Glass Pill Dock (Hidden inside focused full-height Ask Me chat so fixed composer has full bottom room) */}
+          {!isFocusedClinicalChat && <FloatingDock />}
+
+          {/* 5-Second Welcome Reassurance Splash */}
+          <WelcomeReassuranceSplash />
+
+          {/* First-Time 3-Step Onboarding Modal (Only after Welcome Splash finishes) */}
+          <Suspense fallback={null}>
+            <OnboardingModal />
+          </Suspense>
+
+          {/* Full-Screen Loud In-App Alarm Ringing Modal */}
+          <AlarmRingingModal
+            open={alarmRinging}
+            alarmTime={prefs.alarmTime}
+            onStopAndStudy={stopAlarmAndOpenToday}
+            onSnooze={snoozeAlarmFiveMinutes}
+          />
+        </>
+      )}
 
       {/* Interactive Medical Glossary Bottom Sheet */}
       <GlossaryBottomSheet term={activeGlossaryTerm} onClose={closeGlossaryTerm} />
 
       {/* Interactive Drug Safety & Egyptian Economic Alternatives Bottom Sheet */}
       <DrugSafetyBottomSheet drug={activeDrug} onClose={closeDrugSheet} />
-
-      {/* 5-Second Welcome Reassurance Splash */}
-      <WelcomeReassuranceSplash />
-
-      {/* First-Time 3-Step Onboarding Modal (Only after Welcome Splash finishes) */}
-      <Suspense fallback={null}>
-        <OnboardingModal />
-      </Suspense>
-
-      {/* Full-Screen Loud In-App Alarm Ringing Modal */}
-      <AlarmRingingModal
-        open={alarmRinging}
-        alarmTime={prefs.alarmTime}
-        onStopAndStudy={stopAlarmAndOpenToday}
-        onSnooze={snoozeAlarmFiveMinutes}
-      />
     </div>
   );
 };

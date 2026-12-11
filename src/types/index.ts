@@ -191,11 +191,37 @@ export interface ClinicalPatientContext {
   hasRenalImpairment?: boolean;
 }
 
+export interface ClinicalSummaryPoint {
+  heading?: string;
+  text: string;
+  why_detail?: string;
+  citations?: number[];
+}
+
+export interface MissingInfoChip {
+  label: string;
+  mode: 'send' | 'prefill';
+  promptText: string;
+}
+
+export interface ClinicalChatAttachment {
+  name: string;
+  mimeType: string;
+  previewUrl?: string;
+}
+
 export interface GeneralMedicalAnswer {
   id: string;
   question: string;
   title: string;
   directAnswer: string;
+  // Structured Gemini-style multi-turn clinical response fields
+  thinking_steps?: string[];
+  red_flags?: string[];
+  summary_points?: ClinicalSummaryPoint[];
+  missing_info_chips?: MissingInfoChip[];
+  has_local_rag_match?: boolean;
+  general_knowledge_warning?: string;
   keyPoints: Array<{
     heading: string;
     detail: string;
@@ -221,6 +247,40 @@ export interface GeneralMedicalAnswer {
   safetyAlerts?: ClinicalSafetyAlert[];
   phiStripped?: boolean;
   retrievalMs?: number;
+}
+
+export interface ChatUserContent {
+  text: string;
+  attachment?: ClinicalChatAttachment;
+}
+
+export interface ChatMessageRecord {
+  id: string;
+  session_id: string;
+  role: 'user' | 'assistant';
+  content_json: ChatUserContent | GeneralMedicalAnswer;
+  created_at: string;
+}
+
+export interface ChatSessionRecord {
+  id: string;
+  user_id?: string | null;
+  title: string;
+  is_public: boolean;
+  share_token: string;
+  created_at: string;
+  updated_at: string;
+  messages: ChatMessageRecord[];
+}
+
+export interface BookmarkedClinicalReply {
+  id: string;
+  sessionId: string;
+  messageId: string;
+  title: string;
+  question: string;
+  answer: GeneralMedicalAnswer;
+  savedAt: string;
 }
 
 export interface Topic {

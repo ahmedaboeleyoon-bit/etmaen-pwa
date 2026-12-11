@@ -590,6 +590,18 @@ export const AskTab: React.FC = () => {
             )}
           </section>
         </>
+      ) : activeTool === 'gemini' ? (
+        /* Focused Gemini-Style Multi-Turn Clinical Chat (has its own top bar & RTL history drawer) */
+        <Suspense fallback={<ToolSuspenseFallback />}>
+          <ClinicalAskView
+            initialQuery={askPresetQuery || askGeminiDraft || undefined}
+            onClearInitialQuery={() => {
+              setAskPresetQuery(undefined);
+              clearAskGeminiDraft();
+            }}
+            onBack={() => setActiveTool('hub')}
+          />
+        </Suspense>
       ) : (
         /* Focused Single-Tool View with Sticky Liquid Glass Back Capsule */
         <>
@@ -627,15 +639,6 @@ export const AskTab: React.FC = () => {
           </div>
 
           <Suspense fallback={<ToolSuspenseFallback />}>
-            {activeTool === 'gemini' && (
-              <ClinicalAskView
-                initialQuery={askPresetQuery || askGeminiDraft || undefined}
-                onClearInitialQuery={() => {
-                  setAskPresetQuery(undefined);
-                  clearAskGeminiDraft();
-                }}
-              />
-            )}
             {activeTool === 'reader' && <LabEcgReaderView />}
             {activeTool === 'osce' && <OsceSimulatorView />}
             {activeTool === 'calculators' && <CalculatorsView />}
