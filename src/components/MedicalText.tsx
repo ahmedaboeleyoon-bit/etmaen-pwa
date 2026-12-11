@@ -11,6 +11,7 @@ interface MedicalTextProps {
   onSelectDrug?: (drugName: string) => void;
   highlightDrugs?: boolean;
   onDarkHero?: boolean;
+  plainInline?: boolean;
   className?: string;
 }
 
@@ -98,6 +99,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
   onSelectDrug,
   highlightDrugs = true,
   onDarkHero = false,
+  plainInline = false,
   className,
 }) => {
   const { openDrugByName } = useApp();
@@ -219,6 +221,25 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     key: React.Key
   ) => {
     if (tok.kind === 'drug') {
+      if (plainInline) {
+        return (
+          <button
+            key={key}
+            type="button"
+            data-sound="term"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDrugTap(tok.raw);
+            }}
+            dir="ltr"
+            style={{ unicodeBidi: 'isolate' }}
+            className="inline font-normal text-inherit hover:text-emerald-600 dark:hover:text-emerald-300 underline decoration-dotted decoration-emerald-500/35 underline-offset-4 transition-colors cursor-pointer"
+            title={`${tok.raw} — اضغط لفحص الأمان والبدائل`}
+          >
+            {tok.raw}
+          </button>
+        );
+      }
       return (
         <button
           key={key}
@@ -239,6 +260,25 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
         >
           <span className="text-[9px] font-bold opacity-75">Rx</span>
           <span>{tok.raw}</span>
+        </button>
+      );
+    }
+    if (plainInline) {
+      return (
+        <button
+          key={key}
+          type="button"
+          data-sound="term"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectTerm(tok.entry);
+          }}
+          dir="ltr"
+          style={{ unicodeBidi: 'isolate' }}
+          className="inline font-normal text-inherit hover:text-sky-600 dark:hover:text-sky-300 underline decoration-dotted decoration-slate-400/45 dark:decoration-slate-500/50 underline-offset-4 transition-colors cursor-pointer"
+          title={`${tok.entry.term} — اضغط للشرح`}
+        >
+          {tok.raw}
         </button>
       );
     }

@@ -515,10 +515,11 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         onOpenBookmark={handleOpenBookmark}
       />
 
-      {/* Main Gemini-Style Chat Column */}
+      {/* Main Gemini-Style Chat Column (Centered max-w-[740px] editorial column) */}
       <div className="flex-1 min-w-0 flex flex-col min-h-[calc(100svh-104px)]">
+        <div className="w-full max-w-[740px] mx-auto flex-1 flex flex-col">
         {/* Compact Sticky Chat Top Header */}
-        <div className="sticky top-[70px] z-20 lg-header-pill px-2 py-1.5 flex items-center justify-between gap-1.5 mb-3">
+        <div className="sticky top-[70px] z-20 rounded-full bg-white/95 dark:bg-[#111b2e]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1.5 mb-4 shadow-xs">
           <div className="flex items-center gap-1 min-w-0">
             {/* Mobile Drawer Trigger */}
             <button
@@ -559,7 +560,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
 
             {/* Active Session Title */}
             <div className="min-w-0 pr-1">
-              <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+              <div className="text-xs font-bold text-slate-900 dark:text-[#E2E8F0] truncate">
                 {activeSession ? activeSession.title : 'اسألني'}
               </div>
             </div>
@@ -608,17 +609,17 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 <Stethoscope className="w-7 h-7" aria-hidden="true" />
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#E2E8F0] leading-snug">
                 أهلاً دكتور، إيه الحالة اللي معاك النهاردة؟
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-6">
+              <p className="text-[13.5px] text-slate-600 dark:text-[#94A3B8] leading-[1.8]">
                 اسأل عن أي حالة استقبال، جرعة أطفال، أو ارفع صورة تحليل / رسم قلب — إجابة مختصرة
                 موثّقة بالجايدلاينز وأسعار أدوية مصر بدون تخمين.
               </p>
             </div>
 
             {/* 4 Quick Clinical Starter Chips */}
-            <div className="w-full max-w-md grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="w-full max-w-[600px] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {QUICK_STARTER_CHIPS.map((chip) => (
                 <button
                   key={chip.label}
@@ -626,17 +627,17 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                   data-sound="soft-tap"
                   disabled={loading}
                   onClick={() => void handleSendMessage(chip.query, true)}
-                  className="lg-card-quiet hover:border-cyan-400/50 rounded-2xl px-3.5 py-3 text-right flex items-start gap-2.5 active:scale-[0.98] transition-transform duration-150 ease-out"
+                  className="bg-white dark:bg-[#111b2e] hover:border-sky-400/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-3.5 py-3 text-right flex items-start gap-2.5 active:scale-[0.98] transition-transform duration-150 ease-out"
                 >
                   <Sparkles
-                    className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 space-y-0.5">
-                    <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-[13px] font-bold text-slate-900 dark:text-[#E2E8F0]">
                       {chip.label}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                    <div className="text-[11.5px] text-slate-500 dark:text-[#94A3B8] line-clamp-1">
                       {chip.query}
                     </div>
                   </div>
@@ -647,7 +648,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         ) : (
           <section
             aria-label="المحادثة الطبية"
-            className="flex-1 space-y-4 pb-44 pt-1"
+            className="flex-1 space-y-7 pb-44 pt-2"
           >
             {activeSession.messages.map((msg) => (
               <ChatMessageRenderer
@@ -679,12 +680,14 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
             <div ref={threadBottomRef} className="h-2" />
           </section>
         )}
+        </div>
 
-        {/* Fixed Bottom Gemini-Style Composer Bar */}
-        <div className="fixed bottom-0 inset-x-0 z-30 safe-bottom pointer-events-none pb-3 pt-6 bg-gradient-to-t from-[#ecf3fa] via-[#ecf3fa]/92 to-transparent dark:from-[#050c17] dark:via-[#050c17]/94 dark:to-transparent">
-          <div className="w-full max-w-md lg:max-w-5xl mx-auto px-4 flex items-end gap-4">
+        {/* Fixed Bottom Gemini-Style Composer Bar (Solid Surface Gradient + 740px Centered Column) */}
+        <div className="fixed bottom-0 inset-x-0 z-30 safe-bottom pointer-events-none pb-3 pt-6 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-[#0b1220] dark:via-[#0b1220]/95 dark:to-transparent">
+          <div className="w-full max-w-[740px] lg:max-w-[1060px] mx-auto px-4 flex items-end gap-4">
             {desktopSidebarOpen && <div aria-hidden="true" className="hidden lg:block w-72 shrink-0" />}
-            <div className="flex-1 min-w-0 pointer-events-auto space-y-2">
+            <div className="flex-1 min-w-0 pointer-events-auto">
+            <div className="w-full max-w-[740px] mx-auto space-y-2">
             {/* Optional Collapsible Patient Context Bar */}
             {showContextBar && (
               <div className="lg-sheet rounded-2xl p-3 space-y-2.5 border border-cyan-400/25 shadow-lg animate-fade-in">
@@ -886,7 +889,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                       ? 'اسأل عن حالة، جرعة أطفال، أو ارفع تحليل / ECG...'
                       : 'اكتب متابعة أو أضف وزن/عمر المريض...'
                   }
-                  className="chat-autogrow-textarea bg-transparent px-1.5 py-1 text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none leading-6"
+                  className="chat-autogrow-textarea bg-transparent px-1.5 py-1 text-[14px] text-slate-900 dark:text-[#E2E8F0] placeholder:text-slate-400 dark:placeholder:text-[#94A3B8]/70 outline-none leading-6"
                 />
               </div>
 
@@ -905,6 +908,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 <ArrowUp className="w-5 h-5 stroke-[2.4]" aria-hidden="true" />
               </button>
             </form>
+            </div>
             </div>
           </div>
         </div>

@@ -134,10 +134,19 @@ const GUARDRAIL_RULES = [
   },
   {
     id: 'trap-epinephrine-conc-route',
-    severity: 'critical',
-    title: 'تأكد من تركيز ومسار الأدرينالين في الاستقبال المصري!',
-    detail:
-      'يوجد في مصر أمبولات 1 mg/ml (1:1000) وأمبولات 0.25 mg/ml (1:4000)! في الحساسية المفرطة احقن 0.01 ml/kg من 1:1000 عضلياً بالفخذ فقط (وليس IV Push)؛ وفي الكروب استنشق 0.5 ml/kg (أقصى 5 مل) ولا تحقنها عضلياً أبداً.',
+    severity: 'warning',
+    title: 'تنبيه تركيز ومسار الأدرينالين في السوق المصري',
+    detail: ({ combined }) => {
+      const isCroup = /كروب|croup|خناق/i.test(combined);
+      const isAnaph = /anaphylaxis|حساسية\s*مفرطة|صدمة\s*تحسسية|تأق/i.test(combined);
+      if (isCroup && !isAnaph) {
+        return 'تأكد من ملصق الأمبول: يتوفر في مصر تركيز 1 mg/ml (1:1000) وتركيز 0.25 mg/ml (1:4000). لجلسة الكروب يُستخدم تركيز 1 mg/ml بالاستنشاق (Nebulizer) فقط بجرعة 0.5 ml/kg وبحد أقصى 5 مل ولا تُحقن هذه الجرعة أبداً.';
+      }
+      if (isAnaph && !isCroup) {
+        return 'تأكد من ملصق الأمبول: يتوفر في مصر تركيز 1 mg/ml (1:1000) وتركيز 0.25 mg/ml (1:4000). في الصدمة التحسسية يُحقن 0.01 ml/kg من تركيز 1:1000 عضلياً في الفخذ (IM) فقط، وتجنّب الحقن الوريدي المباشر (IV Push).';
+      }
+      return 'تأكد من ملصق أمبول الأدرينالين قبل السحب: يوجد في مصر تركيز 1 mg/ml (1:1000) وتركيز 0.25 mg/ml (1:4000) — راجع التركيز والمسار المناسب للحالة الحالية.';
+    },
     matches: ({ combined }) =>
       /epinephrine|adrenaline|أدرينالين|إبينفرين|ادرينالين|anaphylaxis|حساسية\s*مفرطة|كروب|croup/i.test(
         combined
@@ -225,7 +234,10 @@ export function runClinicalSafetyGuardrails({ question, params, drugGenerics = [
           id: rule.id,
           severity: rule.severity,
           title: rule.title,
-          detail: rule.detail,
+          detail:
+            typeof rule.detail === 'function'
+              ? rule.detail({ params, combined: targetText })
+              : rule.detail,
         });
       }
     } catch {

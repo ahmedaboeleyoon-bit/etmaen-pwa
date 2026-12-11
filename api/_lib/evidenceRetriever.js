@@ -510,16 +510,28 @@ export async function retrieveAllEvidence({
     (a, b) => b.evidenceWeight - a.evidenceWeight
   );
 
-  // Build balanced top 7 sources: keep up to 2-3 KB entries, up to 2 FDA labels, and top literature
-  const selected = [
+  // Build balanced, strictly deduplicated top 6 sources (max 1-2 distinct Etmaen KB items, up to 2 FDA labels, top literature)
+  const rawSelected = [
     ...fdaList.slice(0, 2),
-    ...kbResults.slice(0, 3),
+    ...kbResults.slice(0, 2),
     ...litList.slice(0, 4),
-  ]
-    .sort((a, b) => b.evidenceWeight - a.evidenceWeight)
-    .slice(0, 7)
-    .map((src, idx) => ({
-      id: idx + 1,
+  ].sort((a, b) => b.evidenceWeight - a.evidenceWeight);
+
+  const deduped = [];
+  const seenKeys = new Set();
+  for (const src of rawSelected) {
+    const normTitle = String(src.title || '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+    const key = src.pmid
+      ? `pmid:${src.pmid}`
+      : `${src.tier}:${normTitle}`;
+    if (!normTitle || seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    deduped.push({
+      id: deduped.length + 1,
       tier: src.tier,
       title: src.title,
       journalOrSource: src.journalOrSource,
@@ -527,10 +539,12 @@ export async function retrieveAllEvidence({
       pmid: src.pmid,
       url: src.url,
       excerpt: src.excerpt,
-    }));
+    });
+    if (deduped.length >= 6) break;
+  }
 
   return {
-    sources: selected,
+    sources: deduped,
     egyptianMarketMatches: marketResults,
     retrievalMs: Date.now() - t0,
   };

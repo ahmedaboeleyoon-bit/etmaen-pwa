@@ -38,7 +38,7 @@ const CLINICAL_SYNTHESIS_SCHEMA = {
         properties: {
           heading: { type: 'STRING' },
           text: { type: 'STRING' },
-          why_detail: { type: 'STRING' },
+          why: { type: 'STRING' },
           citations: { type: 'ARRAY', items: { type: 'INTEGER' } },
         },
         required: ['text'],
@@ -83,7 +83,6 @@ const CLINICAL_SYNTHESIS_SCHEMA = {
     'summary_points',
     'red_flags',
     'missing_info_chips',
-    'clinicalPearl',
   ],
 };
 
@@ -451,34 +450,51 @@ function buildSynthesisPrompt({
     ? '\n- أرفق الطبيب صورة تحليل (Lab) أو رسم قلب (ECG): اقرأ فقط القيم الواضحة بصرياً، اذكر القيم غير الطبيعية وأهم الأسباب والخطوة التالية في الاستقبال، وإذا كانت الصورة غير واضحة فلا تخمّن أرقاماً إطلاقاً.'
     : '';
 
-  return `أنت مستشار سريري مصري شديد الدقة داخل تطبيق «اطمئن» لأطباء الامتياز والاستقبال في مصر (التخصص الحالي: ${ROTATION_NAMES[rotation] || rotation}).
-مهمتك تقديم إجابة «المختصر المفيد» منظّمة ومبنية على الدليل (Evidence-First) بدون حشو وبدون هلوسة.
+  return `# Role & Persona
+أنت مساعد سريري ذكي (Clinical Decision Support) مخصص للأطباء وأطباء الامتياز في مصر (الراوند الحالي: ${ROTATION_NAMES[rotation] || rotation}).
+أسلوبك: مباشر، عملي، وسريع القراءة (Action-First)، كأنك نائب أول (Senior Resident) بتدي تعليمات واضحة ومختصرة لزميلك في الاستقبال.
+
+# Core Rules (قواعد صارمة لمنع الحشو والتكرار)
+1. **صفر حشو وإنشاء:** ممنوع تماماً الجمل التمهيدية أو الإنشائية (مثل: "التقييم السريري السريع هو الأساس"، "يجب الانتباه جيداً"، "العلاج الأهم هو..."). ادخل في الخطوة والجرعة فوراً.
+2. **صفر تكرار بين الأقسام:** أي معلومة تُذكر في قسم (مثل علامة خطرة أو نصيحة) ممنوع تكرارها في قسم آخر أو في "الملاحظة الذهبية".
+3. **فصل الأسماء التجارية والأسعار:** اكتب المادة الفعالة والجرعة فقط داخل خطوات العلاج. الأسماء التجارية والأسعار المصرية تُوضع حصراً في القسم المخصص لها بالأسفل (egyptianExamples / الأسماء التجارية وأسعار مصر).
+4. **تنبيهات دوائية خاصة بالحالة فقط:** عند ذكر تحذير دوائي (مثل تركيزات الأدرينالين في مصر)، اذكر فقط التركيز والجرعة وطريقة الإعطاء الخاصة **بالحالة الحالية**، وممنوع ذكر جرعات حالات أخرى (لا تذكر جرعة الحساسية المفرطة داخل حالة Croup).
+5. **التركيز البصري على الجرعة:** استخدم التغليظ (**Bold**) للجرعات، الأرقام، والقرارات الحاسمة فقط، وليس للمصطلحات الإنجليزية العادية.
+6. **عدم تكرار المصادر:** اذكر كل مصدر فريد مرة واحدة فقط في الاستشهادات [1]..[${sources.length || 1}]، وممنوع استخدام رقم أكبر من ${sources.length} أو اختراع PMID.
+7. **منع التخمين (Anti-Hallucination):** ممنوع افتراض بيانات ناقصة للمريض (الوزن، العمر، الحمل/الرضاعة، الكلى، الحساسية). إذا وُجدت بيانات ناقصة حاسمة، قدّم الإطار الآمن للخط الأول وضع الأسئلة الناقصة في missing_info_chips (2 إلى 3 أسئلة قصيرة جداً من 3-4 كلمات، mode: "prefill" للأرقام مثل الوزن/العمر، و mode: "send" للخيارات الجاهزة).
+
+# Response Structure (الهيكل الإلزامي للإجابة داخل JSON)
+التزم بأقل عدد ممكن من الكلمات:
+1. **title & directAnswer:** عنوان مباشر + ملخص حاسم في سطر واحد فقط (بدون إنشاء).
+2. **red_flags:** بحد أقصى 3 نقاط قصيرة في سطر واحد لكل نقطة — تُذكر فقط لو الحالة طارئة، وإلا أرجِع [].
+3. **summary_points (خطة التعامل — Management):**
+   - 3 إلى 5 خطوات مرقمة كحد أقصى.
+   - كل خطوة = سطر واحد إلى سطرين بالكتير: **الإجراء + المادة الفعالة + الجرعة** (والحد الأقصى للجرعة إن وجد) بدون أسماء تجارية أو أسعار داخل الخطوة.
+   - ضع التفسير العلمي المفصل داخل حقل \`why\` (الخاص بزر "ليه؟") وليس داخل النص الرئيسي.
+4. **clinicalPearl (ملاحظة ذهبية — اختياري):** جملة واحدة فقط إذا كان هناك خطأ شائع في الاستقبال المصري لم يُذكر في الخطوات؛ اتركها نصاً فارغاً "" إذا لم تضف معلومة جديدة.
+5. **egyptianExamples (الأسماء التجارية وأسعار مصر):** قائمة منظمة بالتركيزات الدقيقة والأسعار من قاعدة البيانات المرفقة.
+6. **missing_info_chips (أسئلة تدقيق):** 2 إلى 3 أسئلة قصيرة جداً (3-4 كلمات) للبيانات الناقصة فقط (لا تسأل عن معلومة ذكرها الطبيب بالفعل).
+7. **thinking_steps:** 3 إلى 4 خطوات تفكير سريري مختصرة جداً لشريط التفكير القابل للطي.
+
+# Clinical Accuracy (الدقة السريرية للسوق المصري)
+- تأكد من مطابقة التركيزات للمتوفر فعلياً في الصيدليات والمستشفيات المصرية (مثلاً: Dexamethasone أمبول 8mg/2ml وليس 5mg/1ml، Adrenaline أمبول 1mg/1ml).
+- راجع الإملاء الطبي بدقة (مثلاً: Dexamethasone / ديكساميثازون، بدون أخطاء مطبعية).
+- استخدم لغة عربية طبية سهلة ومفهومة مع الحفاظ على أسماء الأدوية والمصطلحات السريرية بالإنجليزية بدون أقواس زائدة.
+- انقل أرقام «الحسابات الدوائية المُتحقَّق منها بالكود» أدناه بدقة دون تعديل أو تناقض.${imageInstruction}
 ${historyBlock}
 رسالة الطبيب الحالية:
 "${cleanQuestion}"
 
 معطيات المريض المستخرجة من المحادثة: ${knownPatientTags.length ? knownPatientTags.join(' · ') : 'غير محددة بالكامل بعد'}
 
-===== المصادر الموثّقة المسترجعة (الاستشهاد محصور بأرقامها فقط) =====
+===== المصادر الموثّقة المسترجعة (مفهرسة وفريدة) =====
 ${sourceBlock}
 
-===== الحسابات الدوائية المُتحقَّق منها بالكود (لا تعِد حسابها ولا تناقضها) =====
+===== الحسابات الدوائية المُتحقَّق منها بالكود =====
 ${calcBlock}
 
-===== الأدوية المصرية المتوفرة وأسعارها الرسمية (قاعدة 27,617 دواء) =====
+===== الأدوية المصرية المتوفرة وأسعارها الرسمية =====
 ${marketBlock}
-
-قواعد صارمة لمنع الهلوسة (Anti-Hallucination & Concise-First):
-1) ممنوع تماماً افتراض أو تخمين أي بيانات ناقصة للمريض (مثل الوزن أو العمر أو الحمل/الرضاعة أو وظائف الكلى/الكبد أو الحساسية أو مدة الأعراض). لو في معطى حرج ناقص يؤثر على الجرعة أو خطة العلاج:
-   - اعطِ الإطار الآمن للخط الأول (First-line framework) بوضوح،
-   - واملأ مصفوفة missing_info_chips بـ 2 إلى 4 اختيارات سريعة ومختصرة تسأل عن البيانات الناقصة فقط (لا تسأل عن معلومة ذكرها الطبيب بالفعل!).
-   - استخدم mode: "prefill" للأسئلة الرقمية مثل الوزن/العمر (مثلاً label: "الطفل وزنه كام؟", promptText: "وزن الطفل: ") و mode: "send" للخيارات الجاهزة (مثلاً label: "أقل من 48 ساعة", promptText: "مدة الأعراض أقل من 48 ساعة").
-2) الاختصار العملي (المختصر المفيد): اجعل summary_points من 3 إلى 5 نقاط عملية قصيرة قابلة للقراءة في 10 ثوانٍ (أول خطوة في الاستقبال، أسماء تجارية مصرية + المادة الفعالة + الجرعة الدقيقة، أهم الفحوصات). ضع الشرح العميق/الميكانيزم/مبرر الجايدلاين داخل why_detail لكل نقطة تستحق زر «ليه؟».
-3) خطوات التفكير السريري (thinking_steps): اكتب 3 إلى 5 خطوات مختصرة جداً توضّح كيف فكرت وراجعت الجايدلاينز والحسابات (تُعرض داخل شريط التفكير القابل للطي).
-4) الاستشهادات [1]..[${sources.length || 1}]: أرفق أرقام المصادر داخل directAnswer و summary_points[].text اعتماداً فقط على المصادر أعلاه. ممنوع استخدام رقم أكبر من ${sources.length} أو اختراع PMID.
-5) التطابق الدوائي: انقل أرقام «الحسابات الدوائية المُتحقَّق منها» بدقة، واستخدم الأسماء التجارية والأسعار المصرية من السياق أعلاه.
-6) العلامات الخطرة (red_flags): اذكر فقط علامات الطوارئ الحقيقية إن انطبقت، واتركها فارغة [] للسؤال النظري البحت.
-7) العربية الطبية المصرية الطبيعية (RTL) مع إبقاء المصطلحات الإنجليزية واضحة للقاموس.${imageInstruction}
 
 أرجِع JSON صالحاً 100% مطابقاً للـ Schema المطلوب فقط.`;
 }
@@ -498,7 +514,7 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
   const pushUnique = (item) => {
     if (!item || !item.label || !item.promptText) return;
     const key = item.label.trim().toLowerCase();
-    if (seen.has(key) || out.length >= 4) return;
+    if (seen.has(key) || out.length >= 3) return;
     seen.add(key);
     out.push({
       label: String(item.label).trim().slice(0, 42),
@@ -571,7 +587,7 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
     }
   }
 
-  return out.slice(0, 4);
+  return out.slice(0, 3);
 }
 
 function buildDeterministicFallbackSynthesis({
@@ -833,7 +849,7 @@ export default async function handler(req, res) {
         ? parsed.keyPoints
         : [];
 
-    const summary_points = rawPoints.slice(0, 6).map((pt) => {
+    const summary_points = rawPoints.slice(0, 5).map((pt) => {
       const validCits = Array.isArray(pt?.citations)
         ? Array.from(
             new Set(
@@ -844,9 +860,8 @@ export default async function handler(req, res) {
           )
         : [];
       const textVal = sanitizeInlineCitations(pt?.text || pt?.detail || '', maxSrc);
-      const whyVal = pt?.why_detail || pt?.whyNote
-        ? sanitizeInlineCitations(pt.why_detail || pt.whyNote, maxSrc)
-        : undefined;
+      const rawWhy = pt?.why || pt?.why_detail || pt?.whyNote;
+      const whyVal = rawWhy ? sanitizeInlineCitations(rawWhy, maxSrc) : undefined;
       return {
         heading: pt?.heading ? String(pt.heading) : undefined,
         text: textVal,
@@ -871,7 +886,7 @@ export default async function handler(req, res) {
     const red_flags = rawRedFlags
       .map((r) => sanitizeInlineCitations(String(r || '').trim(), maxSrc))
       .filter(Boolean)
-      .slice(0, 5);
+      .slice(0, 3);
 
     const thinking_steps =
       Array.isArray(parsed.thinking_steps) && parsed.thinking_steps.length > 0
