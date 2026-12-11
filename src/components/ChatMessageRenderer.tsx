@@ -105,10 +105,11 @@ function renderBidiDoseText(
   return parts.map((part, idx) => {
     if (!part) return null;
     if (idx % 2 === 1) {
+      const isLatinOrRatio = /[A-Za-z:/]/.test(part);
       return (
         <span
           key={`${keyPrefix}-d-${idx}`}
-          dir="ltr"
+          dir={isLatinOrRatio ? 'ltr' : 'rtl'}
           className={`inline-block align-baseline ${
             emphasizeDoses ? 'font-bold text-[#0F172A] dark:text-[#F1F5F9]' : ''
           }`}
