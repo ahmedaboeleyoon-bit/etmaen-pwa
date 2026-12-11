@@ -233,7 +233,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
             }}
             dir="ltr"
             style={{ unicodeBidi: 'isolate' }}
-            className="inline font-normal text-inherit hover:text-emerald-600 dark:hover:text-emerald-300 underline decoration-dotted decoration-emerald-500/35 underline-offset-4 transition-colors cursor-pointer"
+            className="inline-block font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/45 underline-offset-4 transition-colors cursor-pointer"
             title={`${tok.raw} — اضغط لفحص الأمان والبدائل`}
           >
             {tok.raw}
@@ -275,7 +275,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           }}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
-          className="inline font-normal text-inherit hover:text-sky-600 dark:hover:text-sky-300 underline decoration-dotted decoration-slate-400/45 dark:decoration-slate-500/50 underline-offset-4 transition-colors cursor-pointer"
+          className="inline-block font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/45 underline-offset-4 transition-colors cursor-pointer"
           title={`${tok.entry.term} — اضغط للشرح`}
         >
           {tok.raw}

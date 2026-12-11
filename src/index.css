@@ -641,13 +641,12 @@ html.dark[data-liquid-glass='off'] {
 .thinking-shimmer {
   background: linear-gradient(
     105deg,
-    rgba(6, 182, 212, 0.12) 0%,
-    rgba(56, 189, 248, 0.28) 45%,
-    rgba(129, 140, 248, 0.22) 55%,
-    rgba(6, 182, 212, 0.12) 100%
+    rgba(148, 163, 184, 0.12) 0%,
+    rgba(148, 163, 184, 0.28) 48%,
+    rgba(148, 163, 184, 0.12) 100%
   );
   background-size: 240% 100%;
-  animation: thinking-shimmer-sweep 2.4s linear infinite;
+  animation: thinking-shimmer-sweep 2.2s linear infinite;
 }
 
 /* Auto-expanding chat textarea (Modern Web Guidance field-sizing: content) */

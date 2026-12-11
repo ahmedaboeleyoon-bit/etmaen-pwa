@@ -519,7 +519,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       <div className="flex-1 min-w-0 flex flex-col min-h-[calc(100svh-104px)]">
         <div className="w-full max-w-[740px] mx-auto flex-1 flex flex-col">
         {/* Compact Sticky Chat Top Header */}
-        <div className="sticky top-[70px] z-20 rounded-full bg-white/95 dark:bg-[#111b2e]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1.5 mb-4 shadow-xs">
+        <div className="sticky top-[70px] z-20 rounded-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E2E8F0] dark:border-[#334155] px-2 py-1.5 flex items-center justify-between gap-1.5 mb-4 shadow-xs">
           <div className="flex items-center gap-1 min-w-0">
             {/* Mobile Drawer Trigger */}
             <button
@@ -560,7 +560,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
 
             {/* Active Session Title */}
             <div className="min-w-0 pr-1">
-              <div className="text-xs font-bold text-slate-900 dark:text-[#E2E8F0] truncate">
+              <div className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
                 {activeSession ? activeSession.title : 'اسألني'}
               </div>
             </div>
@@ -574,14 +574,14 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 data-sound="soft-tap"
                 onClick={() => handleOpenShare(null)}
                 aria-label="مشاركة المحادثة"
-                className="relative px-2.5 py-1.5 rounded-full bg-cyan-500/12 hover:bg-cyan-500/20 border border-cyan-400/30 text-cyan-800 dark:text-cyan-200 text-[11px] font-extrabold inline-flex items-center gap-1 active:scale-95 transition-transform duration-150"
+                className="relative px-2.5 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[#334155] dark:text-[#F1F5F9] text-[11px] font-bold inline-flex items-center gap-1 active:scale-95 transition-transform duration-150"
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>مشاركة</span>
                 {activeSession.is_public && (
                   <span
                     aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                    className="w-1.5 h-1.5 rounded-full bg-[#64748B] dark:bg-[#CBD5E1]"
                   />
                 )}
               </button>
@@ -593,9 +593,9 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               data-sound="soft-tap"
               onClick={handleNewChat}
               aria-label="محادثة جديدة"
-              className="px-2.5 py-1.5 rounded-full bg-white/80 dark:bg-slate-800/85 hover:bg-cyan-500/15 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-[11px] font-extrabold inline-flex items-center gap-1 active:scale-95 transition-transform duration-150"
+              className="px-2.5 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[#334155] dark:text-[#F1F5F9] text-[11px] font-bold inline-flex items-center gap-1 active:scale-95 transition-transform duration-150"
             >
-              <MessageSquarePlus className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+              <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">+ محادثة جديدة</span>
             </button>
           </div>
@@ -609,10 +609,10 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 <Stethoscope className="w-7 h-7" aria-hidden="true" />
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#E2E8F0] leading-snug">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                 أهلاً دكتور، إيه الحالة اللي معاك النهاردة؟
               </h2>
-              <p className="text-[13.5px] text-slate-600 dark:text-[#94A3B8] leading-[1.8]">
+              <p className="text-[13.5px] text-[#475569] dark:text-[#94A3B8] leading-[1.75]">
                 اسأل عن أي حالة استقبال، جرعة أطفال، أو ارفع صورة تحليل / رسم قلب — إجابة مختصرة
                 موثّقة بالجايدلاينز وأسعار أدوية مصر بدون تخمين.
               </p>
@@ -627,17 +627,17 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                   data-sound="soft-tap"
                   disabled={loading}
                   onClick={() => void handleSendMessage(chip.query, true)}
-                  className="bg-white dark:bg-[#111b2e] hover:border-sky-400/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-3.5 py-3 text-right flex items-start gap-2.5 active:scale-[0.98] transition-transform duration-150 ease-out"
+                  className="bg-white dark:bg-[#1E293B] hover:border-[#94A3B8] dark:hover:border-[#64748B] border border-[#E2E8F0] dark:border-[#334155] rounded-2xl px-3.5 py-3 text-right flex items-start gap-2.5 active:scale-[0.98] transition-transform duration-150 ease-out"
                 >
                   <Sparkles
-                    className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 space-y-0.5">
-                    <div className="text-[13px] font-bold text-slate-900 dark:text-[#E2E8F0]">
+                    <div className="text-[13px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                       {chip.label}
                     </div>
-                    <div className="text-[11.5px] text-slate-500 dark:text-[#94A3B8] line-clamp-1">
+                    <div className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] line-clamp-1">
                       {chip.query}
                     </div>
                   </div>
@@ -683,7 +683,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         </div>
 
         {/* Fixed Bottom Gemini-Style Composer Bar (Solid Surface Gradient + 740px Centered Column) */}
-        <div className="fixed bottom-0 inset-x-0 z-30 safe-bottom pointer-events-none pb-3 pt-6 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-[#0b1220] dark:via-[#0b1220]/95 dark:to-transparent">
+        <div className="fixed bottom-0 inset-x-0 z-30 safe-bottom pointer-events-none pb-3 pt-6 bg-gradient-to-t from-[#F8FAFC] via-[#F8FAFC]/95 to-transparent dark:from-[#0F172A] dark:via-[#0F172A]/95 dark:to-transparent">
           <div className="w-full max-w-[740px] lg:max-w-[1060px] mx-auto px-4 flex items-end gap-4">
             {desktopSidebarOpen && <div aria-hidden="true" className="hidden lg:block w-72 shrink-0" />}
             <div className="flex-1 min-w-0 pointer-events-auto">
@@ -824,7 +824,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 e.preventDefault();
                 void handleSendMessage();
               }}
-              className="lg-dock rounded-[28px] px-2.5 py-2 flex items-end gap-1.5 border border-white/75 dark:border-cyan-200/20"
+              className="rounded-[26px] bg-white dark:bg-[#1E293B] shadow-md shadow-slate-900/5 dark:shadow-black/30 px-2.5 py-2 flex items-end gap-1.5 border border-[#E2E8F0] dark:border-[#334155]"
             >
               {/* Hidden File Input for Lab/ECG Images */}
               <input
@@ -901,8 +901,8 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 aria-label="إرسال السؤال الطبي"
                 className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform duration-150 ease-out active:scale-90 ${
                   loading || (inputText.trim().length < 2 && !attachment)
-                    ? 'bg-slate-200/80 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                    : 'bg-gradient-to-br from-cyan-500 via-sky-500 to-indigo-600 text-white shadow-md shadow-cyan-500/25'
+                    ? 'bg-[#E2E8F0] dark:bg-[#334155] text-[#94A3B8] cursor-not-allowed'
+                    : 'bg-[#0F172A] dark:bg-[#F1F5F9] text-white dark:text-[#0F172A]'
                 }`}
               >
                 <ArrowUp className="w-5 h-5 stroke-[2.4]" aria-hidden="true" />

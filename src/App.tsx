@@ -97,7 +97,7 @@ const EtmaenShell: React.FC = () => {
     <div
       className={`relative min-h-screen overflow-x-hidden ${
         isFocusedClinicalChat || shareToken
-          ? 'bg-[#f8fafc] dark:bg-[#0b1220]'
+          ? 'bg-[#F8FAFC] dark:bg-[#0F172A]'
           : ''
       }`}
     >

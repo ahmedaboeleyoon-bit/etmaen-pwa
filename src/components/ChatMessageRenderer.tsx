@@ -16,6 +16,7 @@ import {
   Info,
   Pill,
   Share2,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   X,
@@ -27,48 +28,25 @@ import type {
   ChatMessageRecord,
   ChatUserContent,
   ClinicalCitationSource,
+  ClinicalSummaryPoint,
   EvidenceTier,
   GeneralMedicalAnswer,
   GlossaryTerm,
   MissingInfoChip,
+  VerifiedCalculationItem,
 } from '../types';
 
-export const TIER_META: Record<EvidenceTier, { badge: string; short: string; cls: string }> = {
-  guideline: {
-    badge: 'إرشاد رسمي',
-    short: 'إرشاد رسمي',
-    cls: 'text-emerald-700 dark:text-emerald-300',
-  },
-  systematic_review: {
-    badge: 'مراجعة منهجية',
-    short: 'مراجعة منهجية',
-    cls: 'text-sky-700 dark:text-sky-300',
-  },
-  fda_label: {
-    badge: 'نشرة FDA',
-    short: 'OpenFDA',
-    cls: 'text-indigo-700 dark:text-indigo-300',
-  },
-  etmaen_kb: {
-    badge: 'بروتوكول اطمئن',
-    short: 'بروتوكول اطمئن',
-    cls: 'text-cyan-700 dark:text-cyan-300',
-  },
-  rct: {
-    badge: 'تجربة سريرية',
-    short: 'تجربة سريرية',
-    cls: 'text-violet-700 dark:text-violet-300',
-  },
-  review: {
-    badge: 'مراجعة محكّمة',
-    short: 'PubMed',
-    cls: 'text-slate-600 dark:text-[#94A3B8]',
-  },
+export const TIER_META: Record<EvidenceTier, { badge: string; short: string }> = {
+  guideline: { badge: 'إرشاد رسمي', short: 'إرشاد رسمي' },
+  systematic_review: { badge: 'مراجعة منهجية', short: 'مراجعة منهجية' },
+  fda_label: { badge: 'نشرة FDA', short: 'OpenFDA' },
+  etmaen_kb: { badge: 'بروتوكول اطمئن', short: 'بروتوكول اطمئن' },
+  rct: { badge: 'تجربة سريرية', short: 'تجربة سريرية' },
+  review: { badge: 'مراجعة محكّمة', short: 'PubMed' },
 };
 
 /**
- * Deduplicates sources strictly by PMID or normalized title + source label so
- * repeated items (like duplicate "بروتوكول اطمئن 2026") never appear more than once.
+ * Deduplicates sources strictly by PMID or normalized title + source label.
  */
 export function deduplicateSources(
   sources: ClinicalCitationSource[] | undefined
@@ -100,17 +78,19 @@ export function deduplicateSources(
   return unique;
 }
 
-const DOSE_HIGHLIGHT_RE =
-  /(\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu)\s*\/\s*\d*(?:\.\d+)?\s*ml|\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|%|مجم|مل|سم|وحدة))/gi;
+// Wraps all English drug concentrations/doses (e.g. 8mg/2ml, 1mg/ml, 0.5 ml/kg, 1:1000) in <span dir="ltr" class="inline-block">
+const DOSE_AND_CONC_RE =
+  /(\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu)\s*\/\s*\d*(?:\.\d+)?\s*ml|\d+:\d{3,4}|\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|%|مجم|مل|سم|وحدة))/gi;
 
-function renderDoseHighlightedText(
+function renderBidiDoseText(
   segment: string,
   extraGlossary: GlossaryTerm[],
   onSelectTerm: (term: GlossaryTerm) => void,
-  keyPrefix: string
+  keyPrefix: string,
+  emphasizeDoses = true
 ): React.ReactNode {
   if (!segment) return null;
-  const parts = segment.split(DOSE_HIGHLIGHT_RE);
+  const parts = segment.split(DOSE_AND_CONC_RE);
   if (parts.length === 1) {
     return (
       <MedicalText
@@ -126,14 +106,15 @@ function renderDoseHighlightedText(
     if (!part) return null;
     if (idx % 2 === 1) {
       return (
-        <strong
+        <span
           key={`${keyPrefix}-d-${idx}`}
           dir="ltr"
-          style={{ unicodeBidi: 'isolate' }}
-          className="font-bold text-slate-950 dark:text-sky-200 inline-block align-baseline"
+          className={`inline-block align-baseline ${
+            emphasizeDoses ? 'font-bold text-[#0F172A] dark:text-[#F1F5F9]' : ''
+          }`}
         >
           {part}
-        </strong>
+        </span>
       );
     }
     return (
@@ -149,22 +130,21 @@ function renderDoseHighlightedText(
 }
 
 /**
- * Renders eye-friendly clinical prose:
- * - Emphasizes **bold** decisions & numeric doses (NOT English terminology)
- * - Renders English medical terms inline without pills (plainInline)
- * - Renders [1], [2] citations as subtle superscripts (<sup>) without green/blue boxes
+ * Monochrome clinical prose renderer:
+ * - Zero colored pills on English terms (plainInline)
+ * - Concentrations/doses wrapped in <span dir="ltr" class="inline-block">
+ * - Inline citations rendered as subtle neutral superscripts (<sup>)
  */
 export function renderTextWithCitations(
   text: string,
   sources: ClinicalCitationSource[] | undefined,
   extraGlossary: GlossaryTerm[],
   onSelectTerm: (term: GlossaryTerm) => void,
-  onSelectCitation: (src: ClinicalCitationSource) => void
+  onSelectCitation: (src: ClinicalCitationSource) => void,
+  emphasizeDoses = true
 ): React.ReactNode {
   if (!text) return null;
   const byId = new Map((sources || []).map((s) => [s.id, s]));
-
-  // Split markdown **bold** spans first
   const boldSegments = text.split(/(\*\*[^*]+\*\*)/g);
 
   return boldSegments.map((seg, segIdx) => {
@@ -188,7 +168,7 @@ export function renderTextWithCitations(
               data-citation-id={id}
               aria-label={`عرض المرجع رقم ${id}: ${src.title}`}
               onClick={() => onSelectCitation(src)}
-              className="text-[10.5px] font-semibold text-sky-600 dark:text-sky-400 hover:underline underline-offset-2 tabular-nums cursor-pointer"
+              className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
             >
               [{id}]
             </button>
@@ -198,19 +178,21 @@ export function renderTextWithCitations(
 
       if (isBold) {
         return (
-          <MedicalText
-            key={`bseg-${segIdx}-${partIdx}`}
-            text={part}
-            extraGlossary={extraGlossary}
-            onSelectTerm={onSelectTerm}
-            plainInline
-          />
+          <React.Fragment key={`bseg-${segIdx}-${partIdx}`}>
+            {renderBidiDoseText(part, extraGlossary, onSelectTerm, `b-${segIdx}-${partIdx}`, false)}
+          </React.Fragment>
         );
       }
 
       return (
         <React.Fragment key={`pseg-${segIdx}-${partIdx}`}>
-          {renderDoseHighlightedText(part, extraGlossary, onSelectTerm, `r-${segIdx}-${partIdx}`)}
+          {renderBidiDoseText(
+            part,
+            extraGlossary,
+            onSelectTerm,
+            `r-${segIdx}-${partIdx}`,
+            emphasizeDoses
+          )}
         </React.Fragment>
       );
     });
@@ -219,7 +201,7 @@ export function renderTextWithCitations(
       return (
         <strong
           key={`strong-${segIdx}`}
-          className="font-bold text-slate-950 dark:text-sky-200"
+          className="font-bold text-[#0F172A] dark:text-[#F1F5F9]"
         >
           {renderedParts}
         </strong>
@@ -231,7 +213,186 @@ export function renderTextWithCitations(
 }
 
 // ============================================================================
-// Citation Inspector Bottom Sheet (Auto-pauses SnowCanvas)
+// Smart Merger: Unify "خطة التعامل" Steps + Deterministic Calculations (0 Duplication)
+// ============================================================================
+
+const CALC_MATCHERS: Array<{ idPattern: RegExp; stepPattern: RegExp }> = [
+  {
+    idPattern: /calc-croup-dexa/,
+    stepPattern: /dexamethasone|ديكساميثازون|ديكسا|ستيرويد|كورتيزون|epidron/i,
+  },
+  {
+    idPattern: /calc-croup-epi/,
+    stepPattern: /epinephrine|adrenaline|أدرينالين|إبينفرين|استنشاق|نيبولايزر|nebuliz/i,
+  },
+  {
+    idPattern: /calc-anaphylaxis-epi/,
+    stepPattern: /epinephrine|adrenaline|أدرينالين|إبينفرين/i,
+  },
+  {
+    idPattern: /calc-paracetamol/,
+    stepPattern: /paracetamol|acetaminophen|cetal|perfalgan|باراسيتامول|سيتال|بيرفالجان|خافض/i,
+  },
+  {
+    idPattern: /calc-ibuprofen/,
+    stepPattern: /ibuprofen|brufen|إيبوبروفين|ايبوبروفين|بروفين/i,
+  },
+  {
+    idPattern: /calc-augmentin/,
+    stepPattern: /amoxicillin|augmentin|hibiotic|curam|أموكسيسيللين|أوجمنتين|اوجمنتين|هايبيوتك/i,
+  },
+  {
+    idPattern: /calc-azithro/,
+    stepPattern: /azithromycin|zithromax|أزيثرومايسين|زيثروماكس/i,
+  },
+  {
+    idPattern: /calc-ceftriaxone/,
+    stepPattern: /ceftriaxone|cefotaxime|سيفترياكسون|سيفوتاكسيم|سيفاكسون/i,
+  },
+  {
+    idPattern: /calc-asthma-bundle/,
+    stepPattern: /salbutamol|farcolin|atrovent|prednisolone|فاركولين|سالبوتامول|بريدنيزولون|ربو|جلس/i,
+  },
+  {
+    idPattern: /calc-maintenance-fluids|calc-shock-bolus|calc-ors-plan-b/,
+    stepPattern: /محاليل|صيانة|bolus|صدمة|إماهة|ors|ringer|saline|محلول/i,
+  },
+  {
+    idPattern: /calc-corrected-na/,
+    stepPattern: /صوديوم|sodium|na\+/i,
+  },
+  {
+    idPattern: /calc-crcl/,
+    stepPattern: /كل[ىي]|كلوي|crcl|creatinine|كرياتينين/i,
+  },
+  {
+    idPattern: /calc-peds-vitals/,
+    stepPattern: /علامات\s*حيوية|ضغط|أنبوب|ett|vitals/i,
+  },
+];
+
+interface UnifiedActionCard {
+  key: string;
+  heading?: string;
+  orderText: string;
+  whyDetail?: string;
+  citations: number[];
+  calc?: VerifiedCalculationItem;
+}
+
+function mergeStepsWithCalculations(
+  summaryPoints: ClinicalSummaryPoint[],
+  verifiedCalcs: VerifiedCalculationItem[]
+): UnifiedActionCard[] {
+  const usedCalcIds = new Set<string>();
+  const cards: UnifiedActionCard[] = [];
+
+  for (let i = 0; i < summaryPoints.length; i++) {
+    const pt = summaryPoints[i];
+    const cleanHeading = pt.heading
+      ? pt.heading.replace(/^\s*\d+\s*[.)\-–:]\s*/, '').trim()
+      : undefined;
+    const cleanText = pt.text.replace(/^\s*\d+\s*[.)\-–:]\s*/, '').trim();
+    const combined = `${cleanHeading || ''} ${cleanText}`;
+
+    let matchedCalc: VerifiedCalculationItem | undefined;
+    for (const calc of verifiedCalcs) {
+      if (usedCalcIds.has(calc.id)) continue;
+      const rule = CALC_MATCHERS.find((m) => m.idPattern.test(calc.id));
+      if (rule && rule.stepPattern.test(combined)) {
+        matchedCalc = calc;
+        usedCalcIds.add(calc.id);
+        break;
+      }
+      // Generic fallback token match
+      const titleTokens = calc.title
+        .toLowerCase()
+        .split(/[\s()/:،,-]+/)
+        .filter((t) => t.length >= 4 && !/لوزن|كجم|جرعة|جلسة/.test(t));
+      if (titleTokens.some((tok) => combined.toLowerCase().includes(tok))) {
+        matchedCalc = calc;
+        usedCalcIds.add(calc.id);
+        break;
+      }
+    }
+
+    cards.push({
+      key: `step-${i}-${matchedCalc?.id || 'plain'}`,
+      heading: cleanHeading,
+      orderText: cleanText,
+      whyDetail: pt.why_detail,
+      citations: pt.citations || [],
+      calc: matchedCalc,
+    });
+  }
+
+  // Append any deterministic calculation that was not already merged into a step
+  for (const calc of verifiedCalcs) {
+    if (usedCalcIds.has(calc.id)) continue;
+    cards.push({
+      key: `calc-only-${calc.id}`,
+      heading: calc.title,
+      orderText: calc.result,
+      citations: [],
+      calc,
+    });
+  }
+
+  return cards;
+}
+
+function isClinicalPearlRedundant(
+  pearl: string | undefined,
+  unifiedCards: UnifiedActionCard[],
+  redFlags: string[]
+): boolean {
+  const cleanPearl = (pearl || '').trim();
+  if (!cleanPearl) return true;
+  const norm = cleanPearl.toLowerCase();
+
+  const existingCorpus = [
+    ...redFlags,
+    ...unifiedCards.map((c) => `${c.heading || ''} ${c.orderText} ${c.calc?.warning || ''}`),
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  // Check overlapping critical concepts (e.g. repeating "do not inject epinephrine" or "5 ml" already on the drug card)
+  const keyChecks = [
+    /ممنوع\s*(?:منعاً\s*باتاً\s*)?(?:حقن|إعطاء).*(?:عضلي|وريدي|أدرينالين|إبينفرين|5\s*مل)/i,
+    /خافض\s*اللسان|tongue\s*depressor/i,
+    /سيفترياكسون.*حديثي\s*الولادة|ceftriaxone.*neonate/i,
+    /بوتاسيوم.*قبل\s*الإنسولين|potassium.*insulin/i,
+  ];
+  for (const re of keyChecks) {
+    if (re.test(norm) && re.test(existingCorpus)) {
+      return true;
+    }
+  }
+
+  // Generic word-overlap check against card warnings
+  const pearlWords = Array.from(
+    new Set(
+      norm
+        .replace(/[^\u0600-\u06FFa-z0-9\s]/gi, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 4)
+    )
+  );
+  if (pearlWords.length >= 4) {
+    for (const c of unifiedCards) {
+      const warn = (c.calc?.warning || '').toLowerCase();
+      if (!warn) continue;
+      const overlap = pearlWords.filter((w) => warn.includes(w)).length;
+      if (overlap / pearlWords.length >= 0.45) return true;
+    }
+  }
+
+  return false;
+}
+
+// ============================================================================
+// Citation Inspector Bottom Sheet (Monochrome Neutral, Auto-pauses SnowCanvas)
 // ============================================================================
 
 export const CitationInspectorSheet: React.FC<{
@@ -267,35 +428,33 @@ export const CitationInspectorSheet: React.FC<{
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[82vh] flex flex-col rounded-t-[30px] bg-white dark:bg-[#0f172a] border-t border-slate-200 dark:border-slate-800 px-5 pt-3 pb-6 safe-bottom animate-sheet-up will-change-transform overscroll-contain shadow-2xl"
+        className="w-full max-w-md max-h-[82vh] flex flex-col rounded-t-[28px] bg-white dark:bg-[#1E293B] border-t border-[#E2E8F0] dark:border-[#334155] px-5 pt-3 pb-6 safe-bottom animate-sheet-up will-change-transform overscroll-contain shadow-2xl"
       >
-        <div className="w-12 h-1.5 rounded-full bg-slate-300/90 dark:bg-slate-700 mx-auto mb-3.5" />
+        <div className="w-12 h-1.5 rounded-full bg-[#CBD5E1] dark:bg-[#475569] mx-auto mb-3.5" />
 
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center gap-2 text-[11px] font-semibold">
-              <span className="text-sky-600 dark:text-sky-400 tabular-nums">
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+              <span className="tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
                 مرجع [{source.id}]
               </span>
-              <span className="text-slate-300 dark:text-slate-700">·</span>
-              <span className={meta.cls}>{meta.badge}</span>
+              <span>·</span>
+              <span>{meta.badge}</span>
               {source.year && (
                 <>
-                  <span className="text-slate-300 dark:text-slate-700">·</span>
-                  <span className="text-slate-500 dark:text-[#94A3B8] tabular-nums">
-                    {source.year}
-                  </span>
+                  <span>·</span>
+                  <span className="tabular-nums">{source.year}</span>
                 </>
               )}
             </div>
 
             <h3
               dir="auto"
-              className="text-sm font-bold text-slate-900 dark:text-[#E2E8F0] leading-snug"
+              className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug"
             >
               {source.title}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               {source.journalOrSource}
               {source.pmid ? ` · PMID: ${source.pmid}` : ''}
             </p>
@@ -306,13 +465,13 @@ export const CitationInspectorSheet: React.FC<{
             data-sound="soft-tap"
             onClick={onClose}
             aria-label="إغلاق المرجع"
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-[#E2E8F0] shrink-0"
+            className="w-9 h-9 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] flex items-center justify-center text-[#334155] dark:text-[#F1F5F9] shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3.5 text-[13px] text-slate-700 dark:text-[#E2E8F0] leading-[1.8]">
+        <div className="flex-1 overflow-y-auto rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3.5 text-[13.5px] text-[#0F172A] dark:text-[#F1F5F9] leading-[1.75]">
           {source.excerpt}
         </div>
 
@@ -321,7 +480,7 @@ export const CitationInspectorSheet: React.FC<{
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3.5 w-full py-2.5 px-4 rounded-2xl bg-sky-500/12 hover:bg-sky-500/20 text-xs font-bold text-sky-700 dark:text-sky-300 flex items-center justify-center gap-2"
+            className="mt-3.5 w-full py-2.5 px-4 rounded-xl bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center justify-center gap-2 transition-colors"
           >
             <span>فتح المصدر الأصلي ({source.pmid ? 'PubMed' : 'الرابط'})</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -334,7 +493,7 @@ export const CitationInspectorSheet: React.FC<{
 };
 
 // ============================================================================
-// Live Gemini-Style Animated Thinking Shimmer Pill (While Loading)
+// Live Monochrome Neutral Thinking Shimmer Pill (While Loading)
 // ============================================================================
 
 const LIVE_THINKING_MESSAGES = [
@@ -356,27 +515,27 @@ export const ThinkingLoadingBar: React.FC = () => {
 
   return (
     <div role="status" aria-live="polite" className="space-y-3 py-2 animate-fade-in">
-      <div className="thinking-shimmer rounded-full px-3.5 py-1.5 border border-sky-400/25 inline-flex items-center gap-2 max-w-full">
+      <div className="thinking-shimmer rounded-full px-3.5 py-1.5 border border-[#E2E8F0] dark:border-[#334155] inline-flex items-center gap-2 max-w-full">
         <Sparkles
-          className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300 animate-pulse shrink-0"
+          className="w-3.5 h-3.5 text-[#475569] dark:text-[#94A3B8] animate-pulse shrink-0"
           aria-hidden="true"
         />
-        <span className="text-xs font-semibold text-slate-800 dark:text-[#E2E8F0] truncate">
+        <span className="text-xs font-semibold text-[#334155] dark:text-[#F1F5F9] truncate">
           {LIVE_THINKING_MESSAGES[stepIdx]}
         </span>
       </div>
 
-      <div className="space-y-2.5 pl-6">
-        <div className="h-3.5 w-2/3 rounded-full bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
-        <div className="h-3.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800/70 animate-pulse" />
-        <div className="h-3.5 w-4/5 rounded-full bg-slate-200/60 dark:bg-slate-800/60 animate-pulse" />
+      <div className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] p-4 space-y-2.5">
+        <div className="h-3.5 w-2/3 rounded-full bg-[#E2E8F0] dark:bg-[#334155] animate-pulse" />
+        <div className="h-3.5 w-full rounded-full bg-[#E2E8F0]/80 dark:bg-[#334155]/80 animate-pulse" />
+        <div className="h-3.5 w-4/5 rounded-full bg-[#E2E8F0]/60 dark:bg-[#334155]/60 animate-pulse" />
       </div>
     </div>
   );
 };
 
 // ============================================================================
-// Single Chat Turn Renderer (Clean Editorial Eye-Comfort Layout)
+// Single Chat Turn Renderer — Monochrome Night-Shift Calm + 3 Unified Blocks
 // ============================================================================
 
 interface ChatMessageRendererProps {
@@ -401,7 +560,8 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   onShareReply,
 }) => {
   const { openGlossaryTerm, openMarketDrugById } = useApp();
-  const [openWhyMap, setOpenWhyMap] = useState<Record<number, boolean>>({});
+  const [openWhyMap, setOpenWhyMap] = useState<Record<string, boolean>>({});
+  const [openCalcMap, setOpenCalcMap] = useState<Record<string, boolean>>({});
   const [showSources, setShowSources] = useState(false);
   const [copiedLocal, setCopiedLocal] = useState(false);
 
@@ -413,13 +573,31 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
     [answer?.sources]
   );
 
+  const summaryPoints = useMemo<ClinicalSummaryPoint[]>(() => {
+    if (!answer) return [];
+    if (answer.summary_points && answer.summary_points.length > 0) {
+      return answer.summary_points;
+    }
+    return (answer.keyPoints || []).map((kp) => ({
+      heading: kp.heading,
+      text: kp.detail,
+      why_detail: kp.whyNote,
+      citations: kp.citations,
+    }));
+  }, [answer]);
+
+  const unifiedCards = useMemo(
+    () => mergeStepsWithCalculations(summaryPoints, answer?.verifiedCalculations || []),
+    [summaryPoints, answer?.verifiedCalculations]
+  );
+
   if (message.role === 'user') {
     const content = message.content_json as ChatUserContent;
     return (
       <div className="flex justify-start animate-fade-in">
-        <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-slate-200/85 dark:bg-[#172235] text-slate-900 dark:text-[#E2E8F0] px-4 py-2.5 space-y-2 border border-slate-300/60 dark:border-slate-700/60">
+        <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-[#E2E8F0]/75 dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] px-4 py-2.5 space-y-2 border border-[#CBD5E1]/70 dark:border-[#334155]">
           {content?.attachment && (
-            <div className="rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-300/50 dark:border-slate-700/60 p-2 flex items-center gap-2">
+            <div className="rounded-xl bg-white/80 dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-2 flex items-center gap-2">
               {content.attachment.previewUrl ? (
                 <img
                   src={content.attachment.previewUrl}
@@ -427,13 +605,13 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                   className="w-11 h-11 rounded-lg object-cover shrink-0"
                 />
               ) : (
-                <div className="w-9 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                  <ImageIcon className="w-4 h-4 text-slate-600 dark:text-[#94A3B8]" aria-hidden="true" />
+                <div className="w-9 h-9 rounded-lg bg-[#F1F5F9] dark:bg-[#1E293B] flex items-center justify-center shrink-0">
+                  <ImageIcon className="w-4 h-4 text-[#475569] dark:text-[#94A3B8]" aria-hidden="true" />
                 </div>
               )}
               <div className="min-w-0 text-[11px]">
                 <div className="font-bold truncate">{content.attachment.name}</div>
-                <div className="text-slate-500 dark:text-[#94A3B8] text-[10px]">
+                <div className="text-[#475569] dark:text-[#94A3B8] text-[10px]">
                   صورة تحليل / رسم قلب مرفقة
                 </div>
               </div>
@@ -454,15 +632,6 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   const allSources = answer.sources || [];
   const redFlags =
     (answer.red_flags && answer.red_flags.length > 0 ? answer.red_flags : answer.redFlags) || [];
-  const summaryPoints =
-    answer.summary_points && answer.summary_points.length > 0
-      ? answer.summary_points
-      : (answer.keyPoints || []).map((kp) => ({
-          heading: kp.heading,
-          text: kp.detail,
-          why_detail: kp.whyNote,
-          citations: kp.citations,
-        }));
   const thinkingSteps = answer.thinking_steps || [];
   const missingChips = answer.missing_info_chips || [];
   const safetyAlerts = answer.safetyAlerts || [];
@@ -474,6 +643,9 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
       ? 'معلومة طبية عامة بدون بروتوكول محلي مطابق — يُنصح بمراجعة النايب.'
       : undefined);
 
+  const showPearl = !isClinicalPearlRedundant(answer.clinicalPearl, unifiedCards, redFlags);
+  const hasBottomAccordions = safetyAlerts.length > 0 || (!readOnly && marketMatches.length > 0);
+
   const handleCopy = () => {
     onCopyReply?.(answer);
     setCopiedLocal(true);
@@ -481,15 +653,15 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   };
 
   return (
-    <article className="space-y-5 text-slate-800 dark:text-[#E2E8F0] animate-fade-in">
-      {/* 0. Subtle Collapsible Gemini-Style Thinking Bar (Closed by default) */}
+    <article className="space-y-4 text-[#0F172A] dark:text-[#F1F5F9] animate-fade-in">
+      {/* Subtle Monochrome Collapsible Thinking Bar (Closed by default) */}
       {(thinkingSteps.length > 0 || uniqueSources.length > 0) && (
         <details className="thinking-disclosure">
           <summary
             data-sound="soft-tap"
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-500 dark:text-[#94A3B8] hover:text-sky-600 dark:hover:text-sky-300 select-none cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] select-none cursor-pointer transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>عرض خطوات التفكير السريري</span>
             {typeof answer.retrievalMs === 'number' && (
               <span className="text-[11px] opacity-80 tabular-nums inline-flex items-center gap-0.5">
@@ -500,7 +672,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
             <ChevronDown className="thinking-chevron w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </summary>
 
-          <div className="mt-2.5 pr-3.5 border-r-2 border-slate-300/70 dark:border-slate-700/80 space-y-2 text-[13px] text-slate-600 dark:text-[#94A3B8] leading-[1.75]">
+          <div className="mt-2.5 pr-3.5 border-r-2 border-[#CBD5E1] dark:border-[#334155] space-y-1.5 text-[13px] text-[#475569] dark:text-[#94A3B8] leading-[1.75]">
             {thinkingSteps.length > 0 && (
               <ol className="space-y-1 list-decimal list-inside">
                 {thinkingSteps.map((step, i) => (
@@ -514,384 +686,453 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
         </details>
       )}
 
-      {/* 1. Title & 1-Line Summary (Top Visual Priority) */}
-      <header className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3
-            dir="auto"
-            className="text-[17px] font-bold text-slate-900 dark:text-[#E2E8F0] leading-snug"
-          >
-            {answer.title}
-          </h3>
-          {answer.phiStripped && (
-            <span className="text-[11px] font-medium text-sky-700 dark:text-sky-400 inline-flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>أُخفيت بيانات شخصية</span>
-            </span>
+      {/* ================================================================
+          BLOCK 1: Top 1-Line Verdict + Compact Red Flags Strip (ONLY Colored Element)
+         ================================================================ */}
+      <header className="space-y-3">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h3
+              dir="auto"
+              className="text-[17px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug"
+            >
+              {answer.title}
+            </h3>
+            {answer.phiStripped && (
+              <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] inline-flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>أُخفيت بيانات شخصية</span>
+              </span>
+            )}
+          </div>
+
+          {answer.directAnswer && (
+            <p
+              dir="auto"
+              className="text-[14.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]"
+            >
+              {renderTextWithCitations(
+                answer.directAnswer,
+                allSources,
+                answer.glossary || [],
+                openGlossaryTerm,
+                onSelectCitation
+              )}
+            </p>
           )}
         </div>
 
-        {answer.directAnswer && (
-          <p
-            dir="auto"
-            className="text-[15px] leading-[1.8] text-slate-700 dark:text-[#E2E8F0]"
+        {/* Compact Red Flags Strip — STRICTLY the ONLY colored accent on the card (#DC2626) */}
+        {redFlags.length > 0 && (
+          <section
+            role="alert"
+            aria-label="علامات خطرة"
+            className="rounded-xl bg-[#FEF2F2]/60 dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] border-r-[3px] border-r-[#DC2626] dark:border-r-[#DC2626] px-4 py-3 space-y-1.5"
           >
-            {renderTextWithCitations(
-              answer.directAnswer,
-              allSources,
-              answer.glossary || [],
-              openGlossaryTerm,
-              onSelectCitation
-            )}
-          </p>
+            <div className="text-[12.5px] font-bold text-[#DC2626] flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626] shrink-0" aria-hidden="true" />
+              <span>علامات خطرة</span>
+            </div>
+            <ul className="space-y-1 text-[13.5px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]">
+              {redFlags.slice(0, 3).map((rf, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span className="text-[#DC2626] font-bold select-none">•</span>
+                  <span dir="auto">
+                    {renderTextWithCitations(
+                      rf,
+                      allSources,
+                      answer.glossary || [],
+                      openGlossaryTerm,
+                      onSelectCitation,
+                      false
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </header>
 
-      {/* 2. Red Flags (Danger) — Subtle Right-Side Accent Border (NO Heavy 4-Sided Box) */}
-      {redFlags.length > 0 && (
-        <section
-          role="alert"
-          aria-label="علامات خطرة"
-          className="border-r-[3px] border-rose-500/80 bg-rose-500/[0.06] dark:bg-rose-500/[0.08] pr-3.5 pl-3 py-2.5 rounded-l-lg space-y-1.5"
-        >
-          <div className="text-[12.5px] font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>علامات خطرة تستدعي تدخل فوري</span>
-          </div>
-          <ul className="space-y-1 text-[14px] leading-[1.75] text-slate-800 dark:text-[#E2E8F0]">
-            {redFlags.slice(0, 3).map((rf, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span className="text-rose-500 font-bold select-none">•</span>
-                <span dir="auto">
-                  {renderTextWithCitations(
-                    rf,
-                    allSources,
-                    answer.glossary || [],
-                    openGlossaryTerm,
-                    onSelectCitation
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* ================================================================
+          BLOCK 2: Unified Action & Dose Cards (Merged Plan + Math, ZERO Duplication)
+         ================================================================ */}
+      {unifiedCards.length > 0 && (
+        <section aria-label="الأوامر التنفيذية والجرعات" className="space-y-3">
+          {unifiedCards.map((card, idx) => {
+            const whyOpen = Boolean(openWhyMap[card.key]);
+            const calcOpen = Boolean(openCalcMap[card.key]);
+            const hasCalc = Boolean(card.calc);
 
-      {/* 3. Management Steps — Clean Unboxed Numbered List + Inline "ليه؟" Link */}
-      {summaryPoints.length > 0 && (
-        <section aria-label="خطة التعامل" className="space-y-3">
-          <h4 className="text-[12.5px] font-bold text-slate-500 dark:text-[#94A3B8]">
-            خطة التعامل
-          </h4>
-          <ol className="space-y-4">
-            {summaryPoints.map((pt, idx) => {
-              const whyOpen = Boolean(openWhyMap[idx]);
-              return (
-                <li key={`${pt.heading || 'step'}-${idx}`} className="flex items-start gap-2.5">
-                  <span className="text-[14px] font-bold text-sky-600 dark:text-sky-400 tabular-nums shrink-0 leading-[1.8] min-w-[1.25rem]">
-                    {idx + 1}.
-                  </span>
+            return (
+              <div
+                key={card.key}
+                className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] p-4 space-y-2.5"
+              >
+                {/* Ready-to-Execute Bold Order + Neutral Verified Code Badge */}
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                    <span className="text-[13px] font-bold text-[#64748B] dark:text-[#94A3B8] tabular-nums shrink-0 leading-[1.75]">
+                      {idx + 1}.
+                    </span>
 
-                  <div className="flex-1 min-w-0">
                     <div
                       dir="auto"
-                      className="text-[15px] leading-[1.8] text-slate-800 dark:text-[#E2E8F0]"
+                      className="text-[15px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9] flex-1 min-w-0"
                     >
-                      {pt.heading && (
-                        <strong className="font-bold text-slate-900 dark:text-[#E2E8F0] ml-1">
-                          {pt.heading}:
+                      {card.heading && (
+                        <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
+                          {renderBidiDoseText(
+                            card.heading,
+                            answer.glossary || [],
+                            openGlossaryTerm,
+                            `hd-${card.key}`,
+                            false
+                          )}
+                          :
                         </strong>
                       )}
                       {renderTextWithCitations(
-                        pt.text,
+                        card.orderText,
                         allSources,
                         answer.glossary || [],
                         openGlossaryTerm,
                         onSelectCitation
                       )}
-                      {pt.citations && pt.citations.length > 0 && allSources.length > 0 &&
-                        pt.citations
-                          .filter((cid) => !pt.text.includes(`[${cid}]`))
+                      {card.citations.length > 0 &&
+                        allSources.length > 0 &&
+                        card.citations
+                          .filter((cid) => !card.orderText.includes(`[${cid}]`))
                           .map((cid) => {
                             const src = allSources.find((s) => s.id === cid);
                             if (!src) return null;
                             return (
-                              <sup key={`pt-cit-${idx}-${cid}`} className="mx-0.5 leading-none">
+                              <sup key={`cit-${card.key}-${cid}`} className="mx-0.5 leading-none">
                                 <button
                                   type="button"
                                   data-sound="soft-tap"
                                   data-citation-id={cid}
                                   aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
                                   onClick={() => onSelectCitation(src)}
-                                  className="text-[10.5px] font-semibold text-sky-600 dark:text-sky-400 hover:underline underline-offset-2 tabular-nums cursor-pointer"
+                                  className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
                                 >
                                   [{cid}]
                                 </button>
                               </sup>
                             );
                           })}
-                      {pt.why_detail && (
-                        <button
-                          type="button"
-                          data-sound="soft-tap"
-                          aria-expanded={whyOpen}
-                          onClick={() =>
-                            setOpenWhyMap((prev) => ({ ...prev, [idx]: !prev[idx] }))
-                          }
-                          className="inline-flex items-center gap-0.5 mr-1.5 align-baseline text-[12.5px] font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 hover:underline underline-offset-4 transition-colors cursor-pointer"
-                        >
-                          <HelpCircle className="w-3 h-3 inline shrink-0" aria-hidden="true" />
-                          <span>ليه؟</span>
-                        </button>
-                      )}
                     </div>
+                  </div>
 
-                    {pt.why_detail && whyOpen && (
-                      <div className="mt-2 pr-3 border-r-2 border-sky-400/45 text-[13.5px] leading-[1.8] text-slate-600 dark:text-[#94A3B8] animate-fade-in">
-                        <MedicalText
-                          text={pt.why_detail}
-                          extraGlossary={answer.glossary || []}
-                          onSelectTerm={openGlossaryTerm}
-                          plainInline
-                        />
-                      </div>
+                  {hasCalc && (
+                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] text-[10.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] whitespace-nowrap">
+                      ✓ محسب بالكود
+                    </span>
+                  )}
+                </div>
+
+                {/* Single Critical Drug Warning directly on that drug's card (Shown ONCE only) */}
+                {card.calc?.warning && (
+                  <p
+                    dir="auto"
+                    className="pr-5 text-[13.5px] font-bold leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]"
+                  >
+                    تنبيه: {renderBidiDoseText(
+                      card.calc.warning,
+                      answer.glossary || [],
+                      openGlossaryTerm,
+                      `wrn-${card.key}`,
+                      false
+                    )}
+                  </p>
+                )}
+
+                {/* Compact Neutral Action Chips right on the card: "ليه؟" + "تفاصيل الحسبة" */}
+                {(card.whyDetail || hasCalc) && (
+                  <div className="pr-5 flex items-center gap-2 flex-wrap pt-0.5">
+                    {card.whyDetail && (
+                      <button
+                        type="button"
+                        data-sound="soft-tap"
+                        aria-expanded={whyOpen}
+                        onClick={() =>
+                          setOpenWhyMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
+                        }
+                        className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                          whyOpen
+                            ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
+                            : 'bg-[#F8FAFC] dark:bg-[#0F172A] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                        }`}
+                      >
+                        <HelpCircle className="w-3 h-3" aria-hidden="true" />
+                        <span>ليه؟</span>
+                      </button>
+                    )}
+
+                    {hasCalc && (
+                      <button
+                        type="button"
+                        data-sound="soft-tap"
+                        aria-expanded={calcOpen}
+                        onClick={() =>
+                          setOpenCalcMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
+                        }
+                        className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                          calcOpen
+                            ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
+                            : 'bg-[#F8FAFC] dark:bg-[#0F172A] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                        }`}
+                      >
+                        <Calculator className="w-3 h-3" aria-hidden="true" />
+                        <span>تفاصيل الحسبة</span>
+                      </button>
                     )}
                   </div>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
+                )}
 
-      {/* Deterministic Code Calculations Strip (Clean Right-Border Accent, Zero Nested Boxes) */}
-      {answer.verifiedCalculations && answer.verifiedCalculations.length > 0 && (
-        <section
-          aria-label="حسابات دوائية متحقق منها بالكود"
-          className="border-r-[3px] border-emerald-500/75 bg-emerald-500/[0.05] dark:bg-emerald-500/[0.07] pr-3.5 pl-3 py-2.5 rounded-l-lg space-y-2.5"
-        >
-          <div className="text-[12.5px] font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-            <Calculator className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>حساب دوائي مُتحقّق بالكود (100% رياضي)</span>
-          </div>
+                {/* Expanded Inline "ليه؟" Rationale */}
+                {card.whyDetail && whyOpen && (
+                  <div className="mr-5 mt-1 pr-3 border-r-2 border-[#CBD5E1] dark:border-[#475569] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
+                    {renderBidiDoseText(
+                      card.whyDetail,
+                      answer.glossary || [],
+                      openGlossaryTerm,
+                      `why-${card.key}`,
+                      false
+                    )}
+                  </div>
+                )}
 
-          <div className="space-y-2.5">
-            {answer.verifiedCalculations.map((calc) => (
-              <div key={calc.id} className="space-y-0.5">
-                <div className="text-[13.5px] font-bold text-slate-900 dark:text-[#E2E8F0]">
-                  {calc.title}
-                </div>
-                <div className="text-[14.5px] font-bold text-emerald-700 dark:text-emerald-300 leading-[1.7]">
-                  <MedicalText
-                    text={calc.result}
-                    extraGlossary={answer.glossary || []}
-                    onSelectTerm={openGlossaryTerm}
-                    plainInline
-                  />
-                </div>
-                <div className="text-[13.5px] text-slate-700 dark:text-[#E2E8F0] leading-[1.75]">
-                  {calc.egyptianPractical}
-                </div>
-                <div className="text-[12px] text-slate-500 dark:text-[#94A3B8]">
-                  {calc.formula} · {calc.maxCap}
-                </div>
-                {calc.warning && (
-                  <div className="text-[13px] font-semibold text-amber-700 dark:text-amber-300 pt-0.5">
-                    تنبيه: {calc.warning}
+                {/* Expanded Inline "تفاصيل الحسبة" Math Breakdown (Hidden until tapped) */}
+                {card.calc && calcOpen && (
+                  <div className="mr-5 mt-1 rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3 space-y-1.5 text-[13px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
+                    <div className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                      {renderBidiDoseText(
+                        card.calc.result,
+                        answer.glossary || [],
+                        openGlossaryTerm,
+                        `cres-${card.key}`,
+                        false
+                      )}
+                    </div>
+                    <div className="text-[#0F172A] dark:text-[#F1F5F9]">
+                      {renderBidiDoseText(
+                        card.calc.egyptianPractical,
+                        answer.glossary || [],
+                        openGlossaryTerm,
+                        `cpr-${card.key}`,
+                        false
+                      )}
+                    </div>
+                    <div className="text-[12px]">
+                      {renderBidiDoseText(
+                        `${card.calc.formula} · ${card.calc.maxCap}`,
+                        answer.glossary || [],
+                        openGlossaryTerm,
+                        `cfrm-${card.key}`,
+                        false
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
-            ))}
-          </div>
+            );
+          })}
+
+          {/* Optional Non-Obvious Bedside Pearl (Neutral monochrome, suppressed if redundant) */}
+          {showPearl && answer.clinicalPearl && (
+            <p
+              dir="auto"
+              className="pr-3 border-r-2 border-[#94A3B8] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]"
+            >
+              <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1">
+                ملاحظة ذهبية:
+              </strong>
+              {renderBidiDoseText(
+                answer.clinicalPearl,
+                answer.glossary || [],
+                openGlossaryTerm,
+                'pearl',
+                false
+              )}
+            </p>
+          )}
         </section>
       )}
 
-      {/* Optional Golden Note (Only if non-empty) */}
-      {answer.clinicalPearl && answer.clinicalPearl.trim().length > 0 && (
-        <p
-          dir="auto"
-          className="border-r-2 border-amber-400/60 pr-3 text-[14px] leading-[1.8] text-slate-700 dark:text-[#E2E8F0]"
+      {/* ================================================================
+          BLOCK 3: Single Unified Neutral Bottom Accordions List
+         ================================================================ */}
+      {hasBottomAccordions && (
+        <section
+          aria-label="المراجع الدوائية والأسعار"
+          className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] divide-y divide-[#E2E8F0] dark:divide-[#334155] overflow-hidden"
         >
-          <strong className="font-bold text-amber-700 dark:text-amber-300 ml-1">
-            ملاحظة ذهبية:
-          </strong>
-          <MedicalText
-            text={answer.clinicalPearl}
-            extraGlossary={answer.glossary || []}
-            onSelectTerm={openGlossaryTerm}
-            plainInline
-          />
-        </p>
-      )}
-
-      {/* 4. Drug / Concentration Warnings — Calm AMBER Collapsible (NEVER Red, Closed by default) */}
-      {safetyAlerts.length > 0 && (
-        <details
-          aria-label="تنبيهات التركيز والأمان الدوائي"
-          className="thinking-disclosure border-r-[3px] border-amber-500/75 bg-amber-500/[0.06] dark:bg-amber-500/[0.08] rounded-l-lg"
-        >
-          <summary
-            data-sound="soft-tap"
-            className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px] font-bold text-amber-800 dark:text-amber-300 cursor-pointer select-none"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>تنبيهات التركيز والأمان الدوائي ({safetyAlerts.length})</span>
-            </span>
-            <ChevronDown className="thinking-chevron w-4 h-4 shrink-0" aria-hidden="true" />
-          </summary>
-
-          <div className="px-3.5 pb-3 space-y-2.5">
-            {safetyAlerts.map((alert) => (
-              <div key={alert.id} className="space-y-0.5">
-                <div className="text-[13px] font-bold text-amber-800 dark:text-amber-200">
-                  {alert.title}
-                </div>
-                <p className="text-[13.5px] leading-[1.8] text-slate-700 dark:text-[#E2E8F0]">
-                  {renderDoseHighlightedText(
-                    alert.detail,
-                    answer.glossary || [],
-                    openGlossaryTerm,
-                    `al-${alert.id}`
-                  )}
-                </p>
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-
-      {/* 5. Egyptian Trade Names & Prices — Clean Collapsible Accordion */}
-      {!readOnly && marketMatches.length > 0 && (
-        <details className="thinking-disclosure rounded-xl bg-slate-100/80 dark:bg-[#111b2e] border border-slate-200/80 dark:border-slate-800">
-          <summary
-            data-sound="soft-tap"
-            className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px] font-bold text-slate-800 dark:text-[#E2E8F0] cursor-pointer select-none"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Pill className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-              <span>الأسماء التجارية وأسعار مصر ({marketMatches.length})</span>
-            </span>
-            <ChevronDown className="thinking-chevron w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-          </summary>
-
-          <div className="px-3 pb-3 pt-1 divide-y divide-slate-200/70 dark:divide-slate-800/80">
-            {marketMatches.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                data-sound="term"
-                onClick={() => openMarketDrugById(m.id)}
-                className="w-full text-right py-2.5 first:pt-1 last:pb-0 flex items-center justify-between gap-3 hover:opacity-85 transition-opacity"
+          {/* Row 1: Drug Safety Alerts (Neutral low-contrast collapsible) */}
+          {safetyAlerts.length > 0 && (
+            <details className="thinking-disclosure">
+              <summary
+                data-sound="soft-tap"
+                className="px-4 py-3 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
               >
-                <div className="min-w-0 flex-1">
-                  <div
-                    dir="ltr"
-                    style={{ unicodeBidi: 'isolate' }}
-                    className="text-[13px] font-semibold text-slate-900 dark:text-[#E2E8F0] truncate text-right"
+                <span className="inline-flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+                  <span>تنبيهات الأمان الدوائي ({safetyAlerts.length})</span>
+                </span>
+                <ChevronDown className="thinking-chevron w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+              </summary>
+
+              <div className="px-4 pb-3.5 pt-1 space-y-3 border-t border-[#E2E8F0]/60 dark:border-[#334155]/60">
+                {safetyAlerts.map((alert) => (
+                  <div key={alert.id} className="space-y-0.5">
+                    <div className="text-[13px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                      {alert.title}
+                    </div>
+                    <p className="text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]">
+                      {renderBidiDoseText(
+                        alert.detail,
+                        answer.glossary || [],
+                        openGlossaryTerm,
+                        `al-${alert.id}`,
+                        true
+                      )}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+
+          {/* Row 2: Egyptian Trade Names & Prices (Neutral low-contrast collapsible) */}
+          {!readOnly && marketMatches.length > 0 && (
+            <details className="thinking-disclosure">
+              <summary
+                data-sound="soft-tap"
+                className="px-4 py-3 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Pill className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+                  <span>الأسماء التجارية وأسعار مصر ({marketMatches.length})</span>
+                </span>
+                <ChevronDown className="thinking-chevron w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+              </summary>
+
+              <div className="px-4 pb-3 pt-1 divide-y divide-[#E2E8F0]/70 dark:divide-[#334155]/70 border-t border-[#E2E8F0]/60 dark:border-[#334155]/60">
+                {marketMatches.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    data-sound="term"
+                    onClick={() => openMarketDrugById(m.id)}
+                    className="w-full text-right py-2.5 first:pt-1.5 last:pb-0 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity"
                   >
-                    {m.name}
-                  </div>
-                  <div className="text-[11.5px] text-slate-500 dark:text-[#94A3B8] truncate">
-                    {m.arabic ? `${m.arabic} · ` : ''}
-                    {m.formLabel}
-                    {m.alternativesCount > 0 ? ` · ${m.alternativesCount} بديل` : ''}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[12.5px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                    {m.price > 0 ? `${formatEgpPrice(m.price)} ج.م` : 'غير مسعّر'}
-                  </span>
-                  <ChevronLeft className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                </div>
-              </button>
-            ))}
-          </div>
-        </details>
+                    <div className="min-w-0 flex-1">
+                      <div
+                        dir="ltr"
+                        className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate text-right"
+                      >
+                        {m.name}
+                      </div>
+                      <div className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] truncate">
+                        {m.arabic ? `${m.arabic} · ` : ''}
+                        {m.formLabel}
+                        {m.alternativesCount > 0 ? ` · ${m.alternativesCount} بديل` : ''}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[12.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
+                        {m.price > 0 ? `${formatEgpPrice(m.price)} ج.م` : 'غير مسعّر'}
+                      </span>
+                      <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </section>
       )}
 
-      {/* Subtle General Knowledge Note (if no matched local protocol) */}
+      {/* Subtle Neutral Note if no matched local protocol */}
       {generalWarning && (
-        <div className="flex items-start gap-1.5 text-[12px] text-amber-700 dark:text-amber-300/90 leading-5">
+        <div className="flex items-start gap-1.5 text-[12px] text-[#64748B] dark:text-[#94A3B8] leading-5">
           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{generalWarning}</span>
         </div>
       )}
 
-      {/* 6. Compact Footer Row: Sources Toggle ("المصادر (N)") + Copy · Bookmark · Share */}
-      <div className="pt-1 space-y-2.5">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {uniqueSources.length > 0 && (
+      {/* Compact Neutral Footer Actions: Sources (N) · Copy · Bookmark · Share */}
+      <div className="space-y-2.5 pt-0.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {uniqueSources.length > 0 && (
+            <button
+              type="button"
+              data-sound="soft-tap"
+              aria-expanded={showSources}
+              onClick={() => setShowSources((v) => !v)}
+              className="px-3 py-1 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#CBD5E1] dark:hover:border-[#475569] text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+              <span className="tabular-nums">المصادر ({uniqueSources.length})</span>
+              <ChevronDown
+                className={`w-3 h-3 text-[#64748B] transition-transform duration-150 ${
+                  showSources ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+
+          {!readOnly && (
+            <>
               <button
                 type="button"
                 data-sound="soft-tap"
-                aria-expanded={showSources}
-                onClick={() => setShowSources((v) => !v)}
-                className="px-2.5 py-1 rounded-full bg-slate-200/75 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 text-[12px] font-semibold text-slate-700 dark:text-[#E2E8F0] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={handleCopy}
+                className="px-2.5 py-1 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[12px] font-medium text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1 transition-colors"
               >
-                <BookOpen className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-                <span className="tabular-nums">المصادر ({uniqueSources.length})</span>
-                <ChevronDown
-                  className={`w-3 h-3 text-slate-400 transition-transform duration-150 ${
-                    showSources ? 'rotate-180' : ''
-                  }`}
+                {copiedLocal ? (
+                  <Check className="w-3.5 h-3.5 text-[#0F172A] dark:text-[#F1F5F9]" aria-hidden="true" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                <span>{copiedLocal ? 'تم النسخ' : 'نسخ'}</span>
+              </button>
+
+              <button
+                type="button"
+                data-sound="soft-tap"
+                aria-pressed={isBookmarked}
+                onClick={() => onToggleBookmark?.(message, answer)}
+                className={`px-2.5 py-1 rounded-full text-[12px] font-medium inline-flex items-center gap-1 transition-colors ${
+                  isBookmarked
+                    ? 'bg-[#E2E8F0] dark:bg-[#334155] text-[#0F172A] dark:text-[#F1F5F9]'
+                    : 'hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                }`}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`}
                   aria-hidden="true"
                 />
+                <span>{isBookmarked ? 'محفوظ' : 'حفظ'}</span>
               </button>
-            )}
 
-            {!readOnly && (
-              <>
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  onClick={handleCopy}
-                  className="px-2.5 py-1 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800/70 text-[12px] font-medium text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#E2E8F0] inline-flex items-center gap-1 transition-colors"
-                >
-                  {copiedLocal ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                  )}
-                  <span>{copiedLocal ? 'تم النسخ' : 'نسخ'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  aria-pressed={isBookmarked}
-                  onClick={() => onToggleBookmark?.(message, answer)}
-                  className={`px-2.5 py-1 rounded-full text-[12px] font-medium inline-flex items-center gap-1 transition-colors ${
-                    isBookmarked
-                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      : 'hover:bg-slate-200/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#E2E8F0]'
-                  }`}
-                >
-                  <Bookmark
-                    className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`}
-                    aria-hidden="true"
-                  />
-                  <span>{isBookmarked ? 'محفوظ' : 'حفظ'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  onClick={() => onShareReply?.(answer)}
-                  className="px-2.5 py-1 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800/70 text-[12px] font-medium text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#E2E8F0] inline-flex items-center gap-1 transition-colors"
-                >
-                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>مشاركة</span>
-                </button>
-              </>
-            )}
-          </div>
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => onShareReply?.(answer)}
+                className="px-2.5 py-1 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[12px] font-medium text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1 transition-colors"
+              >
+                <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>مشاركة</span>
+              </button>
+            </>
+          )}
         </div>
 
         {/* Expanded Deduplicated Unique Sources List */}
         {showSources && uniqueSources.length > 0 && (
-          <div className="rounded-xl bg-slate-100/80 dark:bg-[#111b2e] border border-slate-200/75 dark:border-slate-800 px-3.5 py-2 divide-y divide-slate-200/70 dark:divide-slate-800/80 animate-fade-in">
+          <div className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 divide-y divide-[#E2E8F0] dark:divide-[#334155] animate-fade-in">
             {uniqueSources.map((src) => {
               const meta = TIER_META[src.tier] || TIER_META.review;
               return (
@@ -900,26 +1141,26 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                   type="button"
                   data-sound="soft-tap"
                   onClick={() => onSelectCitation(src)}
-                  className="w-full text-right py-2 flex items-start justify-between gap-2.5 hover:opacity-85 transition-opacity"
+                  className="w-full text-right py-2.5 flex items-start justify-between gap-2.5 hover:opacity-80 transition-opacity"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div
                       dir="auto"
-                      className="text-[12.5px] font-semibold text-slate-800 dark:text-[#E2E8F0] line-clamp-1"
+                      className="text-[12.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1"
                     >
-                      <span className="text-sky-600 dark:text-sky-400 tabular-nums ml-1">
+                      <span className="text-[#64748B] dark:text-[#94A3B8] tabular-nums ml-1">
                         [{src.id}]
                       </span>
                       {src.title}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-[#94A3B8] flex items-center gap-1.5 flex-wrap">
-                      <span className={meta.cls}>{meta.short}</span>
+                    <div className="text-[11px] text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5 flex-wrap">
+                      <span>{meta.short}</span>
                       <span>·</span>
                       <span className="truncate">{src.journalOrSource}</span>
                       {src.year && <span className="tabular-nums">({src.year})</span>}
                     </div>
                   </div>
-                  <ChevronLeft className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-1" aria-hidden="true" />
+                  <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-1" aria-hidden="true" />
                 </button>
               );
             })}
@@ -927,10 +1168,10 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
         )}
       </div>
 
-      {/* 7. Quick Follow-Up / Missing-Info Chips (2–3 concise chips) */}
+      {/* Quick Neutral Follow-Up / Missing-Info Chips */}
       {!readOnly && missingChips.length > 0 && (
         <div className="pt-1 space-y-2">
-          <div className="text-[12px] font-semibold text-slate-500 dark:text-[#94A3B8]">
+          <div className="text-[12px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             لتدقيق الإجابة وتقليل الاحتمالات، اختر أو أضف:
           </div>
           <div className="flex flex-wrap gap-2">
@@ -940,7 +1181,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                 type="button"
                 data-sound="soft-tap"
                 onClick={() => onChipClick?.(chip)}
-                className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-[#142034] hover:bg-sky-500/15 border border-slate-300/75 dark:border-slate-700/80 text-[12px] font-semibold text-slate-800 dark:text-[#E2E8F0] active:scale-95 transition-transform duration-150 ease-out"
+                className="px-3 py-1.5 rounded-full bg-white dark:bg-[#1E293B] hover:bg-[#F1F5F9] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[12px] font-semibold text-[#334155] dark:text-[#F1F5F9] active:scale-95 transition-transform duration-150 ease-out"
               >
                 {chip.label}
               </button>

@@ -47,8 +47,8 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
   return (
     <div className="relative z-10 min-h-screen flex flex-col">
       {/* Clean Public Read-Only Header (Zero user PII) */}
-      <header className="sticky top-0 z-30 safe-top px-3.5 pt-2.5 pb-2 bg-[#f8fafc]/95 dark:bg-[#0b1220]/95 backdrop-blur-md">
-        <div className="max-w-[740px] mx-auto lg-header-pill px-3.5 py-2 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-30 safe-top px-3.5 pt-2.5 pb-2 bg-[#F8FAFC]/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
+        <div className="max-w-[740px] mx-auto rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] px-3.5 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 flex items-center justify-center text-white border border-white/30 shrink-0">
               <HeartPulse className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -153,7 +153,7 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
       </main>
 
       {/* Bottom Organic Install / Try Ask Me CTA Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-30 safe-bottom px-4 pb-3 pt-5 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-[#0b1220] dark:via-[#0b1220]/95 dark:to-transparent">
+      <div className="fixed bottom-0 inset-x-0 z-30 safe-bottom px-4 pb-3 pt-5 bg-gradient-to-t from-[#F8FAFC] via-[#F8FAFC]/95 to-transparent dark:from-[#0F172A] dark:via-[#0F172A]/95 dark:to-transparent">
         <div className="max-w-[740px] mx-auto">
           <button
             type="button"
