@@ -733,12 +733,12 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
           )}
         </div>
 
-        {/* Compact Red Flags Strip — STRICTLY the ONLY colored accent on the card (#DC2626) */}
+        {/* Unboxed Red Flags Section — STRICTLY the ONLY colored accent (#DC2626) */}
         {redFlags.length > 0 && (
           <section
             role="alert"
             aria-label="علامات خطرة"
-            className="rounded-xl bg-[#FEF2F2]/60 dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] border-r-[3px] border-r-[#DC2626] dark:border-r-[#DC2626] px-4 py-3 space-y-1.5"
+            className="border-r-[3px] border-[#DC2626] pr-3.5 py-0.5 space-y-1.5"
           >
             <div className="text-[12.5px] font-bold text-[#DC2626] flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626] shrink-0" aria-hidden="true" />
@@ -770,7 +770,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
          ================================================================ */}
       {unifiedCards.length > 0 && (
         <section aria-label="الأوامر التنفيذية والجرعات" className="space-y-4">
-          <ol className="divide-y divide-[#E2E8F0]/75 dark:divide-[#334155]/55">
+          <ol className="space-y-5">
             {unifiedCards.map((card, idx) => {
               const whyOpen = Boolean(openWhyMap[card.key]);
               const calcOpen = Boolean(openCalcMap[card.key]);
@@ -779,68 +779,60 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               return (
                 <li
                   key={card.key}
-                  className="py-4 first:pt-1 last:pb-1 space-y-2"
+                  className="space-y-2"
                 >
-                  {/* Ready-to-Execute Bold Order + Tidy Neutral Pills */}
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                      <span className="text-[14px] font-bold text-[#64748B] dark:text-[#94A3B8] tabular-nums shrink-0 leading-[1.75] min-w-[1.15rem]">
-                        {idx + 1}.
-                      </span>
+                  {/* Ready-to-Execute Bold Order */}
+                  <div className="flex items-start gap-2.5">
+                    <span className="text-[14px] font-bold text-[#64748B] dark:text-[#94A3B8] tabular-nums shrink-0 leading-[1.75] min-w-[1.15rem]">
+                      {idx + 1}.
+                    </span>
 
-                      <div
-                        dir="auto"
-                        className="text-[15px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9] flex-1 min-w-0"
-                      >
-                        {card.heading && (
-                          <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
-                            {renderBidiDoseText(
-                              card.heading,
-                              answer.glossary || [],
-                              openGlossaryTerm,
-                              `hd-${card.key}`,
-                              false
-                            )}
-                            :
-                          </strong>
-                        )}
-                        {renderTextWithCitations(
-                          card.orderText,
-                          allSources,
-                          answer.glossary || [],
-                          openGlossaryTerm,
-                          onSelectCitation
-                        )}
-                        {card.citations.length > 0 &&
-                          allSources.length > 0 &&
-                          card.citations
-                            .filter((cid) => !card.orderText.includes(`[${cid}]`))
-                            .map((cid) => {
-                              const src = allSources.find((s) => s.id === cid);
-                              if (!src) return null;
-                              return (
-                                <sup key={`cit-${card.key}-${cid}`} className="mx-0.5 leading-none">
-                                  <button
-                                    type="button"
-                                    data-sound="soft-tap"
-                                    data-citation-id={cid}
-                                    aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
-                                    onClick={() => onSelectCitation(src)}
-                                    className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
-                                  >
-                                    [{cid}]
-                                  </button>
-                                </sup>
-                              );
-                            })}
-                      </div>
+                    <div
+                      dir="auto"
+                      className="text-[15px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9] flex-1 min-w-0"
+                    >
+                      {card.heading && (
+                        <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
+                          {renderBidiDoseText(
+                            card.heading,
+                            answer.glossary || [],
+                            openGlossaryTerm,
+                            `hd-${card.key}`,
+                            false
+                          )}
+                          :
+                        </strong>
+                      )}
+                      {renderTextWithCitations(
+                        card.orderText,
+                        allSources,
+                        answer.glossary || [],
+                        openGlossaryTerm,
+                        onSelectCitation
+                      )}
+                      {card.citations.length > 0 &&
+                        allSources.length > 0 &&
+                        card.citations
+                          .filter((cid) => !card.orderText.includes(`[${cid}]`))
+                          .map((cid) => {
+                            const src = allSources.find((s) => s.id === cid);
+                            if (!src) return null;
+                            return (
+                              <sup key={`cit-${card.key}-${cid}`} className="mx-0.5 leading-none">
+                                <button
+                                  type="button"
+                                  data-sound="soft-tap"
+                                  data-citation-id={cid}
+                                  aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
+                                  onClick={() => onSelectCitation(src)}
+                                  className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
+                                >
+                                  [{cid}]
+                                </button>
+                              </sup>
+                            );
+                          })}
                     </div>
-
-                    {hasCalc && (
-                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-[10.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] whitespace-nowrap mt-0.5">
-                        ✓ محسب بالكود
-                      </span>
-                    )}
                   </div>
 
                   {/* Single Critical Drug Warning directly under that step (Shown ONCE only) */}
@@ -974,19 +966,19 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
       )}
 
       {/* ================================================================
-          BLOCK 3: Single Unified Neutral Bottom Accordions List
+          BLOCK 3: Unboxed Neutral Bottom Accordions (Zero Card Borders)
          ================================================================ */}
       {hasBottomAccordions && (
         <section
           aria-label="المراجع الدوائية والأسعار"
-          className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] divide-y divide-[#E2E8F0] dark:divide-[#334155] overflow-hidden"
+          className="space-y-1 pt-1"
         >
-          {/* Row 1: Drug Safety Alerts (Neutral low-contrast collapsible) */}
+          {/* Row 1: Drug Safety Alerts (Unboxed collapsible) */}
           {safetyAlerts.length > 0 && (
             <details className="thinking-disclosure">
               <summary
                 data-sound="soft-tap"
-                className="px-4 py-3 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
+                className="py-2 px-0.5 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
               >
                 <span className="inline-flex items-center gap-2">
                   <ShieldAlert className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
@@ -995,7 +987,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                 <ChevronDown className="thinking-chevron w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               </summary>
 
-              <div className="px-4 pb-3.5 pt-1 space-y-3 border-t border-[#E2E8F0]/60 dark:border-[#334155]/60">
+              <div className="pr-6 pb-2.5 pt-1 space-y-3">
                 {safetyAlerts.map((alert) => (
                   <div key={alert.id} className="space-y-0.5">
                     <div className="text-[13px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -1016,12 +1008,12 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
             </details>
           )}
 
-          {/* Row 2: Egyptian Trade Names & Prices (Neutral low-contrast collapsible) */}
+          {/* Row 2: Egyptian Trade Names & Prices (Unboxed collapsible) */}
           {!readOnly && marketMatches.length > 0 && (
             <details className="thinking-disclosure">
               <summary
                 data-sound="soft-tap"
-                className="px-4 py-3 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
+                className="py-2 px-0.5 flex items-center justify-between gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
               >
                 <span className="inline-flex items-center gap-2">
                   <Pill className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
@@ -1030,14 +1022,14 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                 <ChevronDown className="thinking-chevron w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               </summary>
 
-              <div className="px-4 pb-3 pt-1 divide-y divide-[#E2E8F0]/70 dark:divide-[#334155]/70 border-t border-[#E2E8F0]/60 dark:border-[#334155]/60">
+              <div className="pr-6 pb-2 pt-1 space-y-2.5">
                 {marketMatches.map((m) => (
                   <button
                     key={m.id}
                     type="button"
                     data-sound="term"
                     onClick={() => openMarketDrugById(m.id)}
-                    className="w-full text-right py-2.5 first:pt-1.5 last:pb-0 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity"
+                    className="w-full text-right py-1 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity"
                   >
                     <div className="min-w-0 flex-1">
                       <div
@@ -1083,7 +1075,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               data-sound="soft-tap"
               aria-expanded={showSources}
               onClick={() => setShowSources((v) => !v)}
-              className="px-3 py-1 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#CBD5E1] dark:hover:border-[#475569] text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
               <span className="tabular-nums">المصادر ({uniqueSources.length})</span>
@@ -1143,9 +1135,9 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
           )}
         </div>
 
-        {/* Expanded Deduplicated Unique Sources List */}
+        {/* Expanded Deduplicated Unique Sources List (Unboxed) */}
         {showSources && uniqueSources.length > 0 && (
-          <div className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 divide-y divide-[#E2E8F0] dark:divide-[#334155] animate-fade-in">
+          <div className="pt-1 pr-2 space-y-2 animate-fade-in">
             {uniqueSources.map((src) => {
               const meta = TIER_META[src.tier] || TIER_META.review;
               return (
@@ -1154,7 +1146,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                   type="button"
                   data-sound="soft-tap"
                   onClick={() => onSelectCitation(src)}
-                  className="w-full text-right py-2.5 flex items-start justify-between gap-2.5 hover:opacity-80 transition-opacity"
+                  className="w-full text-right py-1.5 flex items-start justify-between gap-2.5 hover:opacity-80 transition-opacity"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div
