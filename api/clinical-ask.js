@@ -19,6 +19,51 @@ const SYNTH_CHAIN = [
   { model: 'gemini-3.5-flash-lite', timeoutMs: 10000 },
 ];
 
+const CLINICAL_SYNTHESIS_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    title: { type: 'STRING' },
+    clinicalIntent: { type: 'STRING' },
+    evidenceConfidence: { type: 'STRING', enum: ['high', 'moderate', 'limited'] },
+    confidenceNote: { type: 'STRING' },
+    directAnswer: { type: 'STRING' },
+    dosingSummary: { type: 'STRING' },
+    keyPoints: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          heading: { type: 'STRING' },
+          detail: { type: 'STRING' },
+          whyNote: { type: 'STRING' },
+          citations: { type: 'ARRAY', items: { type: 'INTEGER' } },
+        },
+        required: ['heading', 'detail'],
+      },
+    },
+    redFlags: { type: 'ARRAY', items: { type: 'STRING' } },
+    egyptianExamples: { type: 'ARRAY', items: { type: 'STRING' } },
+    clinicalPearl: { type: 'STRING' },
+    limitations: { type: 'STRING' },
+    relatedQuestions: { type: 'ARRAY', items: { type: 'STRING' } },
+    glossary: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          term: { type: 'STRING' },
+          fullExpansion: { type: 'STRING' },
+          arabicMeaning: { type: 'STRING' },
+          clinicalNote: { type: 'STRING' },
+        },
+        required: ['term', 'arabicMeaning'],
+      },
+    },
+    canConvertToStudyDeck: { type: 'BOOLEAN' },
+  },
+  required: ['title', 'evidenceConfidence', 'directAnswer', 'keyPoints', 'redFlags', 'clinicalPearl'],
+};
+
 const ROTATION_NAMES = {
   emergency: 'الطوارئ والاستقبال',
   internal: 'الباطنة العامة',
@@ -90,13 +135,97 @@ function extractJsonText(data) {
   return textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim() || '';
 }
 
-async function callGeminiJson(model, apiKey, promptText, temperature, timeoutMs) {
+function escapeControlCharsInJsonStrings(input) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        out += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        inString = false;
+        out += ch;
+        continue;
+      }
+      if (ch === '\n') {
+        out += '\\n';
+        continue;
+      }
+      if (ch === '\r') {
+        out += '\\r';
+        continue;
+      }
+      if (ch === '\t') {
+        out += '\\t';
+        continue;
+      }
+      out += ch;
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function safeParseModelJson(rawText) {
+  if (!rawText || typeof rawText !== 'string') return null;
+  let cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    let repaired = cleaned
+      .replace(/,\s*([}\]])/g, '$1')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    try {
+      return JSON.parse(repaired);
+    } catch {
+      repaired = escapeControlCharsInJsonStrings(repaired);
+      try {
+        return JSON.parse(repaired);
+      } catch {
+        return null;
+      }
+    }
+  }
+}
+
+async function callGeminiJson(model, apiKey, promptText, temperature, timeoutMs, responseSchema = null) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  const generationConfig = {
+    temperature,
+    maxOutputTokens: 4096,
+    responseMimeType: 'application/json',
+  };
+  if (responseSchema) {
+    generationConfig.responseSchema = responseSchema;
+  }
 
   try {
     const res = await fetch(endpoint, {
@@ -105,10 +234,7 @@ async function callGeminiJson(model, apiKey, promptText, temperature, timeoutMs)
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: promptText }] }],
-        generationConfig: {
-          temperature,
-          responseMimeType: 'application/json',
-        },
+        generationConfig,
       }),
     });
 
@@ -123,7 +249,12 @@ async function callGeminiJson(model, apiKey, promptText, temperature, timeoutMs)
       return { ok: false, status: 502, details: 'Empty response text' };
     }
 
-    return { ok: true, modelUsed: model, parsed: JSON.parse(rawText) };
+    const parsed = safeParseModelJson(rawText);
+    if (!parsed || typeof parsed !== 'object') {
+      return { ok: false, status: 502, details: 'Malformed JSON from model' };
+    }
+
+    return { ok: true, modelUsed: model, parsed };
   } catch (err) {
     if (err && err.name === 'AbortError') {
       return { ok: false, status: 504, details: `Timed out after ${timeoutMs}ms` };
@@ -281,6 +412,74 @@ function sanitizeInlineCitations(text, maxSourceId) {
   });
 }
 
+function buildDeterministicFallbackSynthesis({
+  cleanQuestion,
+  plan,
+  sources = [],
+  verifiedCalculations = [],
+  egyptianMarketMatches = [],
+}) {
+  const topSources = sources.slice(0, 3);
+  const calcLines = verifiedCalculations
+    .slice(0, 3)
+    .map((c) => `${c.title}: ${c.result}`);
+
+  const sourceSummaries = topSources
+    .map((s) => `${s.excerpt} [${s.id}]`)
+    .filter(Boolean);
+
+  const directAnswerParts = [];
+  if (calcLines.length > 0) {
+    directAnswerParts.push(`نتائج الحساب الدوائي المُتحقّق بالكود: ${calcLines.join(' · ')}.`);
+  }
+  if (sourceSummaries.length > 0) {
+    directAnswerParts.push(sourceSummaries[0]);
+  }
+  if (directAnswerParts.length === 0) {
+    directAnswerParts.push('تم تجميع المصادر السريرية المسترجعة أدناه — راجع الإرشادات المرفقة واستشر النائب.');
+  }
+
+  const keyPoints = [
+    ...verifiedCalculations.slice(0, 2).map((c) => ({
+      heading: c.title,
+      detail: `${c.result} — ${c.egyptianPractical}`,
+      whyNote: c.formula ? `${c.formula} (${c.maxCap})` : undefined,
+      citations: topSources[0] ? [topSources[0].id] : [],
+    })),
+    ...topSources.map((s) => ({
+      heading: s.title,
+      detail: `${s.excerpt} [${s.id}]`,
+      citations: [s.id],
+    })),
+  ].slice(0, 5);
+
+  const egyptianExamples = egyptianMarketMatches
+    .slice(0, 4)
+    .map((m) => `${m.name}${m.price > 0 ? ` (${m.price} ج.م)` : ''}`);
+
+  const hasCalcOrStrongEvidence = verifiedCalculations.length > 0 || sources.length >= 2;
+
+  return {
+    title: cleanQuestion.slice(0, 90),
+    clinicalIntent: plan?.clinicalIntent || 'general_qa',
+    evidenceConfidence: hasCalcOrStrongEvidence ? 'moderate' : 'limited',
+    confidenceNote: sources.length
+      ? `تم عرض الملخص المباشر من ${sources.length} مراجع موثّقة والحساب الرياضي`
+      : 'ملخص حسابي مباشر — يُنصح بمراجعة النائب',
+    directAnswer: directAnswerParts.join(' '),
+    dosingSummary: verifiedCalculations.map((c) => `${c.title}: ${c.result}`).join(' | '),
+    keyPoints,
+    redFlags: ['أي تدهور في العلامات الحيوية أو علامات عدم استجابة يستدعي استدعاء النائب فوراً.'],
+    egyptianExamples,
+    clinicalPearl: calcLines[0] || 'التحقق من الجرعة بالوزن والمراجع الرسمية قبل الإعطاء يحمي المريض.',
+    limitations:
+      'ملخص مباشر من الحاسبة الرياضية والمراجع المسترجعة بسبب ضغط مؤقت على محرك الصياغة — راجع المصادر المرفقة أدناه.',
+    relatedQuestions: [],
+    glossary: [],
+    canConvertToStudyDeck: false,
+  };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -367,21 +566,46 @@ export default async function handler(req, res) {
 
     let synthRes = { ok: false, status: 502, details: '' };
     for (const candidate of SYNTH_CHAIN) {
-      const attempt = await callGeminiJson(
+      let attempt = await callGeminiJson(
         candidate.model,
         apiKey,
         synthPrompt,
         0.1,
-        candidate.timeoutMs
+        candidate.timeoutMs,
+        CLINICAL_SYNTHESIS_SCHEMA
       );
+      if (!attempt.ok && attempt.status === 400) {
+        attempt = await callGeminiJson(
+          candidate.model,
+          apiKey,
+          synthPrompt,
+          0.1,
+          candidate.timeoutMs,
+          null
+        );
+      }
       if (attempt.ok && attempt.parsed) {
         synthRes = attempt;
         break;
       }
       synthRes = attempt;
-      if (attempt.status === 400 || attempt.status === 401 || attempt.status === 403) {
+      if (attempt.status === 401 || attempt.status === 403) {
         break;
       }
+    }
+
+    if ((!synthRes.ok || !synthRes.parsed) && (sources.length > 0 || verifiedCalculations.length > 0)) {
+      synthRes = {
+        ok: true,
+        modelUsed: 'deterministic-evidence-fallback',
+        parsed: buildDeterministicFallbackSynthesis({
+          cleanQuestion,
+          plan,
+          sources,
+          verifiedCalculations,
+          egyptianMarketMatches,
+        }),
+      };
     }
 
     if (!synthRes.ok || !synthRes.parsed) {

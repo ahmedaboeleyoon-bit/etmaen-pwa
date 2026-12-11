@@ -13,10 +13,10 @@ import {
   Droplets,
   FileText,
   HeartHandshake,
-  Lock,
   Pill,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Star,
   StickyNote,
   X,
@@ -64,6 +64,7 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
     personalNotes,
     setPersonalNote,
     openMarketDrugById,
+    askGeminiWithPrompt,
   } = useApp();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -324,13 +325,19 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
                   فحص الأمان التفصيلي (حمل / رضاعة / كلى / ضغط) لهذه المادة غير مسجل أوفلاين بعد — راجع النشرة الدوائية أو دليل الأمان السريع.
                 </p>
               </div>
-              <div
-                aria-disabled="true"
-                className="w-full py-2.5 px-3 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-900 dark:text-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 opacity-80 select-none cursor-not-allowed"
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() =>
+                  askGeminiWithPrompt(
+                    `ما أمان وجرعة دواء ${drug.name}${drug.activeIngredient ? ` (${drug.activeIngredient})` : ''} في الحمل والرضاعة والقصور الكلوي والأطفال؟`
+                  )
+                }
+                className="w-full py-2.5 px-3 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-900 dark:text-cyan-200 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform duration-150 ease-out"
               >
-                <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>اسألني عن الأمان والجرعة · سيتوفر قريباً</span>
-              </div>
+                <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>اسألني عن الأمان والجرعة (بحث موثّق)</span>
+              </button>
             </div>
           ) : (
             <div>

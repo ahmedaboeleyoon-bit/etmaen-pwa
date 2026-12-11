@@ -369,6 +369,8 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       setQuestion(clean);
       void handleAsk(clean);
       onClearInitialQuery?.();
+    } else if (!clean) {
+      autoTriggeredRef.current = null;
     }
   }, [initialQuery, handleAsk, onClearInitialQuery]);
 

@@ -77,6 +77,8 @@ export const AskTab: React.FC = () => {
     isPremiumUnlocked,
     activeTool,
     setActiveTool,
+    askGeminiDraft,
+    clearAskGeminiDraft,
     openDrugByName,
     openMarketDrugById,
     openDrugsDirectoryWithQuery,
@@ -627,8 +629,11 @@ export const AskTab: React.FC = () => {
           <Suspense fallback={<ToolSuspenseFallback />}>
             {activeTool === 'gemini' && (
               <ClinicalAskView
-                initialQuery={askPresetQuery}
-                onClearInitialQuery={() => setAskPresetQuery(undefined)}
+                initialQuery={askPresetQuery || askGeminiDraft || undefined}
+                onClearInitialQuery={() => {
+                  setAskPresetQuery(undefined);
+                  clearAskGeminiDraft();
+                }}
               />
             )}
             {activeTool === 'reader' && <LabEcgReaderView />}
