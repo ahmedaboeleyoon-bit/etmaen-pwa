@@ -180,10 +180,14 @@ function searchEgyptianMarket({ question, drugGenerics = [], params = {} }) {
   const wantSyrup = /شراب|معلق|syrup|susp/i.test(qRaw) || params.isPediatric;
   const wantVial = /حقن|أمبول|امبول|فيال|وريد|عضل|vial|amp/i.test(qRaw);
 
-  // Extract Arabic drug mentions >= 4 chars if English terms empty
-  const arTokens = qAr
-    .split(/\s+/)
-    .filter((w) => /[\u0600-\u06FF]{4,}/.test(w) && !/^(الدكتور|دكتور|الطفل|عمره|وزنه|كيلو|جرعة|عنده|ماهو|ماهي|السؤال)$/.test(w));
+  // Extract Arabic drug mentions >= 4 chars ONLY when English/generic terms are empty (excluding common symptom/anatomy/patient words)
+  const STOP_AR_NON_DRUG = /^(?:الدكتور|دكتور|الطفل|طفله|عمره|عمرها|وزنه|وزنها|كيلو|جرعه|جرعة|عنده|عندها|ماهو|ماهي|السؤال|عيان|مريض|مريضه|حاله|حالات|بيشتكي|بتشتكي|يشتكي|تشتكي|جنبه|جنبها|اليمين|الشمال|اليسار|الجانب|الايمن|الايسر|البطن|الخاصره|الصدر|الراس|الظهر|الاستقبال|استقبال|شديد|مستمر|مفاجئ|حراره|سخونيه|ترجيع|اسهال|امساك|سعال|نباحي|اعمل|ممكن|تحت|فوق|الاسفل|اسفل|اعلي|الدم|البول|تحليل|سونار|اشعه|الزائده|الزايده|المغص|كلوي|حصوه|حصوات|مسالك|بوليه|التهاب|اعراض|علامات|مريض|سيده|شاب|شابه|راجل|واحد|واحده|مضاد|حيوي|مسكن|علاج|ادويه|دواء|روشته|سنه|سنوات|شهور|اشهر|ايام|ساعات|دقائق)$/;
+  const arTokens =
+    terms.length === 0
+      ? qAr
+          .split(/\s+/)
+          .filter((w) => /^[\u0600-\u06FF]{4,}$/.test(w) && !STOP_AR_NON_DRUG.test(w))
+      : [];
 
   if (!terms.length && !arTokens.length) return [];
 

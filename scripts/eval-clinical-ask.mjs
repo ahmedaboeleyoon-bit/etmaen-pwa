@@ -210,6 +210,79 @@ const TEST_CASES = [
       };
     },
   },
+  {
+    id: 'case-switch-croup-to-rlq',
+    name: 'Case Switch Isolation (Croup 12kg -> New Patient Right Lower Flank Pain -> ZERO Croup bleed & clean Arabic)',
+    payload: {
+      question: 'عيان جي بيشتكي من جنبه اليمين من تحت',
+      rotation: 'emergency',
+      history: [
+        { role: 'user', text: 'طفل عمره سنتين وزنه 12 كيلو عنده كروب و Stridor بالراحة، جرعة الديكساميثازون والأدرينالين إيه؟' },
+        {
+          role: 'assistant',
+          text: 'إدارة حالة الخناق الحنجري الحاد (Croup) لطفل وزنه 12 كجم: ديكساميثازون 7.2 مجم وجلسة أبينفرين 5 مل.',
+        },
+      ],
+    },
+    verify: (res) => {
+      const fullDump = JSON.stringify({
+        title: res.title,
+        directAnswer: res.directAnswer,
+        red_flags: res.red_flags,
+        summary_points: res.summary_points,
+        clinicalPearl: res.clinicalPearl,
+        verifiedCalculations: res.verifiedCalculations,
+        safetyAlerts: res.safetyAlerts,
+        egyptianMarketMatches: res.egyptianMarketMatches,
+      });
+      const hasCroupBleed = /كروب|croup|ديكساميثازون|dexamethasone|أدرينالين|ابينفرين|epinephrine|stridor|12\s*كجم|12\s*كيلو/i.test(
+        fullDump
+      );
+      const hasGarbledGlue = /(?:^|\s)[\u0600-\u06FF]{1,3}[a-z]{3,}/.test(fullDump);
+      const hasRelevantDx = /زائد|زايد|appendic|كلوي|حصو|مسالك|بطن|سونار|خاصرة|ألم\s*الجانب|أسفل\s*البطن/i.test(
+        fullDump
+      );
+      return {
+        ok:
+          (res.verifiedCalculations || []).length === 0 &&
+          !hasCroupBleed &&
+          !hasGarbledGlue &&
+          hasRelevantDx,
+        detail: `title="${res.title}", calcs=${res.verifiedCalculations?.length}, alerts=${res.safetyAlerts?.length}, market=${res.egyptianMarketMatches?.length}, bleed=${hasCroupBleed}, garbled=${hasGarbledGlue}`,
+      };
+    },
+  },
+  {
+    id: 'same-case-after-switch',
+    name: 'Episode Scoped Follow-up After Case Switch (Turn 1 Croup -> Turn 2 RLQ -> Turn 3 RLQ details -> ZERO Croup bleed)',
+    payload: {
+      question: 'عنده 24 سنة وحرارة 38.5 وألم عند نقطة ماكبرني',
+      rotation: 'emergency',
+      history: [
+        { role: 'user', text: 'طفل عمره سنتين وزنه 12 كيلو عنده كروب و Stridor بالراحة' },
+        { role: 'assistant', text: 'ديكساميثازون 7.2 مجم وجلسة أدرينالين 5 مل للكروب.' },
+        { role: 'user', text: 'عيان جي بيشتكي من جنبه اليمين من تحت' },
+        { role: 'assistant', text: 'تقييم ألم أسفل البطن الأيمن واستبعاد الزائدة الدودية والمغص الكلوي.' },
+      ],
+    },
+    verify: (res) => {
+      const fullDump = JSON.stringify({
+        title: res.title,
+        directAnswer: res.directAnswer,
+        summary_points: res.summary_points,
+        verifiedCalculations: res.verifiedCalculations,
+        safetyAlerts: res.safetyAlerts,
+      });
+      const hasCroupBleed = /كروب|croup|ديكساميثازون|dexamethasone|أدرينالين|epinephrine|12\s*كجم/i.test(
+        fullDump
+      );
+      const hasAppendicitis = /زائد|زايد|appendic|جراح|alvarado|ألفارادو|سونار|ct/i.test(fullDump);
+      return {
+        ok: !hasCroupBleed && hasAppendicitis,
+        detail: `title="${res.title}", calcs=${res.verifiedCalculations?.length}, bleed=${hasCroupBleed}, appendicitis=${hasAppendicitis}`,
+      };
+    },
+  },
 ];
 
 function checkZeroPhantomCitations(res) {

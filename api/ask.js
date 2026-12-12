@@ -15,9 +15,9 @@ import { retrieveAllEvidence } from './_lib/evidenceRetriever.js';
 
 const PLANNER_MODEL = 'gemini-3.5-flash-lite';
 const SYNTH_CHAIN = [
-  { model: 'gemini-4-hydrogen', timeoutMs: 16000 },
-  { model: 'gemini-3-flash-preview', timeoutMs: 13000 },
-  { model: 'gemini-3.5-flash-lite', timeoutMs: 11000 },
+  { model: 'gemini-3.5-flash', timeoutMs: 18000, thinkingBudget: 128 },
+  { model: 'gemini-3.6-flash', timeoutMs: 14000, thinkingBudget: 0 },
+  { model: 'gemini-3.5-flash-lite', timeoutMs: 10000, thinkingBudget: null },
 ];
 
 const CLINICAL_SYNTHESIS_SCHEMA = {
@@ -41,7 +41,7 @@ const CLINICAL_SYNTHESIS_SCHEMA = {
           why_detail: { type: 'STRING' },
           citations: { type: 'ARRAY', items: { type: 'INTEGER' } },
         },
-        required: ['text'],
+        required: ['heading', 'text', 'why_detail'],
       },
     },
     missing_info_chips: {
@@ -116,6 +116,14 @@ const ARABIC_TO_ENG_MAP = [
   [/الضغط|تسمم\s*حمل|حمل/i, 'pregnancy hypertension preeclampsia management', ['methyldopa', 'labetalol', 'nifedipine']],
   [/جلطة|صدر|قلب|acs|stemi|ecg|رسم\s*قلب/i, 'acute coronary syndrome STEMI ECG management', ['aspirin', 'clopidogrel', 'nitroglycerin']],
   [/فشل\s*كلوي|قصور\s*كلوي|كلى/i, 'chronic kidney disease drug dosing safety', []],
+  [/جنب[هها]?\s*اليمين|الجانب\s*الأيمن|أسفل\s*البطن|اسفل\s*البطن|الخاصرة|زائدة|زايدة|appendicitis|ماكبرني|mcburney/i, 'acute right lower quadrant abdominal pain appendicitis renal colic evaluation', []],
+  [/مغص\s*كلوي|حصوة|حصوات|renal\s*colic|urolithiasis|flank\s*pain/i, 'acute renal colic ureteral stone emergency management', ['diclofenac', 'ketorolac', 'tamsulosin']],
+  [/ألم\s*بطن|مغص\s*شديد|بطن\s*حادة|acute\s*abdomen|مرارة|cholecystitis|بنكرياس|pancreatitis/i, 'acute abdominal pain emergency evaluation differential diagnosis', []],
+  [/نزيف\s*هضمي|قيء\s*دموي|براز\s*أسود|melena|hematemesis|قرحة\s*معدة/i, 'acute upper gastrointestinal bleeding peptic ulcer emergency management', ['omeprazole', 'pantoprazole']],
+  [/حمل\s*خارج\s*الرحم|ectopic|نزيف\s*مهبلي|التواء\s*مبيض|ovarian\s*torsion/i, 'ectopic pregnancy ovarian torsion acute pelvic pain emergency', []],
+  [/سكتة\s*دماغية|جلطة\s*مخ|شلل\s*نصفي|stroke|تلعثم/i, 'acute ischemic stroke emergency evaluation CT head', []],
+  [/هبوط\s*سكر|نقص\s*سكر|hypoglycemia/i, 'acute hypoglycemia emergency dextrose management', ['dextrose']],
+  [/جلطة\s*ساق|تورم\s*ساق|dvt|جلطة\s*رئة|pulmonary\s*embolism/i, 'deep vein thrombosis pulmonary embolism Wells score anticoagulation', ['enoxaparin']],
 ];
 
 function regexFallbackPlan(combinedText) {
@@ -242,7 +250,8 @@ async function callGeminiJson(
   temperature,
   timeoutMs,
   responseSchema = null,
-  imagePart = null
+  imagePart = null,
+  thinkingBudget = null
 ) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
@@ -253,11 +262,14 @@ async function callGeminiJson(
 
   const generationConfig = {
     temperature,
-    maxOutputTokens: 4096,
+    maxOutputTokens: 3072,
     responseMimeType: 'application/json',
   };
   if (responseSchema) {
     generationConfig.responseSchema = responseSchema;
+  }
+  if (typeof thinkingBudget === 'number' && thinkingBudget >= 0) {
+    generationConfig.thinkingConfig = { thinkingBudget };
   }
 
   const parts = [{ text: promptText }];
@@ -324,17 +336,185 @@ function normalizeHistory(rawHistory) {
   return cleaned;
 }
 
-async function runQueryPlanner(apiKey, cleanQuestion, history, rotation) {
-  const historyUserText = history
+const CLINICAL_DOMAIN_PATTERNS = [
+  ['airway_resp', /كروب|خناق|croup|stridor|صرير|ربو|asthma|فاركولين|سعال|كحة|كحه|التهاب\s*رئوي|pneumonia|شعيبات|bronchiolitis|لسان\s*المزمار|epiglottitis|لوز|حلق|أذن\s*وسطى/i],
+  ['abdomen_flank', /جنب[هها]?|الجانب\s*الأيمن|الجانب\s*الأيسر|خاصرة|بطن|زائدة|زايدة|appendic|مغص|حصوة|حصوات|renal\s*colic|مرارة|بنكرياس|قرحة|نزيف\s*هضمي|قيء\s*دموي|إسهال|اسهال|نزلة\s*معوية|إمساك|امساك|مسالك|بول|uti\b|حرقان\s*بول/i],
+  ['cardiac_chest', /صدر|ألم\s*صدر|جلطة\s*قلب|قلب|acs\b|stemi|nstemi|ecg|رسم\s*قلب|خفقان|ذبحة|ضغط\s*عالي|hypertens/i],
+  ['neuro_seizure', /تشنج|صرع|seizure|epilep|سحايا|meningit|صداع|شلل|سكتة|stroke|تلعثم|إغماء|غيبوبة/i],
+  ['endocrine_dka', /dka\b|حماض\s*كيتوني|كيتوني|أسيتون|اسيتون|سكر\s*عالي|هبوط\s*سكر|hypoglyc|غدة\s*درقية/i],
+  ['allergy_anaph', /حساسية\s*مفرطة|صدمة\s*تحسسية|تأق|anaphylax|أرتيكاريا|ارتيكاريا|تورم\s*شفاه/i],
+  ['obgyn_preg', /حمل\s*خارج\s*الرحم|ectopic|تسمم\s*حمل|preeclamps|نزيف\s*مهبلي|ولادة|مخاض|التواء\s*مبيض/i],
+  ['poisoning', /تسمم|سموم|كيروسين|جاز|كلور|بطاس|بطارية|مبيد|غسيل\s*معدة/i],
+];
+
+function classifyClinicalDomains(text) {
+  const s = String(text || '');
+  const found = new Set();
+  for (const [domain, re] of CLINICAL_DOMAIN_PATTERNS) {
+    if (re.test(s)) found.add(domain);
+  }
+  return found;
+}
+
+function isExplicitFollowUpPhrase(text) {
+  const q = String(text || '').trim();
+  if (!q) return false;
+  // Explicit chip replies or short clinical refinements for the SAME patient
+  if (
+    /^(?:وزن\s*(?:الطفل|المريض)|عمر\s*(?:الطفل|المريض)|السن|المريضة\s*حامل|المريضة\s*مرضعة|وظائف\s*الكلى|يوجد\s*حساسية|في\s*حساسية|لا\s*يوجد\s*حساسية|مدة\s*|قياس\s*|نسبة\s*الأكسجين|الحرارة|الضغط|السكر|الجرعة|كام\s*سم|كم\s*سم|البديل|إيه\s*البديل|ايه\s*البديل|طب\s*لو|طيب\s*لو|لو\s*عنده|لو\s*عندها|لو\s*حامل|لو\s*مرضع|لو\s*في\s*قيء|لو\s*بيرجع|وماذا\s*عن|وإيه\s*عن|بدون\s*حرارة|مفيش\s*حرارة|معندوش\s*حساسية)/i.test(
+      q
+    )
+  ) {
+    return true;
+  }
+  // Very short replies (< 45 chars) that do NOT introduce a new patient
+  if (
+    q.length <= 45 &&
+    !/(?:عيان|مريض|مريضة|حالة|شاب|شابة|راجل|واحد|واحدة|ست|سيدة)\s+(?:جي|جاي|جالي|جايلي|بيشتكي|بتشتكي|عنده|عندها|داخل|داخلة)/i.test(
+      q
+    ) &&
+    /^(?:\d+|حامل|مرضع|نعم|لا|أيوة|ايوه|لأ|طبيعي|طبيعية|مرتفع|منخفض|عنده\s*\d+|عندها\s*\d+|وزنه|وزنها|عمره|عمرها|سنه|سنها|أقل\s*من|أكتر\s*من|أكثر\s*من)/i.test(
+      q
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function detectNewCaseDeterministic(cleanQuestion, history) {
+  if (!Array.isArray(history) || history.length === 0) return false;
+  const q = String(cleanQuestion || '').trim();
+  if (!q) return false;
+
+  // Never misclassify clear parameter/chip follow-ups as a new case
+  if (isExplicitFollowUpPhrase(q)) return false;
+
+  // Explicit same-patient continuation cues
+  if (/نفس\s*(?:المريض|الطفل|الحالة|العيان)|وكمان\s*(?:عنده|عندها|بيشتكي)|معاه\s*كمان|معاها\s*كمان|بالنسبة\s*للحالة/i.test(q)) {
+    return false;
+  }
+
+  // 1) Explicit new patient presentation in Arabic ER phrasing ("عيان جي بيشتكي...", "مريض جاي...", "حالة جديدة...")
+  const introducesNewPatient =
+    /(?:^|\s)(?:عيان|مريض|مريضة|حالة|شاب|شابة|راجل|رجل|واحد|واحدة|ست|سيدة|مسن|مُسن|طفل\s*تاني|حالة\s*تانية|مريض\s*تاني|مريض\s*جديد|حالة\s*جديدة)\s*(?:جي|جاي|جالي|جايلي|بيشتكي|بتشتكي|عنده|عندها|داخل|داخلة|في\s*الاستقبال|بـ|بي)/i.test(
+      q
+    );
+  if (introducesNewPatient) {
+    return true;
+  }
+
+  // 2) Disjoint clinical organ-system domain compared to the most recent user message
+  const lastUserTurn = [...history].reverse().find((h) => h.role === 'user');
+  if (lastUserTurn) {
+    const currDomains = classifyClinicalDomains(q);
+    const prevDomains = classifyClinicalDomains(lastUserTurn.text);
+    if (currDomains.size > 0 && prevDomains.size > 0) {
+      const hasOverlap = Array.from(currDomains).some((d) => prevDomains.has(d));
+      if (!hasOverlap) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Slices history to ONLY the contiguous turns belonging to the current active clinical episode
+ * (so if Turn 1 was Croup and Turn 2 started RLQ pain, Turn 3 only sees Turn 2+).
+ */
+function extractCurrentEpisodeHistory(history) {
+  if (!Array.isArray(history) || history.length === 0) return [];
+  let startIdx = 0;
+  for (let i = history.length - 1; i >= 1; i--) {
+    const item = history[i];
+    if (item.role !== 'user') continue;
+    const prior = history.slice(0, i);
+    if (detectNewCaseDeterministic(item.text, prior)) {
+      startIdx = i;
+      break;
+    }
+  }
+  return history.slice(startIdx).slice(-6);
+}
+
+function mergeEpisodePatientParams(currentParams, episodeBackfillParams, plannerOverrides = {}) {
+  const ov = plannerOverrides || {};
+  const weightKg =
+    currentParams.weightKg ??
+    (typeof ov.weightKg === 'number' && ov.weightKg > 0 && ov.weightKg <= 250 ? ov.weightKg : null) ??
+    episodeBackfillParams?.weightKg ??
+    null;
+
+  const ageMonths =
+    currentParams.ageMonths ??
+    (typeof ov.ageMonths === 'number' && ov.ageMonths >= 0 ? ov.ageMonths : null) ??
+    episodeBackfillParams?.ageMonths ??
+    null;
+
+  const isNeonate =
+    currentParams.isNeonate ||
+    Boolean(ov.isNeonate) ||
+    (ageMonths !== null && ageMonths < 1) ||
+    (!currentParams.ageMonths && Boolean(episodeBackfillParams?.isNeonate));
+
+  const isInfantUnder6m = ageMonths !== null ? ageMonths < 6 : Boolean(currentParams.isInfantUnder6m || episodeBackfillParams?.isInfantUnder6m);
+
+  const isPediatric =
+    ageMonths !== null
+      ? ageMonths < 216
+      : Boolean(currentParams.isPediatric || isNeonate || episodeBackfillParams?.isPediatric);
+
+  return {
+    weightKg,
+    ageMonths,
+    ageDays: currentParams.ageDays ?? episodeBackfillParams?.ageDays ?? null,
+    isNeonate,
+    isInfantUnder6m,
+    isPediatric,
+    isPregnant: currentParams.isPregnant || Boolean(ov.isPregnant) || Boolean(episodeBackfillParams?.isPregnant),
+    isLactating: currentParams.isLactating || Boolean(ov.isLactating) || Boolean(episodeBackfillParams?.isLactating),
+    hasRenalImpairment:
+      currentParams.hasRenalImpairment ||
+      Boolean(ov.hasRenalImpairment) ||
+      Boolean(episodeBackfillParams?.hasRenalImpairment),
+    sex: currentParams.sex === 'female' ? 'female' : episodeBackfillParams?.sex || currentParams.sex,
+    serumNa: currentParams.serumNa ?? episodeBackfillParams?.serumNa ?? null,
+    rbs: currentParams.rbs ?? episodeBackfillParams?.rbs ?? null,
+    serumCr: currentParams.serumCr ?? episodeBackfillParams?.serumCr ?? null,
+  };
+}
+
+function hasGarbledArabicLatinGlue(parsed) {
+  if (!parsed || typeof parsed !== 'object') return false;
+  const texts = [
+    parsed.title,
+    parsed.directAnswer,
+    parsed.clinicalPearl,
+    ...(Array.isArray(parsed.red_flags) ? parsed.red_flags : []),
+    ...(Array.isArray(parsed.summary_points)
+      ? parsed.summary_points.flatMap((p) => [p?.heading, p?.text, p?.why_detail])
+      : []),
+  ]
+    .filter((t) => typeof t === 'string' && t.length > 0)
+    .join(' ');
+  // Detects corrupted Arabic-prefix + lowercase English verb glue such as "تresping" or "بrespond"
+  return /(?:^|\s)[\u0600-\u06FF]{1,3}[a-z]{3,}/.test(texts);
+}
+
+async function runQueryPlanner(apiKey, cleanQuestion, episodeHistory, rotation) {
+  const currentFallback = regexFallbackPlan(cleanQuestion);
+  const historyUserText = episodeHistory
     .filter((h) => h.role === 'user')
     .map((h) => h.text)
     .join(' ');
   const combinedForFallback = `${historyUserText} ${cleanQuestion}`.trim();
-  const fallback = regexFallbackPlan(combinedForFallback);
+  const episodeFallback = episodeHistory.length > 0 ? regexFallbackPlan(combinedForFallback) : currentFallback;
 
   const historySnippet =
-    history.length > 0
-      ? `\nRecent conversation context (last ${history.length} turns):\n${history
+    episodeHistory.length > 0
+      ? `\nRecent conversation context (last ${episodeHistory.length} turns):\n${episodeHistory
           .slice(-6)
           .map((h) => `- ${h.role === 'user' ? 'Doctor' : 'Assistant'}: ${h.text.slice(0, 220)}`)
           .join('\n')}`
@@ -343,12 +523,19 @@ async function runQueryPlanner(apiKey, cleanQuestion, history, rotation) {
   const prompt = `Extract clinical search intent from this medical question (${ROTATION_NAMES[rotation] || rotation}).${historySnippet}
 Latest doctor message: "${cleanQuestion}"
 
-Combine the ongoing case context with the latest message so follow-ups (like providing a child's weight or pregnancy status) preserve the primary clinical condition!
+CRITICAL CASE-BOUNDARY RULE:
+1. First decide "caseRelation":
+   - Set "caseRelation": "new_case" if there is no previous history OR if the latest message introduces a NEW patient (e.g. "عيان جي...", "مريض بيشتكي...", "حالة...", "سيدة...") OR switches to a DIFFERENT clinical complaint / organ system unrelated to the previous turns (for example: switching from Croup/respiratory to right flank/abdominal pain, chest pain, UTI, DKA, etc.).
+   - Set "caseRelation": "same_case_followup" ONLY when the latest message clearly continues, refines, adds weight/age/vitals/pregnancy/allergy/labs to, or asks a direct follow-up question about the EXACT SAME patient and condition from the previous turn.
+2. When "caseRelation" is "new_case": extract englishQuery, drugGenerics, conditionKeywords, and patientOverrides EXCLUSIVELY from the latest doctor message — COMPLETELY IGNORE all prior turns!
+3. When "caseRelation" is "same_case_followup": combine the ongoing episode context with the latest message so follow-ups preserve the primary clinical condition.
+
 Return ONLY valid JSON:
 {
+  "caseRelation": "new_case or same_case_followup",
   "englishQuery": "3 to 6 concise high-signal English medical keywords for PubMed search (no booleans, no patient names)",
-  "drugGenerics": ["english INN generic drug names mentioned or strongly implied, lowercase, e.g. dexamethasone, ceftriaxone, amoxicillin"],
-  "conditionKeywords": ["1 to 4 English condition terms"],
+  "drugGenerics": ["english INN generic drug names explicitly relevant to THIS active case only, lowercase; return [] if diagnostic workup without specific drugs yet"],
+  "conditionKeywords": ["1 to 4 English condition terms for THIS active case"],
   "clinicalIntent": "one of: dosing, therapy, diagnosis, lab_interpretation, safety_contraindication, general_qa",
   "patientOverrides": {
     "weightKg": null,
@@ -360,28 +547,41 @@ Return ONLY valid JSON:
   }
 }`;
 
-  const res = await callGeminiJson(PLANNER_MODEL, apiKey, prompt, 0.0, 8500);
-  if (!res.ok || !res.parsed) return fallback;
+  const res = await callGeminiJson(PLANNER_MODEL, apiKey, prompt, 0.0, 6500, null, null, null);
+  if (!res.ok || !res.parsed) {
+    return {
+      ...episodeFallback,
+      caseRelation: episodeHistory.length > 0 ? 'same_case_followup' : 'new_case',
+      patientOverrides: {},
+    };
+  }
 
   const p = res.parsed;
+  const plannerMarkedNew =
+    episodeHistory.length === 0 ||
+    (String(p.caseRelation || '').toLowerCase() === 'new_case' && !isExplicitFollowUpPhrase(cleanQuestion));
+  const activeFallback = plannerMarkedNew ? currentFallback : episodeFallback;
+
   const eng =
     typeof p.englishQuery === 'string' && p.englishQuery.trim().length >= 3
       ? p.englishQuery.trim()
-      : fallback.englishQuery;
-  const gens = Array.isArray(p.drugGenerics)
-    ? Array.from(
-        new Set([
-          ...p.drugGenerics.map((g) => String(g).toLowerCase().trim()).filter(Boolean),
-          ...fallback.drugGenerics,
-        ])
-      ).slice(0, 5)
-    : fallback.drugGenerics;
+      : activeFallback.englishQuery;
+
+  const plannerGens = Array.isArray(p.drugGenerics)
+    ? p.drugGenerics.map((g) => String(g).toLowerCase().trim()).filter(Boolean)
+    : [];
+
+  // Only merge currentFallback generics (NEVER force-inject stale drugs from earlier turns!)
+  const gens = Array.from(
+    new Set([...plannerGens, ...(plannerMarkedNew ? currentFallback.drugGenerics : plannerGens.length ? [] : activeFallback.drugGenerics)])
+  ).slice(0, 5);
 
   return {
+    caseRelation: plannerMarkedNew ? 'new_case' : 'same_case_followup',
     englishQuery: eng,
     drugGenerics: gens,
-    conditionKeywords: Array.isArray(p.conditionKeywords) ? p.conditionKeywords : fallback.conditionKeywords,
-    clinicalIntent: typeof p.clinicalIntent === 'string' ? p.clinicalIntent : fallback.clinicalIntent,
+    conditionKeywords: Array.isArray(p.conditionKeywords) ? p.conditionKeywords : activeFallback.conditionKeywords,
+    clinicalIntent: typeof p.clinicalIntent === 'string' ? p.clinicalIntent : activeFallback.clinicalIntent,
     patientOverrides: p.patientOverrides || {},
   };
 }
@@ -473,13 +673,17 @@ function buildSynthesisPrompt({
    - ضع كل التفسير العلمي والسبب الفسيولوجي داخل حقل \`why_detail\` لزر "ليه؟".
 4. **clinicalPearl (ملاحظة ذهبية — اختياري جداً):** تُحجز حصراً لملاحظة سريرية غير بديهية (non-obvious bedside pearl) لم تُذكر إطلاقاً في red_flags أو summary_points أو تحذيرات الأدوية؛ وإذا لم توجد معلومة جديدة تماماً اتركها نصاً فارغاً "".
 5. **egyptianExamples (الأسماء التجارية وأسعار مصر):** قائمة منظمة بالتركيزات الدقيقة والأسعار من قاعدة البيانات المرفقة.
-6. **missing_info_chips (أسئلة تدقيق):** 2 إلى 3 أسئلة قصيرة جداً (3-4 كلمات) للبيانات الناقصة فقط (لا تسأل عن معلومة ذكرها الطبيب بالفعل).
+6. **missing_info_chips (أسئلة تدقيق):** 2 إلى 3 شرائح قصيرة جداً (3-4 كلمات في label) للبيانات الناقصة فقط (لا تسأل عن معلومة ذكرها الطبيب بالفعل).
+   - مهم جداً لصيغة \`promptText\`:
+     * لو \`mode: "prefill"\` (لإدخال رقم مثل الوزن أو العمر): اكتب بادئة جاهزة تنتهي بـ \`: \` ليكتب الطبيب الرقم فوراً (مثل: \`"وزن الطفل (كجم): "\` أو \`"عمر المريض ونوعه: "\`)، وممنوع كتابتها كسؤال بعلامة استفهام!
+     * لو \`mode: "send"\` (لخيار جاهز يُرسل فوراً): اكتب جملة إخبارية بلسان الطبيب تصف حالة المريض (مثل: \`"يوجد Stridor أثناء الراحة"\` أو \`"المريض لديه حرارة وقيء"\` أو \`"المريضة أنثى في سن الإنجاب"\`)، وممنوع كتابتها كسؤال بـ «هل»!
 7. **thinking_steps:** 3 إلى 4 خطوات تفكير سريري مختصرة جداً لشريط التفكير القابل للطي.
 
 # Clinical Accuracy (الدقة السريرية للسوق المصري)
 - تأكد من مطابقة التركيزات للمتوفر فعلياً في الصيدليات والمستشفيات المصرية (مثلاً: Dexamethasone أمبول 8mg/2ml وليس 5mg/1ml، Adrenaline أمبول 1mg/1ml).
-- راجع الإملاء الطبي بدقة (مثلاً: Dexamethasone / ديكساميثازون، بدون أخطاء مطبعية).
-- استخدم لغة عربية طبية سهلة ومفهومة مع الحفاظ على أسماء الأدوية والمصطلحات السريرية بالإنجليزية بدون أقواس زائدة.
+- راجع الإملاء الطبي والعربي بدقة صارمة: ممنوع تماماً الكلمات الهجينة المشوهة (مثل دمج حرف عربي في كلمة إنجليزية مثل «تresping» — اكتب «لا تستجيب») وممنوع الترجمة الحرفية الركيكة (مثل «صحبة الموجات الصوتية» — اكتب «أشعة تلفزيونية / سونار على البطن والحوض»).
+- استخدم لغة عربية طبية سهلة ومفهومة مع الحفاظ على أسماء الأدوية والمصطلحات السريرية بالإنجليزية مفصولة بمسافة واضحة وبدون أقواس زائدة.
+- ركّز حصراً على الحالة المذكورة في رسالة الطبيب الحالية، ولا تفترض عمر أو وزن أو تشخيص أي حالة سابقة غير مرتبطة بها.
 - انقل أرقام «الحسابات الدوائية المُتحقَّق منها بالكود» أدناه بدقة دون تعديل أو تناقض.${imageInstruction}
 ${historyBlock}
 رسالة الطبيب الحالية:
@@ -516,11 +720,33 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
     const key = item.label.trim().toLowerCase();
     if (seen.has(key) || out.length >= 3) return;
     seen.add(key);
-    out.push({
-      label: String(item.label).trim().slice(0, 42),
-      mode: item.mode === 'prefill' ? 'prefill' : 'send',
-      promptText: String(item.promptText).trim().slice(0, 90),
-    });
+    const mode = item.mode === 'prefill' ? 'prefill' : 'send';
+    let label = String(item.label).trim().slice(0, 42);
+    let promptText = String(item.promptText).trim().slice(0, 90);
+
+    // Ensure prefill chips are clean fill-in prefixes ("وزن الطفل: ") rather than questions
+    if (mode === 'prefill') {
+      if (/وزن/i.test(label) || /وزن/i.test(promptText)) {
+        promptText = 'وزن الطفل (كجم): ';
+      } else if (/عمر.*نوع|نوع.*عمر|السن.*النوع/i.test(`${label} ${promptText}`)) {
+        promptText = 'عمر المريض ونوعه: ';
+      } else if (/عمر|سن/i.test(label)) {
+        promptText = params.isPediatric ? 'عمر الطفل: ' : 'عمر المريض: ';
+      } else if (/[؟?]/.test(promptText)) {
+        promptText = `${label.replace(/[؟?]/g, '').trim()}: `;
+      }
+    } else if (/^(?:هل|كم|كام|ما\s+هو|ما\s+هي)\s+/i.test(promptText) || /[؟?]$/.test(promptText)) {
+      // Rewrite accidental question-phrased send chips into clean doctor-voice statements
+      const cleaned = promptText
+        .replace(/^(?:هل\s+(?:يوجد|فيه|في|عنده|عندها|الألم)?|كم|كام)\s*/i, '')
+        .replace(/[؟?]+$/g, '')
+        .trim();
+      if (cleaned.length >= 3) {
+        promptText = cleaned;
+      }
+    }
+
+    out.push({ label, mode, promptText });
   };
 
   for (const c of Array.isArray(chips) ? chips : []) {
@@ -533,11 +759,14 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
     pushUnique(c);
   }
 
-  // Deterministic anti-hallucination safety net for missing critical pediatric/dosing parameters
+  // Deterministic anti-hallucination safety net for missing critical pediatric/dosing/ER parameters
   const needsDosingOrTherapy =
     clinicalIntent === 'dosing' ||
     clinicalIntent === 'therapy' ||
-    /جرع|علاج|روشت|مضاد|أعمل إيه|اعمل ايه|أدي|ادي|شراب|أمبول|امبول/i.test(clinicalText);
+    clinicalIntent === 'diagnosis' ||
+    /جرع|علاج|روشت|مضاد|أعمل|اعمل|أدي|ادي|شراب|أمبول|امبول|كروب|croup|ربو|تشنج|حساسي|dka|ألم|الم|مغص|جنب|بطن|حرارة|سخوني|استقبال|بيشتكي|بتشتكي/i.test(
+      clinicalText
+    );
 
   if (needsDosingOrTherapy) {
     if (params.isPediatric && !params.weightKg && !out.some((x) => /وزن/.test(x.label))) {
@@ -553,6 +782,32 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
         mode: 'prefill',
         promptText: 'عمر الطفل: ',
       });
+    }
+    if (
+      !params.isPediatric &&
+      /جنب|الجانب|بطن|خاصرة|زائد|زايد|مغص|ألم\s*أسفل|اسفل\s*البطن/i.test(clinicalText)
+    ) {
+      if (params.ageMonths === null && !out.some((x) => /عمر|سن/.test(x.label))) {
+        pushUnique({
+          label: 'عمر ونوع المريض؟',
+          mode: 'prefill',
+          promptText: 'عمر المريض ونوعه: ',
+        });
+      }
+      if (!/حرارة|سخوني|قيء|ترجيع/i.test(clinicalText) && !out.some((x) => /حرارة|قيء/.test(x.label))) {
+        pushUnique({
+          label: 'في حرارة أو قيء؟',
+          mode: 'send',
+          promptText: 'يوجد ارتفاع حرارة وغثيان مع ألم متزايد',
+        });
+      }
+      if (!params.isPregnant && !out.some((x) => /حمل|إنجاب|حامل/.test(x.label))) {
+        pushUnique({
+          label: 'سيدة في سن الإنجاب؟',
+          mode: 'send',
+          promptText: 'المريضة أنثى في سن الإنجاب — ما الفحص الإلزامي؟',
+        });
+      }
     }
     if (
       !params.isPediatric &&
@@ -714,40 +969,40 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'QUESTION_TOO_LONG', message: 'الرسالة طويلة جداً (الحد الأقصى 1500 حرف).' });
     }
 
-    // Stage 0: Strip PHI + fuse multi-turn patient context
+    // Stage 0: Strip PHI + episode-aware case-boundary detection (NEVER bleed old unrelated cases!)
     const { cleanText: cleanQuestion, phiStripped } = stripPHI(rawQuestion);
-    const historyUserTexts = history
+    const deterministicNewCase = detectNewCaseDeterministic(cleanQuestion, history);
+    const candidateEpisodeHistory = deterministicNewCase
+      ? []
+      : extractCurrentEpisodeHistory(history);
+
+    // Stage 1: Fast Clinical Query Planner with case-relation classification
+    const plan = await runQueryPlanner(apiKey, cleanQuestion, candidateEpisodeHistory, rotation);
+    const isNewCase = deterministicNewCase || plan.caseRelation === 'new_case';
+
+    const activeHistory = isNewCase ? [] : candidateEpisodeHistory;
+    const episodeUserTexts = activeHistory
       .filter((h) => h.role === 'user')
       .map((h) => h.text)
       .join(' ');
-    const combinedClinicalText = `${historyUserTexts} ${cleanQuestion}`.trim();
-    const regexParams = extractPatientParamsFromText(combinedClinicalText, patientContext);
+    const activeClinicalText = isNewCase
+      ? cleanQuestion
+      : `${episodeUserTexts} ${cleanQuestion}`.trim();
 
-    // Stage 1: Fast Clinical Query Planner with multi-turn context
-    const plan = await runQueryPlanner(apiKey, cleanQuestion, history, rotation);
+    const currentRegexParams = extractPatientParamsFromText(cleanQuestion, patientContext);
+    const episodeBackfillParams = isNewCase
+      ? null
+      : extractPatientParamsFromText(episodeUserTexts, {});
+    const params = mergeEpisodePatientParams(
+      currentRegexParams,
+      episodeBackfillParams,
+      plan.patientOverrides
+    );
 
-    const ov = plan.patientOverrides || {};
-    const params = {
-      ...regexParams,
-      weightKg:
-        regexParams.weightKg ??
-        (typeof ov.weightKg === 'number' && ov.weightKg > 0 && ov.weightKg <= 250 ? ov.weightKg : null),
-      ageMonths:
-        regexParams.ageMonths ??
-        (typeof ov.ageMonths === 'number' && ov.ageMonths >= 0 ? ov.ageMonths : null),
-      isNeonate: regexParams.isNeonate || Boolean(ov.isNeonate),
-      isPregnant: regexParams.isPregnant || Boolean(ov.isPregnant),
-      isLactating: regexParams.isLactating || Boolean(ov.isLactating),
-      hasRenalImpairment: regexParams.hasRenalImpairment || Boolean(ov.hasRenalImpairment),
-    };
-    if (params.ageMonths !== null && params.ageMonths < 6) {
-      params.isInfantUnder6m = true;
-    }
-
-    // Stage 2: Parallel Multi-Source Evidence Retrieval + Deterministic Math
+    // Stage 2: Parallel Multi-Source Evidence Retrieval + Deterministic Math (strictly scoped to active case)
     const [evidence, verifiedCalculations] = await Promise.all([
       retrieveAllEvidence({
-        question: combinedClinicalText,
+        question: activeClinicalText,
         englishQuery: plan.englishQuery,
         conditionKeywords: plan.conditionKeywords,
         drugGenerics: plan.drugGenerics,
@@ -756,7 +1011,7 @@ export default async function handler(req, res) {
       }),
       Promise.resolve(
         runDeterministicCalculations({
-          question: combinedClinicalText,
+          question: activeClinicalText,
           drugGenerics: plan.drugGenerics,
           params,
         })
@@ -774,7 +1029,7 @@ export default async function handler(req, res) {
     // Stage 3: Evidence-Bounded Concise-First Clinical Synthesis
     const synthPrompt = buildSynthesisPrompt({
       cleanQuestion,
-      history,
+      history: activeHistory,
       hasImage: Boolean(validImage),
       rotation,
       plan,
@@ -785,6 +1040,7 @@ export default async function handler(req, res) {
     });
 
     let synthRes = { ok: false, status: 502, details: '' };
+    let fallbackQualityRes = null;
     for (const candidate of SYNTH_CHAIN) {
       let attempt = await callGeminiJson(
         candidate.model,
@@ -793,8 +1049,21 @@ export default async function handler(req, res) {
         0.1,
         candidate.timeoutMs,
         CLINICAL_SYNTHESIS_SCHEMA,
-        validImage
+        validImage,
+        candidate.thinkingBudget
       );
+      if (!attempt.ok && attempt.status === 400 && candidate.thinkingBudget !== null) {
+        attempt = await callGeminiJson(
+          candidate.model,
+          apiKey,
+          synthPrompt,
+          0.1,
+          candidate.timeoutMs,
+          CLINICAL_SYNTHESIS_SCHEMA,
+          validImage,
+          null
+        );
+      }
       if (!attempt.ok && attempt.status === 400) {
         attempt = await callGeminiJson(
           candidate.model,
@@ -803,10 +1072,17 @@ export default async function handler(req, res) {
           0.1,
           candidate.timeoutMs,
           null,
-          validImage
+          validImage,
+          null
         );
       }
       if (attempt.ok && attempt.parsed) {
+        const hasValidPoints =
+          Array.isArray(attempt.parsed.summary_points) && attempt.parsed.summary_points.length > 0;
+        if (!hasValidPoints || hasGarbledArabicLatinGlue(attempt.parsed)) {
+          if (!fallbackQualityRes) fallbackQualityRes = attempt;
+          continue;
+        }
         synthRes = attempt;
         break;
       }
@@ -814,6 +1090,9 @@ export default async function handler(req, res) {
       if (attempt.status === 401 || attempt.status === 403) {
         break;
       }
+    }
+    if ((!synthRes.ok || !synthRes.parsed) && fallbackQualityRes) {
+      synthRes = fallbackQualityRes;
     }
 
     if ((!synthRes.ok || !synthRes.parsed) && (sources.length > 0 || verifiedCalculations.length > 0)) {
@@ -908,7 +1187,7 @@ export default async function handler(req, res) {
     const missing_info_chips = enrichMissingInfoChips({
       chips: parsed.missing_info_chips,
       params,
-      clinicalText: combinedClinicalText,
+      clinicalText: activeClinicalText,
       clinicalIntent: parsed.clinicalIntent || plan.clinicalIntent,
     });
 
@@ -919,7 +1198,7 @@ export default async function handler(req, res) {
     ].join(' ');
 
     const safetyAlerts = runClinicalSafetyGuardrails({
-      question: combinedClinicalText,
+      question: activeClinicalText,
       params,
       drugGenerics: plan.drugGenerics,
       answerText: combinedAnswerText,

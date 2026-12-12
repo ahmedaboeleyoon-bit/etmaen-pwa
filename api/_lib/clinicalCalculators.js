@@ -293,7 +293,7 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
         id: 'calc-croup-epi',
         title: `جلسة أدرينالين مستنشق (Croup + Stridor) لوزن ${fmtNum(w)} كجم`,
         formula: '0.5 ml/kg من L-Epinephrine 1:1000 (1mg/ml) عبر الاستنشاق بالأكسجين (فقط مع Stridor أثناء الراحة)',
-        result: `${fmtNum(nebEpiMl, 1)} مل (مجم) في جهاز الاستنشاق${w * 0.5 > 5 ? ' (مُسقّف للحد الأقصى 5 مل)' : ''}`,
+        result: `${fmtNum(nebEpiMl, 1)} مل (${fmtNum(nebEpiMl, 1)} مجم) في جهاز الاستنشاق${w * 0.5 > 5 ? ' (مُسقّف للحد الأقصى 5 مل)' : ''}`,
         egyptianPractical: `أمبول Epinephrine 1mg/ml: ضع ${fmtNum(nebEpiMl, 1)} مل بجهاز النيبولايزر + مراقبة إلزامية 2–4 ساعات (وليس حقناً عضلياً!)`,
         maxCap: 'الحد الأقصى للاستنشاق: 5 مل (5 مجم) — راجع الملصق (1 mg/ml وليس 0.25 mg/ml)',
         warning: 'ممنوع حقن هذه الجرعة (5 مل) عضلياً أو وريدياً — تُعطى بالاستنشاق عبر جهاز النيبولايزر فقط.',
