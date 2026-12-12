@@ -20,60 +20,64 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
   const raw = String(text || '');
   const lower = raw.toLowerCase();
 
-  let weightKg =
+  // Always prefer weight explicitly written in the active clinical case text over optional UI sidebar context
+  let weightKg = null;
+  const wMatch = raw.match(
+    /(?:وزن[هها]?\s*(?:حوالي|تقريبا|تقريباً)?\s*[:=]?\s*|weight\s*[:=]?\s*)?(\d+(?:[.,]\d+)?)\s*(?:كيلو(?:\s*جرام)?|كجم|كغ|kgs?\b)/i
+  );
+  if (wMatch) {
+    const parsed = parseFloat(wMatch[1].replace(',', '.'));
+    if (Number.isFinite(parsed) && parsed > 0.4 && parsed <= 250) {
+      weightKg = parsed;
+    }
+  }
+  if (
+    weightKg === null &&
     typeof explicitContext?.weightKg === 'number' &&
     explicitContext.weightKg > 0 &&
     explicitContext.weightKg <= 250
-      ? explicitContext.weightKg
-      : null;
-
-  if (weightKg === null) {
-    const wMatch = raw.match(
-      /(?:وزن[هها]?\s*(?:حوالي|تقريبا|تقريباً)?\s*[:=]?\s*|weight\s*[:=]?\s*)?(\d+(?:[.,]\d+)?)\s*(?:كيلو(?:\s*جرام)?|كجم|كغ|kgs?\b)/i
-    );
-    if (wMatch) {
-      const parsed = parseFloat(wMatch[1].replace(',', '.'));
-      if (Number.isFinite(parsed) && parsed > 0.4 && parsed <= 250) {
-        weightKg = parsed;
-      }
-    }
+  ) {
+    weightKg = explicitContext.weightKg;
   }
 
-  let ageMonths =
-    typeof explicitContext?.ageMonths === 'number' && explicitContext.ageMonths >= 0
-      ? explicitContext.ageMonths
-      : null;
+  // Prefer age explicitly written in the active clinical case text over optional UI sidebar context
+  let ageMonths = null;
   let ageDays = null;
 
-  if (ageMonths === null) {
-    // Days (neonates)
-    const daysMatch = raw.match(
-      /(\d+(?:\.\d+)?)\s*(?:يوم|أيام|ايام|days?|d\b(?=\s|$))/i
-    );
-    const weeksMatch = raw.match(/(\d+)\s*(?:أسبوع|اسبوع|أسابيع|اسابيع|weeks?)/i);
-    const monthsMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:شهر|شهور|أشهر|اشهر|months?|mos?\b)/i);
-    const yearsMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:سنة|سنه|سنين|سنوات|عام|أعوام|years?|yrs?|yo\b)/i);
+  // Days (neonates)
+  const daysMatch = raw.match(
+    /(\d+(?:\.\d+)?)\s*(?:يوم|أيام|ايام|days?|d\b(?=\s|$))/i
+  );
+  const weeksMatch = raw.match(/(\d+)\s*(?:أسبوع|اسبوع|أسابيع|اسابيع|weeks?)/i);
+  const monthsMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:شهر|شهور|أشهر|اشهر|months?|mos?\b)/i);
+  const yearsMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:سنة|سنه|سنين|سنوات|عام|أعوام|years?|yrs?|yo\b)/i);
 
-    if (daysMatch && /وليد|رضيع|حديث\s*الولادة|عمر|neonate|newborn|old/i.test(raw)) {
-      ageDays = parseFloat(daysMatch[1]);
-      ageMonths = roundClean(ageDays / 30, 2);
-    } else if (/شهرين|شهران/i.test(raw)) {
-      ageMonths = 2;
-    } else if (monthsMatch) {
-      ageMonths = parseFloat(monthsMatch[1]);
-    } else if (/سنتين|سنتان|عامين|عامان/i.test(raw)) {
-      ageMonths = 24;
-    } else if (weeksMatch && /رضيع|وليد|عمر|neonate|infant/i.test(raw)) {
-      const w = parseFloat(weeksMatch[1]);
-      ageDays = w * 7;
-      ageMonths = roundClean(ageDays / 30, 2);
-    } else if (yearsMatch) {
-      ageMonths = parseFloat(yearsMatch[1]) * 12;
-    } else if (/وليد|حديث\s*الولادة|حديثي\s*الولادة|حضانة|neonate|newborn/i.test(lower)) {
-      ageDays = 7;
-      ageMonths = 0.25;
-    }
-  } else {
+  if (daysMatch && /وليد|رضيع|حديث\s*الولادة|عمر|neonate|newborn|old/i.test(raw)) {
+    ageDays = parseFloat(daysMatch[1]);
+    ageMonths = roundClean(ageDays / 30, 2);
+  } else if (/شهرين|شهران/i.test(raw)) {
+    ageMonths = 2;
+  } else if (monthsMatch) {
+    ageMonths = parseFloat(monthsMatch[1]);
+  } else if (/سنتين|سنتان|عامين|عامان/i.test(raw)) {
+    ageMonths = 24;
+  } else if (weeksMatch && /رضيع|وليد|عمر|neonate|infant/i.test(raw)) {
+    const w = parseFloat(weeksMatch[1]);
+    ageDays = w * 7;
+    ageMonths = roundClean(ageDays / 30, 2);
+  } else if (yearsMatch) {
+    ageMonths = parseFloat(yearsMatch[1]) * 12;
+  } else if (/وليد|حديث\s*الولادة|حديثي\s*الولادة|حضانة|neonate|newborn/i.test(lower)) {
+    ageDays = 7;
+    ageMonths = 0.25;
+  }
+
+  if (
+    ageMonths === null &&
+    typeof explicitContext?.ageMonths === 'number' &&
+    explicitContext.ageMonths >= 0
+  ) {
+    ageMonths = explicitContext.ageMonths;
     ageDays = ageMonths <= 1 ? Math.round(ageMonths * 30) : null;
   }
 

@@ -359,8 +359,14 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           created_at: assistantTime,
         };
 
+        const hasPriorClinicalReply = targetSession.messages.some(
+          (m) =>
+            m.role === 'assistant' &&
+            (m.content_json as GeneralMedicalAnswer).response_type !== 'conversational' &&
+            (m.content_json as GeneralMedicalAnswer).responseMode !== 'chat'
+        );
         const refinedTitle =
-          targetSession.messages.length === 0 && answer.title && answer.title.trim().length >= 4
+          !hasPriorClinicalReply && answer.title && answer.title.trim().length >= 4
             ? answer.title.trim().slice(0, 52)
             : sessionWithUser.title;
 

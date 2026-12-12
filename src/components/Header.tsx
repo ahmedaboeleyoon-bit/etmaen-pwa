@@ -20,7 +20,7 @@ import {
 } from '@/components/liquid-glass';
 
 export const Header: React.FC = () => {
-  const { activeTab, activeTool, prefs, setRotation, toggleSound, toggleTheme, syncStatus, openWelcomeSplash } = useApp();
+  const { activeTab, activeTool, prefs, setRotation, toggleSound, toggleTheme, isOnline, openWelcomeSplash } = useApp();
   const isWideChat = activeTab === 'ask' && activeTool === 'gemini';
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -118,7 +118,7 @@ export const Header: React.FC = () => {
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300/80 mt-0.5 flex items-center gap-1.5 truncate">
               <span>ليطمئن قلبك</span>
-              {syncStatus === 'offline' && (
+              {!isOnline && (
                 <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
                   • <WifiOff className="w-2.5 h-2.5" aria-hidden="true" /> أوفلاين
                 </span>

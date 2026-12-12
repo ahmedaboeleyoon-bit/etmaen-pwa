@@ -337,6 +337,9 @@ function buildSanitizedSnapshot(session: ChatSessionRecord) {
       return {
         r: 'a',
         d: {
+          response_type: a.response_type,
+          router_mode: a.router_mode,
+          text: a.text,
           title: a.title,
           directAnswer: a.directAnswer,
           thinking_steps: (a.thinking_steps || []).slice(0, 4),
@@ -462,9 +465,12 @@ export async function loadSharedChatByToken(
                 role: 'assistant',
                 content_json: {
                   id: `sh-ans-${idx}`,
+                  response_type: item.d?.response_type,
+                  router_mode: item.d?.router_mode,
+                  text: item.d?.text,
                   question: '',
                   title: item.d?.title || parsed.t || 'ملخص سريري',
-                  directAnswer: item.d?.directAnswer || '',
+                  directAnswer: item.d?.directAnswer || item.d?.text || '',
                   thinking_steps: item.d?.thinking_steps || [],
                   red_flags: item.d?.red_flags || [],
                   redFlags: item.d?.red_flags || [],
@@ -509,6 +515,13 @@ export async function loadSharedChatByToken(
 }
 
 export function formatClinicalReplyText(answer: GeneralMedicalAnswer, appUrl = PRODUCTION_ORIGIN): string {
+  if (
+    answer.response_type === 'conversational' ||
+    answer.router_mode === 'CONVERSATIONAL' ||
+    answer.responseMode === 'chat'
+  ) {
+    return String(answer.text || answer.directAnswer || '').trim();
+  }
   const lines: string[] = [];
   lines.push(`🩺 ${answer.title || 'ملخص سريري — اطمئن'}`);
   const redFlags = answer.red_flags || answer.redFlags || [];

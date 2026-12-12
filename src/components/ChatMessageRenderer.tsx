@@ -639,14 +639,18 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
 
   if (!answer) return null;
 
-  // Natural Conversational Chat Mode (greetings, thanks, small-talk) — ZERO clinical chrome, sources, or thinking bar!
+  // Natural Conversational Chat Mode (greetings, general non-case chat) — plain text only, ZERO clinical chrome!
   const isChatReply =
-    answer.responseMode === 'chat' || answer.clinicalIntent === 'chitchat_greeting';
+    answer.response_type === 'conversational' ||
+    answer.router_mode === 'CONVERSATIONAL' ||
+    answer.responseMode === 'chat' ||
+    answer.clinicalIntent === 'conversational' ||
+    answer.clinicalIntent === 'chitchat_greeting';
   if (isChatReply) {
     return (
       <article className="py-0.5 text-[#0F172A] dark:text-[#F1F5F9] animate-fade-in">
         <p dir="auto" className="text-[15px] leading-[1.8] whitespace-pre-wrap">
-          {answer.directAnswer || answer.title}
+          {answer.text || answer.directAnswer || answer.title}
         </p>
       </article>
     );

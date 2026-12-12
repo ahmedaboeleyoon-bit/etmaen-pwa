@@ -19,6 +19,8 @@ function getClinicalAskEndpoint(): string {
 export interface ChatHistoryTurn {
   role: 'user' | 'assistant';
   text: string;
+  response_type?: 'conversational' | 'clinical_case';
+  router_mode?: 'CONVERSATIONAL' | 'NEW_CLINICAL_CASE' | 'FOLLOW_UP_SAME_CASE';
 }
 
 export interface ClinicalImagePayload {
@@ -48,12 +50,29 @@ export function buildHistoryPayload(messages: ChatMessageRecord[], maxTurns = 10
       return { role: 'user', text: String(u?.text || '').slice(0, 600) };
     }
     const a = m.content_json as GeneralMedicalAnswer;
+    const isConv =
+      a.response_type === 'conversational' ||
+      a.responseMode === 'chat' ||
+      a.router_mode === 'CONVERSATIONAL';
+    if (isConv) {
+      return {
+        role: 'assistant',
+        text: String(a.text || a.directAnswer || '').slice(0, 300),
+        response_type: 'conversational',
+        router_mode: 'CONVERSATIONAL',
+      };
+    }
     const pts = (a.summary_points || [])
       .slice(0, 4)
       .map((p) => `${p.heading ? `${p.heading}: ` : ''}${p.text}`)
       .join(' | ');
     const compact = `${a.title || ''}. ${a.directAnswer || ''} ${pts}`.trim();
-    return { role: 'assistant', text: compact.slice(0, 700) };
+    return {
+      role: 'assistant',
+      text: compact.slice(0, 700),
+      response_type: 'clinical_case',
+      router_mode: a.router_mode,
+    };
   });
 }
 
@@ -116,6 +135,30 @@ export async function compressClinicalImageFile(file: File): Promise<ClinicalIma
   };
 }
 
+class HttpApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'HttpApiError';
+    this.status = status;
+  }
+}
+
+export function formatHttpErrorMessage(status: number, serverMessage?: string): string {
+  const cleanServerMsg = typeof serverMessage === 'string' ? serverMessage.trim() : '';
+  if (cleanServerMsg) return cleanServerMsg;
+  if (status === 401 || status === 403) {
+    return `خطأ في صلاحية الاتصال بالخادم (${status}). يرجى مراجعة إعدادات الخدمة.`;
+  }
+  if (status === 429) {
+    return 'تم الوصول مؤقتاً للحد الأقصى للطلبات (429). انتظر لحظات وأعد المحاولة.';
+  }
+  if (status >= 500) {
+    return `تعذر الحصول على رد من الخادم حالياً (${status}). أعد المحاولة بعد لحظات.`;
+  }
+  return `تعذر إتمام الطلب (${status}). أعد المحاولة بعد لحظات.`;
+}
+
 /**
  * Calls the server-side Evidence-First Multi-Turn Clinical RAG API (/api/ask).
  * Zero client-side API key usage.
@@ -161,20 +204,39 @@ export async function askClinicalQuestion({
       | (GeneralMedicalAnswer & { error?: string; message?: string })
       | null;
 
-    if (!res.ok || !data || (!data.directAnswer && !(data.summary_points && data.summary_points.length))) {
-      throw new Error(
-        data?.message ||
-          `تعذر إتمام البحث الطبي الموثّق (${res.status}). حاول مرة أخرى بعد لحظات.`
-      );
+    if (!res.ok) {
+      throw new HttpApiError(res.status, formatHttpErrorMessage(res.status, data?.message));
+    }
+
+    const hasValidContent = Boolean(
+      data &&
+        (data.text ||
+          data.directAnswer ||
+          (data.summary_points && data.summary_points.length > 0))
+    );
+    if (!hasValidContent || !data) {
+      throw new HttpApiError(502, 'وصلت استجابة غير مكتملة من الخادم (502). أعد المحاولة بعد لحظات.');
     }
 
     return data;
   } catch (err) {
+    if (err instanceof HttpApiError) {
+      throw err;
+    }
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error('استغرق البحث وقتاً أطول من المعتاد. جرّب تقصير السؤال وأعد المحاولة.');
+      throw new Error('استغرق الرد وقتاً أطول من المعتاد. جرّب إعادة المحاولة.');
+    }
+    // Only show offline message when browser reports offline or a true network fetch failure occurs
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error(
+        'يبدو أنك غير متصل بالإنترنت حالياً. أعد الاتصال أو استخدم أرشيف الروشتات وحاسبات الشفت الأوفلاين.'
+      );
+    }
+    if (err instanceof TypeError) {
+      throw new Error('تعذر الوصول إلى الخادم بسبب مشكلة في الشبكة. تحقق من اتصال الإنترنت وأعد المحاولة.');
     }
     if (err instanceof Error) throw err;
-    throw new Error('حدث خطأ أثناء الاتصال بمحرك البحث الطبي.');
+    throw new Error('حدث خطأ غير متوقع أثناء الاتصال بمحرك البحث الطبي.');
   } finally {
     window.clearTimeout(timeoutId);
   }

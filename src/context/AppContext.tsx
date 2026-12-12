@@ -171,6 +171,7 @@ interface AppContextValue {
   isPremiumUnlocked: boolean;
   trialDaysLeft: number;
   authLoading: boolean;
+  isOnline: boolean;
   syncStatus: 'idle' | 'syncing' | 'synced' | 'offline';
   handleSignUp: (email: string, password: string, fullName: string) => Promise<void>;
   handleSignIn: (email: string, password: string) => Promise<void>;
@@ -208,8 +209,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [remoteDyk, setRemoteDyk] = useState<DidYouKnowItem[]>(() => loadCachedDyk());
   const [profile, setProfile] = useState<UserProfile>(() => loadOrCreateGuestProfile());
   const [authLoading, setAuthLoading] = useState(false);
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine !== false : true
+  );
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'offline'>(
-    navigator.onLine ? 'idle' : 'offline'
+    typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'idle'
   );
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
   const [activeDrug, setActiveDrug] = useState<DrugFormularyEntry | null>(null);
@@ -358,8 +362,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [topics, prefs.currentRotation, completedDoseTopicIds]);
 
   const syncWithSupabaseNow = useCallback(async () => {
-    if (!isSupabaseConfigured || !supabase || !navigator.onLine) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       setSyncStatus('offline');
+      return;
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      setSyncStatus('idle');
       return;
     }
     setSyncStatus('syncing');
@@ -416,8 +424,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setSyncStatus('synced');
     } catch {
-      setSyncStatus('offline');
+      setSyncStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'idle');
     }
+  }, []);
+
+  // Track genuine browser online/offline transitions so the top bar NEVER falsely reports offline
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleOnline = () => {
+      setIsOnline(true);
+      setSyncStatus((prev) => (prev === 'offline' ? 'idle' : prev));
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      setSyncStatus('offline');
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, []);
 
   // Listen to Supabase Auth state changes & run initial sync
@@ -1158,6 +1185,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     isPremiumUnlocked,
     trialDaysLeft,
     authLoading,
+    isOnline,
     syncStatus,
     handleSignUp,
     handleSignIn,
