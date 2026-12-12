@@ -19,7 +19,7 @@ import {
 } from './supabase';
 
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
-const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+const FALLBACK_MODELS: string[] = [];
 const USER_GEMINI_KEY_STORAGE = 'etmaen_user_gemini_key_v1';
 const PRODUCTION_VERCEL_API = 'https://etmaen-pwa.vercel.app/api/gemini-topic';
 

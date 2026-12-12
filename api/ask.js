@@ -12,12 +12,14 @@
 import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
 import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
 import { retrieveAllEvidence, searchEgyptianMarket } from './_lib/evidenceRetriever.js';
+import { runMuseEmberPeerReview } from './_lib/museReviewer.js';
 
-const PLANNER_MODEL = 'gemini-3.5-flash-lite';
+// Primary & SOLE synthesis/planning/chat engine: gemini-4-hydrogen (strictly no fallback to other Gemini models)
+const PRIMARY_HYDROGEN_MODEL = 'gemini-4-hydrogen';
+const PLANNER_MODEL = PRIMARY_HYDROGEN_MODEL;
 const SYNTH_CHAIN = [
-  { model: 'gemini-3.5-flash', timeoutMs: 18000, thinkingBudget: 128 },
-  { model: 'gemini-3.6-flash', timeoutMs: 14000, thinkingBudget: 0 },
-  { model: 'gemini-3.5-flash-lite', timeoutMs: 10000, thinkingBudget: null },
+  { model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 24000, thinkingLevel: 'low' },
+  { model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 20000, thinkingLevel: null },
 ];
 
 const CLINICAL_SYNTHESIS_SCHEMA = {
@@ -116,7 +118,8 @@ const ARABIC_TO_ENG_MAP = [
   [/الضغط|تسمم\s*حمل|حمل/i, 'pregnancy hypertension preeclampsia management', ['methyldopa', 'labetalol', 'nifedipine']],
   [/جلطة|صدر|قلب|acs|stemi|ecg|رسم\s*قلب/i, 'acute coronary syndrome STEMI ECG management', ['aspirin', 'clopidogrel', 'nitroglycerin']],
   [/فشل\s*كلوي|قصور\s*كلوي|كلى/i, 'chronic kidney disease drug dosing safety', []],
-  [/جنب[هها]?\s*اليمين|الجانب\s*الأيمن|أسفل\s*البطن|اسفل\s*البطن|الخاصرة|زائدة|زايدة|appendicitis|ماكبرني|mcburney/i, 'acute right lower quadrant abdominal pain appendicitis renal colic evaluation', []],
+  [/جنب[هها]?\s*اليمين|الجانب\s*الأيمن|أسفل\s*البطن|اسفل\s*البطن|الخاصرة|ماكبرني|mcburney/i, 'acute right lower quadrant abdominal pain appendicitis renal colic evaluation', []],
+  [/زائدة|زايدة|appendic/i, 'acute uncomplicated appendicitis laparoscopic surgery antibiotic prophylaxis WSES', ['ceftriaxone', 'metronidazole', 'paracetamol']],
   [/مغص\s*كلوي|حصوة|حصوات|renal\s*colic|urolithiasis|flank\s*pain/i, 'acute renal colic ureteral stone emergency management', ['diclofenac', 'ketorolac', 'tamsulosin']],
   [/ألم\s*بطن|مغص\s*شديد|بطن\s*حادة|acute\s*abdomen|مرارة|cholecystitis|بنكرياس|pancreatitis/i, 'acute abdominal pain emergency evaluation differential diagnosis', []],
   [/نزيف\s*هضمي|قيء\s*دموي|براز\s*أسود|melena|hematemesis|قرحة\s*معدة/i, 'acute upper gastrointestinal bleeding peptic ulcer emergency management', ['omeprazole', 'pantoprazole']],
@@ -124,6 +127,12 @@ const ARABIC_TO_ENG_MAP = [
   [/سكتة\s*دماغية|جلطة\s*مخ|شلل\s*نصفي|stroke|تلعثم/i, 'acute ischemic stroke emergency evaluation CT head', []],
   [/هبوط\s*سكر|نقص\s*سكر|hypoglycemia/i, 'acute hypoglycemia emergency dextrose management', ['dextrose']],
   [/جلطة\s*ساق|تورم\s*ساق|dvt|جلطة\s*رئة|pulmonary\s*embolism/i, 'deep vein thrombosis pulmonary embolism Wells score anticoagulation', ['enoxaparin']],
+  [/التهاب\s*سحائي|سحايا|meningitis/i, 'acute bacterial meningitis pediatric adult empiric antibiotic dexamethasone', ['ceftriaxone', 'vancomycin', 'dexamethasone']],
+  [/شعيبات|bronchiolitis|rsv/i, 'acute bronchiolitis pediatric supportive care oxygen guideline', []],
+  [/صفراء|يرقان|jaundice|hyperbilirubinemia/i, 'neonatal jaundice phototherapy hyperbilirubinemia AAP guideline', []],
+  [/أنيميا|فقر\s*دم|anemia|فول|g6pd/i, 'iron deficiency anemia G6PD pediatric adult management', []],
+  [/تسمم|سموم|كيروسين|كلور|بطارية|مبيد/i, 'acute pediatric poisoning kerosene corrosive button battery emergency', []],
+  [/حرق|حروق|burn/i, 'acute burn emergency parkland formula fluid resuscitation', []],
 ];
 
 function regexFallbackPlan(combinedText) {
@@ -141,6 +150,7 @@ function regexFallbackPlan(combinedText) {
     (w) => !/^(mg|kg|ml|iv|im|sc|po|the|and|for|with|in|to|of)$/i.test(w)
   );
 
+  const matched = englishParts.length > 0 || explicitEng.length >= 2;
   const englishQuery =
     englishParts.length > 0
       ? Array.from(
@@ -153,6 +163,7 @@ function regexFallbackPlan(combinedText) {
         : 'emergency clinical practice guideline';
 
   return {
+    matched,
     englishQuery,
     drugGenerics: Array.from(generics).slice(0, 4),
     conditionKeywords: englishParts.slice(0, 3),
@@ -162,10 +173,17 @@ function regexFallbackPlan(combinedText) {
 
 function extractJsonText(data) {
   const parts = data?.candidates?.[0]?.content?.parts || [];
-  const textPart =
-    parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
-    parts.find((p) => p && typeof p.text === 'string');
-  return textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim() || '';
+  const nonThought = parts
+    .filter((p) => p && !p.thought && typeof p.text === 'string')
+    .map((p) => p.text)
+    .join('');
+  const raw =
+    nonThought ||
+    parts
+      .filter((p) => p && typeof p.text === 'string')
+      .map((p) => p.text)
+      .join('');
+  return raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
 }
 
 function escapeControlCharsInJsonStrings(input) {
@@ -251,7 +269,7 @@ async function callGeminiJson(
   timeoutMs,
   responseSchema = null,
   imagePart = null,
-  thinkingBudget = null
+  thinkingLevel = null
 ) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
@@ -262,14 +280,14 @@ async function callGeminiJson(
 
   const generationConfig = {
     temperature,
-    maxOutputTokens: 3072,
+    maxOutputTokens: 4096,
     responseMimeType: 'application/json',
   };
   if (responseSchema) {
     generationConfig.responseSchema = responseSchema;
   }
-  if (typeof thinkingBudget === 'number' && thinkingBudget >= 0) {
-    generationConfig.thinkingConfig = { thinkingBudget };
+  if (typeof thinkingLevel === 'string' && thinkingLevel.length > 0) {
+    generationConfig.thinkingConfig = { thinkingLevel };
   }
 
   const parts = [{ text: promptText }];
@@ -518,32 +536,36 @@ function isConversationalChitchat(cleanQuestion, hasImage) {
   return false;
 }
 
-async function buildConversationalChatResponse({ apiKey, cleanQuestion, rotation, phiStripped }) {
+async function buildConversationalChatResponse({ cleanQuestion, phiStripped }) {
   const t0 = Date.now();
-  const fallbackReply = /شكرا|شكراً|متشكر|تسلم|جزاك|يعطيك/i.test(cleanQuestion)
-    ? 'العفو يا دكتور، تحت أمرك في أي وقت! لو فيه حالة تانية في الشيفت أو جرعة عايز نراجعها ابعتلي على طول.'
-    : /انت\s*مين|أنت\s*مين|مين\s*انت|عرفني|تقدر\s*تعمل|بتعمل\s*ايه/i.test(cleanQuestion)
-      ? 'أنا مساعدك السريري في «اطمئن» — أساعدك في قرارات الاستقبال، الجرعات الدقيقة بالوزن، تفسير التحاليل ورسم القلب، وأسعار وبدائل الأدوية في مصر. قولي معاك حالة إيه دلوقتي؟'
-      : 'أهلاً يا دكتور! الحمد لله بخير وزي الفل، ربنا يعينك على الشيفت. قولي معاك حالة إيه النهاردة أو محتاج نراجع جرعة إيه؟';
+  const q = String(cleanQuestion || '').trim();
+  let replyText =
+    'أهلاً يا دكتور! الحمد لله بخير وزي الفل، ربنا يعينك على الشيفت. قولي معاك حالة إيه النهاردة أو محتاج نراجع جرعة إيه؟';
 
-  let replyText = fallbackReply;
-  let modelUsed = 'conversational-fast-path';
-
-  const chatPrompt = `أنت زميل طبيب ودود وخفيف الظل بتساعد دكتور امتياز في مصر (${ROTATION_NAMES[rotation] || rotation}).
-الدكتور بعتلك رسالة ودية/عامة مش حالة طبية: "${cleanQuestion}"
-
-رد عليه برد طبيعي جداً، دافئ، مصري مهذّب ومختصر (جملة أو جملتين فقط بحد أقصى 25 كلمة) زي زميلك في الاستقبال، وفي الآخر اسأله ببساطة لو معاه حالة أو جرعة محتاج يراجعها.
-ممنوع تماماً تكتب عناوين طبية أو قوائم مرقّمة أو مصادر.
-أرجع JSON فقط: {"reply": "الرد الطبيعي هنا"}`;
-
-  const res = await callGeminiJson(PLANNER_MODEL, apiKey, chatPrompt, 0.5, 4500, null, null, null);
-  if (res.ok && typeof res.parsed?.reply === 'string' && res.parsed.reply.trim().length >= 4) {
-    replyText = res.parsed.reply.trim();
-    modelUsed = `${PLANNER_MODEL}-chat`;
+  if (/شكرا|شكراً|متشكر|تسلم|جزاك|يعطيك|عاش|برافو|ممتاز|جامد/i.test(q)) {
+    replyText =
+      'العفو يا دكتور، تحت أمرك في أي وقت! لو فيه حالة تانية في الشيفت أو جرعة عايز نراجعها ابعتلي على طول.';
+  } else if (/انت\s*مين|أنت\s*مين|مين\s*انت|عرفني|اسمك\s*ايه|تقدر\s*تعمل|بتعمل\s*ايه|تساعدني/i.test(q)) {
+    replyText =
+      'أنا مساعدك السريري في «اطمئن» — أساعدك في قرارات الاستقبال، الجرعات الدقيقة بالوزن، تفسير التحاليل ورسم القلب، وأسعار وبدائل الأدوية في مصر. قولي معاك حالة إيه دلوقتي؟';
+  } else if (/صباح\s*الخير|صباحو/i.test(q)) {
+    replyText =
+      'صباح الفل يا دكتور! ربنا يجعل شيفتك خفيف وموفق النهاردة. معاك حالة إيه نبدأ بيها؟';
+  } else if (/مساء\s*الخير|مسائو/i.test(q)) {
+    replyText =
+      'مساء النور يا دكتور! منوّر الشيفت الليلي. قولي معاك حالة إيه في الاستقبال دلوقتي؟';
+  } else if (/السلام\s*عليكم/i.test(q)) {
+    replyText =
+      'وعليكم السلام ورحمة الله يا دكتور! أهلاً بيك، قولي معاك حالة إيه النهاردة أو جرعة عايز تتأكد منها؟';
+  } else if (/زهقان|تعبان|شيفت\s*تقيل/i.test(q)) {
+    replyText =
+      'ربنا يقوّيك يا دكتور ويعينك على تعب الشيفت، خد نفس عميق وأنا معاك خطوة بخطوة في أي حالة تقابلك!';
+  } else if (/^(?:تمام|ماشي|فل|اشطة|قشطة|اوكي|أوكي|ok|okay)\b/i.test(q)) {
+    replyText = 'تمام يا دكتور، أنا جاهز معاك لأي حالة أو استفسار تاني في الشيفت.';
   }
 
   return {
-    modelUsed,
+    modelUsed: 'conversational-fast-path',
     payload: {
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       responseMode: 'chat',
@@ -660,6 +682,15 @@ async function runQueryPlanner(apiKey, cleanQuestion, episodeHistory, rotation) 
   const combinedForFallback = `${historyUserText} ${cleanQuestion}`.trim();
   const episodeFallback = episodeHistory.length > 0 ? regexFallbackPlan(combinedForFallback) : currentFallback;
 
+  // Fast 0ms deterministic planning when condition/drug is already cleanly matched — saves 1 full gemini-4-hydrogen RPM call & 3–5s latency!
+  if (episodeFallback.matched) {
+    return {
+      ...episodeFallback,
+      caseRelation: episodeHistory.length > 0 ? 'same_case_followup' : 'new_case',
+      patientOverrides: {},
+    };
+  }
+
   const historySnippet =
     episodeHistory.length > 0
       ? `\nRecent conversation context (last ${episodeHistory.length} turns):\n${episodeHistory
@@ -695,7 +726,7 @@ Return ONLY valid JSON:
   }
 }`;
 
-  const res = await callGeminiJson(PLANNER_MODEL, apiKey, prompt, 0.0, 6500, null, null, null);
+  const res = await callGeminiJson(PLANNER_MODEL, apiKey, prompt, 0.0, 9500, null, null, 'low');
   if (!res.ok || !res.parsed) {
     return {
       ...episodeFallback,
@@ -1074,7 +1105,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Expose-Headers', 'X-Clinical-Model-Used');
+  res.setHeader('Access-Control-Expose-Headers', 'X-Clinical-Model-Used, X-Clinical-Reviewer');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -1227,9 +1258,9 @@ export default async function handler(req, res) {
         candidate.timeoutMs,
         CLINICAL_SYNTHESIS_SCHEMA,
         validImage,
-        candidate.thinkingBudget
+        candidate.thinkingLevel
       );
-      if (!attempt.ok && attempt.status === 400 && candidate.thinkingBudget !== null) {
+      if (!attempt.ok && attempt.status === 400 && candidate.thinkingLevel) {
         attempt = await callGeminiJson(
           candidate.model,
           apiKey,
@@ -1264,6 +1295,13 @@ export default async function handler(req, res) {
         break;
       }
       synthRes = attempt;
+      if (attempt.status === 429) {
+        if (/PerDay|free_tier_requests/i.test(String(attempt.details || ''))) {
+          break; // Daily quota exhausted — skip futile retry
+        }
+        await new Promise((r) => setTimeout(r, 2500));
+        continue;
+      }
       if (attempt.status === 401 || attempt.status === 403) {
         break;
       }
@@ -1316,10 +1354,10 @@ export default async function handler(req, res) {
           )
         : [];
       const cleanHeading = pt?.heading
-        ? String(pt.heading).replace(/^\s*\d+\s*[.)\-–:]\s*/, '').trim()
+        ? String(pt.heading).replace(/^\s*\d+\s*[.)\-–:]\s+/, '').trim()
         : undefined;
       const textVal = sanitizeInlineCitations(
-        String(pt?.text || pt?.detail || '').replace(/^\s*\d+\s*[.)\-–:]\s*/, ''),
+        String(pt?.text || pt?.detail || '').replace(/^\s*\d+\s*[.)\-–:]\s+/, ''),
         maxSrc
       );
       const rawWhy = pt?.why_detail || pt?.why || pt?.whyNote;
@@ -1345,14 +1383,45 @@ export default async function handler(req, res) {
       : Array.isArray(parsed.redFlags)
         ? parsed.redFlags
         : [];
-    const red_flags = rawRedFlags
+    let red_flags = rawRedFlags
       .map((r) => sanitizeInlineCitations(String(r || '').trim(), maxSrc))
       .filter(Boolean)
       .slice(0, 3);
 
-    const thinking_steps =
+    // Stage 3.5: Optional Secondary Peer-Review via Meta Muse Ember (STRICTLY reviewer-only, non-blocking)
+    const museReview = await runMuseEmberPeerReview({
+      apiKey: process.env.MUSE_EMBER_API_KEY,
+      cleanQuestion,
+      params,
+      verifiedCalculations,
+      draft: {
+        title: String(parsed.title || cleanQuestion).slice(0, 140),
+        directAnswer,
+        red_flags,
+        summary_points,
+      },
+    });
+
+    if (museReview.status === 'refined') {
+      for (const fix of museReview.pointFixes || []) {
+        if (summary_points[fix.index]) {
+          summary_points[fix.index].text = sanitizeInlineCitations(fix.correctedText, maxSrc);
+          if (keyPoints[fix.index]) {
+            keyPoints[fix.index].detail = summary_points[fix.index].text;
+          }
+        }
+      }
+      if (museReview.addedRedFlag && red_flags.length < 3) {
+        const cleanFlag = sanitizeInlineCitations(museReview.addedRedFlag, maxSrc);
+        if (cleanFlag && !red_flags.includes(cleanFlag)) {
+          red_flags = [...red_flags, cleanFlag].slice(0, 3);
+        }
+      }
+    }
+
+    const baseThinkingSteps =
       Array.isArray(parsed.thinking_steps) && parsed.thinking_steps.length > 0
-        ? parsed.thinking_steps.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 6)
+        ? parsed.thinking_steps.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 5)
         : [
             'تحليل السؤال واستخراج معطيات المريض وسياق المحادثة',
             `مراجعة ${sources.length} مراجع موثّقة (بروتوكول اطمئن وPubMed وFDA)`,
@@ -1360,6 +1429,16 @@ export default async function handler(req, res) {
               ? 'حساب الجرعات الدوائية رياضياً بالكود ومطابقتها بقاعدة أدوية مصر'
               : 'فحص موانع الاستعمال والبدائل المتاحة في السوق المصري',
           ];
+
+    const thinking_steps =
+      museReview.status === 'approved' || museReview.status === 'refined'
+        ? [
+            ...baseThinkingSteps,
+            museReview.status === 'refined'
+              ? `مراجعة سريرية ثانية (Peer Review): ${museReview.reviewSummary}`
+              : 'مراجعة سريرية ثانية للجرعات والأمان الدوائي — معتمد',
+          ].slice(0, 6)
+        : baseThinkingSteps;
 
     const missing_info_chips = enrichMissingInfoChips({
       chips: parsed.missing_info_chips,
@@ -1409,7 +1488,11 @@ export default async function handler(req, res) {
       evidenceConfidence = 'limited';
     }
 
-    res.setHeader('X-Clinical-Model-Used', synthRes.modelUsed || SYNTH_CHAIN[0].model);
+    res.setHeader('X-Clinical-Model-Used', synthRes.modelUsed || PRIMARY_HYDROGEN_MODEL);
+    res.setHeader(
+      'X-Clinical-Reviewer',
+      `${museReview.model}:${museReview.status}${museReview.reason ? `:${museReview.reason}` : ''}`
+    );
     return res.status(200).json({
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       responseMode: 'clinical',

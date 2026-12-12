@@ -522,23 +522,7 @@ export const CitationInspectorSheet: React.FC<{
 // Live Monochrome Neutral Thinking Shimmer Pill (While Loading)
 // ============================================================================
 
-const LIVE_THINKING_MESSAGES = [
-  'جاري التفكير ومراجعة الجايدلاينز...',
-  'استرجاع الأدلة من بروتوكول اطمئن وPubMed وFDA...',
-  'فحص الجرعات بالكود وقاعدة أدوية مصر...',
-  'مراجعة العلامات الخطرة والتركيزات...',
-];
-
 export const ThinkingLoadingBar: React.FC = () => {
-  const [stepIdx, setStepIdx] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setStepIdx((prev) => (prev + 1) % LIVE_THINKING_MESSAGES.length);
-    }, 2100);
-    return () => window.clearInterval(id);
-  }, []);
-
   return (
     <div role="status" aria-live="polite" className="space-y-3 py-2 animate-fade-in">
       <div className="thinking-shimmer rounded-full px-3.5 py-1.5 border border-[#E2E8F0] dark:border-[#334155] inline-flex items-center gap-2 max-w-full">
@@ -547,7 +531,7 @@ export const ThinkingLoadingBar: React.FC = () => {
           aria-hidden="true"
         />
         <span className="text-xs font-semibold text-[#334155] dark:text-[#F1F5F9] truncate">
-          {LIVE_THINKING_MESSAGES[stepIdx]}
+          مازلنا نفكر...
         </span>
       </div>
 

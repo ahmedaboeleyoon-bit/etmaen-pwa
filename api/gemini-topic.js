@@ -3,7 +3,7 @@
 // Set GEMINI_API_KEY in Vercel -> Project Settings -> Environment Variables.
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
-const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+const FALLBACK_MODELS = [];
 const ATTEMPT_TIMEOUT_MS = 22000;
 
 function sleep(ms) {
@@ -12,10 +12,17 @@ function sleep(ms) {
 
 function extractJsonText(data) {
   const parts = data?.candidates?.[0]?.content?.parts || [];
-  const textPart =
-    parts.find((p) => p && !p.thought && typeof p.text === 'string') ||
-    parts.find((p) => p && typeof p.text === 'string');
-  return textPart?.text?.replace(/^```json\s*|\s*```$/g, '').trim() || '';
+  const nonThought = parts
+    .filter((p) => p && !p.thought && typeof p.text === 'string')
+    .map((p) => p.text)
+    .join('');
+  const raw =
+    nonThought ||
+    parts
+      .filter((p) => p && typeof p.text === 'string')
+      .map((p) => p.text)
+      .join('');
+  return raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
 }
 
 async function callSingleModel(model, apiKey, parts, temperature = 0.35) {
