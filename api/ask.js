@@ -14,12 +14,14 @@ import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js'
 import { retrieveAllEvidence, searchEgyptianMarket } from './_lib/evidenceRetriever.js';
 import { runMuseEmberPeerReview } from './_lib/museReviewer.js';
 
-// Primary & SOLE synthesis/planning/chat engine: gemini-4-hydrogen (strictly no fallback to other Gemini models)
+// Primary engine: gemini-4-hydrogen (#1 always), with fast automatic overflow to gemini-3.6-flash -> gemini-3.5-flash -> gemini-3.5-flash-lite when daily free-tier cap (20/day) is reached
 const PRIMARY_HYDROGEN_MODEL = 'gemini-4-hydrogen';
-const PLANNER_MODEL = PRIMARY_HYDROGEN_MODEL;
+const PLANNER_MODEL = 'gemini-3.6-flash';
 const SYNTH_CHAIN = [
-  { model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 24000, thinkingLevel: 'low' },
-  { model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 20000, thinkingLevel: null },
+  { model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 18000, thinkingConfig: { thinkingLevel: 'low' } },
+  { model: 'gemini-3.6-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
+  { model: 'gemini-3.5-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
+  { model: 'gemini-3.5-flash-lite', timeoutMs: 10000, thinkingConfig: null },
 ];
 
 const CLINICAL_SYNTHESIS_SCHEMA = {
@@ -269,7 +271,7 @@ async function callGeminiJson(
   timeoutMs,
   responseSchema = null,
   imagePart = null,
-  thinkingLevel = null
+  thinkingConfig = null
 ) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
@@ -286,8 +288,8 @@ async function callGeminiJson(
   if (responseSchema) {
     generationConfig.responseSchema = responseSchema;
   }
-  if (typeof thinkingLevel === 'string' && thinkingLevel.length > 0) {
-    generationConfig.thinkingConfig = { thinkingLevel };
+  if (thinkingConfig && typeof thinkingConfig === 'object') {
+    generationConfig.thinkingConfig = thinkingConfig;
   }
 
   const parts = [{ text: promptText }];
@@ -666,10 +668,24 @@ async function buildConversationalChatResponse({
 رد عليه برد طبيعي، ذكي، دافئ ومختصر بالعامية المصرية المهذبة (2 إلى 4 سطور كحد أقصى — بدون أي قوالب طوارئ أو علامات خطرة أو أسعار أدوية أو مصادر).
 أرجع JSON فقط: {"text": "الرد الطبيعي هنا"}`;
 
-    const res = await callGeminiJson(PRIMARY_HYDROGEN_MODEL, apiKey, casualPrompt, 0.5, 9500, null, null, 'low');
+    let res = await callGeminiJson(
+      PRIMARY_HYDROGEN_MODEL,
+      apiKey,
+      casualPrompt,
+      0.5,
+      8000,
+      null,
+      null,
+      { thinkingLevel: 'low' }
+    );
+    if (!res.ok) {
+      res = await callGeminiJson('gemini-3.6-flash', apiKey, casualPrompt, 0.5, 7000, null, null, {
+        thinkingBudget: 0,
+      });
+    }
     if (res.ok && typeof res.parsed?.text === 'string' && res.parsed.text.trim().length >= 8) {
       replyText = res.parsed.text.trim();
-      modelUsed = `${PRIMARY_HYDROGEN_MODEL}-conversational`;
+      modelUsed = `${res.modelUsed || PRIMARY_HYDROGEN_MODEL}-conversational`;
     } else {
       replyText =
         'أهلاً يا دكتور! في سنة الامتياز أهم قاعدة هي إنك تركز كل يوم على أشهر 3 حالات في الاستقبال وتحفظ جرعات الطوارئ بالوزن، وما تشيلش همّ — مع كل شيفت إيدك هتثبت أكتر. لو تحب نراجع حالة أو بروتوكول معين دلوقتي قولي!';
@@ -861,7 +877,9 @@ Return ONLY valid JSON:
   }
 }`;
 
-  const res = await callGeminiJson(PLANNER_MODEL, apiKey, prompt, 0.0, 9500, null, null, 'low');
+  const res = await callGeminiJson(PLANNER_MODEL, apiKey, prompt, 0.0, 7500, null, null, {
+    thinkingBudget: 0,
+  });
   if (!res.ok || !res.parsed) {
     return {
       ...episodeFallback,
@@ -1444,9 +1462,9 @@ export default async function handler(req, res) {
         candidate.timeoutMs,
         CLINICAL_SYNTHESIS_SCHEMA,
         validImage,
-        candidate.thinkingLevel
+        candidate.thinkingConfig
       );
-      if (!attempt.ok && attempt.status === 400 && candidate.thinkingLevel) {
+      if (!attempt.ok && attempt.status === 400 && candidate.thinkingConfig) {
         attempt = await callGeminiJson(
           candidate.model,
           apiKey,
@@ -1482,10 +1500,7 @@ export default async function handler(req, res) {
       }
       synthRes = attempt;
       if (attempt.status === 429) {
-        if (/PerDay|free_tier_requests/i.test(String(attempt.details || ''))) {
-          break; // Daily quota exhausted — skip futile retry
-        }
-        await new Promise((r) => setTimeout(r, 2500));
+        // Immediately cascade to the next model in SYNTH_CHAIN (gemini-4-hydrogen -> gemini-3.5-flash -> gemini-3.6-flash)
         continue;
       }
       if (attempt.status === 401 || attempt.status === 403) {

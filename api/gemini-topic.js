@@ -3,7 +3,7 @@
 // Set GEMINI_API_KEY in Vercel -> Project Settings -> Environment Variables.
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
-const FALLBACK_MODELS = [];
+const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const ATTEMPT_TIMEOUT_MS = 22000;
 
 function sleep(ms) {
