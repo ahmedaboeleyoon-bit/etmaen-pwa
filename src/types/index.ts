@@ -204,6 +204,22 @@ export interface MissingInfoChip {
   promptText: string;
 }
 
+export type ClarificationQuestionType = 'single_select' | 'multi_select' | 'pills_with_input';
+
+export interface ClarificationQuestionItem {
+  id: string;
+  label: string;
+  type: ClarificationQuestionType;
+  input_placeholder?: string;
+  options: string[];
+}
+
+export interface ClarificationAnswerSelection {
+  id: string;
+  label: string;
+  value: string;
+}
+
 export interface ClinicalChatAttachment {
   name: string;
   mimeType: string;
@@ -235,9 +251,15 @@ export interface GeneralMedicalAnswer {
   canConvertToStudyDeck: boolean;
   createdAt: string;
   // Vera-Health-grade Evidence-First RAG & Deterministic Safety fields
-  response_type?: 'conversational' | 'clinical_case';
+  response_type?: 'conversational' | 'clinical_case' | 'clarification_card';
   router_mode?: 'CONVERSATIONAL' | 'NEW_CLINICAL_CASE' | 'FOLLOW_UP_SAME_CASE';
   text?: string;
+  intro?: string;
+  questions?: ClarificationQuestionItem[];
+  original_question?: string;
+  clarification_status?: 'pending' | 'submitted' | 'skipped';
+  clarification_summary?: string[];
+  clarification_answers?: ClarificationAnswerSelection[];
   responseMode?: 'clinical' | 'chat';
   clinicalIntent?: string;
   evidenceConfidence?: 'high' | 'moderate' | 'limited';
@@ -262,7 +284,7 @@ export interface ChatMessageRecord {
   id: string;
   session_id: string;
   role: 'user' | 'assistant';
-  response_type?: 'conversational' | 'clinical_case';
+  response_type?: 'conversational' | 'clinical_case' | 'clarification_card';
   content_json: ChatUserContent | GeneralMedicalAnswer;
   created_at: string;
 }

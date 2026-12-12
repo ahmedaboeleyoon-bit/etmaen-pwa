@@ -24,9 +24,11 @@ import {
 import { useApp } from '../context/AppContext';
 import { formatEgpPrice } from '../lib/egyptianDrugsDb';
 import { MedicalText } from './MedicalText';
+import { ClarificationCard } from './ClarificationCard';
 import type {
   ChatMessageRecord,
   ChatUserContent,
+  ClarificationAnswerSelection,
   ClinicalCitationSource,
   ClinicalSummaryPoint,
   EvidenceTier,
@@ -552,22 +554,32 @@ interface ChatMessageRendererProps {
   message: ChatMessageRecord;
   readOnly?: boolean;
   isBookmarked?: boolean;
+  clarificationDisabled?: boolean;
   onChipClick?: (chip: MissingInfoChip) => void;
   onSelectCitation: (src: ClinicalCitationSource) => void;
   onCopyReply?: (answer: GeneralMedicalAnswer) => void;
   onToggleBookmark?: (message: ChatMessageRecord, answer: GeneralMedicalAnswer) => void;
   onShareReply?: (answer: GeneralMedicalAnswer) => void;
+  onSubmitClarification?: (
+    messageId: string,
+    selections: ClarificationAnswerSelection[],
+    summaryLabels: string[]
+  ) => void;
+  onSkipClarification?: (messageId: string) => void;
 }
 
 export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   message,
   readOnly = false,
   isBookmarked = false,
+  clarificationDisabled = false,
   onChipClick,
   onSelectCitation,
   onCopyReply,
   onToggleBookmark,
   onShareReply,
+  onSubmitClarification,
+  onSkipClarification,
 }) => {
   const { openGlossaryTerm, openMarketDrugById } = useApp();
   const [openWhyMap, setOpenWhyMap] = useState<Record<string, boolean>>({});
@@ -638,6 +650,23 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   }
 
   if (!answer) return null;
+
+  // Interactive Clinical Clarification Card (pre-answer triage) -> collapses to summary strip after submission/skip
+  if (
+    message.response_type === 'clarification_card' ||
+    answer.response_type === 'clarification_card'
+  ) {
+    return (
+      <ClarificationCard
+        message={message}
+        answer={answer}
+        disabled={clarificationDisabled}
+        readOnly={readOnly}
+        onSubmit={onSubmitClarification}
+        onSkip={onSkipClarification}
+      />
+    );
+  }
 
   // Dedicated Plain Renderer for `conversational` replies (greetings, small talk, playful remarks):
   // Renders ONLY clean plain-text reply + tiny Copy button — strictly HIDES Thinking Bar,

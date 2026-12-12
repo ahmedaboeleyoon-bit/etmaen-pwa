@@ -46,6 +46,7 @@ import type {
   ChatMessageRecord,
   ChatSessionRecord,
   ChatUserContent,
+  ClarificationAnswerSelection,
   ClinicalCitationSource,
   ClinicalPatientContext,
   GeneralMedicalAnswer,
@@ -313,10 +314,28 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         created_at: now,
       };
 
+      const priorMessagesResolved = targetSession.messages.map((m) => {
+        if (m.role !== 'assistant') return m;
+        const ans = m.content_json as GeneralMedicalAnswer;
+        if (
+          (m.response_type === 'clarification_card' || ans.response_type === 'clarification_card') &&
+          (ans.clarification_status || 'pending') === 'pending'
+        ) {
+          return {
+            ...m,
+            content_json: {
+              ...ans,
+              clarification_status: 'skipped' as const,
+            },
+          };
+        }
+        return m;
+      });
+
       const sessionWithUser: ChatSessionRecord = {
         ...targetSession,
         updated_at: now,
-        messages: [...targetSession.messages, userMsg],
+        messages: [...priorMessagesResolved, userMsg],
       };
 
       // Optimistically render user message & transition from empty state to active thread immediately
@@ -350,13 +369,22 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
             : null,
         });
 
+        const normalizedAnswer: GeneralMedicalAnswer =
+          answer.response_type === 'clarification_card'
+            ? {
+                ...answer,
+                original_question: answer.original_question || userContent.text,
+                clarification_status: 'pending',
+              }
+            : answer;
+
         const assistantTime = new Date().toISOString();
         const assistantMsg: ChatMessageRecord = {
           id: generateUuid(),
           session_id: targetSession.id,
           role: 'assistant',
-          response_type: answer.response_type,
-          content_json: answer,
+          response_type: normalizedAnswer.response_type,
+          content_json: normalizedAnswer,
           created_at: assistantTime,
         };
 
@@ -364,11 +392,12 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           (m) =>
             m.role === 'assistant' &&
             (m.content_json as GeneralMedicalAnswer).response_type !== 'conversational' &&
+            (m.content_json as GeneralMedicalAnswer).response_type !== 'clarification_card' &&
             (m.content_json as GeneralMedicalAnswer).responseMode !== 'chat'
         );
         const refinedTitle =
-          !hasPriorClinicalReply && answer.title && answer.title.trim().length >= 4
-            ? answer.title.trim().slice(0, 52)
+          !hasPriorClinicalReply && normalizedAnswer.title && normalizedAnswer.title.trim().length >= 4
+            ? normalizedAnswer.title.trim().slice(0, 52)
             : sessionWithUser.title;
 
         const sessionWithReply: ChatSessionRecord = {
@@ -399,6 +428,147 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       activePatientContext,
       updateSessions,
     ]
+  );
+
+  const resolveClarificationCard = useCallback(
+    async (
+      messageId: string,
+      mode: 'submitted' | 'skipped',
+      selections: ClarificationAnswerSelection[] = [],
+      summaryLabels: string[] = []
+    ) => {
+      if (loading) return;
+      const currentSession = sessionsRef.current.find((s) => s.id === activeSessionId);
+      if (!currentSession) return;
+
+      const cardIdx = currentSession.messages.findIndex((m) => m.id === messageId);
+      if (cardIdx < 0) return;
+
+      const cardMsg = currentSession.messages[cardIdx];
+      const cardAns = cardMsg.content_json as GeneralMedicalAnswer;
+      const precedingUserMsg =
+        cardIdx > 0 && currentSession.messages[cardIdx - 1].role === 'user'
+          ? (currentSession.messages[cardIdx - 1].content_json as ChatUserContent)
+          : null;
+      const originalQuestion = String(
+        cardAns.original_question || cardAns.question || precedingUserMsg?.text || ''
+      ).trim();
+      if (!originalQuestion) return;
+
+      // History strictly before the originating user message so the clarified case runs cleanly as a focused episode
+      const messagesBeforeOrigin = currentSession.messages.slice(0, Math.max(0, cardIdx - 1));
+      const historyPayload = buildHistoryPayload(messagesBeforeOrigin, 10);
+
+      const collapsedAnswer: GeneralMedicalAnswer = {
+        ...cardAns,
+        original_question: originalQuestion,
+        clarification_status: mode,
+        clarification_summary: mode === 'submitted' ? summaryLabels : [],
+        clarification_answers: mode === 'submitted' ? selections : [],
+      };
+
+      const collapsedSession: ChatSessionRecord = {
+        ...currentSession,
+        updated_at: new Date().toISOString(),
+        messages: currentSession.messages.map((m) =>
+          m.id === messageId ? { ...m, content_json: collapsedAnswer } : m
+        ),
+      };
+
+      updateSessions((prev) =>
+        prev.map((s) => (s.id === currentSession.id ? collapsedSession : s))
+      );
+      setErrorMsg(null);
+      setLoading(true);
+
+      try {
+        const answer = await askClinicalQuestion({
+          question: originalQuestion,
+          originalQuestion,
+          rotation: prefs.currentRotation,
+          sessionId: currentSession.id,
+          history: historyPayload,
+          patientContext: activePatientContext,
+          skipClarification: true,
+          clarificationAnswers: mode === 'submitted' ? selections : undefined,
+        });
+
+        const assistantTime = new Date().toISOString();
+        const assistantMsg: ChatMessageRecord = {
+          id: generateUuid(),
+          session_id: currentSession.id,
+          role: 'assistant',
+          response_type: answer.response_type,
+          content_json: answer,
+          created_at: assistantTime,
+        };
+
+        const hasPriorClinicalReply = messagesBeforeOrigin.some(
+          (m) =>
+            m.role === 'assistant' &&
+            (m.content_json as GeneralMedicalAnswer).response_type !== 'conversational' &&
+            (m.content_json as GeneralMedicalAnswer).response_type !== 'clarification_card'
+        );
+        const refinedTitle =
+          !hasPriorClinicalReply && answer.title && answer.title.trim().length >= 4
+            ? answer.title.trim().slice(0, 52)
+            : collapsedSession.title;
+
+        const sessionWithReply: ChatSessionRecord = {
+          ...collapsedSession,
+          title: refinedTitle,
+          updated_at: assistantTime,
+          messages: [...collapsedSession.messages, assistantMsg],
+        };
+
+        updateSessions((prev) =>
+          prev.map((s) => (s.id === currentSession.id ? sessionWithReply : s))
+        );
+        void persistMessageRemote(sessionWithReply, assistantMsg);
+      } catch (err) {
+        // Revert card back to pending (keeping user's selections intact) so they can retry in 1 tap
+        updateSessions((prev) =>
+          prev.map((s) =>
+            s.id === currentSession.id
+              ? {
+                  ...s,
+                  messages: s.messages.map((m) =>
+                    m.id === messageId
+                      ? {
+                          ...m,
+                          content_json: {
+                            ...collapsedAnswer,
+                            clarification_status: 'pending' as const,
+                          },
+                        }
+                      : m
+                  ),
+                }
+              : s
+          )
+        );
+        setErrorMsg(
+          err instanceof Error ? err.message : 'تعذر إتمام البحث الطبي الموثّق حالياً.'
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [loading, activeSessionId, prefs.currentRotation, activePatientContext, updateSessions]
+  );
+
+  const handleSubmitClarification = useCallback(
+    (messageId: string, selections: ClarificationAnswerSelection[], summaryLabels: string[]) => {
+      void resolveClarificationCard(messageId, 'submitted', selections, summaryLabels);
+    },
+    [resolveClarificationCard]
+  );
+
+  const handleSkipClarification = useCallback(
+    (messageId: string) => {
+      void resolveClarificationCard(messageId, 'skipped', [], []);
+    },
+    [resolveClarificationCard]
   );
 
   // Trigger incoming initialQuery from AskTab search or DrugSafetyBottomSheet
@@ -662,11 +832,14 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 key={msg.id}
                 message={msg}
                 isBookmarked={bookmarkedIds.has(msg.id)}
+                clarificationDisabled={loading}
                 onChipClick={handleChipClick}
                 onSelectCitation={setActiveCitation}
                 onCopyReply={handleCopyReply}
                 onToggleBookmark={handleToggleBookmark}
                 onShareReply={(ans) => handleOpenShare(ans)}
+                onSubmitClarification={handleSubmitClarification}
+                onSkipClarification={handleSkipClarification}
               />
             ))}
 

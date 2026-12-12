@@ -340,6 +340,9 @@ function buildSanitizedSnapshot(session: ChatSessionRecord) {
           response_type: a.response_type,
           router_mode: a.router_mode,
           text: a.text,
+          intro: a.intro,
+          clarification_status: a.clarification_status,
+          clarification_summary: a.clarification_summary,
           title: a.title,
           directAnswer: a.directAnswer,
           thinking_steps: (a.thinking_steps || []).slice(0, 4),
@@ -468,6 +471,9 @@ export async function loadSharedChatByToken(
                   response_type: item.d?.response_type,
                   router_mode: item.d?.router_mode,
                   text: item.d?.text,
+                  intro: item.d?.intro,
+                  clarification_status: item.d?.clarification_status,
+                  clarification_summary: item.d?.clarification_summary,
                   question: '',
                   title: item.d?.title || parsed.t || 'ملخص سريري',
                   directAnswer: item.d?.directAnswer || item.d?.text || '',
@@ -515,6 +521,13 @@ export async function loadSharedChatByToken(
 }
 
 export function formatClinicalReplyText(answer: GeneralMedicalAnswer, appUrl = PRODUCTION_ORIGIN): string {
+  if (
+    answer.response_type === 'clarification_card' &&
+    answer.clarification_summary &&
+    answer.clarification_summary.length > 0
+  ) {
+    return `البيانات المحددة: ${answer.clarification_summary.join(' • ')}`;
+  }
   if (
     answer.response_type === 'conversational' ||
     answer.router_mode === 'CONVERSATIONAL' ||

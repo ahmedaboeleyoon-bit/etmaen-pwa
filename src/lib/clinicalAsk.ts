@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import type {
   ChatMessageRecord,
   ChatUserContent,
+  ClarificationAnswerSelection,
   ClinicalPatientContext,
   GeneralMedicalAnswer,
   RotationId,
@@ -32,11 +33,14 @@ export interface ClinicalImagePayload {
 
 export interface AskClinicalQuestionParams {
   question: string;
+  originalQuestion?: string;
   rotation: RotationId;
   sessionId?: string;
   history?: ChatHistoryTurn[];
   patientContext?: ClinicalPatientContext;
   image?: Pick<ClinicalImagePayload, 'data' | 'mimeType'> | null;
+  skipClarification?: boolean;
+  clarificationAnswers?: ClarificationAnswerSelection[];
 }
 
 /**
@@ -44,36 +48,51 @@ export interface AskClinicalQuestionParams {
  * so multi-turn follow-ups and missing-info chips keep full case continuity.
  */
 export function buildHistoryPayload(messages: ChatMessageRecord[], maxTurns = 10): ChatHistoryTurn[] {
-  return messages.slice(-maxTurns).map((m) => {
+  const out: ChatHistoryTurn[] = [];
+  for (const m of messages.slice(-maxTurns)) {
     if (m.role === 'user') {
       const u = m.content_json as ChatUserContent;
-      return { role: 'user', text: String(u?.text || '').slice(0, 600) };
+      out.push({ role: 'user', text: String(u?.text || '').slice(0, 600) });
+      continue;
     }
     const a = m.content_json as GeneralMedicalAnswer;
+    const isClarification =
+      m.response_type === 'clarification_card' || a.response_type === 'clarification_card';
+    if (isClarification) {
+      if (a.clarification_status === 'submitted' && a.clarification_summary && a.clarification_summary.length > 0) {
+        out.push({
+          role: 'user',
+          text: `البيانات المحددة: ${a.clarification_summary.join(' • ')}`.slice(0, 400),
+        });
+      }
+      continue;
+    }
     const isConv =
       a.response_type === 'conversational' ||
       a.responseMode === 'chat' ||
       a.router_mode === 'CONVERSATIONAL';
     if (isConv) {
-      return {
+      out.push({
         role: 'assistant',
         text: String(a.text || a.directAnswer || '').slice(0, 300),
         response_type: 'conversational',
         router_mode: 'CONVERSATIONAL',
-      };
+      });
+      continue;
     }
     const pts = (a.summary_points || [])
       .slice(0, 4)
       .map((p) => `${p.heading ? `${p.heading}: ` : ''}${p.text}`)
       .join(' | ');
     const compact = `${a.title || ''}. ${a.directAnswer || ''} ${pts}`.trim();
-    return {
+    out.push({
       role: 'assistant',
       text: compact.slice(0, 700),
       response_type: 'clinical_case',
       router_mode: a.router_mode,
-    };
-  });
+    });
+  }
+  return out;
 }
 
 /**
@@ -165,11 +184,14 @@ export function formatHttpErrorMessage(status: number, serverMessage?: string): 
  */
 export async function askClinicalQuestion({
   question,
+  originalQuestion,
   rotation,
   sessionId,
   history,
   patientContext,
   image,
+  skipClarification,
+  clarificationAnswers,
 }: AskClinicalQuestionParams): Promise<GeneralMedicalAnswer> {
   const clean = question.trim();
   if (clean.length < 2 && !image?.data) {
@@ -192,11 +214,15 @@ export async function askClinicalQuestion({
       signal: controller.signal,
       body: JSON.stringify({
         question: clean,
+        original_question: originalQuestion?.trim() || undefined,
         rotation,
         session_id: sessionId,
         history: history?.slice(-10),
         patientContext,
         image: image ? { data: image.data, mimeType: image.mimeType } : undefined,
+        skip_clarification: skipClarification === true ? true : undefined,
+        clarification_answers:
+          clarificationAnswers && clarificationAnswers.length > 0 ? clarificationAnswers : undefined,
       }),
     });
 
@@ -208,11 +234,18 @@ export async function askClinicalQuestion({
       throw new HttpApiError(res.status, formatHttpErrorMessage(res.status, data?.message));
     }
 
-    const hasValidContent = Boolean(
+    const isClarificationCard = Boolean(
       data &&
-        (data.text ||
-          data.directAnswer ||
-          (data.summary_points && data.summary_points.length > 0))
+        data.response_type === 'clarification_card' &&
+        Array.isArray(data.questions) &&
+        data.questions.length > 0
+    );
+    const hasValidContent = Boolean(
+      isClarificationCard ||
+        (data &&
+          (data.text ||
+            data.directAnswer ||
+            (data.summary_points && data.summary_points.length > 0)))
     );
     if (!hasValidContent || !data) {
       throw new HttpApiError(502, 'وصلت استجابة غير مكتملة من الخادم (502). أعد المحاولة بعد لحظات.');

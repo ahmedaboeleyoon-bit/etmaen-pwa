@@ -10,6 +10,10 @@
 //   Stage 4: Citation Sanitizer + 15-Rule Fatal Clinical Trap Guardrails + Missing-Info Chip Enrichment
 
 import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
+import {
+  evaluateClinicalCompleteness,
+  formatClarificationAnswersForClinicalText,
+} from './_lib/clinicalClarification.js';
 import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
 import { retrieveAllEvidence, searchEgyptianMarket } from './_lib/evidenceRetriever.js';
 import { callMuseEmberJson, callMuseEmberText, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
@@ -1504,6 +1508,15 @@ export default async function handler(req, res) {
     const patientContext =
       body.patientContext && typeof body.patientContext === 'object' ? body.patientContext : {};
     const history = normalizeHistory(body.history);
+    const skipClarification = body.skip_clarification === true || body.skipClarification === true;
+    const clarificationText = formatClarificationAnswersForClinicalText(body.clarification_answers);
+    const originalQuestionRaw =
+      typeof body.original_question === 'string' && body.original_question.trim().length >= 2
+        ? body.original_question.trim()
+        : rawQuestion;
+    if (clarificationText && !rawQuestion.includes(clarificationText)) {
+      rawQuestion = `${originalQuestionRaw}\nالبيانات المحددة من الطبيب: ${clarificationText}`;
+    }
 
     if (rawQuestion.length < 2) {
       return res.status(400).json({ error: 'QUESTION_REQUIRED', message: 'اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب.' });
@@ -1545,6 +1558,40 @@ export default async function handler(req, res) {
       history,
       hasImage: Boolean(validImage),
     });
+
+    // Stage 0C: Clinical Completeness Gate (Vera-Health-style pre-answer triage)
+    // Runs ONLY for NEW clinical questions without image and when skip_clarification !== true.
+    // Returns early in <1.5s WITHOUT running heavy RAG or drug lookup when critical decision-changing data is missing.
+    if (!skipClarification && !validImage && routeDecision.mode === 'NEW_CLINICAL_CASE') {
+      const prelimParams = extractPatientParamsFromText(
+        cleanQuestion,
+        history.length > 0 ? {} : patientContext
+      );
+      const completeness = await evaluateClinicalCompleteness({
+        cleanQuestion,
+        params: prelimParams,
+        hasImage: false,
+        skipClarification: false,
+        isFollowUp: false,
+        museApiKey,
+      });
+
+      if (completeness.needsClarification && completeness.questions?.length > 0) {
+        res.setHeader('X-Clinical-Model-Used', completeness.source || 'curated_triage');
+        res.setHeader('X-Clinical-Router-Mode', 'CLARIFICATION_CARD');
+        res.setHeader('X-Clinical-Reviewer', 'skipped:clarification_card');
+        return res.status(200).json({
+          id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          response_type: 'clarification_card',
+          router_mode: 'NEW_CLINICAL_CASE',
+          question: cleanQuestion,
+          intro: completeness.intro || 'لتدقيق الجرعة والخطة بأعلى دقة، حدد التالي:',
+          questions: completeness.questions,
+          phiStripped,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    }
 
     // Prior messages belonging STRICTLY to the current active case (empty for NEW_CLINICAL_CASE!)
     const priorActiveCaseMessages =

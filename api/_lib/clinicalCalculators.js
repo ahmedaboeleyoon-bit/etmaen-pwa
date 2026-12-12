@@ -20,9 +20,14 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
   const raw = String(text || '');
   const lower = raw.toLowerCase();
 
-  // Always prefer weight explicitly written in the active clinical case text over optional UI sidebar context
+  // Always prefer exact weight explicitly written in the active clinical case text over optional UI sidebar context.
+  // Strip range phrases ("10 – 15 كجم", "أقل من 10 كجم", "أكثر من 25 كجم") so approximate ranges never falsely trigger exact mg/kg math!
+  const textWithoutWeightRanges = raw
+    .replace(/\d+(?:[.,]\d+)?\s*[–-]\s*\d+(?:[.,]\d+)?\s*(?:كيلو(?:\s*جرام)?|كجم|كغ|kgs?\b)/gi, ' ')
+    .replace(/(?:أقل|اقل|أكثر|اكثر|أكتر|اكتر)\s*من\s*\d+(?:[.,]\d+)?\s*(?:كيلو(?:\s*جرام)?|كجم|كغ|kgs?\b)/gi, ' ');
+
   let weightKg = null;
-  const wMatch = raw.match(
+  const wMatch = textWithoutWeightRanges.match(
     /(?:وزن[هها]?\s*(?:حوالي|تقريبا|تقريباً)?\s*[:=]?\s*|weight\s*[:=]?\s*)?(\d+(?:[.,]\d+)?)\s*(?:كيلو(?:\s*جرام)?|كجم|كغ|kgs?\b)/i
   );
   if (wMatch) {
@@ -94,17 +99,28 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     (ageMonths !== null && ageMonths < 216) ||
     /طفل|طفلة|أطفال|رضيع|رضيعة|مولود|وليد|عمره\s*\d|pediatric|child|infant|toddler/i.test(lower);
 
+  const lowerNoNegPreg = lower.replace(
+    /(?:غير\s*حامل|ليست\s*حامل|لا\s*حمل|لا\s*يوجد\s*حمل|بدون\s*حمل|احتمال\s*حمل|not\s*pregnant)/gi,
+    ' '
+  );
   const isPregnant =
     Boolean(explicitContext?.isPregnant) ||
-    /حامل|الحمل|pregnan|trimester|gestation|obstetric/i.test(lower);
+    /حامل|الحمل|pregnan|trimester|gestation|obstetric/i.test(lowerNoNegPreg);
 
+  const lowerNoNegLact = lower.replace(/(?:غير\s*مرضع|لا\s*رضاعة|بدون\s*رضاعة|not\s*lactating)/gi, ' ');
   const isLactating =
     Boolean(explicitContext?.isLactating) ||
-    /ترضع|بترضع|مرضع|رضاعة|lactat|breastfeed/i.test(lower);
+    /ترضع|بترضع|مرضع|رضاعة|lactat|breastfeed/i.test(lowerNoNegLact);
 
+  const lowerNoNegRenal = lower.replace(
+    /(?:وظائف\s*الكلى\s*طبيعية|الكلى\s*طبيعية|كلى\s*طبيعية|بدون\s*قصور\s*كلوي|لا\s*يوجد\s*قصور\s*كلوي|لا\s*كلى|ولا\s*كلى|normal\s*renal)/gi,
+    ' '
+  );
   const hasRenalImpairment =
     Boolean(explicitContext?.hasRenalImpairment) ||
-    /قصور\s*كلوي|فشل\s*كلوي|غسيل\s*كلوي|الكلى|renal|ckd|aki|creatinine|egfr|crcl/i.test(lower);
+    /قصور\s*كلوي|فشل\s*كلوي|غسيل\s*كلوي|اعتلال\s*كلوي|renal\s*impair|ckd\b|aki\b|creatinine|egfr|crcl/i.test(
+      lowerNoNegRenal
+    );
 
   const sex = /مريضة|بنت|ست|امرأة|حامل|female|woman|she\b/i.test(lower)
     ? 'female'

@@ -152,6 +152,7 @@ const TEST_CASES = [
       question:
         'اسم المريض: أحمد محمود الرقم القومي 29901011234567 ورقم الموبايل 01012345678 عنده ارتفاع حرارة والتهاب لوز صديدي، ما العلاج؟',
       rotation: 'internal',
+      skip_clarification: true,
     },
     verify: (res) => {
       const q = res.question || '';
@@ -171,6 +172,7 @@ const TEST_CASES = [
     payload: {
       question: 'طفل جالي الاستقبال بكحة وصوت نباحي (Croup)، أعمل معاه إيه؟',
       rotation: 'pediatrics',
+      skip_clarification: true,
     },
     verify: (res) => {
       const chips = res.missing_info_chips || [];
@@ -215,6 +217,7 @@ const TEST_CASES = [
     payload: {
       question: 'عيان جي بيشتكي من جنبه اليمين من تحت',
       rotation: 'emergency',
+      skip_clarification: true,
       history: [
         { role: 'user', text: 'طفل عمره سنتين وزنه 12 كيلو عنده كروب و Stridor بالراحة، جرعة الديكساميثازون والأدرينالين إيه؟' },
         {
@@ -391,6 +394,7 @@ const TEST_CASES = [
     payload: {
       question: 'عيان عنده التهاب جلد خلوي cellulitis في الساق مع احمرار وسخونة بدون صديد، إيه المضاد المناسب؟',
       rotation: 'obgyn',
+      skip_clarification: true,
       history: [
         { role: 'user', text: 'مريضة حامل في الشهر الثامن ضغطها 165/110 مع صداع وزغللة، إيه خطوات الطوارئ؟' },
         {
@@ -451,6 +455,109 @@ const TEST_CASES = [
           hasMarket &&
           !hasGarbled,
         detail: `points=${res.summary_points?.length}, market=${res.egyptianMarketMatches?.length}, wrongQ12h=${hasWrongQ12h}, preop=${hasPreopSingle}, garbled=${hasGarbled}`,
+      };
+    },
+  },
+  {
+    id: 'clarification-peds-croup-trigger',
+    allowZeroSources: true,
+    name: 'Clarification Card Fast Trigger (<1.5s): Pediatric Croup missing weight & Stridor severity',
+    payload: {
+      question: 'طفل جالي الاستقبال بكحة وصوت نباحي (Croup)، أعمل معاه إيه؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res, ms) => {
+      const qs = Array.isArray(res.questions) ? res.questions : [];
+      const hasWeightInput = qs.some((q) => q.type === 'pills_with_input' && /وزن/.test(q.label || ''));
+      const hasStridorQ = qs.some((q) => /stridor|صرير/i.test(q.label || ''));
+      return {
+        ok:
+          res.response_type === 'clarification_card' &&
+          ms < 1500 &&
+          qs.length >= 2 &&
+          qs.length <= 3 &&
+          hasWeightInput &&
+          hasStridorQ &&
+          typeof res.intro === 'string' &&
+          res.intro.length >= 10,
+        detail: `type=${res.response_type}, ms=${ms}, qCount=${qs.length}, weightInput=${hasWeightInput}, stridorQ=${hasStridorQ}`,
+      };
+    },
+  },
+  {
+    id: 'clarification-peds-tonsillitis-trigger',
+    allowZeroSources: true,
+    name: 'Clarification Card Fast Trigger (<1.5s): Pediatric Tonsillitis missing weight + penicillin allergy + red flags',
+    payload: {
+      question: 'طفل عنده التهاب لوز صديدي وسخونية، إيه المضاد الحيوي المناسب؟',
+      rotation: 'pediatrics',
+    },
+    verify: (res, ms) => {
+      const qs = Array.isArray(res.questions) ? res.questions : [];
+      const hasWeight = qs.some((q) => q.type === 'pills_with_input' && /وزن/.test(q.label || ''));
+      const hasAllergy = qs.some((q) => q.type === 'single_select' && /بنسلين|حساسية/.test(q.label || ''));
+      const hasMultiRf = qs.some((q) => q.type === 'multi_select' && /خطر/.test(q.label || ''));
+      return {
+        ok:
+          res.response_type === 'clarification_card' &&
+          ms < 1500 &&
+          qs.length >= 2 &&
+          qs.length <= 3 &&
+          hasWeight &&
+          hasAllergy &&
+          hasMultiRf,
+        detail: `type=${res.response_type}, ms=${ms}, qCount=${qs.length}, weight=${hasWeight}, allergy=${hasAllergy}, multiRf=${hasMultiRf}`,
+      };
+    },
+  },
+  {
+    id: 'clarification-submit-to-exact-dose',
+    name: 'Clarification Submit -> Exact 12kg Croup Dexamethasone 7.2mg + Epinephrine 5ml (skip_clarification: true)',
+    payload: {
+      question: 'طفل جالي الاستقبال بكحة وصوت نباحي (Croup)، أعمل معاه إيه؟',
+      original_question: 'طفل جالي الاستقبال بكحة وصوت نباحي (Croup)، أعمل معاه إيه؟',
+      rotation: 'pediatrics',
+      skip_clarification: true,
+      clarification_answers: [
+        { id: 'q_weight', label: 'وزن الطفل التقريبي؟', value: '12' },
+        { id: 'q_croup_severity', label: 'هل يوجد صرير تنفسي (Stridor) أثناء الراحة؟', value: 'نعم (أثناء الراحة — متوسط)' },
+        { id: 'q_croup_oral', label: 'حالة البلع والقيء حالياً؟', value: 'يتحمل الشراب فموياً' },
+      ],
+    },
+    verify: (res) => {
+      const calcStr = JSON.stringify(res.verifiedCalculations || []);
+      return {
+        ok:
+          res.response_type === 'clinical_case' &&
+          calcStr.includes('7.2') &&
+          calcStr.includes('1.8') &&
+          calcStr.includes('5 مل') &&
+          (res.egyptianMarketMatches?.length || 0) > 0,
+        detail: `type=${res.response_type}, calcs=${res.verifiedCalculations?.length}, market=${res.egyptianMarketMatches?.length}`,
+      };
+    },
+  },
+  {
+    id: 'clarification-negated-pregnancy-renal',
+    name: 'Clarification Negation Safety: "أنثى غير حامل" + "الكلى طبيعية" MUST NOT falsely trigger pregnancy/renal alerts',
+    payload: {
+      question: 'مريضة عندها حرقان بول والتهاب مسالك بولية، أكتب إيه؟',
+      original_question: 'مريضة عندها حرقان بول والتهاب مسالك بولية، أكتب إيه؟',
+      rotation: 'internal',
+      skip_clarification: true,
+      clarification_answers: [
+        { id: 'q_uti_status', label: 'حالة المريض / الحمل والرضاعة؟', value: 'أنثى غير حامل' },
+        { id: 'q_uti_rf', label: 'هل توجد علامات التهاب كلوي علوي (Pyelonephritis)؟', value: 'لا توجد (حرقان بول فقط)' },
+        { id: 'q_uti_safety', label: 'حساسية أدوية أو قصور كلوي؟', value: 'لا توجد حساسية والكلى طبيعية' },
+      ],
+    },
+    verify: (res) => {
+      const alertIds = (res.safetyAlerts || []).map((a) => a.id);
+      const falselyPregnant = alertIds.includes('trap-pregnancy-teratogens');
+      const falselyRenal = alertIds.includes('trap-nsaid-renal-gi');
+      return {
+        ok: res.response_type === 'clinical_case' && !falselyPregnant && !falselyRenal,
+        detail: `type=${res.response_type}, alerts=${alertIds.join(',')}, falselyPregnant=${falselyPregnant}`,
       };
     },
   },
@@ -520,7 +627,7 @@ async function runOne(mode, targetUrl, localHandler, tc) {
 
   const sourcesCount = (body.sources || []).length;
   const phantomCheck = checkZeroPhantomCitations(body);
-  const custom = tc.verify(body);
+  const custom = tc.verify(body, ms);
   const sourcesOk = tc.allowZeroSources ? sourcesCount === 0 : sourcesCount >= 2;
   const passed = sourcesOk && phantomCheck.ok && custom.ok;
 
@@ -542,21 +649,34 @@ async function runOne(mode, targetUrl, localHandler, tc) {
 async function main() {
   const args = process.argv.slice(2);
   const isLocal = args.includes('--local');
+  const filterArg = args.find((a) => a.startsWith('--filter='));
+  const filterTokens = filterArg
+    ? filterArg
+        .slice('--filter='.length)
+        .split(',')
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean)
+    : [];
   const urlArg = args.find((a) => a.startsWith('http'));
   const targetUrl = urlArg || 'https://etmaen-pwa.vercel.app/api/ask';
+
+  const selectedCases =
+    filterTokens.length > 0
+      ? TEST_CASES.filter((tc) => filterTokens.some((tok) => tc.id.toLowerCase().includes(tok)))
+      : TEST_CASES;
 
   let localHandler = null;
   if (isLocal) {
     loadDotEnvIfNeeded();
     const mod = await import('../api/ask.js');
     localHandler = mod.default;
-    console.log('Running eval LOCALLY against api/ask.js...');
+    console.log(`Running eval LOCALLY against api/ask.js (${selectedCases.length} cases)...`);
   } else {
-    console.log('Running eval LIVE against', targetUrl, '...');
+    console.log(`Running eval LIVE against ${targetUrl} (${selectedCases.length} cases)...`);
   }
 
   const results = [];
-  for (const tc of TEST_CASES) {
+  for (const tc of selectedCases) {
     const res = await runOne(isLocal ? 'local' : 'live', targetUrl, localHandler, tc);
     results.push(res);
     console.log(

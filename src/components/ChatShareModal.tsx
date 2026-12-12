@@ -65,7 +65,9 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
     if (!session) return null;
     for (let i = session.messages.length - 1; i >= 0; i--) {
       if (session.messages[i].role === 'assistant') {
-        return session.messages[i].content_json as GeneralMedicalAnswer;
+        const ans = session.messages[i].content_json as GeneralMedicalAnswer;
+        if (ans.response_type === 'clarification_card') continue;
+        return ans;
       }
     }
     return null;
