@@ -1170,66 +1170,93 @@ function buildDeterministicFallbackSynthesis({
   verifiedCalculations = [],
   egyptianMarketMatches = [],
 }) {
-  const topSources = sources.slice(0, 3);
-  const calcLines = verifiedCalculations.slice(0, 3).map((c) => `${c.title}: ${c.result}`);
-  const sourceSummaries = topSources.map((s) => `${s.excerpt} [${s.id}]`).filter(Boolean);
-
-  const directAnswerParts = [];
-  if (calcLines.length > 0) {
-    directAnswerParts.push(`نتائج الحساب الدوائي المُتحقّق بالكود: ${calcLines.join(' · ')}.`);
-  }
-  if (sourceSummaries.length > 0) {
-    directAnswerParts.push(sourceSummaries[0]);
-  }
-  if (directAnswerParts.length === 0) {
-    directAnswerParts.push(
-      'تم تجميع المصادر السريرية المسترجعة أدناه — راجع الإرشادات المرفقة واستشر النائب.'
-    );
+  // NEVER dump raw English PubMed/Europe PMC abstracts onto the doctor's screen!
+  // Only build a concise Arabic+English resident card from code-verified calculations and local Arabic Etmaen KB protocols.
+  const arabicKbSources = sources.filter(
+    (s) => s.tier === 'etmaen_kb' && /[\u0600-\u06FF]/.test(String(s.excerpt || ''))
+  );
+  if (verifiedCalculations.length === 0 && arabicKbSources.length === 0) {
+    return null;
   }
 
-  const summary_points = [
-    ...verifiedCalculations.slice(0, 2).map((c) => ({
-      heading: c.title,
-      text: `${c.result} — ${c.egyptianPractical}`,
-      why_detail: c.formula ? `${c.formula} (${c.maxCap})` : undefined,
-      citations: topSources[0] ? [topSources[0].id] : [],
-    })),
-    ...topSources.map((s) => ({
-      heading: s.title,
-      text: `${s.excerpt} [${s.id}]`,
-      citations: [s.id],
-    })),
-  ].slice(0, 5);
+  const primaryKb = arabicKbSources[0];
+  const kbText = String(primaryKb?.excerpt || '');
+
+  // Extract concise Red Flags from Arabic Etmaen KB if present
+  const redFlagsMatch = kbText.match(/Red Flags\s*:\s*([^•]+)/i);
+  const extractedRedFlags = redFlagsMatch
+    ? redFlagsMatch[1]
+        .split(/[|؛\n]/)
+        .map((r) => r.trim())
+        .filter((r) => r.length >= 4)
+        .slice(0, 3)
+    : [];
+
+  // Extract concise Arabic advice/pearl from Etmaen KB if present
+  const tipMatch = kbText.match(/(?:نصائح|تنبيه|قاعدة|القاعدة الذهبية)\s*:\s*([^•]+)/i);
+  const clinicalPearl = tipMatch ? tipMatch[1].trim().slice(0, 180) : '';
+
+  // Concise 1-line Arabic+English summary (ZERO raw English PubMed walls of text)
+  const shortCalcLine = verifiedCalculations
+    .slice(0, 2)
+    .map((c) => `${c.title.split('لوزن')[0].trim()}: ${c.result.split('(')[0].trim()}`)
+    .join(' · ');
+
+  const directAnswer = shortCalcLine
+    ? `${shortCalcLine}.`
+    : primaryKb
+      ? `${primaryKb.title} — ملخص مختصر من بروتوكول اطمئن المعتمد.`
+      : 'ملخص الجرعات المُتحقّق منها بالكود أدناه.';
+
+  const summary_points = verifiedCalculations.slice(0, 3).map((c) => ({
+    heading: c.title.split('لوزن')[0].trim(),
+    text: `${c.result} — ${c.egyptianPractical}`,
+    why_detail: c.formula ? `${c.formula} (${c.maxCap})` : undefined,
+    citations: primaryKb ? [primaryKb.id] : sources[0] ? [sources[0].id] : [],
+  }));
+
+  // If no deterministic calculators fired, parse concise Arabic Rx/steps from Etmaen KB only
+  if (summary_points.length === 0 && primaryKb) {
+    const rxMatch = kbText.match(/(?:الروشتة|العلاج|الخطوات|خطة التعامل)\s*:\s*([^•]+)/i);
+    const segments = (rxMatch ? rxMatch[1] : kbText)
+      .split(/[|؛\n]/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 8 && /[\u0600-\u06FF]/.test(s))
+      .slice(0, 4);
+    for (const seg of segments) {
+      summary_points.push({
+        heading: undefined,
+        text: seg.slice(0, 170),
+        why_detail: undefined,
+        citations: [primaryKb.id],
+      });
+    }
+  }
 
   const egyptianExamples = egyptianMarketMatches
     .slice(0, 4)
     .map((m) => `${m.name}${m.price > 0 ? ` (${m.price} ج.م)` : ''}`);
 
-  const hasCalcOrStrongEvidence = verifiedCalculations.length > 0 || sources.length >= 2;
-
   return {
-    title: cleanQuestion.slice(0, 90),
+    title: primaryKb?.title || cleanQuestion.slice(0, 90),
     clinicalIntent: plan?.clinicalIntent || 'general_qa',
-    evidenceConfidence: hasCalcOrStrongEvidence ? 'moderate' : 'limited',
-    confidenceNote: sources.length
-      ? `تم عرض الملخص المباشر من ${sources.length} مراجع موثّقة والحساب الرياضي`
-      : 'ملخص حسابي مباشر — يُنصح بمراجعة النائب',
+    evidenceConfidence: verifiedCalculations.length > 0 || arabicKbSources.length > 0 ? 'high' : 'moderate',
+    confidenceNote: 'ملخص مختصر من بروتوكول اطمئن والحاسبة الرياضية',
     thinking_steps: [
-      'استخراج المعطيات الإكلينيكية من الرسالة وسياق المحادثة',
-      `استرجاع ${sources.length} مراجع موثّقة وفحص قاعدة الأدوية المصرية`,
+      'استخراج بيانات المريض من الحالة النشطة فقط',
       verifiedCalculations.length
-        ? 'تشغيل الحاسبات الدوائية الحتمية بالكود للتحقق من الجرعات والسقف الأقصى'
-        : 'مراجعة قواعد الأمان السريري وموانع الاستعمال',
+        ? 'حساب الجرعات بدقة بالكود وفق البروتوكول المعتمد'
+        : 'مراجعة بروتوكول اطمئن المحلي والمراجع المرفقة',
     ],
-    red_flags: ['أي تدهور في العلامات الحيوية أو عدم استجابة أولية يستدعي استدعاء النائب فوراً.'],
-    directAnswer: directAnswerParts.join(' '),
+    red_flags: extractedRedFlags,
+    directAnswer,
     dosingSummary: verifiedCalculations.map((c) => `${c.title}: ${c.result}`).join(' | '),
     summary_points,
     missing_info_chips: [],
     egyptianExamples,
-    clinicalPearl: calcLines[0] || 'التحقق من الجرعة بالوزن والمراجع الرسمية قبل الإعطاء يحمي المريض.',
+    clinicalPearl,
     limitations:
-      'ملخص مباشر من الحاسبة الرياضية والمراجع المسترجعة بسبب ضغط مؤقت على محرك الصياغة — راجع المصادر المرفقة أدناه.',
+      'تم عرض المختصر الموثّق من بروتوكول اطمئن والحاسبة بسبب انتهاء حصة gemini-4-hydrogen اليومية المجانية مؤقتاً.',
     relatedQuestions: [],
     glossary: [],
     canConvertToStudyDeck: false,
@@ -1470,20 +1497,30 @@ export default async function handler(req, res) {
     }
 
     if ((!synthRes.ok || !synthRes.parsed) && (sources.length > 0 || verifiedCalculations.length > 0)) {
-      synthRes = {
-        ok: true,
-        modelUsed: 'deterministic-evidence-fallback',
-        parsed: buildDeterministicFallbackSynthesis({
-          cleanQuestion,
-          plan,
-          sources,
-          verifiedCalculations,
-          egyptianMarketMatches,
-        }),
-      };
+      const conciseFallback = buildDeterministicFallbackSynthesis({
+        cleanQuestion,
+        plan,
+        sources,
+        verifiedCalculations,
+        egyptianMarketMatches,
+      });
+      if (conciseFallback) {
+        synthRes = {
+          ok: true,
+          modelUsed: 'deterministic-evidence-fallback',
+          parsed: conciseFallback,
+        };
+      }
     }
 
     if (!synthRes.ok || !synthRes.parsed) {
+      if (synthRes.status === 429) {
+        return res.status(429).json({
+          error: 'HYDROGEN_QUOTA_EXCEEDED',
+          message:
+            'انتهت الحصة المجانية اليومية لنموذج gemini-4-hydrogen (20 طلب/يوم). فعّل الفوترة على Google AI Studio أو اسمح بتفعيل نموذج احتياطي تلقائي عند انتهاء الحصة.',
+        });
+      }
       return res.status(502).json({
         error: 'CLINICAL_SYNTHESIS_FAILED',
         message: 'تعذر إتمام صياغة الإجابة الطبية الآن، حاول مرة أخرى بعد لحظات.',

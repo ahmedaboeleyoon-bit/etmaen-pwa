@@ -316,9 +316,9 @@ function mergeStepsWithCalculations(
   for (let i = 0; i < summaryPoints.length; i++) {
     const pt = summaryPoints[i];
     const cleanHeading = pt.heading
-      ? pt.heading.replace(/^\s*\d+\s*[.)\-–:]\s*/, '').trim()
+      ? pt.heading.replace(/^\s*\d+\s*[.)\-–:]\s+/, '').trim()
       : undefined;
-    const cleanText = pt.text.replace(/^\s*\d+\s*[.)\-–:]\s*/, '').trim();
+    const cleanText = pt.text.replace(/^\s*\d+\s*[.)\-–:]\s+/, '').trim();
     const combined = `${cleanHeading || ''} ${cleanText}`;
 
     let matchedCalc: VerifiedCalculationItem | undefined;
