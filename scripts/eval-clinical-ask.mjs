@@ -6,7 +6,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 function loadDotEnvIfNeeded() {
-  if (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY) return;
   const envPath = path.join(ROOT, '.env');
   if (!fs.existsSync(envPath)) return;
   for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
@@ -370,6 +369,7 @@ async function runOne(mode, targetUrl, localHandler, tc) {
   const t0 = Date.now();
   let status = 0;
   let body = null;
+  let modelUsed = '';
 
   if (mode === 'local') {
     const req = { method: 'POST', body: tc.payload };
@@ -393,12 +393,14 @@ async function runOne(mode, targetUrl, localHandler, tc) {
       },
     };
     await localHandler(req, res);
+    modelUsed = headers['X-Clinical-Model-Used'] || '';
   } else {
     const r = await fetch(targetUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(tc.payload),
     });
+    modelUsed = r.headers.get('x-clinical-model-used') || '';
     status = r.status;
     body = await r.json().catch(() => null);
   }
@@ -419,6 +421,7 @@ async function runOne(mode, targetUrl, localHandler, tc) {
     name: tc.name,
     passed,
     ms,
+    modelUsed,
     sourcesCount,
     confidence: body.evidenceConfidence,
     phantomOk: phantomCheck.ok,
@@ -449,7 +452,7 @@ async function main() {
     const res = await runOne(isLocal ? 'local' : 'live', targetUrl, localHandler, tc);
     results.push(res);
     console.log(
-      `${res.passed ? 'PASS' : 'FAIL'} [${res.id}] (${res.ms}ms) sources=${res.sourcesCount} conf=${res.confidence} inline=${res.citedInline} | ${res.detail}`
+      `${res.passed ? 'PASS' : 'FAIL'} [${res.id}] (${res.ms}ms) model=${res.modelUsed} sources=${res.sourcesCount} conf=${res.confidence} inline=${res.citedInline} | ${res.detail}`
     );
   }
 

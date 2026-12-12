@@ -1,6 +1,8 @@
 // Vercel Serverless Function: /api/gemini-topic
-// Secure server-side proxy to Google Gemini (gemini-4-hydrogen) with JSON output.
-// Set GEMINI_API_KEY in Vercel -> Project Settings -> Environment Variables.
+// Secure server-side proxy: Meta Muse Ember (muse-ember-1.1) PRIMARY with Gemini fallback.
+// Set MUSE_EMBER_API_KEY (and optional GEMINI_API_KEY) in Vercel -> Project Settings -> Environment Variables.
+
+import { callMuseEmberJson, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
 const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
@@ -78,29 +80,48 @@ async function callSingleModel(model, apiKey, parts, temperature = 0.35) {
  * Tries primaryModel (gemini-4-hydrogen) with 22s per-attempt timeout and 1 retry on 503/429.
  * If primaryModel times out (504) or keeps returning 503/429, seamlessly falls back to FALLBACK_MODELS.
  */
-async function callGeminiWithResilience(primaryModel, apiKey, promptOrParts, temperature = 0.35) {
+async function callPrimaryWithResilience(primaryModel, museApiKey, geminiApiKey, promptOrParts, temperature = 0.35) {
   const parts = Array.isArray(promptOrParts) ? promptOrParts : [{ text: promptOrParts }];
   let lastFail = { status: 502, details: '' };
 
+  // 1) Primary Engine: Meta Muse Ember (muse-ember-1.1)
+  if (museApiKey) {
+    const textPart = parts
+      .filter((p) => p && typeof p.text === 'string')
+      .map((p) => p.text)
+      .join('\n');
+    const inlineImg = parts.find((p) => p && p.inlineData?.data && p.inlineData?.mimeType)?.inlineData || null;
+    const museRes = await callMuseEmberJson({
+      apiKey: museApiKey,
+      model: PRIMARY_MUSE_MODEL,
+      userPrompt: textPart,
+      temperature,
+      maxTokens: 6000,
+      reasoningEffort: 'low',
+      timeoutMs: 26000,
+      imagePart: inlineImg,
+    });
+    if (museRes.ok) return museRes;
+    lastFail = museRes;
+  }
+
+  // 2) Fallback: Gemini chain (only if Muse Ember is unavailable)
+  if (!geminiApiKey) return lastFail;
+
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await callSingleModel(primaryModel, apiKey, parts, temperature);
+    const res = await callSingleModel(primaryModel, geminiApiKey, parts, temperature);
     if (res.ok) return res;
     lastFail = res;
     if (res.status !== 503 && res.status !== 429 && res.status !== 504) {
-      return res;
-    }
-    if (res.status === 504) {
-      // Timed out after 22s; go straight to fallback so total latency stays well below 60s
       break;
     }
-    if (attempt === 0) {
-      await sleep(1200);
-    }
+    if (res.status === 504) break;
+    if (attempt === 0) await sleep(1200);
   }
 
   for (const fallbackModel of FALLBACK_MODELS) {
     if (fallbackModel === primaryModel) continue;
-    const res = await callSingleModel(fallbackModel, apiKey, parts, temperature);
+    const res = await callSingleModel(fallbackModel, geminiApiKey, parts, temperature);
     if (res.ok) return res;
     lastFail = res;
   }
@@ -373,12 +394,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
-  if (!apiKey) {
+  const museApiKey = process.env.MUSE_EMBER_API_KEY;
+  const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  if (!museApiKey && !geminiApiKey) {
     return res.status(503).json({
-      error: 'GEMINI_KEY_MISSING',
-      message:
-        'مفتاح GEMINI_API_KEY غير مضاف بعد في إعدادات Vercel (Environment Variables). أضفه هناك أو ضع مفتاحك مؤقتاً في تبويب الإعدادات.',
+      error: 'AI_KEY_MISSING',
+      message: 'مفتاح النموذج غير مضاف بعد في إعدادات الخادم (Vercel Environment Variables).',
     });
   }
 
@@ -498,11 +519,11 @@ ${historyText || '(لم يرسل الطبيب أي أسئلة بعد)'}
       promptOrParts = buildTopicPrompt(query, rotation);
     }
 
-    const result = await callGeminiWithResilience(model, apiKey, promptOrParts, temperature);
+    const result = await callPrimaryWithResilience(model, museApiKey, geminiApiKey, promptOrParts, temperature);
     if (!result.ok) {
       return res.status(502).json({
-        error: `Gemini API (${result.status})`,
-        message: `تعذر الحصول على رد من ${model} (${result.status}). تأكد من صحة مفتاح API وتوفر الموديل.`,
+        error: `AI API (${result.status})`,
+        message: `تعذر الحصول على رد من الخادم (${result.status}). حاول مرة أخرى بعد لحظات.`,
         details: String(result.details || '').slice(0, 300),
       });
     }

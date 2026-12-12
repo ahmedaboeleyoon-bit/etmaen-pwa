@@ -1,0 +1,189 @@
+// Shared Meta Model API Client for Muse Ember (muse-ember-1.1)
+// Endpoint: https://api.meta.ai/v1/chat/completions (OpenAI-compatible JSON + Vision)
+// Server-side ONLY — uses process.env.MUSE_EMBER_API_KEY (never bundled into client/APK).
+
+export const META_MUSE_ENDPOINT = 'https://api.meta.ai/v1/chat/completions';
+export const PRIMARY_MUSE_MODEL = 'muse-ember-1.1';
+
+function escapeControlCharsInJsonStrings(input) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        out += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        inString = false;
+        out += ch;
+        continue;
+      }
+      if (ch === '\n') {
+        out += '\\n';
+        continue;
+      }
+      if (ch === '\r') {
+        out += '\\r';
+        continue;
+      }
+      if (ch === '\t') {
+        out += '\\t';
+        continue;
+      }
+      out += ch;
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+  return out;
+}
+
+export function safeParseJsonText(rawText) {
+  if (!rawText || typeof rawText !== 'string') return null;
+  let cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    let repaired = cleaned
+      .replace(/,\s*([}\]])/g, '$1')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    try {
+      return JSON.parse(repaired);
+    } catch {
+      repaired = escapeControlCharsInJsonStrings(repaired);
+      try {
+        return JSON.parse(repaired);
+      } catch {
+        return null;
+      }
+    }
+  }
+}
+
+/**
+ * Calls Meta's Muse Ember (muse-ember-1.1) and returns parsed JSON.
+ * Supports text prompts, optional systemPrompt, multimodal base64 imagePart, and reasoning_effort ('minimal' | 'low').
+ */
+export async function callMuseEmberJson({
+  apiKey,
+  model = PRIMARY_MUSE_MODEL,
+  systemPrompt = '',
+  userPrompt,
+  temperature = 0.1,
+  maxTokens = 4096,
+  reasoningEffort = 'low',
+  timeoutMs = 22000,
+  imagePart = null,
+}) {
+  const key = String(apiKey || '').trim();
+  if (!key) {
+    return { ok: false, status: 503, details: 'MUSE_EMBER_API_KEY not configured' };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  const messages = [];
+  if (systemPrompt && systemPrompt.trim()) {
+    messages.push({ role: 'system', content: systemPrompt.trim() });
+  }
+
+  if (imagePart?.data && imagePart?.mimeType) {
+    const cleanData = String(imagePart.data).replace(/^data:image\/[a-z+]+;base64,/i, '');
+    messages.push({
+      role: 'user',
+      content: [
+        { type: 'text', text: String(userPrompt || '') },
+        {
+          type: 'image_url',
+          image_url: { url: `data:${imagePart.mimeType};base64,${cleanData}` },
+        },
+      ],
+    });
+  } else {
+    messages.push({ role: 'user', content: String(userPrompt || '') });
+  }
+
+  const body = {
+    model,
+    temperature,
+    max_tokens: maxTokens,
+    response_format: { type: 'json_object' },
+    messages,
+  };
+  if (reasoningEffort) {
+    body.reasoning_effort = reasoningEffort;
+  }
+
+  try {
+    const res = await fetch(META_MUSE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${key}`,
+      },
+      signal: controller.signal,
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      return { ok: false, status: res.status, details: errBody };
+    }
+
+    const data = await res.json();
+    const content = data?.choices?.[0]?.message?.content;
+    const rawText =
+      typeof content === 'string'
+        ? content
+        : Array.isArray(content)
+          ? content.map((c) => (typeof c?.text === 'string' ? c.text : '')).join('')
+          : '';
+
+    if (!rawText.trim()) {
+      return {
+        ok: false,
+        status: 502,
+        details: `Empty Muse Ember content (finish_reason=${data?.choices?.[0]?.finish_reason || 'unknown'})`,
+      };
+    }
+
+    const parsed = safeParseJsonText(rawText);
+    if (!parsed || typeof parsed !== 'object') {
+      return { ok: false, status: 502, details: 'Malformed JSON from Muse Ember' };
+    }
+
+    return { ok: true, modelUsed: model, parsed };
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      return { ok: false, status: 504, details: `Muse Ember timed out after ${timeoutMs}ms` };
+    }
+    return {
+      ok: false,
+      status: 502,
+      details: err instanceof Error ? err.message : 'Muse Ember fetch error',
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}

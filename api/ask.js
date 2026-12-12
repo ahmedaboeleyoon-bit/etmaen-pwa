@@ -12,16 +12,19 @@
 import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
 import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
 import { retrieveAllEvidence, searchEgyptianMarket } from './_lib/evidenceRetriever.js';
+import { callMuseEmberJson, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
 import { runMuseEmberPeerReview } from './_lib/museReviewer.js';
 
-// Primary engine: gemini-4-hydrogen (#1 always), with fast automatic overflow to gemini-3.6-flash -> gemini-3.5-flash -> gemini-3.5-flash-lite when daily free-tier cap (20/day) is reached
+// Primary engine: Meta Muse Ember (muse-ember-1.1) #1 across the entire app,
+// with automatic fallback to Gemini (gemini-4-hydrogen -> gemini-3.6-flash -> gemini-3.5-flash) only if Muse Ember is unavailable.
 const PRIMARY_HYDROGEN_MODEL = 'gemini-4-hydrogen';
 const PLANNER_MODEL = 'gemini-3.6-flash';
 const SYNTH_CHAIN = [
-  { model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 18000, thinkingConfig: { thinkingLevel: 'low' } },
-  { model: 'gemini-3.6-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
-  { model: 'gemini-3.5-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
-  { model: 'gemini-3.5-flash-lite', timeoutMs: 10000, thinkingConfig: null },
+  { provider: 'meta', model: PRIMARY_MUSE_MODEL, timeoutMs: 22000, reasoningEffort: 'low', maxTokens: 4096 },
+  { provider: 'meta', model: PRIMARY_MUSE_MODEL, timeoutMs: 14000, reasoningEffort: 'minimal', maxTokens: 3200 },
+  { provider: 'gemini', model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 18000, thinkingConfig: { thinkingLevel: 'low' } },
+  { provider: 'gemini', model: 'gemini-3.6-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
+  { provider: 'gemini', model: 'gemini-3.5-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
 ];
 
 const CLINICAL_SYNTHESIS_SCHEMA = {
@@ -649,7 +652,8 @@ export function routeIntentAndCaseBoundary({ cleanQuestion, history = [], hasIma
 }
 
 async function buildConversationalChatResponse({
-  apiKey,
+  museApiKey,
+  geminiApiKey,
   cleanQuestion,
   rotation,
   phiStripped,
@@ -661,31 +665,45 @@ async function buildConversationalChatResponse({
     'أهلاً يا دكتور! الحمد لله بخير وزي الفل، ربنا يعينك على الشيفت. قولي معاك حالة إيه النهاردة أو محتاج نراجع جرعة إيه؟';
   let modelUsed = 'conversational-fast-path';
 
-  if (conversationalKind === 'casual_medical_chat' && apiKey) {
+  if (conversationalKind === 'casual_medical_chat' && (museApiKey || geminiApiKey)) {
     const casualPrompt = `أنت زميل طبيب ذكي وودود (Senior Resident) بتساعد طبيب امتياز في مصر (راوند: ${ROTATION_NAMES[rotation] || rotation}).
 الدكتور بيكلمك دردشة عامة (مش حالة مريض حالية): "${cleanQuestion}"
 
 رد عليه برد طبيعي، ذكي، دافئ ومختصر بالعامية المصرية المهذبة (2 إلى 4 سطور كحد أقصى — بدون أي قوالب طوارئ أو علامات خطرة أو أسعار أدوية أو مصادر).
 أرجع JSON فقط: {"text": "الرد الطبيعي هنا"}`;
 
-    let res = await callGeminiJson(
-      PRIMARY_HYDROGEN_MODEL,
-      apiKey,
-      casualPrompt,
-      0.5,
-      8000,
-      null,
-      null,
-      { thinkingLevel: 'low' }
-    );
-    if (!res.ok) {
-      res = await callGeminiJson('gemini-3.6-flash', apiKey, casualPrompt, 0.5, 7000, null, null, {
+    let res = { ok: false, parsed: null, modelUsed: '' };
+    if (museApiKey) {
+      res = await callMuseEmberJson({
+        apiKey: museApiKey,
+        model: PRIMARY_MUSE_MODEL,
+        userPrompt: casualPrompt,
+        temperature: 0.5,
+        maxTokens: 700,
+        reasoningEffort: 'minimal',
+        timeoutMs: 8000,
+      });
+    }
+    if (!res.ok && geminiApiKey) {
+      res = await callGeminiJson(
+        PRIMARY_HYDROGEN_MODEL,
+        geminiApiKey,
+        casualPrompt,
+        0.5,
+        8000,
+        null,
+        null,
+        { thinkingLevel: 'low' }
+      );
+    }
+    if (!res.ok && geminiApiKey) {
+      res = await callGeminiJson('gemini-3.6-flash', geminiApiKey, casualPrompt, 0.5, 7000, null, null, {
         thinkingBudget: 0,
       });
     }
     if (res.ok && typeof res.parsed?.text === 'string' && res.parsed.text.trim().length >= 8) {
       replyText = res.parsed.text.trim();
-      modelUsed = `${res.modelUsed || PRIMARY_HYDROGEN_MODEL}-conversational`;
+      modelUsed = `${res.modelUsed || PRIMARY_MUSE_MODEL}-conversational`;
     } else {
       replyText =
         'أهلاً يا دكتور! في سنة الامتياز أهم قاعدة هي إنك تركز كل يوم على أشهر 3 حالات في الاستقبال وتحفظ جرعات الطوارئ بالوزن، وما تشيلش همّ — مع كل شيفت إيدك هتثبت أكتر. لو تحب نراجع حالة أو بروتوكول معين دلوقتي قولي!';
@@ -824,7 +842,7 @@ function extractDrugGenericsFromSynthesizedText(text) {
   return found;
 }
 
-async function runQueryPlanner(apiKey, cleanQuestion, episodeHistory, rotation) {
+async function runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, episodeHistory, rotation) {
   const currentFallback = regexFallbackPlan(cleanQuestion);
   const historyUserText = episodeHistory
     .filter((h) => h.role === 'user')
@@ -877,9 +895,23 @@ Return ONLY valid JSON:
   }
 }`;
 
-  const res = await callGeminiJson(PLANNER_MODEL, apiKey, prompt, 0.0, 7500, null, null, {
-    thinkingBudget: 0,
-  });
+  let res = { ok: false, parsed: null };
+  if (museApiKey) {
+    res = await callMuseEmberJson({
+      apiKey: museApiKey,
+      model: PRIMARY_MUSE_MODEL,
+      userPrompt: prompt,
+      temperature: 0.0,
+      maxTokens: 700,
+      reasoningEffort: 'minimal',
+      timeoutMs: 7500,
+    });
+  }
+  if ((!res.ok || !res.parsed) && geminiApiKey) {
+    res = await callGeminiJson(PLANNER_MODEL, geminiApiKey, prompt, 0.0, 7500, null, null, {
+      thinkingBudget: 0,
+    });
+  }
   if (!res.ok || !res.parsed) {
     return {
       ...episodeFallback,
@@ -1035,7 +1067,30 @@ ${calcBlock}
 ===== الأدوية المصرية المتوفرة وأسعارها الرسمية =====
 ${marketBlock}
 
-أرجِع JSON صالحاً 100% مطابقاً للـ Schema المطلوب فقط.`;
+أرجِع JSON صالحاً 100% فقط بهذا الهيكل الدقيق (ممنوع أي نص خارج JSON):
+{
+  "title": "عنوان مباشر للحالة بالعربي والإنجليزي",
+  "clinicalIntent": "dosing | therapy | diagnosis | lab_interpretation | safety_contraindication | general_qa",
+  "evidenceConfidence": "high | moderate | limited",
+  "confidenceNote": "ملخص ثقة قصير",
+  "thinking_steps": ["خطوة تفكير 1", "خطوة 2", "خطوة 3"],
+  "red_flags": ["علامة خطرة 1", "علامة 2", "علامة 3"],
+  "directAnswer": "حكم/ملخص سريري مباشر في سطر واحد فقط بالعربي + المصطلحات الإنجليزية",
+  "summary_points": [
+    {
+      "heading": "عنوان الخطوة بدون رقم",
+      "text": "الأمر التنفيذي المختصر + الجرعة + المسار + التوقيت [1]",
+      "why_detail": "التفسير العلمي والجايدلاين لزر ليه؟",
+      "citations": [1]
+    }
+  ],
+  "missing_info_chips": [
+    {"label": "عنوان شريحة قصير", "mode": "prefill | send", "promptText": "النص المرسل أو البادئة"}
+  ],
+  "egyptianExamples": ["الاسم التجاري المصري والسعر من القائمة أعلاه"],
+  "clinicalPearl": "ملاحظة سريرية غير مكررة أو نص فارغ",
+  "glossary": [{"term": "Stridor", "arabicMeaning": "صرير تنفسي علوي"}]
+}`;
 }
 
 function sanitizeInlineCitations(text, maxSourceId) {
@@ -1290,8 +1345,9 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
-  if (!apiKey) {
+  const museApiKey = process.env.MUSE_EMBER_API_KEY;
+  const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  if (!museApiKey && !geminiApiKey) {
     return res.status(503).json({
       error: 'SERVICE_UNAVAILABLE',
       message: 'خدمة البحث الطبي الموثّق غير مهيّأة حالياً على الخادم.',
@@ -1343,7 +1399,8 @@ export default async function handler(req, res) {
     // MODE 1: CONVERSATIONAL — BYPASS RAG, BYPASS dose calculator, BYPASS clinical JSON template!
     if (routeDecision.mode === 'CONVERSATIONAL') {
       const chatResult = await buildConversationalChatResponse({
-        apiKey,
+        museApiKey,
+        geminiApiKey,
         cleanQuestion,
         rotation,
         phiStripped,
@@ -1361,14 +1418,15 @@ export default async function handler(req, res) {
         : routeDecision.active_case_messages.slice(0, -1);
 
     // Stage 1: Clinical Query Planner (scoped ONLY to active_case_messages — never full session history)
-    const plan = await runQueryPlanner(apiKey, cleanQuestion, priorActiveCaseMessages, rotation);
+    const plan = await runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, priorActiveCaseMessages, rotation);
     if (
       !validImage &&
       String(plan.clinicalIntent || '').toLowerCase() === 'chitchat_greeting' &&
       !MEDICAL_SIGNAL_RE.test(cleanQuestion)
     ) {
       const chatResult = await buildConversationalChatResponse({
-        apiKey,
+        museApiKey,
+        geminiApiKey,
         cleanQuestion,
         rotation,
         phiStripped,
@@ -1454,39 +1512,55 @@ export default async function handler(req, res) {
     let synthRes = { ok: false, status: 502, details: '' };
     let fallbackQualityRes = null;
     for (const candidate of SYNTH_CHAIN) {
-      let attempt = await callGeminiJson(
-        candidate.model,
-        apiKey,
-        synthPrompt,
-        0.1,
-        candidate.timeoutMs,
-        CLINICAL_SYNTHESIS_SCHEMA,
-        validImage,
-        candidate.thinkingConfig
-      );
-      if (!attempt.ok && attempt.status === 400 && candidate.thinkingConfig) {
+      let attempt;
+      if (candidate.provider === 'meta') {
+        if (!museApiKey) continue;
+        attempt = await callMuseEmberJson({
+          apiKey: museApiKey,
+          model: candidate.model,
+          userPrompt: synthPrompt,
+          temperature: 0.1,
+          maxTokens: candidate.maxTokens || 4096,
+          reasoningEffort: candidate.reasoningEffort || 'low',
+          timeoutMs: candidate.timeoutMs,
+          imagePart: validImage,
+        });
+      } else {
+        if (!geminiApiKey) continue;
         attempt = await callGeminiJson(
           candidate.model,
-          apiKey,
+          geminiApiKey,
           synthPrompt,
           0.1,
           candidate.timeoutMs,
           CLINICAL_SYNTHESIS_SCHEMA,
           validImage,
-          null
+          candidate.thinkingConfig
         );
-      }
-      if (!attempt.ok && attempt.status === 400) {
-        attempt = await callGeminiJson(
-          candidate.model,
-          apiKey,
-          synthPrompt,
-          0.1,
-          candidate.timeoutMs,
-          null,
-          validImage,
-          null
-        );
+        if (!attempt.ok && attempt.status === 400 && candidate.thinkingConfig) {
+          attempt = await callGeminiJson(
+            candidate.model,
+            geminiApiKey,
+            synthPrompt,
+            0.1,
+            candidate.timeoutMs,
+            CLINICAL_SYNTHESIS_SCHEMA,
+            validImage,
+            null
+          );
+        }
+        if (!attempt.ok && attempt.status === 400) {
+          attempt = await callGeminiJson(
+            candidate.model,
+            geminiApiKey,
+            synthPrompt,
+            0.1,
+            candidate.timeoutMs,
+            null,
+            validImage,
+            null
+          );
+        }
       }
       if (attempt.ok && attempt.parsed) {
         const hasValidPoints =
@@ -1499,12 +1573,8 @@ export default async function handler(req, res) {
         break;
       }
       synthRes = attempt;
-      if (attempt.status === 429) {
-        // Immediately cascade to the next model in SYNTH_CHAIN (gemini-4-hydrogen -> gemini-3.5-flash -> gemini-3.6-flash)
+      if (attempt.status === 429 || attempt.status === 402 || attempt.status === 504) {
         continue;
-      }
-      if (attempt.status === 401 || attempt.status === 403) {
-        break;
       }
     }
     if ((!synthRes.ok || !synthRes.parsed) && fallbackQualityRes) {
@@ -1599,19 +1669,22 @@ export default async function handler(req, res) {
       .filter(Boolean)
       .slice(0, 3);
 
-    // Stage 3.5: Optional Secondary Peer-Review via Meta Muse Ember (STRICTLY reviewer-only, non-blocking)
-    const museReview = await runMuseEmberPeerReview({
-      apiKey: process.env.MUSE_EMBER_API_KEY,
-      cleanQuestion,
-      params,
-      verifiedCalculations,
-      draft: {
-        title: String(parsed.title || cleanQuestion).slice(0, 140),
-        directAnswer,
-        red_flags,
-        summary_points,
-      },
-    });
+    // Stage 3.5: Skip self-review when muse-ember-1.1 is already the primary producer; only review fallback outputs
+    const usedMuseAsPrimary = synthRes.modelUsed === PRIMARY_MUSE_MODEL;
+    const museReview = usedMuseAsPrimary
+      ? { status: 'primary', model: PRIMARY_MUSE_MODEL }
+      : await runMuseEmberPeerReview({
+          apiKey: museApiKey,
+          cleanQuestion,
+          params,
+          verifiedCalculations,
+          draft: {
+            title: String(parsed.title || cleanQuestion).slice(0, 140),
+            directAnswer,
+            red_flags,
+            summary_points,
+          },
+        });
 
     if (museReview.status === 'refined') {
       for (const fix of museReview.pointFixes || []) {
@@ -1699,7 +1772,7 @@ export default async function handler(req, res) {
       evidenceConfidence = 'limited';
     }
 
-    res.setHeader('X-Clinical-Model-Used', synthRes.modelUsed || PRIMARY_HYDROGEN_MODEL);
+    res.setHeader('X-Clinical-Model-Used', synthRes.modelUsed || PRIMARY_MUSE_MODEL);
     res.setHeader('X-Clinical-Router-Mode', finalRouterMode);
     res.setHeader(
       'X-Clinical-Reviewer',
