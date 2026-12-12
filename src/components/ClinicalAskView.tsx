@@ -355,6 +355,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           id: generateUuid(),
           session_id: targetSession.id,
           role: 'assistant',
+          response_type: answer.response_type,
           content_json: answer,
           created_at: assistantTime,
         };

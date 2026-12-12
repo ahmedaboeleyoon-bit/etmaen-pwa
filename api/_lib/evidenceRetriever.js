@@ -126,8 +126,8 @@ function searchEtmaenKb({ question, englishQuery, conditionKeywords = [], drugGe
       }
     }
 
-    if (rotation && entry.rotation === rotation) score += 4;
-    if (entry.id.startsWith('kb-ped-day-')) score += 3;
+    if (score >= 10 && rotation && entry.rotation === rotation) score += 4;
+    if (score >= 10 && entry.id.startsWith('kb-ped-day-')) score += 3;
 
     if (score >= 12) {
       scored.push({ entry, score });

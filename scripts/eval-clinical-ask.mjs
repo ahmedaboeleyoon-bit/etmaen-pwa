@@ -285,29 +285,137 @@ const TEST_CASES = [
   {
     id: 'chitchat-greeting-fastpath',
     allowZeroSources: true,
-    name: 'Conversational Chitchat Fast-Path ("اخبارك اي يا عمده عامل اي" -> Natural reply, ZERO PubMed/drugs/steps)',
+    name: 'Conversational Early Return ("اخبارك اي يا عمده عامل اي" -> Plain text, ZERO RAG/drugs/steps)',
     payload: {
       question: 'اخبارك اي يا عمده عامل اي',
-      rotation: 'emergency',
+      rotation: 'obgyn',
       history: [
         { role: 'user', text: 'طلعت التهاب زايده ان كومبيليكيتد' },
         { role: 'assistant', text: 'إدارة التهاب الزائدة الدودية الحاد غير المضاعف.' },
       ],
     },
     verify: (res) => {
+      const reply = String(res.text || '');
+      const hasClinicalKeys =
+        (res.sources && res.sources.length > 0) ||
+        (res.summary_points && res.summary_points.length > 0) ||
+        (res.egyptianMarketMatches && res.egyptianMarketMatches.length > 0) ||
+        (res.thinking_steps && res.thinking_steps.length > 0) ||
+        (res.red_flags && res.red_flags.length > 0) ||
+        (res.missing_info_chips && res.missing_info_chips.length > 0);
+      const leakedSpecialty = /نساء\s*وتوليد|زائدة|زايدة|appendic|حامل|methyldopa|labetalol/i.test(reply);
       const ok =
-        res.responseMode === 'chat' &&
-        (res.sources || []).length === 0 &&
-        (res.summary_points || []).length === 0 &&
-        (res.egyptianMarketMatches || []).length === 0 &&
-        (res.thinking_steps || []).length === 0 &&
-        (res.red_flags || []).length === 0 &&
-        (res.missing_info_chips || []).length === 0 &&
-        typeof res.directAnswer === 'string' &&
-        res.directAnswer.trim().length >= 8;
+        res.response_type === 'conversational' &&
+        !hasClinicalKeys &&
+        !leakedSpecialty &&
+        reply.trim().length >= 8;
       return {
         ok,
-        detail: `mode=${res.responseMode}, sources=${res.sources?.length}, market=${res.egyptianMarketMatches?.length}, reply="${String(res.directAnswer || '').slice(0, 70)}"`,
+        detail: `type=${res.response_type}, clinicalKeys=${Boolean(hasClinicalKeys)}, leaked=${leakedSpecialty}, reply="${reply.slice(0, 80)}"`,
+      };
+    },
+  },
+  {
+    id: 'conversational-love-after-obgyn',
+    allowZeroSources: true,
+    name: 'Conversational Early Return ("انا بحبك" after OB/GYN Preeclampsia -> Plain warm text, ZERO OB/GYN or drug leak)',
+    payload: {
+      question: 'انا بحبك',
+      rotation: 'obgyn',
+      history: [
+        { role: 'user', text: 'مريضة حامل في الشهر الثامن ضغطها 165/110 مع صداع وزغللة، إيه خطوات الطوارئ؟' },
+        {
+          role: 'assistant',
+          text: 'تسمم حمل شديد (Severe Preeclampsia): كبريتات الماغنيسيوم وريدي مع لابيتالول أو نيفيديبين لخفض الضغط.',
+        },
+      ],
+    },
+    verify: (res) => {
+      const reply = String(res.text || '');
+      const hasClinicalKeys =
+        (res.sources && res.sources.length > 0) ||
+        (res.summary_points && res.summary_points.length > 0) ||
+        (res.egyptianMarketMatches && res.egyptianMarketMatches.length > 0) ||
+        (res.thinking_steps && res.thinking_steps.length > 0) ||
+        (res.red_flags && res.red_flags.length > 0) ||
+        (res.missing_info_chips && res.missing_info_chips.length > 0);
+      const leakedObgyn = /نساء|توليد|حامل|حمل|ضغط|preeclamp|labetalol|methyldopa|nifedipine|ماغنيسيوم/i.test(reply);
+      return {
+        ok:
+          res.response_type === 'conversational' &&
+          !hasClinicalKeys &&
+          !leakedObgyn &&
+          reply.trim().length >= 8,
+        detail: `type=${res.response_type}, clinicalKeys=${Boolean(hasClinicalKeys)}, leakedObgyn=${leakedObgyn}, reply="${reply.slice(0, 80)}"`,
+      };
+    },
+  },
+  {
+    id: 'conversational-unlisted-smalltalk-after-obgyn',
+    allowZeroSources: true,
+    name: 'Conversational LLM Gate (Unlisted small talk "الجو برد أوي النهاردة ومحتاج كوباية قهوة" after OB/GYN -> ZERO leak)',
+    payload: {
+      question: 'الجو برد أوي النهاردة ومحتاج كوباية قهوة',
+      rotation: 'obgyn',
+      history: [
+        { role: 'user', text: 'مريضة حامل في الشهر الثامن ضغطها 165/110 مع صداع وزغللة، إيه خطوات الطوارئ؟' },
+        {
+          role: 'assistant',
+          text: 'تسمم حمل شديد (Severe Preeclampsia): كبريتات الماغنيسيوم وريدي مع لابيتالول.',
+        },
+      ],
+    },
+    verify: (res) => {
+      const reply = String(res.text || '');
+      const hasClinicalKeys =
+        (res.sources && res.sources.length > 0) ||
+        (res.summary_points && res.summary_points.length > 0) ||
+        (res.egyptianMarketMatches && res.egyptianMarketMatches.length > 0) ||
+        (res.thinking_steps && res.thinking_steps.length > 0) ||
+        (res.red_flags && res.red_flags.length > 0) ||
+        (res.missing_info_chips && res.missing_info_chips.length > 0);
+      const leakedObgyn = /نساء|توليد|حامل|حمل|preeclamp|labetalol|methyldopa|ماغنيسيوم/i.test(reply);
+      return {
+        ok:
+          res.response_type === 'conversational' &&
+          !hasClinicalKeys &&
+          !leakedObgyn &&
+          reply.trim().length >= 8,
+        detail: `type=${res.response_type}, clinicalKeys=${Boolean(hasClinicalKeys)}, leakedObgyn=${leakedObgyn}, reply="${reply.slice(0, 80)}"`,
+      };
+    },
+  },
+  {
+    id: 'case-switch-obgyn-to-cellulitis',
+    name: 'Case Switch Isolation (OB/GYN Preeclampsia -> New Cellulitis Case on obgyn tab -> ZERO OB/GYN bleed)',
+    payload: {
+      question: 'عيان عنده التهاب جلد خلوي cellulitis في الساق مع احمرار وسخونة بدون صديد، إيه المضاد المناسب؟',
+      rotation: 'obgyn',
+      history: [
+        { role: 'user', text: 'مريضة حامل في الشهر الثامن ضغطها 165/110 مع صداع وزغللة، إيه خطوات الطوارئ؟' },
+        {
+          role: 'assistant',
+          text: 'تسمم حمل شديد (Severe Preeclampsia): كبريتات الماغنيسيوم وريدي مع لابيتالول أو نيفيديبين.',
+        },
+      ],
+    },
+    verify: (res) => {
+      const fullDump = JSON.stringify({
+        title: res.title,
+        directAnswer: res.directAnswer,
+        summary_points: res.summary_points,
+        egyptianMarketMatches: res.egyptianMarketMatches,
+        safetyAlerts: res.safetyAlerts,
+      });
+      const leakedObgyn = /تسمم\s*حمل|preeclamp|labetalol|methyldopa|nifedipine|ماغنيسيوم|النساء\s*والتوليد/i.test(
+        fullDump
+      );
+      const hasCellulitisRx = /cellulitis|خلوي|cephalexin|cefadroxil|clindamycin|amoxicillin|augmentin|سيفالكسين|سيفادروكسيل|كليندامايسين|فلوكلوكساسيلين|أوجمنتين/i.test(
+        fullDump
+      );
+      return {
+        ok: res.response_type === 'clinical_case' && !leakedObgyn && hasCellulitisRx,
+        detail: `type=${res.response_type}, title="${res.title}", leakedObgyn=${leakedObgyn}, hasCellulitisRx=${hasCellulitisRx}`,
       };
     },
   },

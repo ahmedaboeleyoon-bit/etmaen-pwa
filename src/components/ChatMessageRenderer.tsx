@@ -639,19 +639,55 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
 
   if (!answer) return null;
 
-  // Natural Conversational Chat Mode (greetings, general non-case chat) — plain text only, ZERO clinical chrome!
-  const isChatReply =
+  // Dedicated Plain Renderer for `conversational` replies (greetings, small talk, playful remarks):
+  // Renders ONLY clean plain-text reply + tiny Copy button — strictly HIDES Thinking Bar,
+  // numbered steps, "ليه؟", Egyptian brands/prices, Sources, and follow-up chips.
+  const isConversationalReply =
+    message.response_type === 'conversational' ||
     answer.response_type === 'conversational' ||
     answer.router_mode === 'CONVERSATIONAL' ||
     answer.responseMode === 'chat' ||
     answer.clinicalIntent === 'conversational' ||
     answer.clinicalIntent === 'chitchat_greeting';
-  if (isChatReply) {
+
+  if (isConversationalReply) {
+    const plainText = String(answer.text || answer.directAnswer || answer.title || '').trim();
+    const handleCopyPlain = () => {
+      if (onCopyReply) {
+        onCopyReply(answer);
+      } else if (plainText) {
+        void navigator.clipboard?.writeText(plainText);
+      }
+      setCopiedLocal(true);
+      window.setTimeout(() => setCopiedLocal(false), 1800);
+    };
+
     return (
-      <article className="py-0.5 text-[#0F172A] dark:text-[#F1F5F9] animate-fade-in">
+      <article
+        data-response-type="conversational"
+        className="py-0.5 space-y-2 text-[#0F172A] dark:text-[#F1F5F9] animate-fade-in"
+      >
         <p dir="auto" className="text-[15px] leading-[1.8] whitespace-pre-wrap">
-          {answer.text || answer.directAnswer || answer.title}
+          {plainText}
         </p>
+        {!readOnly && plainText && (
+          <div className="flex items-center">
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={handleCopyPlain}
+              aria-label="نسخ الرد"
+              className="px-2 py-0.5 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              {copiedLocal ? (
+                <Check className="w-3 h-3 text-[#0F172A] dark:text-[#F1F5F9]" aria-hidden="true" />
+              ) : (
+                <Copy className="w-3 h-3" aria-hidden="true" />
+              )}
+              <span>{copiedLocal ? 'تم النسخ' : 'نسخ'}</span>
+            </button>
+          </div>
+        )}
       </article>
     );
   }

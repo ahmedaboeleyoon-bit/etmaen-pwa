@@ -12,7 +12,7 @@
 import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
 import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
 import { retrieveAllEvidence, searchEgyptianMarket } from './_lib/evidenceRetriever.js';
-import { callMuseEmberJson, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
+import { callMuseEmberJson, callMuseEmberText, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
 import { runMuseEmberPeerReview } from './_lib/museReviewer.js';
 
 // Primary engine: Meta Muse Ember (muse-ember-1.1) #1 across the entire app,
@@ -343,6 +343,50 @@ async function callGeminiJson(
   }
 }
 
+async function callGeminiText(model, apiKey, promptText, temperature = 0.6, timeoutMs = 8000) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        generationConfig: {
+          temperature,
+          maxOutputTokens: 220,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      return { ok: false, status: res.status, details: errBody };
+    }
+
+    const data = await res.json();
+    const rawText = extractJsonText(data).replace(/^["'«»\s]+|["'«»\s]+$/g, '').trim();
+    if (!rawText) {
+      return { ok: false, status: 502, details: 'Empty Gemini text response' };
+    }
+    return { ok: true, modelUsed: model, text: rawText };
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      return { ok: false, status: 504, details: `Timed out after ${timeoutMs}ms` };
+    }
+    return { ok: false, status: 502, details: err instanceof Error ? err.message : 'Fetch error' };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 function normalizeHistory(rawHistory) {
   if (!Array.isArray(rawHistory)) return [];
   const cleaned = [];
@@ -370,14 +414,18 @@ function normalizeHistory(rawHistory) {
 }
 
 const CLINICAL_DOMAIN_PATTERNS = [
-  ['airway_resp', /كروب|خناق|croup|stridor|صرير|ربو|asthma|فاركولين|سعال|كحة|كحه|التهاب\s*رئوي|pneumonia|شعيبات|bronchiolitis|لسان\s*المزمار|epiglottitis|لوز|حلق|أذن\s*وسطى/i],
-  ['abdomen_flank', /جنب[هها]?|الجانب\s*الأيمن|الجانب\s*الأيسر|خاصرة|بطن|زائدة|زايدة|appendic|مغص|حصوة|حصوات|renal\s*colic|مرارة|بنكرياس|قرحة|نزيف\s*هضمي|قيء\s*دموي|إسهال|اسهال|نزلة\s*معوية|إمساك|امساك|مسالك|بول|uti\b|حرقان\s*بول/i],
-  ['cardiac_chest', /صدر|ألم\s*صدر|جلطة\s*قلب|قلب|acs\b|stemi|nstemi|ecg|رسم\s*قلب|خفقان|ذبحة|ضغط\s*عالي|hypertens/i],
-  ['neuro_seizure', /تشنج|صرع|seizure|epilep|سحايا|meningit|صداع|شلل|سكتة|stroke|تلعثم|إغماء|غيبوبة/i],
-  ['endocrine_dka', /dka\b|حماض\s*كيتوني|كيتوني|أسيتون|اسيتون|سكر\s*عالي|هبوط\s*سكر|hypoglyc|غدة\s*درقية/i],
+  ['airway_resp', /كروب|خناق|croup|stridor|صرير|ربو|asthma|فاركولين|سعال|كحة|كحه|التهاب\s*رئوي|pneumonia|شعيبات|bronchiolitis|لسان\s*المزمار|epiglottitis|لوز|حلق|أذن\s*وسطى|اذن\s*وسطي|ضيق\s*نفس|نهجان/i],
+  ['abdomen_flank', /جنب[هها]?|الجانب\s*الأيمن|الجانب\s*الأيسر|خاصرة|خاصره|بطن|زائدة|زايدة|زايده|appendic|مغص|حصوة|حصوه|حصوات|renal\s*colic|مرارة|مراره|بنكرياس|قرحة|قرحه|نزيف\s*هضمي|قيء\s*دموي|إسهال|اسهال|نزلة\s*معوية|نزله\s*معويه|إمساك|امساك|مسالك|تحليل\s*بول|uti\b|حرقان\s*بول/i],
+  ['cardiac_chest', /ألم\s*صدر|الم\s*صدر|وجع\s*صدر|جلطة\s*قلب|فشل\s*قلب|القلب|acs\b|stemi|nstemi|ecg|ekg|رسم\s*قلب|خفقان|ذبحة|ذبحه|ضغط\s*(?:الدم|دم|عالي|مرتفع|منخفض|\d)|hypertens/i],
+  ['neuro_seizure', /تشنج|صرع|seizure|epilep|سحايا|سحائي|meningit|صداع|شلل|سكتة|سكته|stroke|تلعثم|إغماء|اغماء|غيبوبة|غيبوبه/i],
+  ['endocrine_dka', /dka\b|حماض\s*كيتوني|كيتوني|أسيتون|اسيتون|سكر\s*(?:عالي|واطي|منخفض|صائم|فاطر|عشوائي|\d)|هبوط\s*سكر|hypoglyc|غدة\s*درقية|غده\s*درقيه/i],
   ['allergy_anaph', /حساسية\s*مفرطة|صدمة\s*تحسسية|تأق|anaphylax|أرتيكاريا|ارتيكاريا|تورم\s*شفاه/i],
-  ['obgyn_preg', /حمل\s*خارج\s*الرحم|ectopic|تسمم\s*حمل|preeclamps|نزيف\s*مهبلي|ولادة|مخاض|التواء\s*مبيض/i],
-  ['poisoning', /تسمم|سموم|كيروسين|جاز|كلور|بطاس|بطارية|مبيد|غسيل\s*معدة/i],
+  ['obgyn_preg', /حمل\s*خارج\s*الرحم|ectopic|تسمم\s*حمل|preeclamps|eclamps|نزيف\s*مهبلي|ولادة|ولاده|مخاض|التواء\s*مبيض|إجهاض|اجهاض|حامل/i],
+  ['poisoning', /تسمم|سموم|كيروسين|جاز|كلور|بطاس|بطارية|بطاريه|مبيد|غسيل\s*معدة/i],
+  ['derm_skin', /طفح\s*جلدي|جديري|حصبة|حصبه|اكزيما|إكزيما|جرب|scabies|cellulitis|التهاب\s*جلد|خلو[يی]|دمل|خراج|حرق|حروق|burn/i],
+  ['ortho_trauma', /كسر|كسور|خلع|التواء|جرح|غرز|خياطة|خياطه|مفصل|ركبة|ركبه|كتف|حادث|سقوط/i],
+  ['heme_blood', /أنيميا|انيميا|فقر\s*دم|ثلاسيميا|فول|g6pd|صفائح|صفيحات|هيموجلوبين|نزيف|itp\b|dvt\b|جلطة\s*ساق/i],
+  ['eye_ent', /العين|عين[هها]|رمد|احمرار\s*العين|جفن|أذن|اذن|أنف|انف|رعاف|نزيف\s*أنف|جيوب\s*أنفية/i],
 ];
 
 function classifyClinicalDomains(text) {
@@ -589,31 +637,42 @@ function hasGarbledArabicLatinGlue(parsed) {
   return /(?:^|\s)[\u0600-\u06FF]{1,3}[a-z]{3,}/.test(texts);
 }
 
-const MEDICAL_SIGNAL_RE =
-  /جرع|دواء|أدوي|ادوي|علاج|روشت|مضاد|مسكن|تحليل|تحاليل|سونار|أشع|اشع|رسم\s*قلب|ضغط|سكر|حرارة|سخوني|ألم|الم|وجع|مغص|قيء|ترجيع|إسهال|اسهال|إمساك|امساك|كحة|كحه|سعال|ضيق\s*نفس|نهجان|حمل|حامل|رضاع|مرضع|رضيع|وليد|طفل|كيلو|كجم|مجم|مل\b|سم\b|زائدة|زايدة|كروب|خناق|ربو|تشنج|صرع|حساسية|مريض|عيان|حالة|تشخيص|تقييم|أعراض|اعراض|علامات|عمليات|استئصال|جراحة|طوارئ|نبض|أكسجين|اكسجين|بوتاسيوم|صوديوم|كرياتينين|هيموجلوبين|صفيحات|بول|مسالك|لوز|حلق|أذن|اذن|رئة|صدر|قلب|كلى|كبد|بطن|جنب|خاصرة|تسمم|حروق|كسر|جرح|غرز|قسطرة|\b(?:mg|ml|mcg|kg|iv|im|po|ecg|cbc|abg|rbs|dka|uti|croup|asthma|appendic|sepsis|antibiotic|dose|drug|pain|fever|bp|hr|spo2|ct|us|mri|rx)\b/i;
+function normalizeArabicLite(text) {
+  return String(text || '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
-const CHITCHAT_GREETING_RE =
-  /(?:^|\s)(?:ازيك|إزيك|ازيّك|اخبارك|أخبارك|ايه\s*الاخبار|إيه\s*الأخبار|عامل\s*ايه|عامل\s*اي|عاملة\s*ايه|عامله\s*ايه|يا\s*عمده|يا\s*عمدة|يا\s*ريس|يا\s*بطل|يا\s*كبير|يا\s*صاحبي|يا\s*زميلي|يا\s*باشا|يا\s*هندسة|يا\s*وحش|السلام\s*عليكم|وعليكم\s*السلام|أهلاً|اهلا|أهلا|مرحبا|مرحباً|صباح\s*الخير|مساء\s*الخير|تصبح\s*على\s*خير|هاي|هلو|الو|ألو|شكرا|شكراً|متشكر|تسلم|الله\s*يخليك|يعطيك\s*العافية|جزاك\s*الله|حبيبي|يا\s*غالي|تمام|ماشي|فل|اشطة|قشطة|حلو\s*أوي|حلو\s*اوي|ممتاز|جامد|عاش|برافو|انت\s*مين|أنت\s*مين|مين\s*انت|مين\s*إنت|عرفني\s*بنفسك|اسمك\s*ايه|بتعمل\s*ايه|تقدر\s*تعمل\s*ايه|تساعدني\s*في\s*ايه|زهقان|تعبان|شيفت\s*تقيل|صباحو|مسائو|hello|hi|hey|thanks|thank\s*you|how\s*are\s*you|good\s*morning|good\s*evening|ok|okay)(?:\s|[!؟?.,،]|$)/i;
+const MEDICAL_SIGNAL_RE =
+  /جرع|دواء|ادوي|علاج|روشت|مضاد|مسكن|تحليل|تحاليل|سونار|اشع|رسم\s*قلب|ضغط\s*(?:الدم|دم|عالي|مرتفع|منخفض|واطي|\d)|ضغط[هها](?:\s|$)|سكر[هها](?:\s|$)|سكر\s*(?:عالي|واطي|منخفض|صائم|فاطر|عشوائي|دم|\d)|السكري|حراره|سخوني|سخن\s*(?:\d|جدا|اوي)|(?:^|\s)(?:الم|الام|وجع|مغص)(?:\s|$)|قيء|ترجيع|بيرجع|بترجع|اسهال|امساك|كحه|سعال|ضيق\s*نفس|نهجان|صفير|صرير|حامل|تسمم\s*حمل|حمل\s*(?:خارج|في\s*الشهر|بالشهر|اسبوع)|رضاع|مرضع|رضيع|وليد|حديث\s*الولاده|(?:^|\s)(?:طفل|طفله|اطفال)(?:\s|$)|\d+\s*(?:كيلو|كجم|مجم|مل|سم|سنه|سنوات|شهور|اشهر|ايام|يوم)(?:\s|$)|زائده|زايده|كروب|خناق|ربو|تشنج|صرع|حساسيه|تاق|التهاب|عدوي|صديد|تورم|نزيف|طفح|دوخه|اغماء|غيبوبه|(?:^|\s)(?:مريض|مريضه|عيان|عيانه|حاله)(?:\s|$)|تشخيص|تقييم|اعراض|علامات|عمليات|استئصال|جراحه|نبض|اكسجين|بوتاسيوم|صوديوم|كرياتينين|هيموجلوبين|صفيحات|صفائح|تحليل\s*بول|مسالك|لوز|حلق|اذن|رئه|(?:الم|وجع)\s*صدر|القلب|فشل\s*قلب|جلطه|ذبحه|خفقان|كلي|كلوي|كبد|بطن|جنب[هها]|خاصره|تسمم|حروق|كسر|جرح|غرز|خياطه|قسطره|انيميا|فقر\s*دم|صفراء|يرقان|سحايا|سحائي|شعيبات|مراره|بنكرياس|قرحه|براز|ورم|شراب|امبول|فيال|اقراص|كبسول|لبوس|محلول|محاليل|كانيولا|نيبولايزر|فاركولين|سيتال|بروفين|اوجمنتين|سيفترياكسون|ديكساميثازون|ادرينالين|انسولين|تطعيم|لقاح|\b(?:mg|ml|mcg|kg|iv|im|sc|po|ecg|ekg|cbc|abg|rbs|dka|uti|croup|asthma|appendic|sepsis|antibiotic|dose|dosing|drug|pain|fever|bp|hr|rr|spo2|ct|us|mri|rx|stridor|wheeze|cellulitis|pneumonia|meningitis|anaphylaxis|preeclampsia|eclampsia|ectopic|jaundice|anemia|g6pd|insulin|epinephrine|adrenaline|dexamethasone|ceftriaxone|metronidazole|amoxicillin|paracetamol|ibuprofen|salbutamol|labetalol|methyldopa)\b/i;
+
+const CONVERSATIONAL_FAST_RE =
+  /(?:^|\s)(?:ازيك|ازيّك|اخبارك|ايه\s*الاخبار|اي\s*الاخبار|عامل\s*ايه|عامل\s*اي|عامله\s*ايه|عامله\s*اي|كيف\s*حالك|شو\s*اخبارك|انا\s*بحبك|بحبك|احبك|بعشقك|بموت\s*فيك|وحشتني|يا\s*قلبي|حبيب\s*قلبي|قلبي|يا\s*روحي|حبيبي|حبيبتي|يا\s*غالي|يا\s*عمده|يا\s*ريس|يا\s*بطل|يا\s*كبير|يا\s*صاحبي|يا\s*زميلي|يا\s*باشا|يا\s*برنس|يا\s*نجم|يا\s*معلم|يا\s*هندسه|يا\s*وحش|يا\s*سيدي|يا\s*عم|انت\s*جامد|انت\s*عسل|انت\s*حلو|انت\s*رائع|انت\s*شاطر|انت\s*احلي|انت\s*عظيم|انت\s*قمر|انت\s*اسطوره|ربنا\s*يخليك|الله\s*يخليك|الله\s*يكرمك|الله\s*يباركلك|تسلم\s*ايدك|كفو|شطور|السلام\s*عليكم|وعليكم\s*السلام|اهلا|اهلاً|مرحبا|مرحباً|صباح\s*(?:الخير|الفل|النور|العسل|الورد)|مساء\s*(?:الخير|الفل|النور|العسل|الورد)|تصبح\s*علي\s*خير|صباحو|مسائو|هاي|هلو|الو|باي|مع\s*السلامه|سلام|شكرا|شكراً|متشكر|تسلم|يعطيك\s*العافيه|جزاك\s*الله|العفو|تمام|ماشي|فل|اشطه|قشطه|حلو\s*اوي|ممتاز|جامد|عاش|برافو|انت\s*مين|مين\s*انت|عرفني\s*بنفسك|اسمك\s*ايه|اسمك\s*اي|بتعمل\s*ايه|تقدر\s*تعمل\s*ايه|تساعدني\s*في\s*ايه|قولي\s*نكته|احكيلي\s*نكته|نكته|زهقان|مخنوق|تعبان|مبسوط|فرحان|شيفت\s*تقيل|بهزر|هزار|دردشه|اتكلم\s*معايا|hello|hi|hey|thanks|thank\s*you|how\s*are\s*you|good\s*morning|good\s*evening|love\s*you|i\s*love\s*you|miss\s*you|bye|awesome|great|amazing|ok|okay)(?:\s|[!؟?.,،❤️♥️😍🥰😘👍🔥]|$)/i;
 
 // Casual non-case medical/internship chat (study advice, shift stress, career/rotation tips without a patient case)
 const CASUAL_INTERN_CHAT_RE =
-  /(?:نظم|تنظيم|أذاكر|اذاكر|مذاكرة|مذاكره|نصيحة|نصايح|نصائح|إزاي\s*أتعامل\s*مع\s*(?:الضغط|التوتر|الشيفت|النبطشية|النايب)|أصعب\s*راوند|اصعب\s*راوند|أحسن\s*مصدر|احسن\s*مصدر|أول\s*أسبوع\s*في\s*راوند|اول\s*اسبوع\s*في\s*راوند|أول\s*شيفت|اول\s*شيفت|اتكلم\s*معايا|دردشة|امتياز\s*مصر|سنة\s*الامتياز|نبطشية|نبطشيه)/i;
+  /(?:نظم|تنظيم|اذاكر|مذاكره|نصيحه|نصايح|نصائح|ازاي\s*اتعامل\s*مع\s*(?:الضغط|التوتر|الشيفت|النبطشيه|النايب)|اصعب\s*راوند|احسن\s*مصدر|اول\s*اسبوع\s*في\s*راوند|اول\s*شيفت|اتكلم\s*معايا|دردشه|امتياز\s*مصر|سنه\s*الامتياز|نبطشيه)/i;
 
 const PATIENT_CASE_CUE_RE =
-  /(?:عيان|مريض|مريضة|طفل|طفلة|رضيع|وليد|حامل|جرعة|جرعات|كيلو|كجم|مجم|مل\b|سم\b|أعراض|علامات|تشخيص|مضاد|مسكن|تحليل|رسم\s*قلب|سونار|ضغط[هها]?\s*\d|سكر[هها]?\s*\d|حرارة\s*\d)/i;
+  /(?:عيان|مريض|مريضه|طفل|طفله|رضيع|وليد|حامل|جرعه|جرعات|كيلو|كجم|مجم|مل\b|سم\b|اعراض|علامات|تشخيص|مضاد|مسكن|تحليل|رسم\s*قلب|سونار|ضغط[هها]?\s*\d|سكر[هها]?\s*\d|حراره\s*\d)/i;
 
 function isConversationalChitchat(cleanQuestion, hasImage) {
   if (hasImage) return { isConversational: false, kind: null };
-  const q = String(cleanQuestion || '').trim();
-  if (!q || q.length > 220) return { isConversational: false, kind: null };
+  const raw = String(cleanQuestion || '').trim();
+  if (!raw || raw.length > 240) return { isConversational: false, kind: null };
+  const norm = normalizeArabicLite(raw);
 
-  // 1) Pure greeting / thanks / identity / shift banter (zero patient/clinical signals)
-  if (!MEDICAL_SIGNAL_RE.test(q) && classifyClinicalDomains(q).size === 0 && CHITCHAT_GREETING_RE.test(q)) {
-    return { isConversational: true, kind: 'greeting' };
+  // 1) Pure greeting / affection / playful banter / thanks / identity (zero medical/clinical signals)
+  if (!MEDICAL_SIGNAL_RE.test(norm) && classifyClinicalDomains(raw).size === 0 && CONVERSATIONAL_FAST_RE.test(norm)) {
+    return { isConversational: true, kind: 'conversational' };
   }
 
   // 2) Casual internship / study / shift-life chat that does NOT describe a patient case or request drug dosing
-  if (CASUAL_INTERN_CHAT_RE.test(q) && !PATIENT_CASE_CUE_RE.test(q) && classifyClinicalDomains(q).size === 0) {
+  if (CASUAL_INTERN_CHAT_RE.test(norm) && !PATIENT_CASE_CUE_RE.test(norm) && classifyClinicalDomains(raw).size === 0) {
     return { isConversational: true, kind: 'casual_medical_chat' };
   }
 
@@ -621,7 +680,79 @@ function isConversationalChitchat(cleanQuestion, hasImage) {
 }
 
 /**
- * Deterministic 3-way intent & case-boundary router run BEFORE RAG, dose calculator, and clinical formatting.
+ * Strict Top-Level CONVERSATIONAL vs CLINICAL Classifier run at the VERY TOP of /api/ask
+ * BEFORE RAG, BEFORE Egyptian drug/price lookup, BEFORE dose calculator, and BEFORE clinical history injection.
+ * Uses 0ms deterministic fast-paths for clear conversational or clear clinical messages,
+ * and an ultra-fast binary LLM gate for any unrecognized message without medical signals so
+ * NO casual remark ("انا بحبك", "الجو عامل ايه", "احكيلي نكتة") can EVER leak into clinical RAG.
+ */
+export async function classifyTopLevelIntent({
+  cleanQuestion,
+  hasImage = false,
+  hasClinicalHistory = false,
+  museApiKey = '',
+  geminiApiKey = '',
+}) {
+  if (hasImage) return { intent: 'CLINICAL', reason: 'image_attached' };
+  const raw = String(cleanQuestion || '').trim();
+  const norm = normalizeArabicLite(raw);
+
+  // 1) 0ms Deterministic CONVERSATIONAL fast-path (zero medical signals)
+  const fastConv = isConversationalChitchat(raw, false);
+  if (fastConv.isConversational) {
+    return { intent: 'CONVERSATIONAL', reason: `fast_${fastConv.kind}` };
+  }
+
+  // 2) 0ms Deterministic CLINICAL fast-path (explicit medical signal, clinical domain, or known drug/condition)
+  if (
+    MEDICAL_SIGNAL_RE.test(norm) ||
+    classifyClinicalDomains(raw).size > 0 ||
+    regexFallbackPlan(raw).matched
+  ) {
+    return { intent: 'CLINICAL', reason: 'medical_signal' };
+  }
+
+  // 3) Explicit short clinical follow-up parameter (e.g., "وزنه 14", "أيوة", "أقل من 48 ساعة") ONLY when clinical history exists
+  if (hasClinicalHistory && isExplicitFollowUpPhrase(raw)) {
+    return { intent: 'CLINICAL', reason: 'explicit_clinical_followup' };
+  }
+
+  // 4) Ambiguous message with ZERO medical signals -> Fast binary LLM gate (looks ONLY at latest message, zero prior case bleed!)
+  const gatePrompt = `Classify this user message into ONLY one category:
+- "CONVERSATIONAL": greetings, affection/compliments (e.g. "انا بحبك", "يا قلبي"), jokes, small talk, personal remarks, thanks, venting, identity questions, or non-medical chat.
+- "CLINICAL": a medical question, patient symptoms/case, drug/dose/lab/ECG question, disease/procedure question, or clinical patient data (weight, age, vitals, pregnancy, allergies, symptom duration).
+
+Message: "${raw}"
+Return ONLY valid JSON: {"intent":"CONVERSATIONAL"} or {"intent":"CLINICAL"}`;
+
+  let gateRes = { ok: false, parsed: null };
+  if (museApiKey) {
+    gateRes = await callMuseEmberJson({
+      apiKey: museApiKey,
+      model: PRIMARY_MUSE_MODEL,
+      userPrompt: gatePrompt,
+      temperature: 0.0,
+      maxTokens: 80,
+      reasoningEffort: 'minimal',
+      timeoutMs: 5500,
+    });
+  }
+  if ((!gateRes.ok || !gateRes.parsed) && geminiApiKey) {
+    gateRes = await callGeminiJson(PLANNER_MODEL, geminiApiKey, gatePrompt, 0.0, 5500, null, null, {
+      thinkingBudget: 0,
+    });
+  }
+
+  const label = String(gateRes.parsed?.intent || '').trim().toUpperCase();
+  if (label === 'CLINICAL') {
+    return { intent: 'CLINICAL', reason: 'llm_gate_clinical' };
+  }
+  // Safe default for zero-medical-signal text: CONVERSATIONAL (never leak clinical RAG / OB-GYN drugs onto small talk!)
+  return { intent: 'CONVERSATIONAL', reason: label === 'CONVERSATIONAL' ? 'llm_gate_conversational' : 'zero_signal_default_conversational' };
+}
+
+/**
+ * Deterministic 3-way intent & case-boundary router (used for unit tests and clinical case-boundary isolation).
  * Returns one of: 'CONVERSATIONAL' | 'NEW_CLINICAL_CASE' | 'FOLLOW_UP_SAME_CASE' + strictly isolated active_case_messages.
  */
 export function routeIntentAndCaseBoundary({ cleanQuestion, history = [], hasImage = false }) {
@@ -651,84 +782,94 @@ export function routeIntentAndCaseBoundary({ cleanQuestion, history = [], hasIma
   };
 }
 
+function getFallbackConversationalText(cleanQuestion) {
+  const norm = normalizeArabicLite(cleanQuestion);
+  if (/بحبك|احبك|بعشقك|بموت\s*فيك|وحشتني|يا\s*قلبي|حبيب\s*قلبي|حبيبي|انت\s*عسل|انت\s*جامد|انت\s*احلي|انت\s*رائع/i.test(norm)) {
+    return 'ربنا يخليك يا دكتور، كلامك الجميل ده يفرّح بجد! أنا دايماً في ضهرك في أي شيفت أو سؤال طبي تحتاجه.';
+  }
+  if (/شكرا|متشكر|تسلم|جزاك|يعطيك|عاش|برافو|ممتاز/i.test(norm)) {
+    return 'العفو يا دكتور، تحت أمرك في أي وقت! قولي لو في أي حالة أو سؤال تاني تحب نراجعه سوا.';
+  }
+  if (/انت\s*مين|مين\s*انت|عرفني|اسمك|تقدر\s*تعمل|بتعمل\s*ايه|تساعدني/i.test(norm)) {
+    return 'أنا مساعدك الذكي في تطبيق «اطمئن» — موجود أساعدك في حالات الاستقبال والجرعات وقراءة التحاليل بسرعة ووضوح. معاك إيه النهاردة؟';
+  }
+  if (/صباح/i.test(norm)) {
+    return 'صباح الفل والنشاط يا دكتور! ربنا يجعل يومك وشيفتك خفاف النهاردة.';
+  }
+  if (/مساء/i.test(norm)) {
+    return 'مساء النور يا دكتور! منوّر، ربنا يعينك على الشيفت وقولي لو محتاج أي مساعدة.';
+  }
+  if (/السلام\s*عليكم/i.test(norm)) {
+    return 'وعليكم السلام ورحمة الله يا دكتور! أهلاً بيك، قولي أقدر أساعدك في إيه النهاردة؟';
+  }
+  if (/زهقان|مخنوق|تعبان|شيفت\s*تقيل/i.test(norm)) {
+    return 'ربنا يقوّيك يا دكتور ويعينك على تعب الشيفت، خد نفس عميق وربنا يعدّيها على خير وأنا معاك في أي حاجة تحتاجها.';
+  }
+  if (/^(?:تمام|ماشي|فل|اشطه|قشطه|اوكي|ok|okay)\b/i.test(norm)) {
+    return 'تمام يا دكتور، أنا جاهز معاك في أي وقت تحتاجني فيه.';
+  }
+  return 'أهلاً يا دكتور! الحمد لله بخير وزي الفل، ربنا يعينك على يومك وقولي لو في أي سؤال أو حالة حابب نراجعها سوا.';
+}
+
 async function buildConversationalChatResponse({
   museApiKey,
   geminiApiKey,
   cleanQuestion,
-  rotation,
-  phiStripped,
-  conversationalKind = 'greeting',
 }) {
-  const t0 = Date.now();
-  const q = String(cleanQuestion || '').trim();
-  let replyText =
-    'أهلاً يا دكتور! الحمد لله بخير وزي الفل، ربنا يعينك على الشيفت. قولي معاك حالة إيه النهاردة أو محتاج نراجع جرعة إيه؟';
-  let modelUsed = 'conversational-fast-path';
+  const systemPrompt =
+    'أنت مساعد ذكي وودود وخفيف الظل في تطبيق «اطمئن» للأطباء في مصر. رد برد طبيعي، دافئ، ومختصر جداً بالعامية المصرية المهذبة (جملة إلى جملتين فقط كنص عادي مباشر). ممنوع تماماً ذكر أي تخصص طبي (لا نساء وتوليد ولا أطفال ولا جراحة)، وممنوع ذكر أي أدوية أو جرعات أو قوائم مرقمة أو علامات خطرة أو JSON.';
+  const userPrompt = `رسالة المستخدم: "${cleanQuestion}"\nاكتب الرد الطبيعي المباشر فقط (جملة أو جملتين):`;
 
-  if (conversationalKind === 'casual_medical_chat' && (museApiKey || geminiApiKey)) {
-    const casualPrompt = `أنت زميل طبيب ذكي وودود (Senior Resident) بتساعد طبيب امتياز في مصر (راوند: ${ROTATION_NAMES[rotation] || rotation}).
-الدكتور بيكلمك دردشة عامة (مش حالة مريض حالية): "${cleanQuestion}"
-
-رد عليه برد طبيعي، ذكي، دافئ ومختصر بالعامية المصرية المهذبة (2 إلى 4 سطور كحد أقصى — بدون أي قوالب طوارئ أو علامات خطرة أو أسعار أدوية أو مصادر).
-أرجع JSON فقط: {"text": "الرد الطبيعي هنا"}`;
-
-    let res = { ok: false, parsed: null, modelUsed: '' };
-    if (museApiKey) {
-      res = await callMuseEmberJson({
-        apiKey: museApiKey,
-        model: PRIMARY_MUSE_MODEL,
-        userPrompt: casualPrompt,
-        temperature: 0.5,
-        maxTokens: 700,
-        reasoningEffort: 'minimal',
-        timeoutMs: 8000,
-      });
-    }
-    if (!res.ok && geminiApiKey) {
-      res = await callGeminiJson(
-        PRIMARY_HYDROGEN_MODEL,
-        geminiApiKey,
-        casualPrompt,
-        0.5,
-        8000,
-        null,
-        null,
-        { thinkingLevel: 'low' }
-      );
-    }
-    if (!res.ok && geminiApiKey) {
-      res = await callGeminiJson('gemini-3.6-flash', geminiApiKey, casualPrompt, 0.5, 7000, null, null, {
-        thinkingBudget: 0,
-      });
-    }
-    if (res.ok && typeof res.parsed?.text === 'string' && res.parsed.text.trim().length >= 8) {
-      replyText = res.parsed.text.trim();
-      modelUsed = `${res.modelUsed || PRIMARY_MUSE_MODEL}-conversational`;
-    } else {
-      replyText =
-        'أهلاً يا دكتور! في سنة الامتياز أهم قاعدة هي إنك تركز كل يوم على أشهر 3 حالات في الاستقبال وتحفظ جرعات الطوارئ بالوزن، وما تشيلش همّ — مع كل شيفت إيدك هتثبت أكتر. لو تحب نراجع حالة أو بروتوكول معين دلوقتي قولي!';
-    }
-  } else if (/شكرا|شكراً|متشكر|تسلم|جزاك|يعطيك|عاش|برافو|ممتاز|جامد/i.test(q)) {
-    replyText =
-      'العفو يا دكتور، تحت أمرك في أي وقت! لو فيه حالة تانية في الشيفت أو جرعة عايز نراجعها ابعتلي على طول.';
-  } else if (/انت\s*مين|أنت\s*مين|مين\s*انت|مين\s*إنت|عرفني|اسمك\s*ايه|تقدر\s*تعمل|بتعمل\s*ايه|تساعدني/i.test(q)) {
-    replyText =
-      'أنا مساعدك السريري في «اطمئن» — أساعدك في قرارات الاستقبال، الجرعات الدقيقة بالوزن، تفسير التحاليل ورسم القلب، وأسعار وبدائل الأدوية في مصر. قولي معاك حالة إيه دلوقتي؟';
-  } else if (/صباح\s*الخير|صباحو/i.test(q)) {
-    replyText =
-      'صباح الفل يا دكتور! ربنا يجعل شيفتك خفيف وموفق النهاردة. معاك حالة إيه نبدأ بيها؟';
-  } else if (/مساء\s*الخير|مسائو/i.test(q)) {
-    replyText =
-      'مساء النور يا دكتور! منوّر الشيفت الليلي. قولي معاك حالة إيه في الاستقبال دلوقتي؟';
-  } else if (/السلام\s*عليكم/i.test(q)) {
-    replyText =
-      'وعليكم السلام ورحمة الله يا دكتور! أهلاً بيك، قولي معاك حالة إيه النهاردة أو جرعة عايز تتأكد منها؟';
-  } else if (/زهقان|تعبان|شيفت\s*تقيل/i.test(q)) {
-    replyText =
-      'ربنا يقوّيك يا دكتور ويعينك على تعب الشيفت، خد نفس عميق وأنا معاك خطوة بخطوة في أي حالة تقابلك!';
-  } else if (/^(?:تمام|ماشي|فل|اشطة|قشطة|اوكي|أوكي|ok|okay)\b/i.test(q)) {
-    replyText = 'تمام يا دكتور، أنا جاهز معاك لأي حالة أو استفسار تاني في الشيفت.';
+  let res = { ok: false, text: '', modelUsed: '' };
+  if (museApiKey) {
+    res = await callMuseEmberText({
+      apiKey: museApiKey,
+      model: PRIMARY_MUSE_MODEL,
+      systemPrompt,
+      userPrompt,
+      temperature: 0.6,
+      maxTokens: 200,
+      reasoningEffort: 'minimal',
+      timeoutMs: 8000,
+    });
   }
+  if (!res.ok && geminiApiKey) {
+    res = await callGeminiText(
+      'gemini-3.6-flash',
+      geminiApiKey,
+      `${systemPrompt}\n\n${userPrompt}`,
+      0.6,
+      7000
+    );
+  }
+  if (!res.ok && geminiApiKey) {
+    res = await callGeminiText(
+      'gemini-3.5-flash',
+      geminiApiKey,
+      `${systemPrompt}\n\n${userPrompt}`,
+      0.6,
+      7000
+    );
+  }
+
+  const rawReply =
+    res.ok && typeof res.text === 'string' && res.text.trim().length >= 4
+      ? res.text
+          .replace(/^```[\s\S]*?\n|```$/g, '')
+          .replace(/^[#*\-•]+\s+/gm, '')
+          .trim()
+      : '';
+
+  // Extra guard: if LLM ever returns malformed JSON-like output, fall back to clean Egyptian Arabic text
+  const replyText =
+    rawReply && !rawReply.startsWith('{') && !rawReply.startsWith('[')
+      ? rawReply
+      : getFallbackConversationalText(cleanQuestion);
+
+  const modelUsed =
+    rawReply && !rawReply.startsWith('{')
+      ? `${res.modelUsed || PRIMARY_MUSE_MODEL}:conversational`
+      : 'conversational-fallback';
 
   return {
     modelUsed,
@@ -736,35 +877,8 @@ async function buildConversationalChatResponse({
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       response_type: 'conversational',
       router_mode: 'CONVERSATIONAL',
-      responseMode: 'chat',
       text: replyText,
       question: cleanQuestion,
-      title: '',
-      clinicalIntent: 'conversational',
-      evidenceConfidence: 'high',
-      confidenceNote: '',
-      thinking_steps: [],
-      red_flags: [],
-      redFlags: [],
-      directAnswer: replyText,
-      dosingSummary: undefined,
-      summary_points: [],
-      keyPoints: [],
-      missing_info_chips: [],
-      has_local_rag_match: true,
-      general_knowledge_warning: undefined,
-      egyptianExamples: [],
-      clinicalPearl: '',
-      limitations: undefined,
-      relatedQuestions: [],
-      glossary: [],
-      canConvertToStudyDeck: false,
-      sources: [],
-      verifiedCalculations: [],
-      egyptianMarketMatches: [],
-      safetyAlerts: [],
-      phiStripped,
-      retrievalMs: Date.now() - t0,
       createdAt: new Date().toISOString(),
     },
   };
@@ -842,7 +956,7 @@ function extractDrugGenericsFromSynthesizedText(text) {
   return found;
 }
 
-async function runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, episodeHistory, rotation) {
+async function runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, episodeHistory) {
   const currentFallback = regexFallbackPlan(cleanQuestion);
   const historyUserText = episodeHistory
     .filter((h) => h.role === 'user')
@@ -851,29 +965,39 @@ async function runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, episodeH
   const combinedForFallback = `${historyUserText} ${cleanQuestion}`.trim();
   const episodeFallback = episodeHistory.length > 0 ? regexFallbackPlan(combinedForFallback) : currentFallback;
 
-  // Fast 0ms deterministic planning when condition/drug is already cleanly matched — saves 1 full gemini-4-hydrogen RPM call & 3–5s latency!
-  if (episodeFallback.matched) {
+  // Fast 0ms deterministic planning ONLY when:
+  // 1) Brand-new case directly matches currentFallback, OR
+  // 2) Explicit follow-up phrase continuing an already-matched episode.
+  // NEVER short-circuit an unrelated new message onto a stale episode's keywords!
+  if (episodeHistory.length === 0 && currentFallback.matched) {
+    return {
+      ...currentFallback,
+      caseRelation: 'new_case',
+      patientOverrides: {},
+    };
+  }
+  if (episodeHistory.length > 0 && isExplicitFollowUpPhrase(cleanQuestion) && episodeFallback.matched) {
     return {
       ...episodeFallback,
-      caseRelation: episodeHistory.length > 0 ? 'same_case_followup' : 'new_case',
+      caseRelation: 'same_case_followup',
       patientOverrides: {},
     };
   }
 
   const historySnippet =
     episodeHistory.length > 0
-      ? `\nRecent conversation context (last ${episodeHistory.length} turns):\n${episodeHistory
+      ? `\nRecent active case context (last ${episodeHistory.length} turns):\n${episodeHistory
           .slice(-6)
           .map((h) => `- ${h.role === 'user' ? 'Doctor' : 'Assistant'}: ${h.text.slice(0, 220)}`)
           .join('\n')}`
       : '';
 
-  const prompt = `Extract clinical search intent from this medical question (${ROTATION_NAMES[rotation] || rotation}).${historySnippet}
+  const prompt = `Extract clinical search intent from this medical question.${historySnippet}
 Latest doctor message: "${cleanQuestion}"
 
 CRITICAL CASE-BOUNDARY RULE:
 1. First decide "caseRelation":
-   - Set "caseRelation": "new_case" if there is no previous history OR if the latest message introduces a NEW patient (e.g. "عيان جي...", "مريض بيشتكي...", "حالة...", "سيدة...") OR switches to a DIFFERENT clinical complaint / organ system unrelated to the previous turns (for example: switching from Croup/respiratory to right flank/abdominal pain, chest pain, UTI, DKA, etc.).
+   - Set "caseRelation": "new_case" if there is no previous history OR if the latest message introduces a NEW patient/topic OR switches to a DIFFERENT clinical complaint / specialty / organ system unrelated to the previous turns (for example: switching from OB/GYN or Croup to appendicitis, skin cellulitis, shoulder pain, etc.).
    - Set "caseRelation": "same_case_followup" ONLY when the latest message clearly continues, refines, adds weight/age/vitals/pregnancy/allergy/labs to, or asks a direct follow-up question about the EXACT SAME patient and condition from the previous turn.
 2. When "caseRelation" is "new_case": extract englishQuery, drugGenerics, conditionKeywords, and patientOverrides EXCLUSIVELY from the latest doctor message — COMPLETELY IGNORE all prior turns!
 3. When "caseRelation" is "same_case_followup": combine the ongoing episode context with the latest message so follow-ups preserve the primary clinical condition.
@@ -1015,7 +1139,7 @@ function buildSynthesisPrompt({
     : '';
 
   return `# Role & Persona
-أنت مساعد سريري ذكي (Clinical Decision Support) مخصص للأطباء وأطباء الامتياز في مصر (الراوند الحالي: ${ROTATION_NAMES[rotation] || rotation}).
+أنت مساعد سريري ذكي (Clinical Decision Support) مخصص للأطباء وأطباء الامتياز في مصر.
 أسلوبك: مباشر، عملي، وسريع القراءة (Action-First)، كأنك نائب أول (Senior Resident) بتدي تعليمات واضحة ومختصرة لزميلك في الاستقبال.
 
 # Core Rules (قواعد صارمة لمنع الحشو والتكرار ورفع الدقة السريرية)
@@ -1388,28 +1512,39 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'QUESTION_TOO_LONG', message: 'الرسالة طويلة جداً (الحد الأقصى 1500 حرف).' });
     }
 
-    // Stage 0: Strip PHI + 3-Way Intent & Case-Boundary Router BEFORE RAG / Calculator / Clinical Formatting
+    // Stage 0: Strip PHI
     const { cleanText: cleanQuestion, phiStripped } = stripPHI(rawQuestion);
+
+    // Stage 0A: STRICT TOP-LEVEL CONVERSATIONAL vs CLINICAL GATE
+    // Executes BEFORE RAG, BEFORE Egyptian drug/price lookup, BEFORE dose calculator,
+    // and BEFORE loading or injecting ANY previous clinical history (zero OB/GYN/Peds bleed!).
+    const topIntent = await classifyTopLevelIntent({
+      cleanQuestion,
+      hasImage: Boolean(validImage),
+      hasClinicalHistory: filterClinicalHistoryOnly(history).length > 0,
+      museApiKey,
+      geminiApiKey,
+    });
+
+    // STRICT CODE-LEVEL EARLY RETURN FOR CONVERSATIONAL MESSAGES:
+    if (topIntent.intent === 'CONVERSATIONAL') {
+      const chatResult = await buildConversationalChatResponse({
+        museApiKey,
+        geminiApiKey,
+        cleanQuestion,
+      });
+      res.setHeader('X-Clinical-Model-Used', chatResult.modelUsed);
+      res.setHeader('X-Clinical-Router-Mode', 'CONVERSATIONAL');
+      res.setHeader('X-Clinical-Reviewer', `skipped:${topIntent.reason}`);
+      return res.status(200).json(chatResult.payload);
+    }
+
+    // Stage 0B (CLINICAL ONLY): Determine NEW_CLINICAL_CASE vs FOLLOW_UP_SAME_CASE boundary
     const routeDecision = routeIntentAndCaseBoundary({
       cleanQuestion,
       history,
       hasImage: Boolean(validImage),
     });
-
-    // MODE 1: CONVERSATIONAL — BYPASS RAG, BYPASS dose calculator, BYPASS clinical JSON template!
-    if (routeDecision.mode === 'CONVERSATIONAL') {
-      const chatResult = await buildConversationalChatResponse({
-        museApiKey,
-        geminiApiKey,
-        cleanQuestion,
-        rotation,
-        phiStripped,
-        conversationalKind: routeDecision.conversationalKind || 'greeting',
-      });
-      res.setHeader('X-Clinical-Model-Used', chatResult.modelUsed);
-      res.setHeader('X-Clinical-Router-Mode', 'CONVERSATIONAL');
-      return res.status(200).json(chatResult.payload);
-    }
 
     // Prior messages belonging STRICTLY to the current active case (empty for NEW_CLINICAL_CASE!)
     const priorActiveCaseMessages =
@@ -1417,23 +1552,21 @@ export default async function handler(req, res) {
         ? []
         : routeDecision.active_case_messages.slice(0, -1);
 
-    // Stage 1: Clinical Query Planner (scoped ONLY to active_case_messages — never full session history)
-    const plan = await runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, priorActiveCaseMessages, rotation);
+    // Stage 1: Clinical Query Planner (scoped ONLY to active_case_messages — never full session history or rotation bias)
+    const plan = await runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, priorActiveCaseMessages);
     if (
       !validImage &&
       String(plan.clinicalIntent || '').toLowerCase() === 'chitchat_greeting' &&
-      !MEDICAL_SIGNAL_RE.test(cleanQuestion)
+      !MEDICAL_SIGNAL_RE.test(normalizeArabicLite(cleanQuestion))
     ) {
       const chatResult = await buildConversationalChatResponse({
         museApiKey,
         geminiApiKey,
         cleanQuestion,
-        rotation,
-        phiStripped,
-        conversationalKind: 'casual_medical_chat',
       });
       res.setHeader('X-Clinical-Model-Used', chatResult.modelUsed);
       res.setHeader('X-Clinical-Router-Mode', 'CONVERSATIONAL');
+      res.setHeader('X-Clinical-Reviewer', 'skipped:planner_chitchat');
       return res.status(200).json(chatResult.payload);
     }
 

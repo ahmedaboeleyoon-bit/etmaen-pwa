@@ -187,3 +187,90 @@ export async function callMuseEmberJson({
     clearTimeout(timeoutId);
   }
 }
+
+/**
+ * Calls Meta's Muse Ember (muse-ember-1.1) for clean plain-text responses (no JSON schema).
+ * Used strictly by the CONVERSATIONAL early-return branch so casual chat stays natural and fast.
+ */
+export async function callMuseEmberText({
+  apiKey,
+  model = PRIMARY_MUSE_MODEL,
+  systemPrompt = '',
+  userPrompt,
+  temperature = 0.6,
+  maxTokens = 220,
+  reasoningEffort = 'minimal',
+  timeoutMs = 8000,
+}) {
+  const key = String(apiKey || '').trim();
+  if (!key) {
+    return { ok: false, status: 503, details: 'MUSE_EMBER_API_KEY not configured' };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  const messages = [];
+  if (systemPrompt && systemPrompt.trim()) {
+    messages.push({ role: 'system', content: systemPrompt.trim() });
+  }
+  messages.push({ role: 'user', content: String(userPrompt || '') });
+
+  const body = {
+    model,
+    temperature,
+    max_tokens: maxTokens,
+    messages,
+  };
+  if (reasoningEffort) {
+    body.reasoning_effort = reasoningEffort;
+  }
+
+  try {
+    const res = await fetch(META_MUSE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${key}`,
+      },
+      signal: controller.signal,
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      return { ok: false, status: res.status, details: errBody };
+    }
+
+    const data = await res.json();
+    const content = data?.choices?.[0]?.message?.content;
+    const rawText =
+      typeof content === 'string'
+        ? content
+        : Array.isArray(content)
+          ? content.map((c) => (typeof c?.text === 'string' ? c.text : '')).join('')
+          : '';
+
+    const cleaned = rawText.replace(/^["'«»\s]+|["'«»\s]+$/g, '').trim();
+    if (!cleaned) {
+      return {
+        ok: false,
+        status: 502,
+        details: `Empty Muse Ember text (finish_reason=${data?.choices?.[0]?.finish_reason || 'unknown'})`,
+      };
+    }
+
+    return { ok: true, modelUsed: model, text: cleaned };
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      return { ok: false, status: 504, details: `Muse Ember text timed out after ${timeoutMs}ms` };
+    }
+    return {
+      ok: false,
+      status: 502,
+      details: err instanceof Error ? err.message : 'Muse Ember text fetch error',
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}

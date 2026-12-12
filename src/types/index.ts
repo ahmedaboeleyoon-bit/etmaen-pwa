@@ -262,6 +262,7 @@ export interface ChatMessageRecord {
   id: string;
   session_id: string;
   role: 'user' | 'assistant';
+  response_type?: 'conversational' | 'clinical_case';
   content_json: ChatUserContent | GeneralMedicalAnswer;
   created_at: string;
 }
