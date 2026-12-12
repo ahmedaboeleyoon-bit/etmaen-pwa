@@ -11,7 +11,7 @@
 
 import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
 import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
-import { retrieveAllEvidence } from './_lib/evidenceRetriever.js';
+import { retrieveAllEvidence, searchEgyptianMarket } from './_lib/evidenceRetriever.js';
 
 const PLANNER_MODEL = 'gemini-3.5-flash-lite';
 const SYNTH_CHAIN = [
@@ -503,6 +503,154 @@ function hasGarbledArabicLatinGlue(parsed) {
   return /(?:^|\s)[\u0600-\u06FF]{1,3}[a-z]{3,}/.test(texts);
 }
 
+const MEDICAL_SIGNAL_RE =
+  /جرع|دواء|أدوي|ادوي|علاج|روشت|مضاد|مسكن|تحليل|تحاليل|سونار|أشع|اشع|رسم\s*قلب|ضغط|سكر|حرارة|سخوني|ألم|الم|وجع|مغص|قيء|ترجيع|إسهال|اسهال|إمساك|امساك|كحة|كحه|سعال|ضيق\s*نفس|نهجان|حمل|حامل|رضاع|مرضع|رضيع|وليد|طفل|كيلو|كجم|مجم|مل\b|سم\b|زائدة|زايدة|كروب|خناق|ربو|تشنج|صرع|حساسية|مريض|عيان|حالة|تشخيص|تقييم|أعراض|اعراض|علامات|عمليات|استئصال|جراحة|طوارئ|نبض|أكسجين|اكسجين|بوتاسيوم|صوديوم|كرياتينين|هيموجلوبين|صفيحات|بول|مسالك|لوز|حلق|أذن|اذن|رئة|صدر|قلب|كلى|كبد|بطن|جنب|خاصرة|تسمم|حروق|كسر|جرح|غرز|قسطرة|\b(?:mg|ml|mcg|kg|iv|im|po|ecg|cbc|abg|rbs|dka|uti|croup|asthma|appendic|sepsis|antibiotic|dose|drug|pain|fever|bp|hr|spo2|ct|us|mri|rx)\b/i;
+
+const CHITCHAT_GREETING_RE =
+  /(?:^|\s)(?:ازيك|إزيك|ازيّك|اخبارك|أخبارك|ايه\s*الاخبار|إيه\s*الأخبار|عامل\s*ايه|عامل\s*اي|عاملة\s*ايه|عامله\s*ايه|يا\s*عمده|يا\s*عمدة|يا\s*ريس|يا\s*بطل|يا\s*كبير|يا\s*صاحبي|يا\s*زميلي|يا\s*باشا|يا\s*هندسة|يا\s*وحش|السلام\s*عليكم|وعليكم\s*السلام|أهلاً|اهلا|أهلا|مرحبا|مرحباً|صباح\s*الخير|مساء\s*الخير|تصبح\s*على\s*خير|هاي|هلو|الو|ألو|شكرا|شكراً|متشكر|تسلم|الله\s*يخليك|يعطيك\s*العافية|جزاك\s*الله|حبيبي|يا\s*غالي|تمام|ماشي|فل|اشطة|قشطة|حلو\s*أوي|حلو\s*اوي|ممتاز|جامد|عاش|برافو|انت\s*مين|أنت\s*مين|مين\s*انت|عرفني\s*بنفسك|اسمك\s*ايه|بتعمل\s*ايه|تقدر\s*تعمل\s*ايه|تساعدني\s*في\s*ايه|زهقان|تعبان|شيفت\s*تقيل|صباحو|مسائو|hello|hi|hey|thanks|thank\s*you|how\s*are\s*you|good\s*morning|good\s*evening|ok|okay)(?:\s|[!؟?.,،]|$)/i;
+
+function isConversationalChitchat(cleanQuestion, hasImage) {
+  if (hasImage) return false;
+  const q = String(cleanQuestion || '').trim();
+  if (!q || q.length > 140) return false;
+  if (MEDICAL_SIGNAL_RE.test(q) || classifyClinicalDomains(q).size > 0) return false;
+  if (CHITCHAT_GREETING_RE.test(q)) return true;
+  return false;
+}
+
+async function buildConversationalChatResponse({ apiKey, cleanQuestion, rotation, phiStripped }) {
+  const t0 = Date.now();
+  const fallbackReply = /شكرا|شكراً|متشكر|تسلم|جزاك|يعطيك/i.test(cleanQuestion)
+    ? 'العفو يا دكتور، تحت أمرك في أي وقت! لو فيه حالة تانية في الشيفت أو جرعة عايز نراجعها ابعتلي على طول.'
+    : /انت\s*مين|أنت\s*مين|مين\s*انت|عرفني|تقدر\s*تعمل|بتعمل\s*ايه/i.test(cleanQuestion)
+      ? 'أنا مساعدك السريري في «اطمئن» — أساعدك في قرارات الاستقبال، الجرعات الدقيقة بالوزن، تفسير التحاليل ورسم القلب، وأسعار وبدائل الأدوية في مصر. قولي معاك حالة إيه دلوقتي؟'
+      : 'أهلاً يا دكتور! الحمد لله بخير وزي الفل، ربنا يعينك على الشيفت. قولي معاك حالة إيه النهاردة أو محتاج نراجع جرعة إيه؟';
+
+  let replyText = fallbackReply;
+  let modelUsed = 'conversational-fast-path';
+
+  const chatPrompt = `أنت زميل طبيب ودود وخفيف الظل بتساعد دكتور امتياز في مصر (${ROTATION_NAMES[rotation] || rotation}).
+الدكتور بعتلك رسالة ودية/عامة مش حالة طبية: "${cleanQuestion}"
+
+رد عليه برد طبيعي جداً، دافئ، مصري مهذّب ومختصر (جملة أو جملتين فقط بحد أقصى 25 كلمة) زي زميلك في الاستقبال، وفي الآخر اسأله ببساطة لو معاه حالة أو جرعة محتاج يراجعها.
+ممنوع تماماً تكتب عناوين طبية أو قوائم مرقّمة أو مصادر.
+أرجع JSON فقط: {"reply": "الرد الطبيعي هنا"}`;
+
+  const res = await callGeminiJson(PLANNER_MODEL, apiKey, chatPrompt, 0.5, 4500, null, null, null);
+  if (res.ok && typeof res.parsed?.reply === 'string' && res.parsed.reply.trim().length >= 4) {
+    replyText = res.parsed.reply.trim();
+    modelUsed = `${PLANNER_MODEL}-chat`;
+  }
+
+  return {
+    modelUsed,
+    payload: {
+      id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      responseMode: 'chat',
+      question: cleanQuestion,
+      title: '',
+      clinicalIntent: 'chitchat_greeting',
+      evidenceConfidence: 'high',
+      confidenceNote: '',
+      thinking_steps: [],
+      red_flags: [],
+      redFlags: [],
+      directAnswer: replyText,
+      dosingSummary: undefined,
+      summary_points: [],
+      keyPoints: [],
+      missing_info_chips: [],
+      has_local_rag_match: true,
+      general_knowledge_warning: undefined,
+      egyptianExamples: [],
+      clinicalPearl: '',
+      limitations: undefined,
+      relatedQuestions: [],
+      glossary: [],
+      canConvertToStudyDeck: false,
+      sources: [],
+      verifiedCalculations: [],
+      egyptianMarketMatches: [],
+      safetyAlerts: [],
+      phiStripped,
+      retrievalMs: Date.now() - t0,
+      createdAt: new Date().toISOString(),
+    },
+  };
+}
+
+const KNOWN_RX_GENERICS = [
+  'ceftriaxone',
+  'metronidazole',
+  'cefoxitin',
+  'cefotaxime',
+  'cefuroxime',
+  'cefixime',
+  'cephalexin',
+  'amoxicillin',
+  'clavulanate',
+  'ampicillin',
+  'sulbactam',
+  'piperacillin',
+  'tazobactam',
+  'meropenem',
+  'vancomycin',
+  'ciprofloxacin',
+  'levofloxacin',
+  'azithromycin',
+  'clindamycin',
+  'gentamicin',
+  'nitrofurantoin',
+  'doxycycline',
+  'paracetamol',
+  'acetaminophen',
+  'ibuprofen',
+  'ketorolac',
+  'diclofenac',
+  'ondansetron',
+  'metoclopramide',
+  'omeprazole',
+  'pantoprazole',
+  'esomeprazole',
+  'dexamethasone',
+  'prednisolone',
+  'hydrocortisone',
+  'epinephrine',
+  'adrenaline',
+  'salbutamol',
+  'ipratropium',
+  'budesonide',
+  'enoxaparin',
+  'heparin',
+  'aspirin',
+  'clopidogrel',
+  'tamsulosin',
+  'hyoscine',
+  'midazolam',
+  'levetiracetam',
+  'phenytoin',
+  'labetalol',
+  'methyldopa',
+  'nifedipine',
+  'amlodipine',
+  'furosemide',
+  'nitroglycerin',
+];
+
+function extractDrugGenericsFromSynthesizedText(text) {
+  const lower = String(text || '').toLowerCase();
+  if (!lower) return [];
+  const found = [];
+  for (const g of KNOWN_RX_GENERICS) {
+    if (new RegExp(`\\b${g}\\b`, 'i').test(lower)) {
+      const normalized = g === 'adrenaline' ? 'epinephrine' : g === 'acetaminophen' ? 'paracetamol' : g;
+      if (!found.includes(normalized)) found.push(normalized);
+      if (found.length >= 4) break;
+    }
+  }
+  return found;
+}
+
 async function runQueryPlanner(apiKey, cleanQuestion, episodeHistory, rotation) {
   const currentFallback = regexFallbackPlan(cleanQuestion);
   const historyUserText = episodeHistory
@@ -536,7 +684,7 @@ Return ONLY valid JSON:
   "englishQuery": "3 to 6 concise high-signal English medical keywords for PubMed search (no booleans, no patient names)",
   "drugGenerics": ["english INN generic drug names explicitly relevant to THIS active case only, lowercase; return [] if diagnostic workup without specific drugs yet"],
   "conditionKeywords": ["1 to 4 English condition terms for THIS active case"],
-  "clinicalIntent": "one of: dosing, therapy, diagnosis, lab_interpretation, safety_contraindication, general_qa",
+  "clinicalIntent": "one of: dosing, therapy, diagnosis, lab_interpretation, safety_contraindication, general_qa, chitchat_greeting",
   "patientOverrides": {
     "weightKg": null,
     "ageMonths": null,
@@ -654,35 +802,38 @@ function buildSynthesisPrompt({
 أنت مساعد سريري ذكي (Clinical Decision Support) مخصص للأطباء وأطباء الامتياز في مصر (الراوند الحالي: ${ROTATION_NAMES[rotation] || rotation}).
 أسلوبك: مباشر، عملي، وسريع القراءة (Action-First)، كأنك نائب أول (Senior Resident) بتدي تعليمات واضحة ومختصرة لزميلك في الاستقبال.
 
-# Core Rules (قواعد صارمة لمنع الحشو والتكرار)
-1. **صفر حشو وإنشاء:** ممنوع تماماً الجمل التمهيدية أو الإنشائية (مثل: "التقييم السريري السريع هو الأساس"، "يجب الانتباه جيداً"، "العلاج الأهم هو..."). ادخل في الأمر الطبي والجرعة فوراً.
-2. **منع التكرار المطلق بين الأقسام:** ممنوع نهائياً تكرار نفس الدواء أو الجرعة أو التحذير في قسمين مختلفين (مثلاً: لا تكرر تحذير عدم حقن أدرينالين الاستنشاق داخل "الملاحظة الذهبية" ولا تكرر علامة خطرة داخل خطوات العلاج).
-3. **إيجاز فائق (أقل من 15 كلمة لكل خطوة):** اجعل كل خطوة في summary_points أمراً تنفيذياً مباشراً في **أقل من 15 كلمة** (المادة الفعالة + الجرعة + المسار فقط، وبدون ترقيم يدوي داخل heading أو text). ضع كل الشرح العلمي والآلية ومبررات الجايدلاين داخل حقل \`why_detail\` (الخاص بزر "ليه؟").
-4. **فصل الأسماء التجارية والأسعار:** اكتب المادة الفعالة والجرعة فقط داخل خطوات العلاج. الأسماء التجارية والأسعار المصرية تُوضع حصراً في القسم المخصص لها بالأسفل (egyptianExamples).
-5. **تنبيهات دوائية خاصة بالحالة فقط:** عند ذكر تحذير دوائي (مثل تركيزات الأدرينالين في مصر)، اذكر فقط التركيز والجرعة وطريقة الإعطاء الخاصة **بالحالة الحالية**، وممنوع ذكر جرعات حالات أخرى (لا تذكر جرعة الحساسية المفرطة داخل حالة Croup).
-6. **التركيز البصري على الجرعة:** استخدم التغليظ (**Bold**) للجرعات والأرقام والقرارات الحاسمة فقط، وليس للمصطلحات الإنجليزية العادية.
-7. **عدم تكرار المصادر:** اذكر كل مصدر فريد مرة واحدة فقط في الاستشهادات [1]..[${sources.length || 1}]، وممنوع استخدام رقم أكبر من ${sources.length} أو اختراع PMID.
-8. **منع التخمين (Anti-Hallucination):** ممنوع افتراض بيانات ناقصة للمريض (الوزن، العمر، الحمل/الرضاعة، الكلى، الحساسية). إذا وُجدت بيانات ناقصة حاسمة، قدّم الإطار الآمن للخط الأول وضع الأسئلة الناقصة في missing_info_chips (2 إلى 3 أسئلة قصيرة جداً من 3-4 كلمات، mode: "prefill" للأرقام مثل الوزن/العمر، و mode: "send" للخيارات الجاهزة).
+# Core Rules (قواعد صارمة لمنع الحشو والتكرار ورفع الدقة السريرية)
+1. **صفر حشو وإنشاء:** ممنوع تماماً الجمل التمهيدية أو الإنشائية (مثل: "التقييم السريري السريع هو الأساس"، "يجب الانتباه جيداً"). ادخل في القرار الإكلينيكي والجرعة فوراً.
+2. **منع التكرار المطلق بين الأقسام:** ممنوع نهائياً تكرار نفس الدواء أو الجرعة أو التحذير في قسمين مختلفين (لا تكرر تحذير دواء داخل "الملاحظة الذهبية" ولا تكرر علامة خطرة داخل خطوات العلاج).
+3. **خطوات عملية مكتملة ومختصرة (12 إلى 28 كلمة للخطوة):** اجعل كل خطوة في summary_points أمراً تنفيذياً واضحاً ومكتمل الأركان في سطر إلى سطرين: **الإجراء الدقيق + المادة الفعالة + الجرعة + المسار + التوقيت/المدة** (بدون ترقيم يدوي داخل heading أو text، وبدون بتر تفاصيل جوهرية مثل هل المضاد جرعة وقائية واحدة قبل العملية أم كورس كامل). ضع التفسير العلمي والآلية ومبررات الجايدلاين داخل \`why_detail\` (لزر "ليه؟").
+4. **ترتيب سريري منطقي للاستقبال:** ابدأ بالتثبيت والتحضير الفوري (صيام NPO / كانيولا / محاليل / تسكين آمن ومضاد قيء عند اللزوم) ← ثم القرار العلاجي أو الجراحي الأساسي (مع ذكر الخيار الذهبي والبديل التحفظي إن وُجد) ← ثم المضادات/الأدوية بالجرعة والتوقيت الصحيح ← ثم المتابعة ومعايير الخروج أو التحويل.
+5. **فصل الأسماء التجارية والأسعار:** اكتب المادة الفعالة والجرعة فقط داخل خطوات العلاج. الأسماء التجارية والأسعار المصرية تُوضع حصراً في القسم المخصص لها بالأسفل (egyptianExamples).
+6. **تنبيهات دوائية خاصة بالحالة فقط:** اذكر فقط التركيز والجرعة وطريقة الإعطاء الخاصة **بالحالة الحالية** (لا تذكر جرعة الحساسية المفرطة داخل حالة Croup).
+7. **التركيز البصري على الجرعة فقط:** استخدم التغليظ (**Bold**) للجرعات والأرقام والقرارات الحاسمة فقط — **ممنوع تماماً** تغليظ المصطلحات الإنجليزية العادية مثل \`General Surgery Consult\` أو \`NPO\`.
+8. **عدم تكرار المصادر:** اذكر كل مصدر فريد مرة واحدة فقط في الاستشهادات [1]..[${sources.length || 1}]، وممنوع استخدام رقم أكبر من ${sources.length} أو اختراع PMID.
+9. **منع التخمين (Anti-Hallucination):** ممنوع افتراض بيانات ناقصة للمريض (الوزن، العمر، الحمل/الرضاعة، الكلى، الحساسية). إذا وُجدت بيانات ناقصة حاسمة، قدّم الإطار الآمن وضع 2–3 شرائح تدقيق عملية مخصصة لهذه الحالة تحديداً في missing_info_chips (وإذا كان التشخيص محدداً بالفعل مثل التهاب زائدة غير مضاعف فاقترح شرائح عملية مرتبطة بالقرار العلاجي مثل خيار العلاج التحفظي بالمضادات أو حساسية المضادات أو جرعة الأطفال).
 
 # Response Structure (الهيكل الإلزامي للإجابة داخل JSON)
-التزم بأقل عدد ممكن من الكلمات:
-1. **title & directAnswer:** عنوان مباشر + حكم/ملخص سريري في سطر واحد قصير فقط (بدون تكرار تفاصيل الخطوات).
-2. **red_flags:** بحد أقصى 3 عبارات قصيرة جداً (3–6 كلمات لكل نقطة) — تُذكر فقط لو الحالة طارئة، وإلا أرجِع [].
+1. **title & directAnswer:** عنوان مباشر + ملخص سريري حاسم في سطر واحد فقط (بدون تكرار تفاصيل الخطوات).
+2. **red_flags:** بحد أقصى 3 عبارات قصيرة جداً (3–6 كلمات لكل نقطة) لعلامات التدهور أو التحوّل لحالة مضاعفة — وإلا أرجِع [].
 3. **summary_points (الأوامر التنفيذية الموحدة):**
-   - 3 إلى 4 خطوات كحد أقصى، كل خطوة **أقل من 15 كلمة**: **المادة الفعالة/الإجراء + الجرعة الجاهزة للتنفيذ + المسار** (لا تكتب أرقاماً مثل "1." داخل heading أو text).
-   - ضع كل التفسير العلمي والسبب الفسيولوجي داخل حقل \`why_detail\` لزر "ليه؟".
+   - 3 إلى 5 خطوات عملية مكتملة ومنظمة (سطر إلى سطرين لكل خطوة): **الإجراء/المادة الفعالة + الجرعة + المسار + التوقيت/المدة** (لا تكتب أرقاماً مثل "1." داخل heading أو text).
+   - ضع كل التفسير العلمي والسبب الفسيولوجي ودليل الجايدلاين داخل \`why_detail\` لزر "ليه؟".
 4. **clinicalPearl (ملاحظة ذهبية — اختياري جداً):** تُحجز حصراً لملاحظة سريرية غير بديهية (non-obvious bedside pearl) لم تُذكر إطلاقاً في red_flags أو summary_points أو تحذيرات الأدوية؛ وإذا لم توجد معلومة جديدة تماماً اتركها نصاً فارغاً "".
 5. **egyptianExamples (الأسماء التجارية وأسعار مصر):** قائمة منظمة بالتركيزات الدقيقة والأسعار من قاعدة البيانات المرفقة.
-6. **missing_info_chips (أسئلة تدقيق):** 2 إلى 3 شرائح قصيرة جداً (3-4 كلمات في label) للبيانات الناقصة فقط (لا تسأل عن معلومة ذكرها الطبيب بالفعل).
+6. **missing_info_chips (أسئلة تدقيق):** 2 إلى 3 شرائح قصيرة جداً (3-4 كلمات في label) مخصصة لما ينقص القرار الحالي فقط (لا تسأل عن معلومة ذكرها الطبيب بالفعل).
    - مهم جداً لصيغة \`promptText\`:
      * لو \`mode: "prefill"\` (لإدخال رقم مثل الوزن أو العمر): اكتب بادئة جاهزة تنتهي بـ \`: \` ليكتب الطبيب الرقم فوراً (مثل: \`"وزن الطفل (كجم): "\` أو \`"عمر المريض ونوعه: "\`)، وممنوع كتابتها كسؤال بعلامة استفهام!
-     * لو \`mode: "send"\` (لخيار جاهز يُرسل فوراً): اكتب جملة إخبارية بلسان الطبيب تصف حالة المريض (مثل: \`"يوجد Stridor أثناء الراحة"\` أو \`"المريض لديه حرارة وقيء"\` أو \`"المريضة أنثى في سن الإنجاب"\`)، وممنوع كتابتها كسؤال بـ «هل»!
+     * لو \`mode: "send"\` (لخيار جاهز يُرسل فوراً): اكتب جملة إخبارية أو طلب متابعة واضح بلسان الطبيب (مثل: \`"ما بروتوكول العلاج التحفظي بالمضادات فقط؟"\` أو \`"يوجد Stridor أثناء الراحة"\` أو \`"يوجد حساسية من البنسلين والسيفالوسبورين"\`).
 7. **thinking_steps:** 3 إلى 4 خطوات تفكير سريري مختصرة جداً لشريط التفكير القابل للطي.
 
-# Clinical Accuracy (الدقة السريرية للسوق المصري)
+# Clinical Accuracy (الدقة السريرية للسوق المصري والجايدلاينز العالمية)
+- دقّق الجرعات والتكرار وفق أحدث الإرشادات (WSES / IDSA / NICE / AAP / ESC):
+  * مثلاً: **Ceftriaxone** للبالغين في العدوى البطنية أو التهاب الزائدة هو **1–2 جم وريدي مرة واحدة يومياً (q24h)** — وليس كل 12 ساعة (q12h لالتهاب السحايا فقط!).
+  * في **التهاب الزائدة الدودية الحاد غير المضاعف (Uncomplicated Appendicitis)**: الخيار الذهبي هو **الاستئصال بالمنظار (Laparoscopic Appendectomy)** خلال 24 ساعة + **جرعة مضاد حيوي وقائية وحيدة فقط (Single Pre-op Dose)** قبل الشق الجراحي بـ 30–60 دقيقة (مثل Ceftriaxone 1–2g IV + Metronidazole 500mg IV أو Cefoxitin 2g IV) **ولا يُستكمل المضاد بعد العملية**؛ مع الإشارة لإمكانية العلاج التحفظي بالمضادات في حالات منتقاة مستقرة بدون Appendicolith، وإعطاء مسكن آمن (Paracetamol 1g IV) دون تأخير فحص الجراحة لأن التسكين الموثّق لا يُخفي علامات البطن الحادة.
 - تأكد من مطابقة التركيزات للمتوفر فعلياً في الصيدليات والمستشفيات المصرية (مثلاً: Dexamethasone أمبول 8mg/2ml وليس 5mg/1ml، Adrenaline أمبول 1mg/1ml).
-- راجع الإملاء الطبي والعربي بدقة صارمة: ممنوع تماماً الكلمات الهجينة المشوهة (مثل دمج حرف عربي في كلمة إنجليزية مثل «تresping» — اكتب «لا تستجيب») وممنوع الترجمة الحرفية الركيكة (مثل «صحبة الموجات الصوتية» — اكتب «أشعة تلفزيونية / سونار على البطن والحوض»).
-- استخدم لغة عربية طبية سهلة ومفهومة مع الحفاظ على أسماء الأدوية والمصطلحات السريرية بالإنجليزية مفصولة بمسافة واضحة وبدون أقواس زائدة.
+- راجع الإملاء الطبي والعربي بدقة صارمة: ممنوع تماماً الكلمات الهجينة المشوهة (مثل «تresping») وممنوع الترجمة الحرفية الركيكة (مثل «صحبة الموجات الصوتية» — اكتب «أشعة تلفزيونية / سونار على البطن والحوض»).
+- استخدم لغة عربية طبية سلسة ومهنية مع الحفاظ على أسماء الأدوية والمصطلحات السريرية بالإنجليزية مفصولة بمسافة واضحة وبدون أقواس زائدة.
 - ركّز حصراً على الحالة المذكورة في رسالة الطبيب الحالية، ولا تفترض عمر أو وزن أو تشخيص أي حالة سابقة غير مرتبطة بها.
 - انقل أرقام «الحسابات الدوائية المُتحقَّق منها بالكود» أدناه بدقة دون تعديل أو تناقض.${imageInstruction}
 ${historyBlock}
@@ -727,7 +878,7 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
     // Ensure prefill chips are clean fill-in prefixes ("وزن الطفل: ") rather than questions
     if (mode === 'prefill') {
       if (/وزن/i.test(label) || /وزن/i.test(promptText)) {
-        promptText = 'وزن الطفل (كجم): ';
+        promptText = params.isPediatric ? 'وزن الطفل (كجم): ' : 'وزن المريض (كجم): ';
       } else if (/عمر.*نوع|نوع.*عمر|السن.*النوع/i.test(`${label} ${promptText}`)) {
         promptText = 'عمر المريض ونوعه: ';
       } else if (/عمر|سن/i.test(label)) {
@@ -735,10 +886,11 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
       } else if (/[؟?]/.test(promptText)) {
         promptText = `${label.replace(/[؟?]/g, '').trim()}: `;
       }
-    } else if (/^(?:هل|كم|كام|ما\s+هو|ما\s+هي)\s+/i.test(promptText) || /[؟?]$/.test(promptText)) {
-      // Rewrite accidental question-phrased send chips into clean doctor-voice statements
+    } else if (/^هل\s+(?:يوجد|فيه|في|عنده|عندها|المريض|الطفل|الألم)/i.test(promptText)) {
+      // Rewrite accidental AI-to-doctor question chips ("هل فيه حرارة؟") into doctor-voice statements ("يوجد حرارة")
       const cleaned = promptText
-        .replace(/^(?:هل\s+(?:يوجد|فيه|في|عنده|عندها|الألم)?|كم|كام)\s*/i, '')
+        .replace(/^هل\s+(?:فيه|في)\s+/i, 'يوجد ')
+        .replace(/^هل\s+/i, '')
         .replace(/[؟?]+$/g, '')
         .trim();
       if (cleaned.length >= 3) {
@@ -969,8 +1121,19 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'QUESTION_TOO_LONG', message: 'الرسالة طويلة جداً (الحد الأقصى 1500 حرف).' });
     }
 
-    // Stage 0: Strip PHI + episode-aware case-boundary detection (NEVER bleed old unrelated cases!)
+    // Stage 0: Strip PHI + Conversational Chitchat Fast-Path (instant natural reply, ZERO PubMed/drugs/thinking bar!)
     const { cleanText: cleanQuestion, phiStripped } = stripPHI(rawQuestion);
+    if (isConversationalChitchat(cleanQuestion, Boolean(validImage))) {
+      const chatResult = await buildConversationalChatResponse({
+        apiKey,
+        cleanQuestion,
+        rotation,
+        phiStripped,
+      });
+      res.setHeader('X-Clinical-Model-Used', chatResult.modelUsed);
+      return res.status(200).json(chatResult.payload);
+    }
+
     const deterministicNewCase = detectNewCaseDeterministic(cleanQuestion, history);
     const candidateEpisodeHistory = deterministicNewCase
       ? []
@@ -978,6 +1141,20 @@ export default async function handler(req, res) {
 
     // Stage 1: Fast Clinical Query Planner with case-relation classification
     const plan = await runQueryPlanner(apiKey, cleanQuestion, candidateEpisodeHistory, rotation);
+    if (
+      !validImage &&
+      String(plan.clinicalIntent || '').toLowerCase() === 'chitchat_greeting' &&
+      !MEDICAL_SIGNAL_RE.test(cleanQuestion)
+    ) {
+      const chatResult = await buildConversationalChatResponse({
+        apiKey,
+        cleanQuestion,
+        rotation,
+        phiStripped,
+      });
+      res.setHeader('X-Clinical-Model-Used', chatResult.modelUsed);
+      return res.status(200).json(chatResult.payload);
+    }
     const isNewCase = deterministicNewCase || plan.caseRelation === 'new_case';
 
     const activeHistory = isNewCase ? [] : candidateEpisodeHistory;
@@ -1197,10 +1374,26 @@ export default async function handler(req, res) {
       ...summary_points.map((k) => `${k.heading || ''} ${k.text}`),
     ].join(' ');
 
+    // Post-synthesis Egyptian Market enrichment: if diagnosis-only question had no drugGenerics in Stage 2,
+    // match the actual drugs prescribed in summary_points in <5ms so Egyptian brands & prices always appear!
+    let finalEgyptianMarketMatches = egyptianMarketMatches;
+    if (finalEgyptianMarketMatches.length === 0) {
+      const prescribedGenerics = extractDrugGenericsFromSynthesizedText(combinedAnswerText);
+      if (prescribedGenerics.length > 0) {
+        finalEgyptianMarketMatches = searchEgyptianMarket({
+          question: /\bIV\b|وريدي|حقن|أمبول|امبول|فيال/i.test(combinedAnswerText) ? 'حقن فيال' : '',
+          drugGenerics: prescribedGenerics,
+          params,
+        });
+      }
+    }
+
     const safetyAlerts = runClinicalSafetyGuardrails({
       question: activeClinicalText,
       params,
-      drugGenerics: plan.drugGenerics,
+      drugGenerics: Array.from(
+        new Set([...plan.drugGenerics, ...extractDrugGenericsFromSynthesizedText(combinedAnswerText)])
+      ),
       answerText: combinedAnswerText,
     });
 
@@ -1219,6 +1412,7 @@ export default async function handler(req, res) {
     res.setHeader('X-Clinical-Model-Used', synthRes.modelUsed || SYNTH_CHAIN[0].model);
     return res.status(200).json({
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      responseMode: 'clinical',
       question: cleanQuestion,
       title: String(parsed.title || cleanQuestion).slice(0, 140),
       clinicalIntent: String(parsed.clinicalIntent || plan.clinicalIntent),
@@ -1254,7 +1448,7 @@ export default async function handler(req, res) {
       canConvertToStudyDeck: parsed.canConvertToStudyDeck !== false,
       sources,
       verifiedCalculations,
-      egyptianMarketMatches,
+      egyptianMarketMatches: finalEgyptianMarketMatches,
       safetyAlerts,
       phiStripped,
       retrievalMs,

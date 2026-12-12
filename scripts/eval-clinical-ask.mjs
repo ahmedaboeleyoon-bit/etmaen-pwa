@@ -283,6 +283,70 @@ const TEST_CASES = [
       };
     },
   },
+  {
+    id: 'chitchat-greeting-fastpath',
+    allowZeroSources: true,
+    name: 'Conversational Chitchat Fast-Path ("اخبارك اي يا عمده عامل اي" -> Natural reply, ZERO PubMed/drugs/steps)',
+    payload: {
+      question: 'اخبارك اي يا عمده عامل اي',
+      rotation: 'emergency',
+      history: [
+        { role: 'user', text: 'طلعت التهاب زايده ان كومبيليكيتد' },
+        { role: 'assistant', text: 'إدارة التهاب الزائدة الدودية الحاد غير المضاعف.' },
+      ],
+    },
+    verify: (res) => {
+      const ok =
+        res.responseMode === 'chat' &&
+        (res.sources || []).length === 0 &&
+        (res.summary_points || []).length === 0 &&
+        (res.egyptianMarketMatches || []).length === 0 &&
+        (res.thinking_steps || []).length === 0 &&
+        (res.red_flags || []).length === 0 &&
+        (res.missing_info_chips || []).length === 0 &&
+        typeof res.directAnswer === 'string' &&
+        res.directAnswer.trim().length >= 8;
+      return {
+        ok,
+        detail: `mode=${res.responseMode}, sources=${res.sources?.length}, market=${res.egyptianMarketMatches?.length}, reply="${String(res.directAnswer || '').slice(0, 70)}"`,
+      };
+    },
+  },
+  {
+    id: 'uncomplicated-appendicitis-clinical',
+    name: 'Uncomplicated Appendicitis Quality (Laparoscopic + Single Pre-op Dose, NO Ceftriaxone q12h, Auto Egypt Market)',
+    payload: {
+      question: 'طلعت التهاب زايده ان كومبيليكيتد',
+      rotation: 'emergency',
+      history: [
+        { role: 'user', text: 'عيان جي بيشتكي من جنبه اليمين من تحت' },
+        { role: 'assistant', text: 'تقييم ألم الربع السفلي الأيمن واستبعاد التهاب الزائدة الدودية.' },
+      ],
+    },
+    verify: (res) => {
+      const fullDump = JSON.stringify({
+        title: res.title,
+        directAnswer: res.directAnswer,
+        summary_points: res.summary_points,
+        clinicalPearl: res.clinicalPearl,
+      });
+      const hasWrongQ12h = /ceftriaxone[^.\n]{0,40}(?:كل\s*12\s*ساع|q12h)/i.test(fullDump);
+      const hasSurgery = /استئصال|منظار|laparoscopic|appendectomy|جراح/i.test(fullDump);
+      const hasPreopSingle = /وقائ|جرعة\s*واحدة|جرعة\s*وحيدة|قبل\s*(?:العملية|الشق)|single|pre-?op/i.test(fullDump);
+      const hasMarket = (res.egyptianMarketMatches || []).length > 0;
+      const hasGarbled = /(?:^|\s)[\u0600-\u06FF]{1,3}[a-z]{3,}/.test(fullDump);
+      return {
+        ok:
+          res.responseMode === 'clinical' &&
+          !hasWrongQ12h &&
+          hasSurgery &&
+          hasPreopSingle &&
+          hasMarket &&
+          !hasGarbled,
+        detail: `points=${res.summary_points?.length}, market=${res.egyptianMarketMatches?.length}, wrongQ12h=${hasWrongQ12h}, preop=${hasPreopSingle}, garbled=${hasGarbled}`,
+      };
+    },
+  },
 ];
 
 function checkZeroPhantomCitations(res) {
@@ -347,7 +411,8 @@ async function runOne(mode, targetUrl, localHandler, tc) {
   const sourcesCount = (body.sources || []).length;
   const phantomCheck = checkZeroPhantomCitations(body);
   const custom = tc.verify(body);
-  const passed = sourcesCount >= 2 && phantomCheck.ok && custom.ok;
+  const sourcesOk = tc.allowZeroSources ? sourcesCount === 0 : sourcesCount >= 2;
+  const passed = sourcesOk && phantomCheck.ok && custom.ok;
 
   return {
     id: tc.id,

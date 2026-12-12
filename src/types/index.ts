@@ -235,6 +235,7 @@ export interface GeneralMedicalAnswer {
   canConvertToStudyDeck: boolean;
   createdAt: string;
   // Vera-Health-grade Evidence-First RAG & Deterministic Safety fields
+  responseMode?: 'clinical' | 'chat';
   clinicalIntent?: string;
   evidenceConfidence?: 'high' | 'moderate' | 'limited';
   confidenceNote?: string;

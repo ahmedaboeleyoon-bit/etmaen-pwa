@@ -152,7 +152,7 @@ function searchEtmaenKb({ question, englishQuery, conditionKeywords = [], drugGe
  * Searches the local 27,617 Egyptian market drugs JSON for real trade names,
  * dosage forms, active ingredients, and official EGP prices.
  */
-function searchEgyptianMarket({ question, drugGenerics = [], params = {} }) {
+export function searchEgyptianMarket({ question, drugGenerics = [], params = {} }) {
   const loaded = getDrugsDb();
   if (!loaded) return [];
   const { raw, byActiveKeyCount } = loaded;
@@ -227,6 +227,9 @@ function searchEgyptianMarket({ question, drugGenerics = [], params = {} }) {
       score += 18;
     } else if (wantVial && formCode === 3) {
       score += 16;
+      if (!params.isPediatric && /\b(?:1\s*gm?|1000\s*mg|500\s*mg\/100\s*ml|i\.?v\.?)\b/i.test(nameLower)) {
+        score += 12;
+      }
     } else if (params.isPediatric && (formCode === 2 || formCode === 3 || formCode === 4 || formCode === 6)) {
       score += 10;
     }
@@ -257,15 +260,37 @@ function searchEgyptianMarket({ question, drugGenerics = [], params = {} }) {
     return pa - pb;
   });
 
-  // Deduplicate very similar names so diverse brands appear
+  // Deduplicate very similar names and balance across multiple prescribed generics so all drugs in an Rx appear
   const picked = [];
   const seenNames = new Set();
+  if (terms.length > 1) {
+    const perTermBuckets = terms.map((t) =>
+      matches.filter(
+        (m) =>
+          m.item.name.toLowerCase().includes(t) ||
+          m.item.active.toLowerCase().includes(t)
+      )
+    );
+    const maxPerTerm = Math.max(1, Math.ceil(6 / terms.length));
+    for (let round = 0; round < maxPerTerm && picked.length < 6; round++) {
+      for (const bucket of perTermBuckets) {
+        if (picked.length >= 6) break;
+        const candidate = bucket.find(
+          (m) => !seenNames.has(m.item.name.toLowerCase().slice(0, 18))
+        );
+        if (candidate) {
+          seenNames.add(candidate.item.name.toLowerCase().slice(0, 18));
+          picked.push(candidate.item);
+        }
+      }
+    }
+  }
   for (const m of matches) {
+    if (picked.length >= 6) break;
     const key = m.item.name.toLowerCase().slice(0, 18);
     if (seenNames.has(key)) continue;
     seenNames.add(key);
     picked.push(m.item);
-    if (picked.length >= 6) break;
   }
 
   return picked;

@@ -78,9 +78,9 @@ export function deduplicateSources(
   return unique;
 }
 
-// Wraps all English drug concentrations/doses (e.g. 8mg/2ml, 1mg/ml, 0.5 ml/kg, 1:1000) in <span dir="ltr" class="inline-block">
+// Wraps all English drug concentrations/doses (e.g. 8mg/2ml, 1mg/ml, 1g, 0.5 ml/kg, 1:1000) in <span dir="ltr" class="inline-block">
 const DOSE_AND_CONC_RE =
-  /(\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu)\s*\/\s*\d*(?:\.\d+)?\s*ml|\d+:\d{3,4}|\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|%|مجم|مل|سم|وحدة))/gi;
+  /(\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu)\s*\/\s*\d*(?:\.\d+)?\s*ml|\d+:\d{3,4}|\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|g\b|%|مجم|مل|سم|جم|وحدة))/gi;
 
 function renderBidiDoseText(
   segment: string,
@@ -116,6 +116,21 @@ function renderBidiDoseText(
             }`}
           >
             {part}
+          </span>
+        );
+      }
+      // Keep numeric ranges before Arabic units (e.g. "100-150 مل") LTR so "100–150" never flips to "150–100" while "مل" stays RTL
+      const rangeArMatch = part.match(/^(\d+(?:\.\d+)?\s*[–-]\s*\d+(?:\.\d+)?)(\s+.+)$/);
+      if (rangeArMatch) {
+        return (
+          <span
+            key={`${keyPrefix}-d-${idx}`}
+            className={emphasizeDoses ? 'font-bold text-[#0F172A] dark:text-[#F1F5F9]' : ''}
+          >
+            <span dir="ltr" className="inline-block align-baseline">
+              {rangeArMatch[1].replace(/\s*-\s*/, '–')}
+            </span>
+            {rangeArMatch[2]}
           </span>
         );
       }
@@ -640,6 +655,19 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
 
   if (!answer) return null;
 
+  // Natural Conversational Chat Mode (greetings, thanks, small-talk) — ZERO clinical chrome, sources, or thinking bar!
+  const isChatReply =
+    answer.responseMode === 'chat' || answer.clinicalIntent === 'chitchat_greeting';
+  if (isChatReply) {
+    return (
+      <article className="py-0.5 text-[#0F172A] dark:text-[#F1F5F9] animate-fade-in">
+        <p dir="auto" className="text-[15px] leading-[1.8] whitespace-pre-wrap">
+          {answer.directAnswer || answer.title}
+        </p>
+      </article>
+    );
+  }
+
   const allSources = answer.sources || [];
   const redFlags =
     (answer.red_flags && answer.red_flags.length > 0 ? answer.red_flags : answer.redFlags) || [];
@@ -811,27 +839,31 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                         onSelectCitation
                       )}
                       {card.citations.length > 0 &&
-                        allSources.length > 0 &&
-                        card.citations
-                          .filter((cid) => !card.orderText.includes(`[${cid}]`))
-                          .map((cid) => {
-                            const src = allSources.find((s) => s.id === cid);
-                            if (!src) return null;
-                            return (
-                              <sup key={`cit-${card.key}-${cid}`} className="mx-0.5 leading-none">
-                                <button
-                                  type="button"
-                                  data-sound="soft-tap"
-                                  data-citation-id={cid}
-                                  aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
-                                  onClick={() => onSelectCitation(src)}
-                                  className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
-                                >
-                                  [{cid}]
-                                </button>
-                              </sup>
-                            );
-                          })}
+                        allSources.length > 0 && (() => {
+                          const trailingCits = card.citations
+                            .filter((cid) => !card.orderText.includes(`[${cid}]`))
+                            .map((cid) => ({ cid, src: allSources.find((s) => s.id === cid) }))
+                            .filter((item): item is { cid: number; src: ClinicalCitationSource } => Boolean(item.src));
+                          if (trailingCits.length === 0) return null;
+                          return (
+                            <span className="whitespace-nowrap inline-flex items-baseline gap-0.5 mr-1">
+                              {trailingCits.map(({ cid, src }) => (
+                                <sup key={`cit-${card.key}-${cid}`} className="leading-none">
+                                  <button
+                                    type="button"
+                                    data-sound="soft-tap"
+                                    data-citation-id={cid}
+                                    aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
+                                    onClick={() => onSelectCitation(src)}
+                                    className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
+                                  >
+                                    [{cid}]
+                                  </button>
+                                </sup>
+                              ))}
+                            </span>
+                          );
+                        })()}
                     </div>
                   </div>
 
