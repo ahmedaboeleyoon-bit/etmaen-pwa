@@ -44,7 +44,7 @@ function assert(cond, msg) {
 
 // 1. Count & category checks
 assert(Array.isArray(RX_CATEGORIES) && RX_CATEGORIES.length === 8, `Expected 8 RX_CATEGORIES, got ${RX_CATEGORIES?.length}`);
-assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 113, `Expected 113 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
+assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 135, `Expected 135 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
 
 const categorySet = new Set(RX_CATEGORIES);
 const idSet = new Set();
@@ -79,8 +79,8 @@ for (const rx of RX_TEMPLATES) {
   assert(Array.isArray(rx.redFlags) && rx.redFlags.length >= 1, `${rx.id}: empty redFlags`);
 }
 
-// 2. Verify all IDs rx-01 .. rx-113 exist (preserves favorites & shift notes for rx-01..rx-40)
-for (let i = 1; i <= 113; i++) {
+// 2. Verify all IDs rx-01 .. rx-135 exist (preserves favorites & shift notes for rx-01..rx-40)
+for (let i = 1; i <= 135; i++) {
   const expectedId = `rx-${String(i).padStart(2, '0')}`;
   assert(byId.has(expectedId), `Missing expected sequential ID: ${expectedId}`);
 }
@@ -405,6 +405,103 @@ function rxFullText(id) {
   assert(/30 دقيقة/i.test(f113) && /Benox/i.test(f113) && /Pseudomonas/i.test(f113) && /Pred Forte|Tobradex/i.test(f113), 'Rule 45b FAIL: rx-113 Eye ER missing 30-min wash, Benox take-home ban, steroid drop ban, or Pseudomonas coverage');
 }
 
+// Rule 46: Upgraded existing clinic Rx (rx-13 Amoeba cysts, rx-18 Nitrofurantoin trimesters, rx-39 CDC Trichomonas 7d, rx-57 Brucella pregnancy Septrin caution)
+{
+  assert(/Diloxanide|Furazol/i.test(rxFullText('rx-13')), 'Rule 46a FAIL: rx-13 Amoebic Dysentery missing luminal cyst agent');
+  assert(/الثلث الأول/i.test(rxFullText('rx-18')) && /38/.test(rxFullText('rx-18')), 'Rule 46b FAIL: rx-18 Pregnancy UTI missing 1st-trimester & >=38w Nitrofurantoin rules');
+  assert(/7 أيام/i.test(rxFullText('rx-39')) && /2g/i.test(rxFullText('rx-39')), 'Rule 46c FAIL: rx-39 Trichomonas missing CDC 7-day female vs 2g male rule');
+  assert(/الأسبوع 36|الثلث الأول/i.test(rxFullText('rx-57')), 'Rule 46d FAIL: rx-57 Brucellosis missing pregnancy Septrin trimester caution');
+}
+
+// Rule 47: rx-114 Dyslipidemia -> High-intensity Statin + TG >= 500 Fenofibrate + BAN Gemfibrozil+Statin & Pregnancy
+{
+  const full = rxFullText('rx-114');
+  assert(/Ator|Rosuvastatin/i.test(full) && /Fenofibrate|Lipanthyl/i.test(full) && /Gemfibrozil/i.test(full), 'Rule 47 FAIL: rx-114 Dyslipidemia missing Statin, Fenofibrate, or Gemfibrozil ban');
+}
+
+// Rule 48: rx-115 Adult Vit D & B12 -> 50,000 IU weekly + BAN One-Alpha for nutritional Vit D + BAN Folic alone before B12
+{
+  const full = rxFullText('rx-115');
+  assert(/50,000 IU/i.test(full) && /One-Alpha/i.test(full) && /Folic Acid/i.test(full) && /B12/i.test(full), 'Rule 48 FAIL: rx-115 Vit D/B12 missing 50,000 IU, One-Alpha ban, or Folic-before-B12 ban');
+}
+
+// Rule 49: rx-116 Diabetic Neuropathy -> Duloxetine/Pregabalin/Gabapentin + BAN Tramadol/Opioids
+{
+  const full = rxFullText('rx-116');
+  assert(/Duloxetine/i.test(full) && /Pregabalin/i.test(full) && /Tramadol/i.test(full), 'Rule 49 FAIL: rx-116 Neuropathy missing first-line agents or Tramadol ban');
+}
+
+// Rule 50: rx-117 Tension Headache & Trigeminal Neuralgia -> MOH <=2d/wk + Carbamazepine first-line + MRI
+{
+  const full = rxFullText('rx-117');
+  assert(/Carbamazepine|Tegretol/i.test(full) && /MRI/i.test(full) && /MOH/i.test(full), 'Rule 50 FAIL: rx-117 missing Carbamazepine, MRI, or MOH guardrail');
+}
+
+// Rule 51: rx-118 Chronic HFrEF 4 Pillars -> ARNI/ACEi + HF BB + SGLT2i + MRA + 36h Entresto washout + BAN NSAIDs/Verapamil
+{
+  const full = rxFullText('rx-118');
+  assert(/Entresto/i.test(full) && /36 ساعة/i.test(full) && /Spironolactone/i.test(full) && /SGLT2i|Jardiance/i.test(full) && /Diltiazem/i.test(full), 'Rule 51 FAIL: rx-118 HFrEF missing 4 pillars, 36h Entresto washout, or CCB/NSAID ban');
+}
+
+// Rule 52: rx-119 Primary Care GAD/Depression -> SSRI first-line + BAN chronic Benzos + Bipolar screen + Suicide screen
+{
+  const full = rxFullText('rx-119');
+  assert(/Escitalopram|Sertraline/i.test(full) && /Benzodiazepines|Xanax/i.test(full) && /Bipolar/i.test(full) && /الانتحار/i.test(full), 'Rule 52 FAIL: rx-119 Psych missing SSRI, Benzo ban, Bipolar screen, or suicide screen');
+}
+
+// Rule 53: rx-120 Acne + rx-121 Seborrheic + rx-122 Warts (NO Collomak in DM!)
+{
+  const f120 = rxFullText('rx-120');
+  const f122 = rxFullText('rx-122');
+  assert(/Adapalene/i.test(f120) && /Benzoyl Peroxide/i.test(f120) && /Pseudotumor Cerebri/i.test(f120), 'Rule 53a FAIL: rx-120 Acne missing Adapalene/BPO or Doxy+Isotretinoin ban');
+  assert(/Salicylic Acid|Collomak/i.test(f122) && /سكري/i.test(f122), 'Rule 53b FAIL: rx-122 Warts missing diabetic Collomak ban');
+}
+
+// Rule 54: rx-123 Plantar Fasciitis + rx-124 Carpal Tunnel + rx-125 Dry Eye/Stye (NO squeezing stye / NO steroid drops)
+{
+  assert(/إطالة/i.test(rxFullText('rx-123')) && /تمزق/i.test(rxFullText('rx-123')), 'Rule 54a FAIL: rx-123 Plantar Fasciitis missing stretching or Achilles steroid rupture warning');
+  assert(/Splint|جبيرة/i.test(rxFullText('rx-124')) && /Thenar/i.test(rxFullText('rx-124')), 'Rule 54b FAIL: rx-124 Carpal Tunnel missing wrist splint or Thenar atrophy red flag');
+  assert(/كمادات.*دافئ/i.test(rxFullText('rx-125')) && /عصر/i.test(rxFullText('rx-125')) && /Orbital Cellulitis/i.test(rxFullText('rx-125')), 'Rule 54c FAIL: rx-125 Eye Clinic missing warm compress, no-squeeze rule, or Orbital Cellulitis red flag');
+}
+
+// Rule 55: rx-126 Antenatal Care -> Folic acid + Iron/Ca separated >=2h + Rhogam 28w + BAN NSAIDs >20-28w
+{
+  const full = rxFullText('rx-126');
+  assert(/Folic Acid/i.test(full) && /ساعتين/i.test(full) && /Rhogam|Anti-D/i.test(full) && /NSAIDs/i.test(full), 'Rule 55 FAIL: rx-126 Antenatal missing Folic, Iron/Ca separation, Rhogam, or late-pregnancy NSAID ban');
+}
+
+// Rule 56: rx-127 Dysmenorrhea & AUB -> NSAID first-line + Kapron DVT ban + Postmenopausal biopsy rule
+{
+  const full = rxFullText('rx-127');
+  assert(/Naproxen|Mefenamic/i.test(full) && /Kapron/i.test(full) && /β-hCG/i.test(full) && /انقطاع الطمث/i.test(full), 'Rule 56 FAIL: rx-127 AUB missing beta-hCG, Kapron, or postmenopausal biopsy rule');
+}
+
+// Rule 57: rx-128 PCOS & Contraception -> Letrozole note + WHO MEC Cat 4 bans (Migraine with Aura, breastfeeding <6m, >=35 smoker)
+{
+  const full = rxFullText('rx-128');
+  assert(/Letrozole/i.test(full) && /Cerazette|Progestin/i.test(full) && /Migraine with Aura|هالة/i.test(full), 'Rule 57 FAIL: rx-128 PCOS/Contraception missing Letrozole, POP, or Migraine with Aura COC ban');
+}
+
+// Rule 58: rx-129 Osteoporosis -> Alendronate 70mg weekly upright 30-60 min with plain water + eGFR < 35 ban
+{
+  const full = rxFullText('rx-129');
+  assert(/Alendronate 70mg/i.test(full) && /30–60 دقيقة/i.test(full) && /eGFR < 35/i.test(full), 'Rule 58 FAIL: rx-129 Osteoporosis missing Alendronate upright rule or eGFR < 35 ban');
+}
+
+// Rule 59: rx-130 Prostatitis (2-4w, NO massage!) + rx-131 Ear Wax (NO wash if perforated + >3-4w hoarseness ENT!) + rx-132 GINA 2024 (NO SABA alone!)
+{
+  assert(/2–4 أسابيع/i.test(rxFullText('rx-130')) && /Prostatic Massage|مساج/i.test(rxFullText('rx-130')), 'Rule 59a FAIL: rx-130 Prostatitis missing 2-4w duration or no-massage ban');
+  assert(/مثقوبة/i.test(rxFullText('rx-131')) && /3–4 أسابيع/i.test(rxFullText('rx-131')), 'Rule 59b FAIL: rx-131 ENT missing perforated TM wash ban or >3-4w hoarseness ENT referral');
+  assert(/Symbicort/i.test(rxFullText('rx-132')) && /SABA/i.test(rxFullText('rx-132')), 'Rule 59c FAIL: rx-132 Chronic Asthma missing GINA Track 1 / no-SABA-alone rule');
+}
+
+// Rule 60: rx-133 MASLD/Cirrhosis (7-10% weight loss + US+AFP q6m) + rx-134 Peds Constipation/Enuresis + rx-135 Egypt MOH Vaccines (NO honey/cow milk <1y)
+{
+  assert(/7–10%/i.test(rxFullText('rx-133')) && /AFP/i.test(rxFullText('rx-133')), 'Rule 60a FAIL: rx-133 MASLD/Cirrhosis missing 7-10% weight loss or q6m AFP surveillance');
+  assert(/PEG 3350|Macrogol/i.test(rxFullText('rx-134')) && /Minirin/i.test(rxFullText('rx-134')) && /Hirschsprung/i.test(rxFullText('rx-134')), 'Rule 60b FAIL: rx-134 Peds Constipation/Enuresis missing PEG, Minirin fluid rule, or Hirschsprung');
+  assert(/BCG/i.test(rxFullText('rx-135')) && /Botulism/i.test(rxFullText('rx-135')) && /البقري/i.test(rxFullText('rx-135')), 'Rule 60c FAIL: rx-135 MOH Vaccines missing BCG schedule, infant honey ban, or cow milk <1y ban');
+}
+
 // 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
 // (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
 const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
@@ -422,13 +519,13 @@ for (const rx of RX_TEMPLATES) {
 }
 
 console.log('=== ETMAEN RX ARCHIVE MEDICAL & STRUCTURAL AUDIT ===');
-console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 113`);
+console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 135`);
 console.log(`Specialties (${RX_CATEGORIES.length}):`);
 for (const [cat, count] of Object.entries(countsByCategory)) {
   console.log(`  - ${cat}: ${count}`);
 }
 console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both} (Total ER Tab = ${countsBySetting.er + countsBySetting.both}, Total Clinic Tab = ${countsBySetting.clinic + countsBySetting.both})`);
-console.log(`Medical Red-Line Rules: 45 checked`);
+console.log(`Medical Red-Line Rules: 60 checked`);
 console.log(`Warnings: ${warnings.length}`);
 console.log(`Errors: ${errors.length}`);
 
@@ -438,4 +535,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('\nAUDIT RESULT: 113/113 PASS (100% CLEAN)');
+console.log('\nAUDIT RESULT: 135/135 PASS (100% CLEAN)');
