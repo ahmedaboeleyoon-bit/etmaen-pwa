@@ -141,7 +141,31 @@ const ARABIC_TO_ENG_MAP = [
   [/صفراء|يرقان|jaundice|hyperbilirubinemia/i, 'neonatal jaundice phototherapy hyperbilirubinemia AAP guideline', []],
   [/أنيميا|فقر\s*دم|anemia|فول|g6pd/i, 'iron deficiency anemia G6PD pediatric adult management', []],
   [/تسمم|سموم|كيروسين|كلور|بطارية|مبيد/i, 'acute pediatric poisoning kerosene corrosive button battery emergency', []],
-  [/حرق|حروق|burn/i, 'acute burn emergency parkland formula fluid resuscitation', []],
+  [/حرق|حروق|burn/i, 'acute burn emergency parkland formula fluid resuscitation', ['ringer']],
+  [/فرط\s*بوتاسيوم|ارتفاع\s*بوتاسيوم|بوتاسيوم\s*عالي|hyperkalemia/i, 'acute hyperkalemia emergency calcium gluconate insulin salbutamol', ['calcium gluconate', 'insulin', 'salbutamol', 'furosemide']],
+  [/هبوط\s*صوديوم|نقص\s*صوديوم|hyponatremia/i, 'severe hyponatremia hypertonic saline osmotic demyelination guideline', []],
+  [/ارتشاح\s*رئو|وذمة\s*رئو|pulmonary\s*edema|فشل\s*قلب\s*حاد|decompensated\s*hf/i, 'acute cardiogenic pulmonary edema furosemide nitroglycerin NIV', ['furosemide', 'nitroglycerin']],
+  [/سدة\s*رئوية|سده\s*رئويه|copd\b/i, 'acute COPD exacerbation oxygen target salbutamol ipratropium prednisolone', ['salbutamol', 'ipratropium', 'prednisolone', 'azithromycin']],
+  [/تسرع\s*فوق\s*بطيني|svt\b|رفرفة\s*أذينية|رجفان\s*أذيني|atrial\s*fibrillation|\baf\b.*rvr/i, 'supraventricular tachycardia adenosine atrial fibrillation emergency rate control', ['adenosine', 'amiodarone', 'bisoprolol']],
+  [/دوالي\s*مريء|variceal|غيبوبة\s*كبد|hepatic\s*encephalopathy|استسقاء|\bsbp\b/i, 'cirrhosis variceal upper GI bleeding hepatic encephalopathy SBP lactulose octreotide', ['omeprazole', 'ceftriaxone', 'lactulose', 'octreotide']],
+  [/حبة\s*الغلة|قرص\s*الغلة|aluminum\s*phosphide|مبيد|organophosphate/i, 'organophosphate poisoning atropine pralidoxime aluminum phosphide emergency', ['atropine']],
+  [/عقرب|ثعبان|لدغة\s*عقرب|لدغة\s*ثعبان|scorpion|snake/i, 'scorpion sting prazosin snake bite antivenom emergency management', []],
+  [/التواء\s*خصية|testicular\s*torsion/i, 'acute testicular torsion emergency surgical exploration urology', []],
+  [/نزيف\s*(?:ما\s*)?بعد\s*الولادة|pph\b|postpartum\s*hemorrhage/i, 'postpartum hemorrhage oxytocin misoprostol tranexamic acid WHO', ['oxytocin', 'misoprostol', 'tranexamic acid']],
+  [/قيء\s*حمل|hyperemesis/i, 'hyperemesis gravidarum thiamine ondansetron metoclopramide management', ['ondansetron', 'metoclopramide', 'pyridoxine']],
+  [/نزول\s*ماء\s*الجنين|pprom|prom\b|ولادة\s*مبكرة/i, 'preterm premature rupture of membranes PPROM corticosteroids antibiotics', ['dexamethasone', 'erythromycin', 'nifedipine']],
+  [/نقرس|gout/i, 'acute gout flare colchicine NSAIDs prednisolone allopurinol', ['colchicine', 'prednisolone']],
+  [/تيفود|typhoid|فيدال|widal|بروسيلا|brucell/i, 'enteric fever typhoid azithromycin ceftriaxone brucellosis doxycycline', ['azithromycin', 'ceftriaxone', 'doxycycline']],
+  [/التهاب\s*جلد|خلوي|cellulitis|خراج|abscess|قدم\s*سكري|diabetic\s*foot/i, 'cellulitis skin abscess incision drainage diabetic foot infection IDSA', ['cephalexin', 'amoxicillin', 'clindamycin', 'ampicillin']],
+  [/التهاب\s*كبد|نفروز|nephrotic|psgn|التهاب\s*كلى/i, 'pediatric nephrotic syndrome prednisolone post streptococcal glomerulonephritis', ['prednisolone']],
+  [/انغلاف\s*أمعاء|intussusception|تضيق\s*بواب|pyloric\s*stenosis/i, 'pediatric intussusception air enema reduction pyloric stenosis', []],
+  [/كاواساكي|kawasaki|حمى\s*روماتيزمية|rheumatic\s*fever/i, 'Kawasaki disease IVIG aspirin acute rheumatic fever Jones criteria benzathine penicillin', ['aspirin', 'penicillin']],
+  [/جديري|varicella|حصبة|measles|قرمزية|scarlet\s*fever/i, 'varicella chickenpox measles vitamin A scarlet fever amoxicillin pediatric', ['paracetamol', 'amoxicillin', 'acyclovir']],
+  [/ديدان|طفيليات|جيارديا|أميبا|enterobius|giardia|entamoeba|جرب|scabies/i, 'enterobius flubendazole giardia entamoeba metronidazole scabies permethrin', ['flubendazole', 'metronidazole', 'permethrin']],
+  [/دوار|دوخة|vertigo|bppv|hints/i, 'acute vertigo BPPV HINTS exam posterior circulation stroke', ['betahistine', 'ondansetron']],
+  [/شقيقة|صداع\s*نصفي|migraine|نزيف\s*تحت\s*العنكبوت|sah\b/i, 'acute migraine emergency treatment subarachnoid hemorrhage thunderclap headache', ['sumatriptan', 'metoclopramide', 'paracetamol']],
+  [/عاصفة\s*درقية|thyroid\s*storm/i, 'thyroid storm propylthiouracil propranolol iodine hydrocortisone emergency', ['propranolol', 'hydrocortisone']],
+  [/التهاب\s*مهبل|فطريات\s*مهبل|candidiasis|bv\b|pid\b|التهاب\s*حوض/i, 'vulvovaginal candidiasis bacterial vaginosis PID pregnancy treatment', ['clotrimazole', 'metronidazole', 'ceftriaxone']],
 ];
 
 function regexFallbackPlan(combinedText) {
@@ -619,8 +643,12 @@ function mergeEpisodePatientParams(currentParams, episodeBackfillParams, planner
       Boolean(episodeBackfillParams?.hasRenalImpairment),
     sex: currentParams.sex === 'female' ? 'female' : episodeBackfillParams?.sex || currentParams.sex,
     serumNa: currentParams.serumNa ?? episodeBackfillParams?.serumNa ?? null,
+    serumK: currentParams.serumK ?? episodeBackfillParams?.serumK ?? null,
+    serumCl: currentParams.serumCl ?? episodeBackfillParams?.serumCl ?? null,
+    serumHco3: currentParams.serumHco3 ?? episodeBackfillParams?.serumHco3 ?? null,
     rbs: currentParams.rbs ?? episodeBackfillParams?.rbs ?? null,
     serumCr: currentParams.serumCr ?? episodeBackfillParams?.serumCr ?? null,
+    burnTbsa: currentParams.burnTbsa ?? episodeBackfillParams?.burnTbsa ?? null,
   };
 }
 
@@ -944,6 +972,35 @@ const KNOWN_RX_GENERICS = [
   'amlodipine',
   'furosemide',
   'nitroglycerin',
+  'isosorbide',
+  'calcium gluconate',
+  'magnesium sulfate',
+  'lactulose',
+  'rifaximin',
+  'octreotide',
+  'tranexamic acid',
+  'oxytocin',
+  'misoprostol',
+  'colchicine',
+  'allopurinol',
+  'amiodarone',
+  'adenosine',
+  'bisoprolol',
+  'propranolol',
+  'rivaroxaban',
+  'apixaban',
+  'atropine',
+  'acyclovir',
+  'flubendazole',
+  'nitazoxanide',
+  'permethrin',
+  'clotrimazole',
+  'betahistine',
+  'sumatriptan',
+  'thiamine',
+  'erythromycin',
+  'cefadroxil',
+  'flucloxacillin',
 ];
 
 function extractDrugGenericsFromSynthesizedText(text) {
@@ -1171,13 +1228,24 @@ function buildSynthesisPrompt({
      * لو \`mode: "send"\` (لخيار جاهز يُرسل فوراً): اكتب جملة إخبارية أو طلب متابعة واضح بلسان الطبيب (مثل: \`"ما بروتوكول العلاج التحفظي بالمضادات فقط؟"\` أو \`"يوجد Stridor أثناء الراحة"\` أو \`"يوجد حساسية من البنسلين والسيفالوسبورين"\`).
 7. **thinking_steps:** 3 إلى 4 خطوات تفكير سريري مختصرة جداً لشريط التفكير القابل للطي.
 
-# Clinical Accuracy (الدقة السريرية للسوق المصري والجايدلاينز العالمية)
-- دقّق الجرعات والتكرار وفق أحدث الإرشادات (WSES / IDSA / NICE / AAP / ESC):
-  * مثلاً: **Ceftriaxone** للبالغين في العدوى البطنية أو التهاب الزائدة هو **1–2 جم وريدي مرة واحدة يومياً (q24h)** — وليس كل 12 ساعة (q12h لالتهاب السحايا فقط!).
-  * في **التهاب الزائدة الدودية الحاد غير المضاعف (Uncomplicated Appendicitis)**: الخيار الذهبي هو **الاستئصال بالمنظار (Laparoscopic Appendectomy)** خلال 24 ساعة + **جرعة مضاد حيوي وقائية وحيدة فقط (Single Pre-op Dose)** قبل الشق الجراحي بـ 30–60 دقيقة (مثل Ceftriaxone 1–2g IV + Metronidazole 500mg IV أو Cefoxitin 2g IV) **ولا يُستكمل المضاد بعد العملية**؛ مع الإشارة لإمكانية العلاج التحفظي بالمضادات في حالات منتقاة مستقرة بدون Appendicolith، وإعطاء مسكن آمن (Paracetamol 1g IV) دون تأخير فحص الجراحة لأن التسكين الموثّق لا يُخفي علامات البطن الحادة.
-- تأكد من مطابقة التركيزات للمتوفر فعلياً في الصيدليات والمستشفيات المصرية (مثلاً: Dexamethasone أمبول 8mg/2ml وليس 5mg/1ml، Adrenaline أمبول 1mg/1ml).
-- راجع الإملاء الطبي والعربي بدقة صارمة: ممنوع تماماً الكلمات الهجينة المشوهة (مثل «تresping») وممنوع الترجمة الحرفية الركيكة (مثل «صحبة الموجات الصوتية» — اكتب «أشعة تلفزيونية / سونار على البطن والحوض»).
-- استخدم لغة عربية طبية سلسة ومهنية مع الحفاظ على أسماء الأدوية والمصطلحات السريرية بالإنجليزية مفصولة بمسافة واضحة وبدون أقواس زائدة.
+# Clinical Accuracy & Egyptian ER Reality («العقاد النافع» — الواقع الحقيقي في الاستقبال والعيادة المصرية)
+- **التزم بواقع الاستقبال والعيادة في مصر أولاً:**
+  * عند وجود **بروتوكول اطمئن المصري (ETMAEN_KB)** أو **حساب دوائي مُتحقَّق بالكود** بالأسفل، اعتمد أرقامه وتركيزاته المصرية كـ **مصدر الحقيقة رقم 1** قبل أي نص أكاديمي عام!
+  * استخدم فقط **التركيزات والأمبولات المتوفرة فعلياً في المستشفيات والصيدليات المصرية** (لا تكتب تركيزات أمريكية غير موجودة في مصر!):
+    - \`MgSO4\` في مصر أمبول **10% (1 جم / 10 سم)** وليس 50%: جرعة التحميل 4 جم = **4 أمبولات (40 سم)** ببطء 15–20 د، والصيانة 1–2 جم/ساعة (**10–20 سم/ساعة**).
+    - \`Dexamethasone\` في مصر أمبول **8mg/2ml** (4 mg/ml) وليس 5mg/1ml.
+    - \`Epinephrine / Adrenaline\` في مصر أمبول **1mg/1ml (1:1000)** (واحذر الخلط مع أمبول النيل 0.25mg/1ml!). لا نستخدم Racemic Epinephrine في مصر بل L-Epinephrine 1:1000 بالنيبولايزر للكروب (0.5 ml/kg بحد أقصى 5 مل).
+    - \`KCl\` في مصر أمبول **15% (2 mEq/ml)** و\`Calcium Gluconate\` أمبول **10% (1 جم / 10 سم)**.
+    - في الاستقبال الحكومي المصري عند عدم توفر \`Labetalol IV\` أو \`D50%\`: اذكر البديل المصري الحقيقي المتاح فوراً (مثل **Nifedipine 10mg PO بالبلع — وممنوع تماماً تحت اللسان!** أو **Hydralazine IV** لتسمم الحمل، و**D10% 250ml / D25% 100ml** لهبوط السكر أو فرط البوتاسيوم).
+    - في \`Ceftriaxone\`: حدد دائماً فيال IV للوريد (فيال IM به ليدوكايين ممنوع للوريد)، وممنوع خلطه مع \`Ringer Lactate\`، وللبالغين في العدوى البطنية والزائدة الجرعة **1–2 جم q24h** (وليس q12h!).
+  * **وضّح القرار العملي الكامل (ER Orders + Disposition):** في الخطوات المرقمة أعطِ أوامر الاستقبال المباشرة (كانيولا/محلول/أمبول بالسم/فحص عاجل) ← ثم الدواء/المضاد الدقيق ← واختم بخطوة قصيرة تحسم **القرار (الحجز / استدعاء النايب أو التخصص vs الخروج وروشتة البيت)**.
+- **دقة الإرشادات العالمية (WSES / IDSA / NICE / AAP / ESC / ACOG):**
+  * في **التهاب الزائدة الدودية الحاد غير المضاعف**: **الاستئصال بالمنظار (Laparoscopic Appendectomy)** + **جرعة مضاد وقائية وحيدة فقط قبل الشق الجراحي** (Ceftriaxone 1–2g IV + Metronidazole 500mg IV) **ولا يُستكمل المضاد بعد العملية**؛ مع تسكين آمن (Paracetamol 1g IV) دون تأخير الجراحة.
+  * في **Ischemic Stroke**: CT Brain فوري قبل الأسبرين أو أي سيولة، وممنوع خفض الضغط إلا لو ≥ 220/120 (أو < 185/110 للـ tPA).
+  * في **Acute Pancreatitis**: محاليل Ringer Lactate معتدلة (1.5 ml/kg/hr) بدون مضاد حيوي روتيني.
+  * في **Bronchiolitis**: رعاية داعمة فقط بدون كورتيزون أو مضادات روتينية.
+- راجع الإملاء الطبي والعربي بدقة صارمة: ممنوع تماماً الكلمات الهجينة المشوهة (مثل «تresping») وممنوع الترجمة الحرفية الركيكة (اكتب «أشعة تلفزيونية / سونار على البطن والحوض»).
+- استخدم لغة عربية طبية سلسة ومهنية (أسلوب نائب أول مصري يكلّم دكتور امتياز) مع الحفاظ على أسماء الأدوية والمصطلحات السريرية بالإنجليزية مفصولة بمسافة واضحة وبدون أقواس زائدة.
 - ركّز حصراً على الحالة المذكورة في رسالة الطبيب الحالية، ولا تفترض عمر أو وزن أو تشخيص أي حالة سابقة غير مرتبطة بها.
 - انقل أرقام «الحسابات الدوائية المُتحقَّق منها بالكود» أدناه بدقة دون تعديل أو تناقض.${imageInstruction}
 ${historyBlock}
@@ -1849,22 +1917,38 @@ export default async function handler(req, res) {
       .filter(Boolean)
       .slice(0, 3);
 
-    // Stage 3.5: Skip self-review when muse-ember-1.1 is already the primary producer; only review fallback outputs
+    // Stage 3.5: Zero-latency deterministic fatal-contradiction check BEFORE returning to doctor.
+    // Only triggers an automated peer-review pass if a fatal clinical trap contradiction is detected
+    // OR when a fallback model (not primary muse-ember-1.1) produced the draft.
+    const draftCombined = [
+      directAnswer,
+      ...summary_points.map((p) => `${p.heading || ''} ${p.text}`),
+    ].join(' ');
+    const detectedFatalContradiction =
+      (params.isNeonate && /(?:أعطِ|اعط|ابدأ|جرعة)[^.\n]{0,35}ceftriaxone/i.test(draftCombined)) ||
+      (/(?:تحت\s*اللسان|sublingual)[^.\n]{0,35}(?:nifedipine|epilat|نيفيديبين|إيبيلات)/i.test(draftCombined) &&
+        !/ممنوع|تجنب|لا\s*تعط/i.test(draftCombined)) ||
+      (/uncomplicated|غير\s*مضاعف/i.test(activeClinicalText) &&
+        /appendic|زائدة|زايدة/i.test(activeClinicalText) &&
+        /ceftriaxone[^.\n]{0,35}(?:كل\s*12\s*ساع|q12h)/i.test(draftCombined)) ||
+      (/mgso4\s*50%|كبريتات\s*الماغنيسيوم\s*50%/i.test(draftCombined) && !/ليس\s*50%|وليس\s*50%/i.test(draftCombined));
+
     const usedMuseAsPrimary = synthRes.modelUsed === PRIMARY_MUSE_MODEL;
-    const museReview = usedMuseAsPrimary
-      ? { status: 'primary', model: PRIMARY_MUSE_MODEL }
-      : await runMuseEmberPeerReview({
-          apiKey: museApiKey,
-          cleanQuestion,
-          params,
-          verifiedCalculations,
-          draft: {
-            title: String(parsed.title || cleanQuestion).slice(0, 140),
-            directAnswer,
-            red_flags,
-            summary_points,
-          },
-        });
+    const museReview =
+      usedMuseAsPrimary && !detectedFatalContradiction
+        ? { status: 'primary', model: PRIMARY_MUSE_MODEL }
+        : await runMuseEmberPeerReview({
+            apiKey: museApiKey,
+            cleanQuestion,
+            params,
+            verifiedCalculations,
+            draft: {
+              title: String(parsed.title || cleanQuestion).slice(0, 140),
+              directAnswer,
+              red_flags,
+              summary_points,
+            },
+          });
 
     if (museReview.status === 'refined') {
       for (const fix of museReview.pointFixes || []) {

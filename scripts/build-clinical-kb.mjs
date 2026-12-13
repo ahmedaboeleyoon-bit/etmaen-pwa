@@ -115,6 +115,24 @@ function main() {
 
   const kb = [];
 
+  // 0) Curated Egyptian ER & Clinic Playbooks (65 verified high-yield Egyptian hospital protocols — Source of Truth #1)
+  const playbooksPath = path.join(ROOT, 'api/_data/egyptian-er-playbooks.json');
+  if (fs.existsSync(playbooksPath)) {
+    const playbooks = JSON.parse(fs.readFileSync(playbooksPath, 'utf8'));
+    for (const pb of playbooks) {
+      kb.push({
+        id: pb.id,
+        kind: pb.kind || 'playbook',
+        title: pb.title,
+        rotation: pb.rotation || 'emergency',
+        keywords: Array.isArray(pb.keywords) ? pb.keywords : [],
+        summary: clampText(pb.summary, 260),
+        clinicalText: clampText(pb.clinicalText, 1600),
+        sourceLabel: pb.sourceLabel || 'بروتوكول اطمئن للاستقبال المصري',
+      });
+    }
+  }
+
   // 1) Verified Pediatrics Curriculum Days (highest priority for peds)
   for (const t of pedRaw) {
     const clinicalText = summarizeStations(t);

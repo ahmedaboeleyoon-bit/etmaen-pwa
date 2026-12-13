@@ -1,0 +1,652 @@
+[
+  {
+    "id": "kb-eg-playbook-01-acs-stemi",
+    "kind": "playbook",
+    "title": "متلازمة الشريان التاجي الحادة والجلطة القلبية (ACS / STEMI) — بروتوكول الاستقبال المصري",
+    "rotation": "emergency",
+    "keywords": ["acs", "stemi", "nstemi", "mi", "ecg", "chest pain", "aspirin", "clopidogrel", "plavix", "clexane", "enoxaparin", "streptokinase", "pci", "dinitra", "nitroglycerin", "جلطة قلب", "ألم صدر", "ذبحة"],
+    "summary": "أول 10 دقائق في الاستقبال المصري لجلطة القلب: ECG فوري، مضغ أسبرين 300، بلافيكس، كليكسان، وقرار القسطرة الأولية vs الستريبتوكيناز.",
+    "clinicalText": "أوامر الاستقبال (أول 10 دقائق): 12-lead ECG خلال 10 دقائق + مونيتور + كانيولتين + Troponin؛ أكسجين فقط لو SpO2 < 90%. • التحميل الفوري: Aspirin 300 mg مضغاً (4 أقراص Aspocid 75) + Clopidogrel (Plavix) 300–600 mg (أو Ticagrelor 180 mg لو قسطرة أولية) + Atorvastatin 80 mg + Clexane (Enoxaparin) 1 mg/kg SC (أو 30mg IV bolus + 1mg/kg SC في <75 سنة مع مذيب الجلطة؛ في ≥75 سنة 0.75 mg/kg SC بدون بولس!). • إعادة التروية في STEMI: قسطرة قلبية أولية (Primary PCI) خلال 90–120 دقيقة؛ ولو المستشفى لا تتوفر بها قسطرة خلال 120 دقيقة وأقل من 12 ساعة من بداية الألم ← مذيب جلطة Streptokinase 1.5 مليون وحدة في 100 سم Saline خلال 60 دقيقة (أو Alteplase/Tenecteplase) بعد استبعاد موانع النزيف. • ممنوعات قاتلة: ممنوع Dinitra / Nitroglycerin في جلطة الجدار السفلي/البطين الأيمن (Inferior/RV MI) أو SBP < 90 أو تناول Sildenafil/Viagra خلال 24س؛ ممنوع NSAIDs. • القرار (Disposition): حجز فوري في CCU أو تحويل عاجل لمركز قسطرة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ESC / AHA"
+  },
+  {
+    "id": "kb-eg-playbook-02-pulmonary-edema",
+    "kind": "playbook",
+    "title": "الوذمة الرئوية الحادة وفشل القلب الحاد (Acute Cardiogenic Pulmonary Edema)",
+    "rotation": "emergency",
+    "keywords": ["pulmonary edema", "heart failure", "hf", "lasix", "furosemide", "nitroglycerin", "tridil", "dinitra", "cpap", "bipap", "niv", "ارتشاح رئوي", "فشل قلب حاد", "نهجان"],
+    "summary": "جلوس 90 درجة، أكسجين/NIV، Lasix IV، موسع أوعية Tridil/Dinitra عند ارتفاع الضغط، وتجنّب المورفين الروتيني.",
+    "clinicalText": "أوامر الاستقبال: أجلس المريض بزاوية 90 درجة مع إنزال الساقين + أكسجين للحفاظ على SpO2 ≥ 94% (وابدأ CPAP/BiPAP مبكراً لو ضيق تنفس شديد) + ECG لاستبعاد STEMI/AF + كانيولا وقسطرة بولية لحساب الخارج. • الأدوية: Furosemide (Lasix) 40–80 mg IV (أو ضعف جرعته اليومية الفموية) + موسع أوعية لو SBP > 110: Nitroglycerin (Tridil) تسريب IV يبدأ 10–20 mcg/min (أو Dinitra 5mg تحت اللسان مؤقتاً في الاستقبال الحكومي مع متابعة الضغط). • ممنوعات: تجنّب Morphine روتينياً (يرفع خطر التوقف التنفسي والوفيات)، وممنوع Beta-blockers IV أو Verapamil في الارتشاح الحاد أو الصدمة. • القرار (Disposition): حجز CCU / ICU وعلاج السبب المحفز (ACS، ضغط عالي، عدم التزام بالعلاج، AF سريع).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ESC HF"
+  },
+  {
+    "id": "kb-eg-playbook-03-htn-emergency-urgency",
+    "kind": "playbook",
+    "title": "طوارئ ارتفاع الضغط vs ارتفاع الضغط المستقر (Hypertensive Emergency vs Urgency)",
+    "rotation": "emergency",
+    "keywords": ["hypertension", "hypertensive emergency", "hypertensive urgency", "bp", "epilat", "nifedipine", "labetalol", "capoten", "captopril", "amlodipine", "ضغط عالي", "ارتفاع ضغط"],
+    "summary": "الفرق الحاسم بين وجود إصابة أعضاء مستهدفة (خفض تدريجي وريدي وحجز ICU) وعدم وجودها (خفض فموي هادئ وممنوع Epilat تحت اللسان).",
+    "clinicalText": "التفريق الفوري: ابحث عن إصابة أعضاء مستهدفة (Target Organ Damage): ألم صدر/ACS، ارتشاح رئوي، صداع حاد مع ضعف عصبي/جلطة مخ، قصور كلوي حاد، تسلّخ أورطى، أو تسمم حمل. • Hypertensive Emergency (مع إصابة أعضاء): حجز ICU وخفض MAP بنسبة 15–25% فقط في أول ساعة (وليس للطبيعي فجأة!) باستخدام Labetalol IV أو Nitroglycerin/Tridil IV (في ACS/ارتشاح رئوي) أو Nicardipine؛ باستثناء تسلخ الأورطى (خفّض SBP < 120 خلال 20 د). • Hypertensive Urgency (ضغط ≥ 180/120 بدون أي أعراض أعضاء): أرِح المريض 30 دقيقة وأعد القياس ← ابدأ أو أعد أدوية الضغط الفموية (Captopril/Capoten 25mg PO أو Amlodipine 5–10mg PO) لخفض تدريجي خلال 24–48 ساعة. • ممنوع قاتل في مصر: ممنوع تماماً كبسولة Epilat (Nifedipine) تحت اللسان! ولا تنزل الضغط في Ischemic Stroke إلا لو ≥ 220/120. • القرار: Emergency = حجز ICU؛ Urgency = خروج مع متابعة عيادة خلال 48–72 ساعة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ESC / ACC"
+  },
+  {
+    "id": "kb-eg-playbook-04-acute-stroke",
+    "kind": "playbook",
+    "title": "السكتة الدماغية الحادة (Acute Ischemic vs Hemorrhagic Stroke)",
+    "rotation": "emergency",
+    "keywords": ["stroke", "ischemic stroke", "hemorrhagic stroke", "ct brain", "tpa", "alteplase", "aspirin", "fast", "جلطة مخ", "سكتة دماغية", "شلل نصفي", "تلعثم"],
+    "summary": "قياس RBS أولاً + CT Brain فوري خلال 25 دقيقة قبل أي أسبرين أو سيولة + نافذة tPA 4.5 ساعة + Permissive HTN 220/120.",
+    "clinicalText": "أوامر الاستقبال الفورية: 1) قياس RBS بالشكّة فوراً لاستبعاد Hypoglycemia (مقلّد Stroke!) + تحديد آخر وقت كان المريض فيه طبيعياً (Last Known Well). 2) أشعة مقطعية بدون صبغة على المخ (Non-Contrast CT Brain) فوراً خلال 25 دقيقة لاستبعاد النزيف المخي. 3) لو CT خالية من النزيف (Ischemic Stroke) والمريض خلال 4.5 ساعة بدون موانع ← تحويل فوري لوحدة السكتة لإعطاء Alteplase (tPA 0.9 mg/kg) بعد خفض الضغط < 185/110. 4) لو خارج نافذة الـ tPA وبعد استبعاد النزيف بالـ CT ← أعطِ Aspirin 150–300 mg PO (وصيام NPO حتى تقييم البلع!). • ممنوعات قاتلة: ممنوع Aspirin أو Clexane قبل CT Brain؛ وممنوع خفض الضغط في الجلطة الإقفارية إلا لو ≥ 220/120 mmHg (في النزيف المخي يُخفض SBP تدريجياً نحو 140). • القرار: حجز وحدة سكتة دماغية / نيورولوجي.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AHA/ASA Stroke"
+  },
+  {
+    "id": "kb-eg-playbook-05-hyperkalemia",
+    "kind": "playbook",
+    "title": "طوارئ فرط البوتاسيوم الحاد (Acute Hyperkalemia — K+ ≥ 6.0 أو تغيرات ECG)",
+    "rotation": "emergency",
+    "keywords": ["hyperkalemia", "potassium", "calcium gluconate", "actrapid", "insulin", "farcolin", "salbutamol", "lasix", "dialysis", "peaked t", "فرط بوتاسيوم", "ارتفاع بوتاسيوم"],
+    "summary": "الترتيب المنقذ للحياة بأمبولات مصر: Ca Gluconate 10% (10 سم) ← Actrapid 10u + جلوكوز ← Farcolin نيبولايزر ← Lasix أو غسيل كلوي.",
+    "clinicalText": "أوامر الاستقبال (عند K+ ≥ 6.0 أو وجود Peaked T / Wide QRS / غياب P wave في ECG): 1) حماية غشاء القلب فوراً: 1 أمبول Calcium Gluconate 10% (10 سم = 1 جم) وريدي ببطء خلال 3–5 دقائق تحت ECG (يُكرر بعد 5–10 د لو تغيرات ECG مستمرة). 2) إدخال البوتاسيوم للخلايا: 10 وحدات Actrapid IV + 50 سم Dextrose 50% (أو 250 سم Dextrose 10% المتاح بالاستقبال الحكومي) خلال 15–30 د (بدون جلوكوز فقط لو RBS > 250) + جلسة Farcolin (Salbutamol) 10–20 mg بالنيبولايزر. 3) إخراج البوتاسيوم: Lasix 40–80 mg IV لو المريض يُدر بولاً + وقف كل أدوية رفع K+ (ACEi/ARBs/Spironolactone/NSAIDs)، أو تجهيز غسيل كلوي طارئ لو انقطاع بول أو فشل كلوي نهائي. • فخ قاتل: تابع RBS كل ساعة لمدة 4 ساعات بعد Actrapid لخطر هبوط السكر المتأخر في مرضى الكلى. • القرار: حجز ومونيتور ECG مستمر حتى عودة K+ < 5.5.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — KDIGO / UKKA"
+  },
+  {
+    "id": "kb-eg-playbook-06-adult-dka-hhs",
+    "kind": "playbook",
+    "title": "الحماض الكيتوني السكري للبالغين (Adult DKA & HHS) — تحضير الاستقبال المصري",
+    "rotation": "emergency",
+    "keywords": ["dka", "hhs", "diabetic ketoacidosis", "actrapid", "insulin", "kcl", "potassium", "saline", "anion gap", "حماض كيتوني", "غيبوبة سكر"],
+    "summary": "محلول ملح 1 لتر أول ساعة ← افحص K+ قبل الإنسولين ← سرنجة Actrapid (50u/50ml) بمعدل 0.1 u/kg/hr ← KCl 15% مخفف فقط.",
+    "clinicalText": "أوامر الاستقبال المصري: 1) محاليل أولاً: 1 لتر Normal Saline 0.9% خلال أول ساعة، ثم 250–500 مل/ساعة؛ وعندما ينزل RBS تحت 250 mg/dL بدّل إلى D5% in 0.45% أو 0.9% NaCl لمنع هبوط السكر مع استمرار الإنسولين. 2) البوتاسيوم قبل الإنسولين (أمبول KCl 15% في مصر = 2 mEq/ml): لو K+ < 3.3 أجّل الإنسولين وأعطِ 10–20 سم KCl 15% مخففة في لتر محلول/ساعة؛ لو K+ 3.3–5.2 أضف 10–15 سم KCl 15% لكل لتر؛ لو K+ > 5.2 لا تُضف K+. 3) الإنسولين: Actrapid تسريب 0.1 unit/kg/hr (تحضير مصر: 50 وحدة Actrapid في 50 سم Saline = 1 وحدة/سم على سرنجة بمب، مثلاً لوزن 70 كجم = 7 سم/ساعة). 4) ابحث وعالج السبب المحفز (عدوى، جلطة، انقطاع إنسولين). • ممنوعات قاتلة: ممنوع KCl IV Push، وممنوع بيكربونات الصوديوم إلا لو pH < 6.9. • معايير الحل: RBS < 200 + HCO3 ≥ 15–18 + pH > 7.3 + Anion Gap ≤ 12 (تداخل الإنسولين تحت الجلد 1–2 ساعة قبل وقف التسريب). • القرار: حجز ICU / رعاية متوسطة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ADA / JBDS"
+  },
+  {
+    "id": "kb-eg-playbook-07-hypoglycemia",
+    "kind": "playbook",
+    "title": "طوارئ هبوط السكر الحاد للبالغين والأطفال (Acute Hypoglycemia)",
+    "rotation": "emergency",
+    "keywords": ["hypoglycemia", "rbs", "dextrose", "d10", "d25", "d50", "glucagon", "thiamine", "amaryl", "sulfonylurea", "هبوط سكر", "نقص سكر"],
+    "summary": "للبالغ: 100 سم D25% أو 250 سم D10% وريدي؛ للطفل: D10% 2 ml/kg فقط؛ وحجز إجباري 24 ساعة لمرضى Amaryl/السلفونيل يوريا.",
+    "clinicalText": "أوامر الاستقبال: 1) لو المريض واعٍ وقادر على البلع: 15–20 جم سكر فموي (نصف كوب عصير محلى) وإعادة RBS بعد 15 دقيقة. 2) لو غير واعٍ أو لا يبلع: للبالغ 100 سم Dextrose 25% أو 250 سم Dextrose 10% (أو 50 سم D50%) وريدي فوري؛ للطفل 2 ml/kg من Dextrose 10% ببطء (ممنوع D50% في الأطفال الصغار!). لو لا توجد كانيولا: Glucagon 1 mg IM (0.5 mg للطفل < 20 كجم). 3) أعطِ Thiamine 100 mg IV قبل الجلوكوز في سوء التغذية الشديد أو الكحوليين. 4) أعد RBS بعد 15 دقيقة وأطعم المريض كربوهيدرات معقدة بمجرد إفاقته. • قاعدة خروج وحجز حاسمة في مصر: احجز المريض 24 ساعة مع متابعة RBS ومحاليل D10% لو السبب أقراص سلفونيل يوريا (Amaryl / Diamicron / Daonil) أو إنسولين طويل المفعول أو قصور كلوي لأن الهبوط ينتكس خلال ساعات!",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ADA / NICE"
+  },
+  {
+    "id": "kb-eg-playbook-08-svt-af",
+    "kind": "playbook",
+    "title": "تسرّع القلب فوق البطيني والرجفان الأذيني السريع (SVT & AF with RVR)",
+    "rotation": "emergency",
+    "keywords": ["svt", "af", "atrial fibrillation", "rvr", "adenosine", "valsalva", "cardioversion", "amiodarone", "cordarone", "bisoprolol", "wpw", "تسرع فوق بطيني", "رجفان أذيني", "خفقان"],
+    "summary": "غير مستقر = صدمة متزامنة فوراً؛ SVT مستقر = Modified Valsalva ثم Adenosine 6 ثم 12 مجم دفعة سريعة؛ AF مستقر = تحكم معدل بـ Beta-blocker أو Amiodarone.",
+    "clinicalText": "التقييم الأول: هل المريض غير مستقر (هبوط ضغط، ألم صدر، ارتشاح رئوي، اضطراب وعي)؟ لو نعم ← صدمة كهربائية متزامنة (Synchronized Cardioversion: 50–100J لـ SVT، و 120–200J لـ AF) بعد تسكين/تهدئة سريعة. • SVT منتظم ضيق ومستقر: 1) مناورة Modified Valsalva (نفخ في سرنجة 10 سم 15 ثانية ثم استلقاء ورفع الساقين 45° — تنجح في ~43%!). 2) لو فشل: Adenosine 6 mg Rapid IV Push في وريد كبير يتبعها فوراً 20 سم Saline Flush، ولو لم ينجح خلال 1–2 د ← 12 mg (يمكن تكرار 12 mg مرة أخرى). • AF with RVR مستقر: عالج السبب أولاً (حرارة، جفاف، أنيميا، غدة، عدوى) ← تحكم بالمعدل (Rate Control) بـ Metoprolol/Bisoprolol (Concor) أو Diltiazem (في غياب HFrEF) أو Amiodarone (Cordarone 150mg IV في 100 سم D5% خلال 10–20 د) أو Digoxin لو فشل قلب. • ممنوعات قاتلة: ممنوع Adenosine / Verapamil / Digoxin في Irregular Wide-Complex Tachycardia (اشتباه AF + WPW). • القرار: تقييم CHADS2-VASc للسيولة وحجز الحالات غير المستقرة أو الجديدة غير المسيطر عليها.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ESC / ACLS"
+  },
+  {
+    "id": "kb-eg-playbook-09-copd-exacerbation",
+    "kind": "playbook",
+    "title": "التفاقم الحاد للسدة الرئوية المزمنة (Acute COPD Exacerbation)",
+    "rotation": "emergency",
+    "keywords": ["copd", "exacerbation", "venturi", "farcolin", "atrovent", "prednisolone", "solu-medrol", "bipap", "niv", "abg", "سدة رئوية", "نهجان"],
+    "summary": "أكسجين مضبوط 88–92% فقط، جلسات Farcolin + Atrovent، كورتيزون 5 أيام، مضاد حيوي عند زيادة الصديد، و BiPAP عند حماض تنفسي.",
+    "clinicalText": "أوامر الاستقبال: 1) أكسجين مُعاير عبر Venturi Mask 24–28% أو Nasal Cannula 1–2 L/min لاستهداف SpO2 88%–92% فقط + اسحب ABG لتقييم pH و PaCO2. 2) جلسات موسعات شعب بالهواء المضغوط (أو أكسجين منخفض): Farcolin (Salbutamol) 2.5–5 mg + Atrovent (Ipratropium) 500 mcg كل 20–30 دقيقة أول ساعة ثم كل 4–6 ساعات. 3) كورتيزون جهازي 5 أيام فقط: Prednisolone 40 mg PO يومياً (أو Solu-Medrol 40 mg IV / Hydrocortisone 100 mg IV لو لا يبلع). 4) مضاد حيوي 5 أيام فقط عند زيادة البلغم الصديدي أو الحاجة لـ NIV (مثل Augmentin 1g q12h أو Azithromycin 500mg × 3–5d أو Doxycycline). 5) ابدأ BiPAP (NIV) مبكراً إذا كان pH 7.25–7.35 مع PaCO2 > 45. • ممنوع: الأكسجين العالي العشوائي (يسبب CO2 Narcosis). • القرار: حجز مع ABG غير طبيعي أو فشل الاستجابة أو SpO2 هابط.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — GOLD 2025/2026"
+  },
+  {
+    "id": "kb-eg-playbook-10-organophosphate",
+    "kind": "playbook",
+    "title": "التسمم بالمبيدات الحشرية الفوسفورية (Organophosphate Poisoning) في مصر",
+    "rotation": "emergency",
+    "keywords": ["organophosphate", "pesticide", "atropine", "pralidoxime", "toxogonin", "obidoxime", "cholinergic", "مبيد حشري", "مبيدات", "تسمم مبيد"],
+    "summary": "حماية الفريق ونزع الملابس وغسل الجلد، مضاعفة جرعات Atropine حتى جفاف إفرازات الصدر (وليس اتساع الحدقة!) + Pralidoxime/Toxogonin.",
+    "clinicalText": "أوامر الاستقبال الفورية: 1) حماية الفريق (جوانتي وماسك) + نزع ملابس المريض بالكامل وغسل الجلد بالماء والصابون (السم يُمتص عبر الجلد!) + ABC وأكسجين وشفط إفرازات. 2) الأتروبين (حجر الأساس): ابدأ 1–3 mg IV (في مصر أمبول Atropine 1mg/ml = 1–3 أمبولات)، ثم قيّم بعد 5 دقائق وضاعف الجرعة (2، 4، 8 مجم...) حتى **جفاف إفرازات الصدر والشعب الهوائية (Clear Lungs)** مع HR > 80 و SBP > 80؛ ثم تسريب مستمر بمعدل 10–20% من إجمالي جرعة الأتروبين التي أوقفت الإفرازات كل ساعة. 3) أضف Oxime مبكراً: Pralidoxime (30 mg/kg IV loading خلال 30 د ثم 8 mg/kg/hr) أو Toxogonin (Obidoxime 250 mg IV) المتاح بمراكز السموم في مصر. 4) Diazepam/Midazolam للتشنجات. • ممنوعات قاتلة: لا تتوقف عند اتساع الحدقة (الهدف جفاف الصدر!)؛ وممنوع Succinylcholine للتنبيب (يُطيل الشلل التنفسي!). • القرار: حجز ICU / مركز سموم ومراقبة 48–72 ساعة لخطر Intermediate Syndrome.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — مراكز السموم المصرية"
+  },
+  {
+    "id": "kb-eg-playbook-11-aluminum-phosphide-paracetamol",
+    "kind": "playbook",
+    "title": "التسمم بحبة الغلة (Aluminum Phosphide) والباراسيتامول والكلور في مصر",
+    "rotation": "emergency",
+    "keywords": ["aluminum phosphide", "phosphine", "paracetamol overdose", "nac", "acetylcysteine", "corrosive", "kerosene", "حبة الغلة", "قرص الغلة", "تسمم باراسيتامول", "كلور", "كيروسين"],
+    "summary": "حبة الغلة: ممنوع الماء أو غسيل المعدة بالماء نهائياً! الباراسيتامول: NAC خلال 8 ساعات؛ الكلور والكيروسين: ممنوع القيء والفحم النشط.",
+    "clinicalText": "1) حبة الغلة (Aluminum Phosphide — طوارئ مصرية قاتلة): ممنوع تماماً شرب الماء أو اللبن أو غسيل المعدة بمحلول الملح (الماء يُحرر غاز الفوسفين القاتل فوراً!)؛ يُعطى زيت برافين أو زيت جوز هند فموياً لو خلال ساعات مبكرة، كانيولتين، مونيتور ECG، دعم ضغط بـ Noradrenaline، تصحيح الحماض، MgSO4 10% (1–2 جم IV)، ونقل فوري لـ ICU / مركز سموم. 2) تسمم الباراسيتامول (> 150 mg/kg أو > 7.5–10 جم للبالغ): فحم نشط لو خلال 1–4 ساعات؛ اسحب مستوى الباراسيتامول عند 4 ساعات من البلع (Rumack-Matthew) وابدأ N-Acetylcysteine (NAC) بأقصى فعالية خلال أول 8 ساعات (وريدي 150 mg/kg في ساعة ثم 50 mg/kg في 4س ثم 100 mg/kg في 16س). 3) الكلور/البطاس (Corrosives) والكيروسين (الجاز): ممنوع تماماً إحداث قيء أو غسيل معدة أو فحم نشط أو تعادل كيميائي؛ قيّم مجرى الهواء و CXR (بعد 6 ساعات للكيروسين) ومنظار مريء خلال 12–24 ساعة للمواد الكاوية.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — مراكز السموم المصرية"
+  },
+  {
+    "id": "kb-eg-playbook-12-scorpion-snake",
+    "kind": "playbook",
+    "title": "لدغة العقرب والثعبان في مصر (Scorpion Sting & Snake Bite)",
+    "rotation": "emergency",
+    "keywords": ["scorpion", "snake", "antivenom", "prazosin", "tetanus", "لدغة عقرب", "لدغة ثعبان", "مصل العقرب", "مصل الثعبان"],
+    "summary": "تهدئة وتثبيت الطرف، منع التشريط والربط، مصل العقرب/الثعبان المصري حسب الدرجة، و Prazosin في تسمم العقرب مع ارتفاع الضغط أو الارتشاح.",
+    "clinicalText": "أوامر الاستقبال: 1) ممنوع تماماً تشريط مكان اللدغة أو مص السم أو وضع رباط خانق (Tourniquet)؛ نظّف الجرح وثبّت الطرف على مستوى القلب وأعطِ مسكن Paracetamol وتطعيم تيتانوس حسب التاريخ. 2) لدغة العقرب (شائعة بالصعيد والمحافظات): الدرجة 1 (ألم موضعي فقط) = تسكين وملاحظة 4–6 ساعات؛ الدرجة 2–3 (تعرق، قيء، ارتفاع ضغط، تسرع قلب، ارتشاح رئوي، اضطراب وعي خاصة في الأطفال) = حجز ICU + مصل العقرب المصري (Scorpion Antivenom) ببطء تحت متابعة الحساسية + Prazosin فموياً (30 mcg/kg للأطفال، 0.5–1 mg للبالغ) لكسر عاصفة الكاتيكولامين. 3) لدغة الثعبان: اسحب CBC، PT/INR، Fibrinogen، وظائف كلى + قياس محيط الطرف كل ساعة؛ أعطِ مصل الثعبان (Polyvalent Snake Antivenom) وريدياً بالتنقيط في Saline عند ظهور تورم متصاعد أو نزيف/تطاول INR أو أعراض عصبية (تدلي جفون/ضعف تنفس) ومراقبة 24 ساعة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — وزارة الصحة المصرية"
+  },
+  {
+    "id": "kb-eg-playbook-13-acute-burns",
+    "kind": "playbook",
+    "title": "الحروق الحادة ومحسوبات المحاليل (Acute Burns — ATLS / Parkland)",
+    "rotation": "emergency",
+    "keywords": ["burn", "burns", "parkland", "tbsa", "ringer lactate", "inhalation", "حرق", "حروق", "مركز حروق"],
+    "summary": "تبريد ماء فاتر 20 دقيقة، تقييم مجرى الهواء لحروق الوجه/الاستنشاق، محاليل Ringer Lactate حسب ATLS/Parkland بإدرار البول، ومعايير التحويل.",
+    "clinicalText": "أوامر الاستقبال: 1) أوقف الحرق وبرّد بماء فاتر (وليس ثلج!) لمدة 20 دقيقة، وانزع الملابس والإكسسوارات غير الملتصقة؛ ممنوع معجون الأسنان أو الدقيق أو الكريمات المنزلية! 2) افحص مجرى الهواء فوراً (حرق شعر الأنف، سخام بالفم، بحة صوت، حرق في مكان مغلق = استدعاء تخدير لتنبيب مبكر قبل تورّم الحنجرة!). 3) محاليل الحروق (لـ ≥ 20% TBSA بالغين أو ≥ 10% أطفال): Ringer Lactate وفق ATLS (2 ml/kg/%TBSA بالغين، 3 ml/kg/%TBSA أطفال؛ أو Parkland 4 ml/kg/%TBSA) — النصف خلال أول 8 ساعات من **وقت الحرق** والنصف الآخر خلال 16 ساعة، مع ضبط المعدل كل ساعة على إدرار البول (0.5 ml/kg/hr بالغين، 1 ml/kg/hr أطفال). 4) تسكين وريدي + Tetanus + غيار معقم (Mebo / Silver Sulfadiazine للحروق العميقة غير الوجه). • معايير التحويل لمركز حروق: > 10% عميق، حروق الوجه/اليدين/القدمين/الأعضاء التناسلية/المفاصل، حروق كهربائية أو كيميائية، أو استنشاق دخان.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ATLS 10th Ed"
+  },
+  {
+    "id": "kb-eg-playbook-14-adult-sepsis",
+    "kind": "playbook",
+    "title": "تسمم الدم والصدمة الإنتانية للبالغين (Adult Sepsis & Septic Shock — Hour-1 Bundle)",
+    "rotation": "emergency",
+    "keywords": ["sepsis", "septic shock", "lactate", "blood culture", "noradrenaline", "norepinephrine", "meropenem", "ceftriaxone", "unasyn", "تسمم دم", "صدمة إنتانية"],
+    "summary": "حزمة الساعة الأولى: Lactate + مزرعة دم قبل المضاد ← مضاد واسع الطيف خلال ساعة ← 30 ml/kg رينجر/ملح ← Noradrenaline لـ MAP ≥ 65.",
+    "clinicalText": "حزمة الساعة الأولى (Hour-1 Bundle): 1) سحب مزرعتي دم (Blood Cultures) من مكانين + Lactate + CBC/CRP/كلى/كبد/ABG قبل المضاد (دون تأخير المضاد أكثر من 45 د!). 2) مضاد حيوي وريدي واسع الطيف فوراً خلال ساعة حسب المصدر: مصدر رئوي/بطني مجتمعي (Cefaxone 2g + Flagyl أو Unasyn 3g q6h؛ وحالات المستشفيات/الصدمة: Meropenem 1g q8h أو Tazocin 4.5g + Vancomycin لو اشتباه MRSA). 3) محاليل متوازنة (Ringer Lactate أو Saline): 30 ml/kg خلال أول 3 ساعات مع تقييم الاستجابة المستمر (الضغط، النبض، الرئة، البول). 4) إذا بقي MAP < 65 mmHg رغم المحاليل ← ابدأ Noradrenaline (Levophed) تسريب مستمر (يمكن بدؤه مؤقتاً في كانيولا طرفية كبيرة لحين تركيب Central Line) لاستهداف MAP ≥ 65 mmHg. • القرار: حجز ICU عاجل والسيطرة على البؤرة (Source Control: تصريف خراج/دعامة كلى/جراحة).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — Surviving Sepsis"
+  },
+  {
+    "id": "kb-eg-playbook-15-hyponatremia",
+    "kind": "playbook",
+    "title": "هبوط الصوديوم الشديد (Severe Hyponatremia — Na+ < 125) وسقف التصحيح",
+    "rotation": "emergency",
+    "keywords": ["hyponatremia", "sodium", "hypertonic saline", "3% nacl", "ods", "siadh", "هبوط صوديوم", "نقص صوديوم"],
+    "summary": "عند التشنجات أو الغيبوبة فقط: 100–150 سم NaCl 3% خلال 20 د؛ وسقف التصحيح الصارم 6–8 mEq/L خلال 24 ساعة لمنع ODS.",
+    "clinicalText": "أوامر الاستقبال: 1) قيّم الأعراض الشديدة (تشنجات، غيبوبة، قيء شديد، توقف تنفس): لو موجودة ← أعطِ فوراً 100–150 سم Hypertonic Saline 3% خلال 20 دقيقة (يمكن تكرارها مرة أو مرتين حتى تتحسن الأعراض أو يرتفع Na+ بـ 4–6 mEq/L فقط). 2) لو بدون أعراض عصبية حادة: حدّد الحالة الحجمية (Hypovolemic ← Normal Saline بحذر؛ Euvolemic/SIADH ← تقليل السوائل؛ Hypervolemic/تليف كبد أو قلب ← تقليل سوائل ومدرات). 3) افحص الصوديوم كل 4–6 ساعات + راقب إدرار البول (إدرار مفاجئ > 100 مل/ساعة ينذر بتصحيح سريع قاتل!). • القاعدة الذهبية القاتلة: ممنوع رفع الصوديوم أكثر من **6–8 mEq/L في 24 ساعة** لمنع تحلل المايلين الجسري (Osmotic Demyelination Syndrome) — لو ارتفع أسرع أعطِ D5W أو Desmopressin لإيقاف الارتفاع! • القرار: حجز رعاية متوسطة/ICU لـ Na+ < 120 أو وجود أعراض.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ESE / Clinical Guideline"
+  },
+  {
+    "id": "kb-eg-playbook-16-ugib-variceal",
+    "kind": "playbook",
+    "title": "النزيف الهضمي العلوي الحاد ودوالي المريء في مصر (Acute UGIB — Variceal vs Non-Variceal)",
+    "rotation": "internal",
+    "keywords": ["ugib", "variceal", "hematemesis", "melena", "controloc", "pantoprazole", "octreotide", "sandostatin", "ceftriaxone", "endoscopy", "نزيف هضمي", "قيء دموي", "دوالي مريء", "براز أسود"],
+    "summary": "في مصر يُشتبه بدوالي المريء في أي مريض كبد: كانيولتين + حجز دم + Controloc 80mg + Octreotide/Sandostatin + Cefaxone 1g IV + منظار عاجل.",
+    "clinicalText": "أوامر الاستقبال المصري: 1) إنعاش فوري: كانيولتين واسعتين (16–18G) + سحب CBC، فصيلة وتوافق دم (حجز 2–4 أكياس PRBCs)، INR، وظائف كبد وكلى + محاليل متوازنة + صيام NPO. 2) قاعدة نقل الدم المقيدة: انقل دماً عند Hb < 7 g/dL (أو < 8 في مرضى القلب أو نزيف نشط غير مستقر) — تجنّب الإفراط في نقل الدم بدوالي المريء لأنه يرفع ضغط الوريد البابي! 3) الأدوية الفورية: Pantoprazole (Controloc) 80 mg IV bolus ثم 40 mg IV q12h (أو 8mg/hr). وإذا كان المريض لديه تليف كبد/استسقاء/اشتباه دوالي مريء (شائع جداً في مصر!): أضف فوراً **Octreotide (Sandostatin)** 50 mcg IV bolus ثم 50 mcg/hr (أو Terlipressin 2 mg IV q4h) + مضاد وقائي إلزامي **Ceftriaxone (Cefaxone) 1 g IV q24h** لمدة 5–7 أيام (يخفض الوفيات والـ SBP!). 4) منظار علوي عاجل خلال 12 ساعة للدوالي (ربط دوالي) وخلال 24 ساعة لقرحة المعدة. • ممنوع: NSAIDs والمهدئات. • القرار: حجز وحدة مناظير / ICU.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — Baveno VII / ESGE"
+  },
+  {
+    "id": "kb-eg-playbook-17-hepatic-encephalopathy",
+    "kind": "playbook",
+    "title": "غيبوبة الكبد الحادة (Hepatic Encephalopathy) في الاستقبال المصري",
+    "rotation": "internal",
+    "keywords": ["hepatic encephalopathy", "cirrhosis", "lactulose", "rifaximin", "trencidia", "sbp", "asterixis", "غيبوبة كبد", "تليف كبد", "لاكتولوز"],
+    "summary": "ابحث وعالج السبب المحفز أولاً (نزيف، SBP، إمساك، هبوط K+، عدوى) + Lactulose فموي وحقنة شرجية + Rifaximin + منع المهدئات تماماً.",
+    "clinicalText": "أوامر الاستقبال المصري: 1) القاعدة الذهبية: غيبوبة الكبد لا تحدث من فراغ — افحص وعالج **السبب المحفز** فوراً: فحص شرجي (PR) لاستبعاد Melena، بزل استسقاء لاستبعاد SBP، تحليل بول و CXR لاستبعاد عدوى، فحص K+ و Na+ (المدرات!)، RBS، و CT Brain لو علامات بؤرية أو سقوط. 2) Lactulose (لاكتولوز شراب): 20–30 مل فموياً (أو عبر رايل لو غيبوبة درجة 3–4 بعد حماية مجرى الهواء) كل 1–2 ساعة حتى التبرز ثم اضبط الجرعة لتحقيق **2–3 مرات براز لين يومياً** + حقنة شرجية باللاكتولوز (300 مل لاكتولوز في 700 مل ماء دافئ) للدرجة 3–4. 3) أضف Rifaximin (Trencidia / Gastrobiotic) 550 mg q12h للوقاية أو الحالات المتكررة. 4) أوقف المدرات مؤقتاً لو في هبوط K+ أو AKI. • ممنوعات قاتلة: ممنوع Benzodiazepines / المهدئات، وممنوع حرمان المريض من البروتين لفترات طويلة. • القرار: حجز باطنة/كبد (أو ICU للدرجة 3–4 لحماية مجرى الهواء).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — EASL / AASLD"
+  },
+  {
+    "id": "kb-eg-playbook-18-sbp",
+    "kind": "playbook",
+    "title": "التهاب البريتون البكتيري التلقائي (Spontaneous Bacterial Peritonitis — SBP)",
+    "rotation": "internal",
+    "keywords": ["sbp", "ascites", "paracentesis", "cefotaxime", "ceftriaxone", "albumin", "استسقاء", "بزل", "التهاب بريتون"],
+    "summary": "بزل استسقاء تشخيصي لكل مريض تليف كبد محجوز أو بسخونية/ألم بطن/غيبوبة: PMN ≥ 250 ← Cefotaxime/Cefaxone 5 أيام + Albumin.",
+    "clinicalText": "أوامر الاستقبال: 1) بزل استسقاء تشخيصي (Diagnostic Paracentesis) فوراً قبل المضاد: اسحب عينة لعدّ الخلايا (PMN) ومزرعة سائل الاستسقاء في زجاجات مزرعة دم! التشخيص يثبت بـ **PMN ≥ 250 cells/mm3**. 2) المضاد الحيوي الفوري (5 أيام): Cefotaxime 2 g IV كل 8 ساعات أو **Ceftriaxone (Cefaxone) 2 g IV كل 24 ساعة** (وفي حالات العدوى المكتسبة من المستشفى: Meropenem / Tazocin). 3) **الألبومين الوريدي (Human Albumin 20%)** لحماية الكلى وخفض الوفيات: **1.5 g/kg يوم 1** ثم **1 g/kg يوم 3** (خاصة لو Bilirubin > 4 أو Cr > 1). 4) أوقف Beta-blockers مؤقتاً لو SBP < 90 أو Cr مرتفع. • القرار: حجز كامل + وقاية ثانوية بعد التحسن (Norfloxacin/Ciprofloxacin أو Rifaximin حسب استشاري الكبد).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — EASL"
+  },
+  {
+    "id": "kb-eg-playbook-19-adult-cap",
+    "kind": "playbook",
+    "title": "الالتهاب الرئوي المكتسب من المجتمع للبالغين (Adult CAP — CURB-65)",
+    "rotation": "internal",
+    "keywords": ["cap", "pneumonia", "curb-65", "augmentin", "azithromycin", "ceftriaxone", "levofloxacin", "doxycycline", "التهاب رئوي", "نيمونيا"],
+    "summary": "تقييم CURB-65 و SpO2: خروج (CURB 0-1) = Amoxicillin/Augmentin + Azithromycin/Doxy؛ حجز (CURB ≥2) = Cefaxone + Azithro أو Levofloxacin.",
+    "clinicalText": "التقييم السريع: CXR + SpO2 + مقياس **CURB-65** (تشوش وعي، Urea > 42 mg/dL، RR ≥ 30، ضغط < 90/60، عمر ≥ 65). • علاج منزلي (CURB 0–1 و SpO2 ≥ 94%): سليم بدون أمراض مزمنة ← Amoxicillin 1g q8h أو Azithromycin 500mg يوم 1 ثم 250mg × 4d أو Doxycycline 100mg q12h؛ مع أمراض مزمنة (سكر/قلب/COPD) ← **Augmentin / Hibiotic 1 g q12h** + **Azithromycin 500mg/day** (أو Levofloxacin 750mg q24h لو حساسية بنسلين) لمدة 5–7 أيام. • حجز قسم (CURB 2 أو SpO2 < 92%): **Ceftriaxone (Cefaxone) 1–2 g IV q24h + Azithromycin 500 mg IV/PO q24h** (أو Levofloxacin 750mg IV/PO q24h). • ICU (CURB ≥ 3 أو صدمة): Cefaxone 2g + Azithromycin/Levofloxacin (ومراعاة MRSA/Pseudomonas لو عوامل خطورة). • القرار: خروج لحالات 0–1 المستقرة مع متابعة 48س؛ حجز من ≥ 2 أو نقص أكسجين.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ATS / IDSA"
+  },
+  {
+    "id": "kb-eg-playbook-20-adult-uti",
+    "kind": "playbook",
+    "title": "التهاب المسالك البولية للبالغين (Uncomplicated Cystitis vs Acute Pyelonephritis)",
+    "rotation": "internal",
+    "keywords": ["uti", "cystitis", "pyelonephritis", "nitrofurantoin", "uvamin", "macrofuran", "fosfomycin", "monurol", "ceftriaxone", "ciprofloxacin", "مسالك بولية", "حرقان بول"],
+    "summary": "حرقان بول سفلي بسيط = Uvamin/Macrofuran 5 أيام أو كيس Monurol 3g؛ أما سخونية + ألم خاصرة (Pyelonephritis) = Cefaxone IV أو Cipro وممنوع Nitrofurantoin!",
+    "clinicalText": "التفريق الحاسم: 1) التهاب مثانة بسيط (Uncomplicated Cystitis في أنثى غير حامل بدون سخونية أو ألم خاصرة): الخط الأول **Nitrofurantoin (Uvamin Retard / Macrofuran) 100 mg q12h × 5 أيام** (فقط لو CrCl ≥ 30 وبدون G6PD!) أو **Fosfomycin (Monurol) كيس 3 جم جرعة واحدة ليلاً**؛ البديل Cefixime 400mg أو Augmentin 625mg. 2) التهاب حوض الكلية الحاد (Pyelonephritis — سخونية، رعشة، ألم خاصرة، قيء): سحب مزرعة بول قبل المضاد + سونار كلى لاستبعاد حصوة سادة! للعلاج المنزلي المستقر: **Ciprofloxacin 500 mg q12h × 7 أيام** (أو Cefaxone 1g IV جرعة أولى ثم Cefixime/Augmentin)؛ للحجز (قيء/حمل/تسمم/سكر): **Ceftriaxone 1–2 g IV q24h**. • ممنوع قاتل: ممنوع Nitrofurantoin في Pyelonephritis أو CrCl < 30! • القرار: حجز لـ Pyelonephritis مع قيء أو حمل أو اشتباه حصوة سادة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — IDSA / EAU"
+  },
+  {
+    "id": "kb-eg-playbook-21-dvt-pe",
+    "kind": "playbook",
+    "title": "جلطة الساق العميقة والجلطة الرئوية (DVT & Pulmonary Embolism)",
+    "rotation": "internal",
+    "keywords": ["dvt", "pe", "pulmonary embolism", "wells", "d-dimer", "clexane", "enoxaparin", "rivaroxaban", "apixaban", "ctpa", "جلطة ساق", "جلطة رئة", "تورم ساق"],
+    "summary": "مقياس Wells + D-dimer (للاحتمال المنخفض فقط!)؛ تأكيد بالـ Duplex أو CTPA؛ سيولة فورية Clexane 1mg/kg q12h (أو Rivaroxaban/Apixaban) و Thrombolysis للـ Massive PE.",
+    "clinicalText": "أوامر الاستقبال: 1) قيّم الاحتمال السريري بـ Wells Score (ولا تطلب D-dimer في الاحتمال المرتفع — اذهب مباشرةً للتصوير!). 2) التصوير: Duplex Venous Ultrasound للـ DVT؛ و CT Pulmonary Angiography (CTPA) للـ PE (مع ECG و Echo بجانب السرير للـ Massive PE غير المستقر). 3) السيولة الفورية (عند غياب موانع النزيف): **Clexane (Enoxaparin) 1 mg/kg SC كل 12 ساعة** (أو 1.5 mg/kg مرة يومياً؛ ويُخفض لـ 1 mg/kg مرة يومياً فقط في CrCl < 30 أو يُستخدم UFH!) ثم التحويل إلى DOACs (Rivaroxaban 15mg q12h × 21 يوم ثم 20mg/day أو Apixaban 10mg q12h × 7 أيام ثم 5mg q12h)؛ في الحمل Clexane فقط! 4) في Massive PE مع هبوط ضغط/صدمة: استدعاء ICU لمذيب الجلطة (Alteplase 100 mg IV خلال ساعتين). • القرار: حجز لجميع حالات PE والـ DVT الواسع أو عالي الخطورة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ESC PE / CHEST"
+  },
+  {
+    "id": "kb-eg-playbook-22-acute-gout",
+    "kind": "playbook",
+    "title": "نوبة النقرس الحادة (Acute Gout Flare)",
+    "rotation": "internal",
+    "keywords": ["gout", "colchicine", "allopurinol", "zyloric", "prednisolone", "nsaid", "uric acid", "نقرس", "تورم إبهام القدم"],
+    "summary": "عالج الالتهاب فوراً بـ Colchicine (1mg ثم 0.5mg بعد ساعة) أو NSAID أو Prednisolone، وممنوع بدء أو إيقاف Zyloric/Allopurinol أثناء النوبة!",
+    "clinicalText": "أوامر العيادة والاستقبال: 1) استبعد أولاً التهاب المفصل الصديدي (Septic Arthritis — سخونية عالية/عدم قدرة على تحريك المفصل تماماً = بزل مفصل فوري!). 2) علاج النوبة الحادة (خلال أول 24–36 ساعة): **Colchicine** 1 mg (قرصان 0.5mg) فوراً ثم 0.5 mg بعد ساعة واحدة (بحد أقصى 1.5 mg اليوم الأول ثم 0.5 mg مرتين يومياً) — أو **NSAID** (Naproxen 500mg q12h أو Etoricoxib/Voltaren لو الكلى سليمة!) — أو **Prednisolone 30–40 mg/day × 5 أيام** (الأفضل والأكثر أماناً في مرضى القصور الكلوي أو القرحة!). • فخ قاتل شائع في مصر: ممنوع تماماً بدء أو إيقاف Allopurinol (Zyloric) أو Febuxostat أثناء النوبة الحادة (يُطيل الألم ويفاقمه)؛ وتذكر أن تحليل Uric Acid قد يكون طبيعياً أثناء النوبة الحادة! • القرار: خروج مع متابعة عيادة باطنة/روماتيزم.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ACR / EULAR"
+  },
+  {
+    "id": "kb-eg-playbook-23-aki-triage",
+    "kind": "playbook",
+    "title": "القصور الكلوي الحاد في الاستقبال (Acute Kidney Injury — AKI)",
+    "rotation": "internal",
+    "keywords": ["aki", "creatinine", "renal failure", "hyperkalemia", "dialysis", "aeiou", "ultrasound", "قصور كلوي حاد", "فشل كلوي", "كرياتينين عالي"],
+    "summary": "أوقف Nephrotoxins فوراً، سونار كلى لاستبعاد الانسداد، قيّم السوائل و K+ و ABG، واعرف دواعي الغسيل الطارئ (AEIOU).",
+    "clinicalText": "أوامر الاستقبال: 1) أوقف فوراً كل الأدوية السامة للكلى (NSAIDs/Ketolac، ACEi/ARBs، Metformin، Aminoglycosides، الصبغات). 2) حدد السبب (Pre-renal: جفاف/نزيف/صدمة ← محاليل متوازنة مع متابعة البول؛ Post-renal: سونار كلى ومثانة فوراً + تركيب قسطرة بولية لو احتباس بول/تضخم بروستاتا؛ Intrinsic: بول كامل وميكروسكوبي). 3) افحص فوراً K+، ABG، ECG لعلاج Hyperkalemia أو الحماض. 4) دواعي الغسيل الكلوي الطارئ (**AEIOU**): **A**cidosis شديد مقاوم (pH < 7.1)، **E**lectrolytes (K+ > 6.5 مقاوم)، **I**ntoxication، **O**verload (ارتشاح رئوي مقاوم لـ Lasix)، **U**remia (التهاب تامور/غيبوبة يوريمية). • القرار: حجز باطنة/كلى لكل AKI مرحلة 2–3 أو انسداد أو اضطراب شوارد.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — KDIGO AKI"
+  },
+  {
+    "id": "kb-eg-playbook-24-thyroid-storm",
+    "kind": "playbook",
+    "title": "العاصفة الدرقية الحادة (Thyroid Storm)",
+    "rotation": "emergency",
+    "keywords": ["thyroid storm", "hyperthyroidism", "ptu", "carbimazole", "propranolol", "inderal", "lugol", "hydrocortisone", "عاصفة درقية", "تسمم غدة درقية"],
+    "summary": "الترتيب الإلزامي: PTU/Carbimazole أولاً ← Propranolol ← Hydrocortisone ← ثم اليود (Lugol) بعد ساعة على الأقل من PTU!",
+    "clinicalText": "أوامر الاستقبال (تشخيص سريري بـ Burch-Wartofsky Score ≥ 45: سخونية، تسرع قلب > 130، اضطراب وعي/هياج، إسهال — لا تنتظر نتيجة TSH لبدء العلاج!): 1) مثبط تصنيع الهرمون أولاً: **Propylthiouracil (PTU)** 500–1000 mg تحميل ثم 250 mg كل 4 ساعات (أو Carbimazole/Methimazole 20 mg كل 4–6 ساعات المتوفر بكثرة في مصر). 2) حاصر بيتا: **Propranolol (Inderal)** 60–80 mg PO كل 4–6 ساعات (تجنبه في الربو!). 3) كورتيزون لمنع تحويل T4→T3: **Hydrocortisone 100 mg IV كل 8 ساعات** (أو Dexamethasone 2 mg IV q6h). 4) محلول اليود (**Lugol's Iodine** 5–8 نقط كل 6 ساعات) **بعد ساعة واحدة على الأقل من PTU/Carbimazole** (ممنوع قبله لأنه يزود تصنيع الهرمون!). 5) تبريد و Paracetamol (ممنوع Aspirin لأنه يزيح T4 من البروتين!) وعلاج السبب المحفز. • القرار: حجز ICU فوري.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ATA"
+  },
+  {
+    "id": "kb-eg-playbook-25-headache-migraine-sah",
+    "kind": "playbook",
+    "title": "الصداع الحاد في الاستقبال: تفرقة الشقيقة عن النزيف تحت العنكبوتي (Migraine vs SAH)",
+    "rotation": "internal",
+    "keywords": ["migraine", "sah", "subarachnoid", "headache", "thunderclap", "sumatriptan", "metoclopramide", "صداع شديد", "صداع نصفي", "شقيقة"],
+    "summary": "استبعد SNOOP Red Flags أولاً (صداع مفاجئ كالرعد = CT Brain فوري لـ SAH!)؛ وللشقيقة الحادة: سوائل + Primperan/Danset + Paracetamol/Ketolac + غرفة هادئة.",
+    "clinicalText": "أولاً — استبعد العلامات الحمراء (SNOOP): صداع مفاجئ وصل ذروته في ثوانٍ (Thunderclap = CT Brain فوري لاستبعاد SAH، و LP لو CT سلبية بعد 6 ساعات!)، سخونية وتيبّس رقبة (Meningitis)، عجز عصبي/زغللة، عمر > 50 سنة بصداع جديد، أو حامل (Preeclampsia/CVT). • علاج نوبة الشقيقة الحادة في الاستقبال المصري (بعد استبعاد الخطر): 1) غرفة هادئة خافتة الإضاءة + 500–1000 مل Saline. 2) **Metoclopramide (Primperan) 10 mg IV** ببطء (فعال جداً للألم والغثيان!) + **Paracetamol 1 g IV** أو **Ketorolac (Ketolac) 30 mg IV/IM** (لو لا موانع كلى/حمل). 3) للعيادة والمنزل: Sumatriptan 50–100 mg عند بداية النوبة (ممنوع مع أمراض القلب والضغط غير المنضبط) + NSAID. • القرار: خروج بعد تحسن الشقيقة؛ حجز فوري مع أي علامة SNOOP.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AHS / NICE"
+  },
+  {
+    "id": "kb-eg-playbook-26-anemia-transfusion",
+    "kind": "playbook",
+    "title": "الأنيميا الحادة وأنيميا نقص الحديد ودواعي نقل الدم (Anemia & PRBC Transfusion)",
+    "rotation": "internal",
+    "keywords": ["anemia", "iron deficiency", "ferritin", "transfusion", "prbc", "hemoglobin", "أنيميا", "فقر دم", "نقل دم", "هيموجلوبين"],
+    "summary": "نقل كرات دم مكدسة عند Hb < 7 (أو < 8 في القلب/نزيف حاد)؛ ولنقص الحديد: حديد فموي يوم بعد يوم (60–100mg عنصري) لمدة 3 شهور بعد تصحيح Hb.",
+    "clinicalText": "أوامر الاستقبال: 1) دواعي نقل الدم (PRBCs): **Hb < 7 g/dL** في المريض المستقر، أو **Hb < 8 g/dL** في مرضى الشريان التاجي/فشل القلب، أو أي Hb مع نزيف حاد غير مستقر؛ أعطِ كيساً واحداً ثم أعد التقييم (وانقل ببطء خلال 3–4 ساعات مع Lasix 20mg IV لمرضى القلب/كبار السن لمنع TACO!). 2) أنيميا نقص الحديد بالعيادة (Microcytic Hypochromic + Ferritin منخفض): عالج السبب أولاً (نزيف رحمي/هضمي — منظار لأي رجل أو سيدة بعد انقطاع الطمث!). العلاج: حديد فموي (Ferrotron / Feroglobin / Haemojet) بجرعة 60–100 mg حديد عنصري **مرة واحدة يومياً أو يوم بعد يوم** على معدة شبه فارغة مع فيتامين C وبعيداً عن الشاي واللبن والكالسيوم، ويستمر **3 شهور بعد عودة Hb للطبيعي** لملء المخزون. • حديد وريدي (Sacrofer / Ferinject) عند عدم تحمل الفموي أو سوء امتصاص أو حمل متأخر بأنيميا شديدة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AABB / BSH"
+  },
+  {
+    "id": "kb-eg-playbook-27-g6pd-crisis",
+    "kind": "playbook",
+    "title": "أزمة التكسير الحاد لأنيميا الفول في مصر (G6PD Hemolytic Crisis)",
+    "rotation": "internal",
+    "keywords": ["g6pd", "favism", "hemolysis", "anemia", "fava beans", "septrin", "أنيميا الفول", "تكسير دم", "بول غامق"],
+    "summary": "شحوب مفاجئ + صفراء + بول بلون الشاي بعد فول أو مضاد: أوقف المحفز، محاليل لحماية الكلى، نقل PRBCs لو Hb < 7 أو غير مستقر، وتسليم قائمة الممنوعات.",
+    "clinicalText": "أوامر الاستقبال: 1) التشخيص السريري (شحوب حاد + صفراء + بول غامق كلون الشاي خلال 24–72 ساعة من أكل الفول/الطعمية أو دواء محفز): اسحب CBC + Retics + Bilirubin + LDH + فصيلة وتوافق (تذكر أن تحليل إنزيم G6PD قد يظهر طبيعياً كاذباً أثناء الأزمة ويُعاد بعد 3 شهور!). 2) أوقف المحفز فوراً + محاليل وريدية جيدة للحفاظ على إدرار البول وحماية الكلى من الهيموجلوبين الحر. 3) انقل كرات دم مكدسة (PRBCs 10–15 ml/kg للطفل) إذا كان Hb < 7 g/dL أو < 9 مع تكسير مستمر/تسرع قلب/خمول + Folic Acid 1–5 mg/day. • قائمة الممنوعات الإلزامية في مصر: الفول والبقوليات، Septrin، Nitrofurantoin، Ciprofloxacin، Aspirin جرعة عالية، Novalgin، وأقراص النفتالين. • القرار: حجز ومتابعة Hb كل 6–12 ساعة حتى ثباته.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — BSH / WHO"
+  },
+  {
+    "id": "kb-eg-playbook-28-vertigo-hints",
+    "kind": "playbook",
+    "title": "الدوار الحاد في الاستقبال: BPPV vs جلطة المخيخ وجذع المخ (Acute Vertigo & HINTS)",
+    "rotation": "internal",
+    "keywords": ["vertigo", "bppv", "hints", "dix-hallpike", "epley", "betaserc", "betahistine", "dramamine", "دوار", "دوخة"],
+    "summary": "استبعد جلطة الحفرة الخلفية بـ HINTS وفحص المشي والأعصاب؛ BPPV يُعالج بمناورة Epley؛ ومهدئات الدهليز تُستخدم لأيام قليلة فقط.",
+    "clinicalText": "التقييم السريري الحاسم: 1) استبعد الدوار المركزي/جلطة المخيخ (Red Flags — 5 Ds: Diplopia ازدواج رؤية، Dysarthria تلعثم، Dysphagia، Dysmetria، عدم القدرة على الوقوف/المشي لوحده، أو اختبار HINTS يشير لمركزي) ← MRI/CT عاجل وحجز نيورولوجي! 2) الدوار الطرفي الموضعي (BPPV — نوبات ثوانٍ مع حركة الرأس): اختبر بـ Dix-Hallpike وعالج فوراً بمناورة **Epley Maneuver** (أكثر فعالية من الأدوية!). 3) الدوار الحاد الشديد مع قيء (Vestibular Neuritis): أعطِ **Ondansetron (Danset) 4 mg IV** أو **Dimenhydrinate (Dramamine)** أو **Betahistine (Betaserc 16mg q8h)** لمدة قصيرة 3–5 أيام فقط (الإطالة تؤخر تعافي المخ!) + Prednisolone لو Vestibular Neuritis مبكر. • القرار: خروج لحالات الطرفي المستقرة بعد قدرتها على المشي؛ حجز لأي علامة مركزية.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAO-HNS / GRACE-3"
+  },
+  {
+    "id": "kb-eg-playbook-29-adult-ge",
+    "kind": "playbook",
+    "title": "النزلة المعوية الحادة وتسمم الطعام للبالغين (Adult Acute Gastroenteritis)",
+    "rotation": "internal",
+    "keywords": ["gastroenteritis", "diarrhea", "food poisoning", "antinal", "flagyl", "metronidazole", "ciprofloxacin", "azithromycin", "ors", "نزلة معوية", "إسهال", "تسمم غذائي"],
+    "summary": "الأساس هو الإماهة (ORS أو Ringer)؛ ولا يُصرف مضاد حيوي روتيني (Antinal/Cipro) إلا مع دم بالبراز أو سخونية > 38.5 أو مناعة ضعيفة!",
+    "clinicalText": "أوامر الاستقبال والعيادة: 1) الإماهة هي العلاج الأول: ORS فموياً لو يتحمل، أو 1–2 لتر Ringer Lactate / Saline لو جفاف أو قيء مستمر + مضاد قيء **Ondansetron (Danset) 4 mg** أو Metoclopramide 10 mg + مسكن مغص Hyoscine (Buscopan / Spasmocin) عند اللزوم. 2) متى تصرف مضاداً حيوياً فعلاً؟ **فقط** لو وجود دم/مخاط بالبراز (Dysentery) أو سخونية ≥ 38.5°C أو إسهال شديد لأكثر من 72 ساعة أو مُسن/مناعة ضعيفة: **Azithromycin 500 mg/day × 3 أيام** (الخيار الأفضل حالياً!) أو Ciprofloxacin 500 mg q12h × 3 أيام؛ وإذا ثبت بالبراز Entamoeba/Giardia ← **Metronidazole (Flagyl / Amrizole) 500 mg q8h × 7 أيام**. • ممنوعات: ممنوع Loperamide (Imodium) مع الإسهال المدمم أو السخونية العالية! • القرار: خروج بعد استقرار القيء والعلامات الحيوية.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — IDSA Diarrhea"
+  },
+  {
+    "id": "kb-eg-playbook-30-typhoid-brucella",
+    "kind": "playbook",
+    "title": "التيفود والبروسيلا في مصر وفخ تحليل Widal (Enteric Fever & Brucellosis)",
+    "rotation": "internal",
+    "keywords": ["typhoid", "enteric fever", "widal", "brucella", "brucellosis", "azithromycin", "ceftriaxone", "doxycycline", "rifampicin", "تيفود", "فيدال", "بروسيلا", "حمى مالطية"],
+    "summary": "تحليل Widal وحده لا يشخص التيفود في مصر! علاج التيفود: Azithromycin أو Ceftriaxone؛ علاج البروسيلا: Doxycycline + Rifampicin/Gentamicin لمدة 6 أسابيع.",
+    "clinicalText": "فخ مصري يومي: تحليل **Widal Test** يعطي إيجابية كاذبة كثيرة في مصر لارتفاع الأجسام المضادة المتوطنة ولا يكفي وحده لتشخيص التيفود! التشخيص الصحيح بالصورة السريرية (سخونية متدرجة > 5–7 أيام، ألم بطن، بطء نبض نسبي) مع **Blood Culture** (أدق في الأسبوع الأول). • علاج التيفود غير المضاعف: **Azithromycin 1 g يوم 1 ثم 500 mg/day × 6 أيام** (للأطفال 20 mg/kg/day × 7 أيام، بحد أقصى 1 جم)؛ للحالات الشديدة أو المحجوزة: **Ceftriaxone (Cefaxone) 2 g IV q24h × 10–14 يوماً**. • علاج البروسيلا (الحمى المالطية — شائعة في الريف ومع اللبن غير المبستر): **Doxycycline 100 mg q12h × 6 أسابيع** + **Gentamicin 5 mg/kg/day IV/IM أول 7–14 يوماً** (أو Rifampicin 600–900 mg/day × 6 أسابيع)؛ في الحمل والأطفال < 8 سنوات يُستبدل Doxycycline بـ **Septrin (Cotrimoxazole) + Rifampicin**. • القرار: حجز لو علامات جفاف شديد أو تسمم أو التهاب سحائي/قلبي.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — WHO / CDC"
+  },
+  {
+    "id": "kb-eg-playbook-31-peds-aom",
+    "kind": "playbook",
+    "title": "التهاب الأذن الوسطى الحاد في الأطفال (Pediatric Acute Otitis Media — AOM)",
+    "rotation": "pediatrics",
+    "keywords": ["aom", "otitis media", "ear pain", "amoxicillin", "augmentin", "hibiotic", "e-mox", "أذن وسطى", "وجع أذن", "التهاب أذن"],
+    "summary": "تسكين الألم أولاً (Paracetamol/Ibuprofen) + Amoxicillin بجرعة عالية 80–90 mg/kg/day (أو Augmentin ES-600 لو أخذ مضاد آخر 30 يوم).",
+    "clinicalText": "أوامر العيادة والاستقبال: 1) التسكين الفوري أساسي لكل طفل: Paracetamol 15 mg/kg/dose (Cetal) أو Ibuprofen 10 mg/kg/dose (≥ 6 شهور). 2) متى تبدأ مضاداً فوراً؟ كل طفل < 6 شهور، أو 6–24 شهراً مع التهاب ثنائي، أو أي عمر مع ألم شديد/حرارة ≥ 39°C/إفراز صديدي من الأذن (Otorrhea). 3) المضاد الأول: **Amoxicillin عالي الجرعة 80–90 mg/kg/day ÷ 2** (E-Mox / Biomox)؛ وإذا أخذ Amoxicillin آخر 30 يوماً أو مع التهاب ملتحمة صديدي ← **Augmentin ES-600 / Hibiotic** بجرعة 90 mg/kg/day ÷ 2 (لمدة 10 أيام لعمر < سنتين، و 5–7 أيام لعمر ≥ سنتين). لو حساسية بنسلين غير شديدة: Cefdinir / Cefuroxime؛ لو شديدة: Azithromycin. • علامات الخطر (تحويل عاجل): تورم واحمرار خلف الأذن وبروز الصيوان (Mastoiditis) أو تيبّس رقبة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAP AOM"
+  },
+  {
+    "id": "kb-eg-playbook-32-peds-bronchiolitis",
+    "kind": "playbook",
+    "title": "التهاب الشعيبات الهوائية الفيروسي في الرضع (Acute Bronchiolitis — RSV)",
+    "rotation": "pediatrics",
+    "keywords": ["bronchiolitis", "rsv", "wheeze", "infant", "oxygen", "saline", "شعيبات هوائية", "التهاب شعيبات", "رضيع بيزيق"],
+    "summary": "رعاية داعمة فقط (شفط أنف بملح + أكسجين لو SpO2 < 90–92% + رضاعة/محاليل)؛ ممنوع روتينياً Farcolin والكورتيزون والمضادات الحيوية!",
+    "clinicalText": "أوامر الاستقبال: 1) العلاج داعم 100%: تشفيط لطيف للأنف بـ Normal Saline drops قبل الرضاعة + أكسجين رطب فقط لو **SpO2 < 90%–92%** + الحفاظ على الترطيب (رضاعات صغيرة متكررة، أو رايل/محاليل متعادلة لو RR > 60 أو صعوبة رضاعة). 2) **ممنوعات روتينية (AAP / NICE):** لا تُعطِ **Farcolin (Salbutamol)** ولا **كورتيزون (Dexamethasone/Predsol)** ولا **مضادات حيوية** ولا جلسات بخار عشوائية روتينياً — كلها غير فعالة في التهاب الشعيبات الفيروسي وتزيد الآثار الجانبية! 3) دواعي الحجز: عمر < 3 شهور (أو مولود مبتسر)، SpO2 < 90–92%، نهجان شديد/سحب ضلوع/توقف نفس (Apnea)، أو عدم قدرة على الرضاعة (< 50% من المعتاد).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAP / NICE"
+  },
+  {
+    "id": "kb-eg-playbook-33-peds-pneumonia",
+    "kind": "playbook",
+    "title": "الالتهاب الرئوي في الأطفال (Pediatric Pneumonia — WHO / PIDS)",
+    "rotation": "pediatrics",
+    "keywords": ["pediatric pneumonia", "tachypnea", "amoxicillin", "ceftriaxone", "ampicillin", "azithromycin", "التهاب رئوي أطفال", "نيمونيا أطفال"],
+    "summary": "تقييم سرعة النفس حسب السن + SpO2: المنزلي = Amoxicillin 80–90 mg/kg/day؛ الحجز = Ampicillin أو Cefaxone IV (+ Azithromycin لو > 5 سنوات).",
+    "clinicalText": "التقييم (حدود سرعة التنفس WHO): < شهرين ≥ 60، 2–12 شهراً ≥ 50، 1–5 سنوات ≥ 40 نفس/دقيقة. • العلاج المنزلي (طفل مصحصح، يرضع/يشرب، SpO2 ≥ 92%، بدون سحب ضلوع شديد): **Amoxicillin 80–90 mg/kg/day ÷ 2** (E-Mox / Biomox) لمدة 5 أيام (أو Augmentin لو غير مطعّم)؛ ولأطفال ≥ 5 سنوات مع اشتباه Atypical (Mycoplasma) أضف **Azithromycin** 10 mg/kg يوم 1 ثم 5 mg/kg × 4 أيام. • دواعي الحجز وعلاج القسم: SpO2 < 90–92%، عمر < 3–6 شهور، Grunting / سحب ضلوع شديد، قيء مستمر، أو فشل العلاج المنزلي ← أكسجين + **Ampicillin 150–200 mg/kg/day ÷ 4** أو **Ceftriaxone (Cefaxone) 50–75 mg/kg/day IV** (و Cefotaxime لو حديث ولادة < 28 يوماً؛ وأضف Vancomycin/Clindamycin لو اشتباه MRSA أو Empyema).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — WHO / PIDS"
+  },
+  {
+    "id": "kb-eg-playbook-34-peds-ge-dehydration",
+    "kind": "playbook",
+    "title": "النزلة المعوية وبروتوكول الإماهة للأطفال (Pediatric GE — WHO Plans A, B, C)",
+    "rotation": "pediatrics",
+    "keywords": ["gastroenteritis", "dehydration", "ors", "rehydran", "lohydran", "zinc", "danset", "ondansetron", "ringer", "نزلة معوية أطفال", "جفاف", "إسهال أطفال", "محلول جفاف"],
+    "summary": "WHO Plan A/B بـ Rehydran/Lohydran + Zinc 10–20mg × 10–14 يوم + Danset للقيء؛ ومنع Antinal / Flagyl / Primperan / Imodium الروتيني!",
+    "clinicalText": "أوامر الاستقبال والعيادة: 1) بدون جفاف (Plan A — منزلي): محلول جفاف منخفض الأسمولية (Rehydran / Lohydran — كيس على 200 سم ماء) بمعدل 50–100 سم بعد كل إسهال (< سنتين) أو 100–200 سم (≥ سنتين) + استمرار الرضاعة والأكل. 2) جفاف متوسط (Plan B — بالاستقبال 4 ساعات): **ORS 75 ml/kg خلال 4 ساعات** بالملعقة/السرنجة ببطء؛ ولو في قيء يعوق الشرب أعطِ جرعة واحدة **Ondansetron (Danset) 0.15 mg/kg** (≥ 6 شهور) وانتظر 20 د. 3) جفاف شديد/صدمة (Plan C — حجز فوري): **Ringer Lactate أو 0.9% NaCl** بولس 20 ml/kg (أو 100 ml/kg وفق جدول WHO حسب العمر < سنة في 6 ساعات، ≥ سنة في 3 ساعات). 4) **Zinc** يومياً 10–14 يوماً (10 mg لعمر < 6 شهور، 20 mg لعمر ≥ 6 شهور). • ممنوعات شائعة في مصر: ممنوع **Primperan** (يسبب Dystonia)، ممنوع **Imodium**، وممنوع صرف **Antinal / Flagyl / مضاد حيوي** روتينياً في الإسهال المائي الفيروسي!",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — WHO / ESPGHAN"
+  },
+  {
+    "id": "kb-eg-playbook-35-peds-uti",
+    "kind": "playbook",
+    "title": "التهاب مجرى البول في الأطفال وسحب العينة الصح (Pediatric UTI)",
+    "rotation": "pediatrics",
+    "keywords": ["pediatric uti", "urine culture", "cefixime", "suprax", "augmentin", "ceftriaxone", "التهاب بول أطفال", "مسالك بولية أطفال"],
+    "summary": "ممنوع عينة الكيس (Urine Bag) لتأكيد المزرعة! العلاج الفموي: Suprax/Augmentin؛ الحجز (<3 شهور أو قيء/تسمم): Cefaxone/Cefotaxime + سونار كلى.",
+    "clinicalText": "أوامر الاستقبال: 1) فخ العينة: عينة الكيس (Urine Bag) تنفي الـ UTI لو سلبية لكنها **لا تُثبته ولا تصلح للمزرعة** بسبب التلوث! للرضع غير المتحكمين استخدم Clean Catch أو Catheterization. 2) علاج فموي (عمر > 3 شهور، حالة مستقرة، يقبل الفموي): **Cefixime (Suprax / Ximacef) 8 mg/kg/day** (مضاعفة اليوم الأول 16 mg/kg/day اختيارياً) أو **Augmentin 45 mg/kg/day ÷ 2** أو Cephalexin (لمدة 7–10 أيام مع السخونية، 3–5 أيام للمثانة فقط). 3) حجز ومضاد وريدي (عمر < 3 شهور، طفل مجهد/تسمم، قيء مستمر): **Ceftriaxone 50–75 mg/kg/day IV** (أو **Cefotaxime + Ampicillin** لعمر < شهر!). 4) اطلب **سونار على الكلى والمثانة (RBUS)** بعد أول UTI مصحوب بحرارة في الأطفال < سنتين.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAP UTI"
+  },
+  {
+    "id": "kb-eg-playbook-36-peds-fws",
+    "kind": "playbook",
+    "title": "الطفل السخن بدون سبب واضح — خاصة أقل من 3 شهور (Fever Without a Source)",
+    "rotation": "pediatrics",
+    "keywords": ["fever without source", "fws", "neonate fever", "sepsis workup", "ampicillin", "cefotaxime", "سخونية بدون سبب", "طفل سخن أقل من 3 شهور"],
+    "summary": "أي رضيع ≤ 28 يوماً بحرارة ≥ 38°C = طوارئ حجز + Full Sepsis Workup (دم، بول، LP) + Ampicillin + Cefotaxime فوراً!",
+    "clinicalText": "قواعد عمرية صارمة (AAP): 1) **عمر 0–28 يوماً (حديث ولادة) وحرارة ≥ 38.0°C:** حجز إجباري فوراً مهما كان شكله جيداً! Full Sepsis Workup (CBC، CRP/PCT، مزرعة دم، تحليل ومزرعة بول، وبزل قطني LP) + بدء فوري لـ **Ampicillin + Cefotaxime (أو Gentamicin)** (+ Acyclovir لو اشتباه HSV) — وممنوع Ceftriaxone! 2) **عمر 29–60 يوماً:** سحب تحليل ومزرعة بول + دم + علامات التهاب (ANC، CRP، PCT) وتقييم معايير الخطورة المنخفضة بدقة قبل أي قرار خروج (وعند أي خلل أو قلق ← حجز و LP ومضاد وريدي). 3) **عمر 3–36 شهراً:** استبعد UTI (تحليل بول مهم جداً خاصة للبنات والأولاد غير المختونين)، قيّم حالة التطعيم والعلامات الحيوية، وأعطِ Paracetamol للراحة مع تعليم الأم علامات الخطر للعودة الفورية.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAP Febrile Infant"
+  },
+  {
+    "id": "kb-eg-playbook-37-peds-meningitis",
+    "kind": "playbook",
+    "title": "الالتهاب السحائي البكتيري في الأطفال (Pediatric Bacterial Meningitis)",
+    "rotation": "pediatrics",
+    "keywords": ["meningitis", "lp", "lumbar puncture", "ceftriaxone", "cefotaxime", "vancomycin", "dexamethasone", "التهاب سحائي", "سحايا", "تيبس رقبة"],
+    "summary": "لا تؤخر المضاد أبداً بانتظار LP أو CT! Dexamethasone قبل أول جرعة مضاد + Cefaxone (100 mg/kg/day) + Vancomycin (ولحديثي الولادة: Ampicillin + Cefotaxime).",
+    "clinicalText": "أوامر الاستقبال الفورية: 1) علامات الخطر: سخونية + قيء مندفع + تيبّس رقبة / يافوخ منتفخ + خمول/تشنج + طفح نزفي لا يزول بالضغط (Non-blanching Petechiae = Meningococcemia!). 2) سحب مزرعة دم + RBS (للمقارنة مع سكر السائل الشوكي) + **LP فوري** إذا لم توجد موانع (صدمة، اضطراب وعي GCS < 9، علامات بؤرية، صفائح منخفضة، عدوى بالجلد) — **وإذا تأخر الـ LP أو احتاج CT، ابدأ المضاد فوراً ولا تنتظر!** 3) المضادات الفورية: **عمر > شهر:** **Dexamethasone 0.15 mg/kg IV** قبل أو مع أول جرعة مضاد + **Ceftriaxone 100 mg/kg/day (50 mg/kg q12h، أقصى 4 جم/يوم)** (أو Cefotaxime 300 mg/kg/day) + **Vancomycin 60 mg/kg/day ÷ 4**. **عمر ≤ 28 يوماً:** **Ampicillin + Cefotaxime** (وممنوع Ceftriaxone!). • القرار: حجز PICU/NICU وعزل رذاذ أول 24 ساعة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — NICE / IDSA"
+  },
+  {
+    "id": "kb-eg-playbook-38-neonatal-jaundice",
+    "kind": "playbook",
+    "title": "الصفراء في حديثي الولادة والعلاج الضوئي (Neonatal Jaundice & Phototherapy)",
+    "rotation": "pediatrics",
+    "keywords": ["jaundice", "hyperbilirubinemia", "phototherapy", "bilirubin", "tsb", "kernicterus", "صفراء", "يرقان", "علاج ضوئي", "حضّانة"],
+    "summary": "صفراء أول 24 ساعة مرضية دائماً! افحص TSB + Direct + فصيلة الأم والطفل + Coombs وقارن بمنحنى AAP 2022؛ ولا فائدة من لمبة النيون المنزلية!",
+    "clinicalText": "قواعد الاستقبال والحضانة: 1) أي صفراء تظهر خلال **أول 24 ساعة** من العمر، أو ترتفع > 5 mg/dL يومياً، أو تستمر > 14 يوماً في كامل النمو (أو Direct Bilirubin > 1 mg/dL / براز فاتح = Cholestasis!) هي **صفراء مرضية** تستدعي تحقيقاً فورياً. 2) التحاليل الأساسية: Total & Direct Bilirubin (TSB)، فصيلة دم الأم والطفل (ABO/Rh)، Direct Coombs، CBC + Retics، و G6PD لو مشتبه. 3) العلاج حسب منحنى AAP 2022 (العمر بالساعات + عمر الحمل + عوامل التكسير): علاج ضوئي مكثف بالحضّانة (**Intensive Phototherapy** بضوء أزرق مخصص مع تغطية العينين واستمرار الرضاعة!) — وممنوع خدعة لمبة النيون المنزلية أو إيقاف الرضاعة الطبيعية عشوائياً أو إعطاء ماء بسكر! 4) عند الوصول لعتبة تغيير الدم أو ظهور علامات Kernicterus (بكاء حاد، تقوس الظهر Opisthotonus، خمول) ← نقل دم تبديلي (Exchange Transfusion) عاجل (+ IVIG في تكسير Rh/ABO).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAP 2022"
+  },
+  {
+    "id": "kb-eg-playbook-39-neonatal-sepsis",
+    "kind": "playbook",
+    "title": "تسمم الدم في حديثي الولادة (Neonatal Sepsis — Early & Late Onset)",
+    "rotation": "pediatrics",
+    "keywords": ["neonatal sepsis", "nicU", "ampicillin", "gentamicin", "cefotaxime", "تسمم دم حديثي الولادة", "حضانة", "وليد"],
+    "summary": "علامات خفية (برودة، رفض رضاعة، نهجان، توقف نفس) ← حجز NICU + مزارع + Ampicillin + Gentamicin (أو Cefotaxime)، وممنوع Ceftriaxone تماماً!",
+    "clinicalText": "أوامر الاستقبال والحضانة: 1) علامات الخطر في الوليد: هبوط حرارة (< 36.5°C) أو ارتفاعها (≥ 38°C)، خمول ورفض رضاعة، نهجان/أنة (Grunting)، توقف نفس (Apnea)، صفراء مبكرة، انتفاخ بطن، أو امتلاء شعيرات > 3 ثوانٍ. 2) الفحوصات الفورية: CBC + CRP، مزرعة دم، RBS فوري، غازات دم، و LP لو الحالة تسمح. 3) المضادات الفورية: **Early-Onset (< 72 ساعة):** **Ampicillin 50–100 mg/kg/dose + Gentamicin 4–5 mg/kg/dose** (أو **Cefotaxime 50 mg/kg/dose** مع اشتباه التهاب سحائي). **Late-Onset (> 72 ساعة):** أضف تغطية Staph/مستشفيات (Vancomycin + Cefotaxime/Amikacin). • ممنوع قاتل: **ممنوع تماماً Ceftriaxone (Cefaxone / Xoraxon)** في حديثي الولادة ≤ 28 يوماً (Kernicterus + رواسب كالسيوم قاتلة!). • القرار: حجز NICU فوري مع تدفئة ومحاليل دكستروز 10%.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAP / NICE NICU"
+  },
+  {
+    "id": "kb-eg-playbook-40-neonatal-hypoglycemia-calcemia",
+    "kind": "playbook",
+    "title": "هبوط السكر والكالسيوم وتشنجات حديثي الولادة (Neonatal Hypoglycemia & Seizures)",
+    "rotation": "pediatrics",
+    "keywords": ["neonatal hypoglycemia", "hypocalcemia", "neonatal seizures", "d10", "calcium gluconate", "phenobarbital", "هبوط سكر وليد", "تشنجات حديثي الولادة"],
+    "summary": "RBS فوري لكل وليد متشنج أو خامل: D10% 2 ml/kg bolus + GIR 6–8؛ لهبوط الكالسيوم Ca Gluconate 10% 1–2 ml/kg ببطء؛ للتشنجات Phenobarbital 20 mg/kg.",
+    "clinicalText": "أوامر الحضانة والاستقبال: 1) أي وليد متشنج أو خامل أو ابن أم مصابة بالسكري (IDM): قِس **RBS فوراً**! لو RBS < 45–47 mg/dL (أو < 40 بأعراض): أعطِ **Dextrose 10% بجرعة 2 ml/kg IV ببطء** يتبعه تسريب مستمر بمعدل **GIR = 6–8 mg/kg/min** وأعد RBS بعد 30 دقيقة (ممنوع D50%!). 2) هبوط الكالسيوم المصحوب بتشنجات (Ionized Ca < 1.0 mmol/L): **Calcium Gluconate 10% بجرعة 1–2 ml/kg** مخففة 1:1 ببطء خلال 10 دقائق تحت مونيتور ECG (أوقف لو HR < 100!). 3) التشنجات المستمرة بعد استبعاد السكر والكالسيوم: خط أول **Phenobarbital 20 mg/kg IV loading** (خلال 15–20 د؛ ويمكن جرعة إضافية حتى 40 mg/kg) ثم Levetiracetam أو Phenytoin؛ وفكّر في Pyridoxine (B6) للتشنجات المقاومة. • القرار: حجز NICU.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AAP / ILAE"
+  },
+  {
+    "id": "kb-eg-playbook-41-intussusception-pyloric",
+    "kind": "playbook",
+    "title": "انغلاف الأمعاء وتضيّق البوّاب في الرضع (Intussusception & Pyloric Stenosis)",
+    "rotation": "pediatrics",
+    "keywords": ["intussusception", "pyloric stenosis", "currant jelly", "target sign", "olive", "انغلاف أمعاء", "تضيق بواب", "قيء مندفع"],
+    "summary": "انغلاف الأمعاء (6–36 شهراً): بكاء متقطع + سحب ساقين + Target sign بالسونار ← رد هوائي/مائي عاجل؛ تضيق البواب (3–6 أسابيع): قيء لبن مندفع ← تصحيح K+/Cl- أولاً قبل الجراحة!",
+    "clinicalText": "1) **انغلاف الأمعاء (Intussusception — 6 شهور إلى 3 سنوات):** نوبات بكاء شديد مفاجئ مع رفع الساقين للبطن تتخللها فترات هدوء/خمول (لا تنتظر براز الجيلي الأحمر Currant Jelly لأنه علامة متأخرة!) ← سونار بطن فوري (**Target / Donut Sign**) + صيام NPO + محاليل + استدعاء جراحة أطفال وأشعة لعمل **Pneumatic / Hydrostatic Enema Reduction** عاجل (أو جراحة فورية لو Peritonitis أو ثقب!). 2) **تضيق البواب (Pyloric Stenosis — 3 إلى 6 أسابيع):** قيء غير صفراوي مندفع بعد كل رضعة وطفل جائع دائماً + قلاء أيضي بنقص الكلور والبوتاسيوم (Hypochloremic Hypokalemic Metabolic Alkalosis) ← تأكيد بالسونار؛ **قاعدة قاتلة: ليس طوارئ جراحية فورية!** صحّح الجفاف والكلور والبوتاسيوم بـ Saline + KCl أولاً ثم تُجرى عملية Pyloromyotomy بأمان.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — APSA / Nelson"
+  },
+  {
+    "id": "kb-eg-playbook-42-measles-varicella-scarlet",
+    "kind": "playbook",
+    "title": "الطفح الجلدي المصحوب بحمى: الحصبة، الجديري المائي، الحمى القرمزية، و HFMD",
+    "rotation": "pediatrics",
+    "keywords": ["measles", "varicella", "chickenpox", "scarlet fever", "hfmd", "vitamin a", "acyclovir", "حصبة", "جديري", "حمى قرمزية", "طفح جلدي"],
+    "summary": "الحصبة: عزل + Vitamin A جرعتين؛ الجديري: Paracetamol فقط ومنع Brufen/Aspirin؛ الحمى القرمزية: Amoxicillin 10 أيام؛ HFMD: ترطيب وتسكين فقط.",
+    "clinicalText": "1) **الحصبة (Measles):** سخونية عالية + كحة وزكام واحمرار عين (3 Cs) + بقع Koplik + طفح يبدأ خلف الأذن وينزل للأسفل ← عزل هوائي + **Vitamin A جرعتين (يوم 1 ويوم 2):** 50,000 IU (< 6 شهور)، 100,000 IU (6–11 شهراً)، 200,000 IU (≥ سنة) — يخفض الوفيات والعمى بشكل حاسم! 2) **الجديري المائي (Chickenpox/Varicella):** حويصلات بمراحل مختلفة على خلفية حمراء ← **Paracetamol فقط** (ممنوع Ibuprofen أو Aspirin!) + Calamine/مضاد هيستامين للحكة؛ Acyclovir فموي خلال 24 ساعة فقط لـ > 12 سنة أو إكزيما/مناعة ضعيفة. 3) **الحمى القرمزية (Scarlet Fever):** طفح خشن كورق الصنفرة + لسان فراولة + التهاب حلق ← **Amoxicillin 50 mg/kg/day × 10 أيام** لمنع الحمى الروماتيزمية. 4) **HFMD (Coxsackie):** قرح فم + طفح كف وقدم ← سوائل باردة و Paracetamol فقط (لا مضاد حيوي).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — WHO / AAP"
+  },
+  {
+    "id": "kb-eg-playbook-43-kawasaki-arf",
+    "kind": "playbook",
+    "title": "مرض كاواساكي والحمى الروماتيزمية الحادة (Kawasaki Disease & Acute Rheumatic Fever)",
+    "rotation": "pediatrics",
+    "keywords": ["kawasaki", "ivig", "aspirin", "rheumatic fever", "jones", "benzathine penicillin", "retarpen", "كاواساكي", "حمى روماتيزمية"],
+    "summary": "كاواساكي (حمى ≥ 5 أيام + 4 من 5 معايير): حجز + Echo + IVIG 2g/kg + Aspirin خلال 10 أيام؛ الروماتيزمية: Jones Criteria + Benzathine Penicillin + مضاد التهاب.",
+    "clinicalText": "1) **مرض كاواساكي (Kawasaki):** سخونية ≥ 5 أيام + ≥ 4 من 5: احمرار عين بدون صديد، تشقق شفاه/لسان فراولة، تورم واحمرار كف/قدم، طفح جلدي، تضخم غدة عنقية ≥ 1.5 سم ← حجز فوري + **Echocardiogram** + **IVIG 2 g/kg خلال 10–12 ساعة** (يفضّل خلال أول 10 أيام لمنع تمدد الشرايين التاجية!) + **Aspirin** (الاستثناء النادر لاستخدام الأسبرين في الأطفال!). 2) **الحمى الروماتيزمية الحادة (ARF — معايير Jones المعدّلة للمناطق عالية الخطورة كمصر):** التهاب مفاصل مهاجر (أو وحيد)، التهاب قلب (Carditis بالـ Echo)، Chorea، Erythema Marginatum، Subcutaneous Nodules + دليل عدوى GAS (ASO/مزرعة) ← جرعة استئصال **Benzathine Penicillin G IM (Retarpen / Pencitard)** (600,000u < 27 كجم، 1.2 مليون ≥ 27 كجم) + Naproxen/Aspirin للمفاصل (أو Prednisolone لالتهاب القلب الشديد) + **حقنة البنسلين طويل المفعول الوقائية كل 21–28 يوماً**.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — AHA Kawasaki & Jones"
+  },
+  {
+    "id": "kb-eg-playbook-44-nephrotic-psgn",
+    "kind": "playbook",
+    "title": "المتلازمة النفروزية والتهاب الكلى الحاد في الأطفال (Nephrotic Syndrome vs PSGN)",
+    "rotation": "pediatrics",
+    "keywords": ["nephrotic", "psgn", "glomerulonephritis", "edema", "prednisolone", "hematuria", "نفروزيك", "متلازمة نفروزية", "التهاب كلى", "بول كوكاكولا"],
+    "summary": "النفروزية (تورم شديد + زلال 3+ + ضغط غالباً طبيعي) = Prednisolone 60 mg/m2 وحذر من Lasix العشوائي؛ PSGN (بول بلون الكوكاكولا + ضغط عالي بعد التهاب حلق/جلد) = تحكم ضغط وسوائل ومدر.",
+    "clinicalText": "التفريق العملي بالاستقبال: 1) **المتلازمة النفروزية (Nephrotic Syndrome):** تورّم واضح حول العينين والجسم (Anasarca) + بول زلالي شديد (Protein 3+/4+) + ألبومين دم < 2.5 + ضغط طبيعي غالباً ← حجز للتشخيص الأولي + **Prednisolone 2 mg/kg/day (60 mg/m2/day، أقصى 60 مجم) لمدة 4–6 أسابيع** ثم يوم بعد يوم؛ **فخ قاتل:** تجنّب إعطاء Lasix عشوائياً بدون ألبومين عند نقص الحجم داخل الأوعية (يسبب جلطات وفشل كلوي حاد!). 2) **التهاب كبيبات الكلى بعد البكتيريا السبحية (PSGN):** بعد 1–3 أسابيع من التهاب حلق أو جلد + بول بلون الكوكاكولا/الشاي (Hematuria) + ارتفاع ضغط دم + انخفاض **C3** ← تقليل الملح والسوائل + **Furosemide (Lasix)** للضغط والوذمة (+ Nifedipine/Amlodipine لو الضغط عالي جداً) + دورة Amoxicillin لو العدوى نشطة + مراقبة الضغط والكلى والبوتاسيوم.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — KDIGO Pediatrics"
+  },
+  {
+    "id": "kb-eg-playbook-45-parasites-peds-derm",
+    "kind": "playbook",
+    "title": "الديدان والطفيليات وأمراض الجلد الشائعة في عيادة الأطفال بمصر",
+    "rotation": "pediatrics",
+    "keywords": ["enterobius", "pinworm", "giardia", "entamoeba", "flubendazole", "fluvermal", "nitazoxanide", "nanazoxid", "impetigo", "fucidin", "scabies", "permethrin", "ديدان", "دبوسية", "جيارديا", "أميبا", "جرب", "حصف"],
+    "summary": "الديدان الدبوسية = Fluvermal لكل الأسرة وتكرار بعد أسبوعين؛ جيارديا/أميبا = Flagyl أو Nanazoxid؛ Impetigo = Fucidin موضعي؛ الجرب = Permethrin 5% لكل المخالطين.",
+    "clinicalText": "روشتات العيادة المصرية اليومية: 1) **الديدان الدبوسية (Enterobius — حكة شرجية ليلية):** Flubendazole (**Fluvermal**) 100 mg (5 سم شراب أو قرص) جرعة واحدة **لجميع أفراد الأسرة في نفس اليوم وتُكرر بعد أسبوعين** + قص الأظافر وغسل المفروشات بماء ساخن. 2) **الجيارديا والأميبا (Giardia / Entamoeba):** للجيارديا **Metronidazole (Flagyl / Amrizole)** 15 mg/kg/day ÷ 3 × 5–7 أيام أو **Nitazoxanide (Nanazoxid)** 100mg q12h (1–3 سنوات) / 200mg q12h (4–11 سنة) × 3 أيام؛ للأميبا النسيجية Flagyl 35–50 mg/kg/day ÷ 3 × 7–10 أيام. 3) **الحصف الجلدي (Impetigo — قشور عسلية):** محدود = **Fusidic Acid (Fucidin) أو Mupirocin** 3 مرات × 5–7 أيام؛ واسع = **Cephalexin / Augmentin** فموياً. 4) **الجرب (Scabies — حكة ليلية بالأسرة):** كريم **Permethrin 5% (Ectomethrin)** دهان للجسم كله من الرقبة للقدم 8–12 ساعة وتكرار بعد 7 أيام لكل المخالطين (أو Ivermectin/Iverzine لعمر/وزن ≥ 15 كجم).",
+    "sourceLabel": "بروتوكول اطمئن للعيادة المصرية — CDC / AAP"
+  },
+  {
+    "id": "kb-eg-playbook-46-appendicitis",
+    "kind": "playbook",
+    "title": "التهاب الزائدة الدودية الحاد غير المضاعف والمضاعف (Acute Appendicitis)",
+    "rotation": "surgery",
+    "keywords": ["appendicitis", "uncomplicated appendicitis", "mcburney", "alvarado", "laparoscopic", "ceftriaxone", "metronidazole", "زائدة دودية", "زايدة", "ألم جنب يمين"],
+    "summary": "غير المضاعف: NPO + محاليل + Paracetamol + استئصال بالمنظار خلال 24س + جرعة مضاد وقائية وحيدة فقط قبل الشق (Cefaxone 1–2g + Flagyl 500mg) ولا تستكمل بعد العملية!",
+    "clinicalText": "أوامر الاستقبال الجراحي: 1) تحضير فوري: صيام NPO + كانيولا + محاليل Ringer Lactate (100–150 مل/ساعة) + مسكن آمن **Paracetamol 1 g IV** (التسكين لا يُخفي علامات البطن الحادة!) + سحب CBC و CRP وتحليل بول و **β-hCG إلزامي لكل أنثى في سن الإنجاب** + سونار بطن وحوض (أو CT للبالغين عند الالتباس). 2) **التهاب الزائدة غير المضاعف (Uncomplicated):** الخيار الذهبي هو **Laparoscopic Appendectomy خلال 24 ساعة** + **جرعة مضاد حيوي وقائية وحيدة فقط (Single Pre-op Dose)** قبل الشق بـ 30–60 دقيقة: **Ceftriaxone 1–2 g IV + Metronidazole 500 mg IV** (أو Cefoxitin 2 g IV) — **ولا يُستكمل المضاد بعد العملية!** (ويمكن مناقشة العلاج التحفظي بالمضادات فقط في حالات منتقاة مستقرة بدون Appendicolith). 3) **التهاب الزائدة المضاعف (مثقوب/خراج):** استكمل المضاد الوريدي 3–5 أيام بعد السيطرة الجراحية (Cefaxone 1–2g **q24h** + Flagyl 500mg q8h — وليس Ceftriaxone q12h!). • القرار: حجز جراحة عامة فوري.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — WSES 2020 / SIS"
+  },
+  {
+    "id": "kb-eg-playbook-47-cholecystitis",
+    "kind": "playbook",
+    "title": "التهاب المرارة الحاد والمغص المراري (Acute Calculous Cholecystitis)",
+    "rotation": "surgery",
+    "keywords": ["cholecystitis", "gallstones", "murphy", "biliary colic", "ruq pain", "ceftriaxone", "metronidazole", "unasyn", "مرارة", "التهاب مرارة", "حصوة مرارة"],
+    "summary": "Murphy sign + سونار (جدار سميك + سائل حول المرارة): NPO + محاليل + تسكين + Cefaxone + Flagyl (أو Unasyn) + استئصال بالمنظار خلال 72 ساعة.",
+    "clinicalText": "أوامر الاستقبال: 1) التفريق: المغص المراري (ألم أقل من 6 ساعات بدون سخونية أو ارتفاع WBCs) = مسكن وخروج لعيادة الجراحة؛ أما التهاب المرارة الحاد (ألم RUQ مستمر > 6 ساعات + Murphy Sign + سخونية/ارتفاع WBCs + سونار يُظهر حصوات وسماكة جدار المرارة > 3–4 مم) = حجز جراحة! 2) أوامر الحجز: صيام NPO + محاليل متوازنة + تسكين (**Ketolac 30 mg IV/IM** أو Voltaren 75 mg IM مع Paracetamol، ومضاد قيء Danset) + مضاد وريدي (**Ceftriaxone 1–2 g IV q24h + Metronidazole 500 mg IV q8h** أو **Unasyn 3 g IV q6h**). 3) الجراحة: استئصال المرارة بالمنظار مبكراً (Early Laparoscopic Cholecystectomy) خلال 72 ساعة. • Red Flags (Cholangitis — Charcot's Triad: سخونية + صفراء + ألم RUQ): مضاد واسع فوري + ERCP عاجل لتفريغ القناة المرارية!",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — Tokyo Guidelines"
+  },
+  {
+    "id": "kb-eg-playbook-48-pancreatitis",
+    "kind": "playbook",
+    "title": "التهاب البنكرياس الحاد (Acute Pancreatitis)",
+    "rotation": "surgery",
+    "keywords": ["pancreatitis", "lipase", "amylase", "ringer lactate", "waterfall", "بنكرياس", "التهاب بنكرياس"],
+    "summary": "تشخيص بـ 2 من 3 (ألم أعلى البطن للظهر، Lipase ≥ 3 أضعاف، أشعة) ← محاليل Ringer Lactate معتدلة (1.5 ml/kg/hr)، تسكين قوي، تغذية فموية مبكرة، ولا مضاد حيوي روتيني!",
+    "clinicalText": "أوامر الاستقبال: 1) التشخيص (2 من 3): ألم شديد أعلى البطن يُسمّع للظهر، ارتفاع Lipase/Amylase ≥ 3 أضعاف الطبيعي، أو تصوير إيجابي + سونار فوري للبحث عن حصوات المرارة (السبب الأول في مصر!). 2) المحاليل (تجربة WATERFALL الحديثة): **Ringer Lactate بمعدل معتدل 1.5 ml/kg/hr** (مع بولس 10 ml/kg فقط لو في نقص سوائل/هبوط ضغط) — تجنّب الضخ العنيف لأنه يسبب ارتشاحاً رئوياً! 3) التسكين القوي (Paracetamol + Opioids عند اللزوم مثل Pethidine/Morphine/Fentanyl) + مضاد قيء. 4) التغذية الفموية تبدأ مبكراً خلال 24–48 ساعة بمجرد تحمل الألم والقيء (لا تطيل الصيام!). • ممنوع: **لا يُعطى مضاد حيوي وقائي روتيني** إلا عند إثبات Infected Necrosis أو Cholangitis. • القرار: حجز جراحة/باطنة (أو ICU عند فشل أعضاء).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ACG 2024"
+  },
+  {
+    "id": "kb-eg-playbook-49-renal-colic",
+    "kind": "playbook",
+    "title": "المغص الكلوي الحاد وحصوات الحالب (Acute Renal Colic & Ureteral Stone)",
+    "rotation": "surgery",
+    "keywords": ["renal colic", "kidney stone", "ureteral stone", "ketolac", "diclofenac", "voltaren", "tamsulosin", "tamsulin", "urosepsis", "مغص كلوي", "حصوة", "حصوات"],
+    "summary": "التسكين الأول NSAID (Voltaren 75mg IM أو Ketolac 30mg) + Tamsulosin 0.4mg لحصوات أسفل الحالب < 10mm؛ وطوارئ فورية (DJ Stent) لو سخونية/عدوى مع انسداد!",
+    "clinicalText": "أوامر الاستقبال: 1) التسكين الفوري (الخط الأول والأقوى للمغص الكلوي): **Diclofenac (Voltaren / Declophen) 75 mg IM** أو **Ketorolac (Ketolac) 30 mg IV/IM** (فقط لو الكلى سليمة وبدون حمل/قرحة! وإلا **Paracetamol 1 g IV**). لا تضخ كميات ضخمة من المحاليل بدون جفاف لأنها تزيد ضغط الحالب والألم! 2) الفحوصات: تحليل بول (RBCs واستبعاد صديد!) + وظائف كلى (Creatinine) + سونار بطن وحوض (أو Non-contrast CT KUB أدق فحص). 3) **طوارئ مسالك فورية (حجز + مضاد وريدي Cefaxone + دعامة DJ أو PCN):** وجود **سخونية/رعشة مع انسداد (Obstructed Infected Kidney = Urosepsis قاتل!)**، أو كلية وحيدة مسدودة، أو AKI، أو ألم/قيء لا يستجيب للمسكنات. 4) الخروج (حصوة بسيطة < 10 مم بأسفل الحالب بدون عدوى): **Tamsulosin (Tamsulin / Omnic) 0.4 mg** كبسولة مساءً + مسكن فموي + شرب ماء ومتابعة مسالك.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — EAU / AUA"
+  },
+  {
+    "id": "kb-eg-playbook-50-bowel-obstruction-hernia",
+    "kind": "playbook",
+    "title": "الانسداد المعوي والفتق المختنق (Intestinal Obstruction & Strangulated Hernia)",
+    "rotation": "surgery",
+    "keywords": ["bowel obstruction", "intestinal obstruction", "strangulated hernia", "ryle", "ng tube", "انسداد معوي", "فتق مختنق", "إمساك مطلق"],
+    "summary": "Drip & Suck (صيام NPO + محاليل + تصحيح K+ + رايل NG tube) وفحص جميع فتحات الفتق؛ والفتق المختنق أو علامات البريتون = عمليات فورية بدون محاولة رد عنيف!",
+    "clinicalText": "أوامر الاستقبال: 1) افحص **جميع فتحات الفتق (Inguinal / Femoral / Umbilical)** في كل مريض بألم بطن وقيء وانسداد! 2) بروتوكول **Drip & Suck**: صيام NPO + كانيولتين + محاليل Ringer/Saline + تعويض البوتاسيوم + تركيب **أنبوبة معدة (Ryle / NG Tube)** للشفط وتخفيف القيء والانتفاخ + قسطرة بولية + Erect Abdominal X-Ray (Air-fluid levels) أو CT Abdomen. 3) **طوارئ جراحية فورية (ممنوع الانتظار!):** فتق مختنق غير قابل للرد مع ألم شديد أو احمرار الجلد (ممنوع محاولة رده بالقوة لتجنّب رد أمعاء غرغرينية!)، أو سخونية، أو تسرع نبض مستمر، أو تحجر بطن (Peritonitis)، أو ارتفاع Lactate ← أضف مضاداً وريدياً (Cefaxone + Flagyl) والعمليات فوراً. • القرار: حجز جراحة عامة للجميع.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — WSES Bologna"
+  },
+  {
+    "id": "kb-eg-playbook-51-testicular-torsion",
+    "kind": "playbook",
+    "title": "التواء الخصية الحاد vs التهاب البربخ (Testicular Torsion vs Epididymo-orchitis)",
+    "rotation": "surgery",
+    "keywords": ["testicular torsion", "scrotal pain", "epididymitis", "cremasteric", "doppler", "التواء خصية", "ألم خصية", "كيس الصفن"],
+    "summary": "طوارئ ذهبية خلال 6 ساعات! ألم مفاجئ حاد + خصية مرتفعة + غياب Cremasteric reflex = عمليات فورية دون تأخير بانتظار الدوبلر!",
+    "clinicalText": "أوامر الاستقبال: 1) أي شاب أو طفل بألم خصية مفاجئ حاد + غثيان/قيء + خصية مرتفعة بوضع أفقي + غياب **Cremasteric Reflex** + عدم تحسن الألم برفع الخصية (Negative Prehn) = **اشتباه قوي بالتواء الخصية (TWIST Score مرتفع)**. 2) **القاعدة الذهبية:** نافذة إنقاذ الخصية هي أول **6 ساعات** — صيّم المريض NPO واستدعِ جراحة المسالك للاستكشاف الفوري وتثبيت الخصيتين **بدون تأخير العمليات بانتظار السونار الدوبلر** إذا كان الاشتباه السريري قوياً! (يُجرى الدوبلر الفوري فقط للحالات الملتبسة إذا لم يُؤخّر الجراحة). 3) إذا ثبُت بالدوبلر التهاب البربخ والخصية (تدفق دم مرتفع + حرقان بول/إفرازات): Cefaxone 500 mg IM جرعة واحدة + Doxycycline 100 mg q12h × 10 أيام (للشباب) أو Levofloxacin 500 mg × 10 أيام (للكبار/اشتباه بكتيريا معوية) + رفع الصفن ومسكن.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — EAU / AUA"
+  },
+  {
+    "id": "kb-eg-playbook-52-abscess-cellulitis-dfi",
+    "kind": "playbook",
+    "title": "الخرّاج الجلدي والتهاب الجلد الخلوي والقدم السكري (Abscess, Cellulitis & Diabetic Foot)",
+    "rotation": "surgery",
+    "keywords": ["cellulitis", "abscess", "diabetic foot", "cephalexin", "ceporex", "augmentin", "clindamycin", "unasyn", "خراج", "التهاب جلد خلوي", "قدم سكري"],
+    "summary": "الخراج = شق وتصريف I&D هو الأساس؛ Cellulitis بسيط = Cephalexin/Augmentin/Clindamycin؛ القدم السكري = فحص النبض وعمق الجرح (Osteomyelitis) + Unasyn/Tazocin.",
+    "clinicalText": "1) **الخرّاج الجلدي (Abscess):** العلاج الأساسي هو **الشق والتصريف (Incision & Drainage)** تحت مخدر موضعي؛ المضاد الحيوي يُضاف فقط لو في Cellulitis واسع أو سخونية أو سكر/مناعة ضعيفة. 2) **التهاب الجلد الخلوي (Non-purulent Cellulitis):** ارسم حدود الاحمرار بقلم لمتابعة الانتشار + ارفع الطرف؛ العلاج الفموي: **Cephalexin (Ceporex) 500 mg q6h** أو **Augmentin 1 g q12h** أو **Clindamycin 300–450 mg q8h** (لو حساسية بنسلين أو اشتباه MRSA) لمدة 5–7 أيام؛ حجز ومضاد وريدي لو سخونية/سرعة انتشار/ألم يفوق شكل الجلد (استبعد **Necrotizing Fasciitis** — جراحة فورية!). 3) **القدم السكري (Diabetic Foot):** افحص النبض (DP/PT) وعمق القرحة (Probe-to-bone) وأشعة عادية لاستبعاد غاز أو Osteomyelitis ← خفيف: Augmentin أو Clindamycin؛ متوسط/شديد (حجز وتنظيف جراحي): **Unasyn 3 g IV q6h** أو **Tazocin/Meropenem + Vancomycin** مع ضبط السكر واستشارة أوعية لو غياب النبض.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — IDSA SSTI / IWGDF"
+  },
+  {
+    "id": "kb-eg-playbook-53-trauma-head-tetanus",
+    "kind": "playbook",
+    "title": "تقييم الحوادث وإصابات الرأس وبروتوكول التيتانوس في الاستقبال المصري",
+    "rotation": "surgery",
+    "keywords": ["trauma", "atls", "head injury", "ct head", "tetanus", "tig", "suturing", "wound", "حادث", "خبطة رأس", "تيتانوس", "جرح", "غرز"],
+    "summary": "ATLS ABCDE + حماية الرقبة؛ معايير CT Brain بعد خبطة الرأس؛ وبروتوكول التيتانوس المصري (TT/Tdap + TIG للجروح الملوثة بدون تطعيم مكتمل).",
+    "clinicalText": "1) **الحوادث (ATLS):** **A**irway مع تثبيت فقرات الرقبة، **B**reathing (استبعد Tension Pneumothorax ← إبرة تفريغ فورية!)، **C**irculation (وقف النزيف بضغط مباشر + كانيولتين + FAST Ultrasound + حجز دم + **Kapron/TXA 1 g IV** خلال أول 3 ساعات للنزيف الشديد!)، **D**isability (GCS + حدقتين + RBS)، **E**xposure. 2) **معايير CT Brain العاجلة بعد خبطة الرأس (Canadian CT / PECARN):** GCS < 15 بعد ساعتين، قيء ≥ مرتين، فقدان وعي/فقدان ذاكرة، كسر جمجمة/قاع جمجمة (Raccoon eyes/نزيف أذن)، عمر ≥ 65، تناول أدوية سيولة، أو آلية حادث خطيرة. 3) **التيتانوس (Tetanus) في الاستقبال المصري:** جرح نظيف بسيط = جرعة تطعيم (**TT / Tdap**) لو آخر جرعة > 10 سنوات أو غير معروفة؛ جرح ملوث/تراب/مسمار/عميق/عضة = تطعيم لو > 5 سنوات **+ مصل التيتانوس (TIG 250–500 IU IM في عضلة أخرى!)** لو أقل من 3 جرعات سابقة أو تاريخ غير معروف. • لا تُغلق جروح العضات أو الجروح المتسخة المتأخرة (> 12–24س) بالغرز!",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ATLS / CDC"
+  },
+  {
+    "id": "kb-eg-playbook-54-acute-limb-ischemia",
+    "kind": "playbook",
+    "title": "القصور الشرياني الحاد للأطراف (Acute Limb Ischemia — 6 Ps)",
+    "rotation": "surgery",
+    "keywords": ["acute limb ischemia", "heparin", "vascular", "pulseless", "pale", "قصور شرياني حاد", "جلطة شريان", "رجل ساقعة"],
+    "summary": "طوارئ أوعية خلال 6 ساعات (6 Ps: ألم، شحوب، برودة، تنميل، شلل، غياب نبض): Heparin IV فوري + جراحة أوعية عاجلة، وممنوع رفع الساق أو الكمادات الساخنة!",
+    "clinicalText": "أوامر الاستقبال الفورية: 1) التقييم بـ **6 Ps** (Pain، Pallor، Poikilothermia برودة، Pulselessness، Paresthesia تنميل، Paralysis شلل) + فحص الدوبلر المحمول + تقييم حركة الأصابع والإحساس (فقدان الإحساس/الحركة = طرف مهدد فوراً!). 2) ابدأ فوراً بعد استبعاد النزيف: **Unfractionated Heparin 80 units/kg IV bolus** (عادة 5000 وحدة وريدي) ثم تسريب **18 units/kg/hr** + مسكن وريدي + محاليل + ECG (ابحث عن AF كمصدر للجلطة!). 3) استدعاء جراحة الأوعية الدموية فوراً (Embolectomy / Thrombolysis خلال نافذة 6 ساعات!). • ممنوعات قاتلة: ممنوع رفع الساق (أبقها مستوية أو مائلة قليلاً للأسفل!) وممنوع تماماً وضع كمادات ساخنة (تزيد احتياج الأنسجة للأكسجين وتُسرّع الغرغرينا!). • القرار: حجز جراحة أوعية فوري.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ESVS"
+  },
+  {
+    "id": "kb-eg-playbook-55-perianal-emergencies",
+    "kind": "playbook",
+    "title": "طوارئ الشرج: الخرّاج حول الشرج والشرخ الشرجي والبواسير المتجلطة",
+    "rotation": "surgery",
+    "keywords": ["perianal abscess", "anal fissure", "hemorrhoids", "thrombosed", "خراج شرجي", "شرخ شرجي", "بواسير"],
+    "summary": "الخراج حول الشرج = شق وتصريف جراحي فوري (والمضاد وحده لا يكفي!)؛ الشرخ الحاد = ملين + مغطس دافئ + مرهم GTN/Diltiazem؛ البواسير المتجلطة < 72س = استئصال موضعي أو تحفظي.",
+    "clinicalText": "1) **الخرّاج حول الشرج (Perianal Abscess):** ألم نابض متزايد يمنع الجلوس + تورم وسخونية ← **شق وتصريف جراحي فوري (I&D)** (المضادات الحيوية وحدها لا تعالج الخراج!)؛ أضف مضاداً (Augmentin أو Cipro + Flagyl) في مرضى السكر أو المناعة الضعيفة أو Cellulitis واسع — وافحص السكر العشوائي دائماً! 2) **الشرخ الشرجي الحاد (Anal Fissure):** ألم حاد كالزجاج مع التبرز ونقط دم فاتح ← مغطس ماء دافئ 15 د 2–3 مرات يومياً + ملين (Lactulose / Agiolax) + مرهم **GTN 0.2% (GTN cream)** أو **Diltiazem 2%** + مخدر موضعي قبل التبرز (Lignocaine gel). 3) **البواسير الخارجية المتجلطة:** لو خلال أول **72 ساعة** والألم شديد = استئصال كامل للكتلة المتجلطة تحت مخدر موضعي؛ لو بعد 72 ساعة = علاج تحفظي (مغطس دافئ، ملين، Daflon 500mg، مسكن).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ASCRS"
+  },
+  {
+    "id": "kb-eg-playbook-56-preeclampsia-eclampsia",
+    "kind": "playbook",
+    "title": "تسمم الحمل الشديد والارتعاج ببروتوكول MgSO4 10% المصري (Severe Preeclampsia & Eclampsia)",
+    "rotation": "obgyn",
+    "keywords": ["preeclampsia", "eclampsia", "mgso4", "epilat", "nifedipine", "hydralazine", "labetalol", "hellp", "تسمم حمل", "ارتعاج", "حامل ضغط عالي"],
+    "summary": "MgSO4 10% المصري (4 أمبولات = 40 سم تحميل ببطء ← 10–20 سم/ساعة صيانة) + خفض الضغط (Epilat 10mg PO بلع / Hydralazine / Labetalol) + تحاليل HELLP وتجهيز الولادة.",
+    "clinicalText": "أوامر استقبال النساء في مصر (عند حمل ≥ 20 أسبوعاً + ضغط ≥ 160/110 أو أعراض خطورة: صداع شديد، زغللة، ألم أعلى البطن، أو تشنجات): 1) حماية من التشنجات بأمبولات **MgSO4 10% المصرية (1 جم/10 سم — وليس 50%!)**: تحميل **4 جم = 4 أمبولات (40 سم)** في 100 سم Saline خلال **15–20 دقيقة** ببطء ← ثم صيانة **1–2 جم/ساعة (10–20 سم/ساعة)** لمدة 24 ساعة بعد الولادة أو آخر تشنج (مع جاهزية أمبول **Calcium Gluconate 10% 10 سم** ومراقبة Patellar Reflex و RR ≥ 16 والبول ≥ 30 مل/س). 2) خفض الضغط السريع لـ ≥ 160/110 (هدف 140–150/90–100 خلال 30–60 د): **Nifedipine (Epilat) 10 mg فموياً بالبلع** (ممنوع تحت اللسان! يُكرر بعد 20 د عند اللزوم) أو **Labetalol 20 mg IV** أو **Hydralazine 5 mg IV** حسب المتوفر بالمستشفى. 3) سحب تحاليل **HELLP** فوراً (CBC/صفائح، ALT/AST، LDH، كرياتينين، بروتين بول) + استشارة نسا عاجلة لتجهيز **الولادة** (العلاج الشافي الوحيد!). • القرار: حجز فوري عناية نسا.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ACOG / NICE OB"
+  },
+  {
+    "id": "kb-eg-playbook-57-ectopic-pregnancy",
+    "kind": "playbook",
+    "title": "الحمل خارج الرحم ونزيف الثلث الأول (Ectopic Pregnancy & 1st Trimester Bleeding)",
+    "rotation": "obgyn",
+    "keywords": ["ectopic", "bhcg", "pregnancy bleeding", "anti-d", "rhogam", "miscarriage", "حمل خارج الرحم", "نزيف مهبلي", "إجهاض"],
+    "summary": "أي سيدة بسن الإنجاب بألم بطن أو نزيف أو دوخة = اختبار حمل β-hCG فوري! غير مستقرة = كانيولتين + دم + عمليات فوراً؛ ولا تنسَ Anti-D لـ Rh سلبي.",
+    "clinicalText": "أوامر الاستقبال: 1) **القاعدة الذهبية:** أي أنثى بسن الإنجاب تشكو من ألم أسفل البطن/حوض أو نزيف مهبلي أو إغماء/هبوط ضغط ← **اختبار حمل (Urine/Serum β-hCG) فوري**! 2) سونار مهبلي/بطني عاجل + FAST للبحث عن دم حر بالبطن (Free Fluid) + فصيلة دم و Rh + CBC. 3) **غير مستقرة (هبوط ضغط، تسرع نبض، بطن حادة، دم بالبطن = Ruptured Ectopic):** كانيولتين واسعتين + محاليل + حجز ونقل دم + صيام NPO + **استدعاء عمليات نسا فوراً** (Laparoscopy/Laparotomy). 4) مستقرة بدون انفجار: متابعة استشاري النساء (Methotrexate لو استوفت الشروط، أو منظار). 5) **فخ قاتل يُنسى دائماً:** أعطِ حقنة **Anti-D (Rhogam)** لأي سيدة فصيلتها **Rh Negative** تعاني من حمل خارج الرحم أو إجهاض أو نزيف! • القرار: حجز نسا فوري لأي اشتباه Ectopic.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — RCOG / ACOG"
+  },
+  {
+    "id": "kb-eg-playbook-58-pph",
+    "kind": "playbook",
+    "title": "نزيف ما بعد الولادة الحاد (Postpartum Hemorrhage — PPH & 4 Ts)",
+    "rotation": "obgyn",
+    "keywords": ["pph", "postpartum hemorrhage", "oxytocin", "syntocinon", "misoprostol", "misotac", "tranexamic acid", "kapron", "methergine", "نزيف بعد الولادة", "نزيف ما بعد الولادة"],
+    "summary": "نداء مساعدة + كانيولتين ودم + مساج رحم + Syntocinon/Oxytocin + Misotac 800mcg + Kapron (TXA 1g IV خلال 3 ساعات!) + فحص الـ 4 Ts.",
+    "clinicalText": "أوامر الاستقبال وكشك الولادة (فقدان دم ≥ 500 مل طبيعي / ≥ 1000 مل قيصري أو هبوط ضغط): 1) نداء استغاثة نسا وتخدير + كانيولتين 16G + سحب CBC/توافق/تجلط + محاليل دافئة ودم + تفريغ المثانة بقسطرة + **مساج رحم قوي (Bimanual Uterine Massage)**. 2) الأدوية القابضة للرحم: **Oxytocin (Syntocinon)** 10 IU IM أو 20–40 وحدة في لتر Saline/Ringer تنقيطاً سريعاً + **Tranexamic Acid (Kapron) 1 g IV** خلال 10 دقائق (فعالية قصوى خلال **أول 3 ساعات**، يمكن تكراره بعد 30 د!) + **Misoprostol (Misotac) 800 mcg** تحت اللسان أو شرجياً + **Methergine 0.2 mg IM** (فقط لو لا يوجد ارتفاع ضغط أو تسمم حمل!). 3) افحص الـ **4 Ts** بسرعة: **T**one (ارتخاء رحم — 70%)، **T**rauma (تمزق عنق/مهبل)، **T**issue (بقايا مشيمة)، **T**hrombin (تجلط). 4) لو استمر النزيف: بالون Bakri / فوطة ضاغطة / عمليات فورية.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — WHO / RCOG PPH"
+  },
+  {
+    "id": "kb-eg-playbook-59-hyperemesis",
+    "kind": "playbook",
+    "title": "القيء الحملي المستعصي (Hyperemesis Gravidarum)",
+    "rotation": "obgyn",
+    "keywords": ["hyperemesis", "pregnancy vomiting", "thiamine", "pyridoxine", "navidoxine", "ondansetron", "danset", "metoclopramide", "قيء حمل", "ترجيع حامل"],
+    "summary": "كانيولا ومحاليل Saline/Ringer + Thiamine 100mg IV قبل أي جلوكوز (لمنع Wernicke!) + تعويض K+ + مضادات قيء آمنة (Pyridoxine/Metoclopramide/Danset).",
+    "clinicalText": "أوامر الاستقبال: 1) التقييم: كيتونات بالبول (Acetone +2/+3)، شوارد (K+/Na+)، وظائف كبد وكلى و TSH + سونار للتأكد من عدد الأجنة واستبعاد الحمل العنقودي (Molar Pregnancy). 2) المحاليل: **Normal Saline 0.9% أو Ringer Lactate** + تعويض البوتاسيوم حسب التحليل (**تجنّب محاليل الجلوكوز قبل Thiamine!**). 3) **إلزامي قبل أي جلوكوز:** **Thiamine (Vitamin B1) 100 mg IV** يومياً لـ 3 أيام لمنع اعتلال فيرنيك الدماغي (Wernicke Encephalopathy)! 4) مضادات القيء المتدرجة: خط 1 **Pyridoxine + Meclizine/Doxylamine (Navidoxine / Vomibreak)**؛ خط 2 **Metoclopramide (Primperan) 10 mg IV/PO** أو **Ondansetron (Danset) 4 mg IV/PO** (يفضّل بعد الأسبوع 10 عند الإمكان) + Omeprazole للحموضة. • القرار: حجز عند كيتونات عالية أو اضطراب شوارد أو عدم تحمل السوائل الفموية.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — RCOG / ACOG"
+  },
+  {
+    "id": "kb-eg-playbook-60-pregnancy-uti",
+    "kind": "playbook",
+    "title": "التهاب المسالك البولية وحوض الكلى في الحمل (UTI & Pyelonephritis in Pregnancy)",
+    "rotation": "obgyn",
+    "keywords": ["pregnancy uti", "pyelonephritis pregnancy", "cephalexin", "ceporex", "cefixime", "augmentin", "ceftriaxone", "nitrofurantoin", "مسالك بولية حامل", "التهاب بول حامل"],
+    "summary": "حتى البكتيريا بدون أعراض تُعالج في الحمل! الآمن: Ceporex / Augmentin / Suprax / Uvamin (قبل الأسبوع 38)؛ الممنوع: Cipro/Doxy/Septrin؛ التهاب الكلى = حجز و Cefaxone IV.",
+    "clinicalText": "أوامر العيادة والاستقبال: 1) سحب تحليل ومزرعة بول قبل البدء. 2) **التهاب المثانة أو البكتيريا بدون أعراض في الحمل (5–7 أيام):** الآمن في مصر: **Cephalexin (Ceporex) 500 mg q6–8h** أو **Augmentin 625 mg q8h / 1 g q12h** أو **Cefixime (Suprax) 400 mg/day** أو **Nitrofurantoin (Uvamin) 100 mg q12h** (آمن في الثلث الثاني وممنوع في الشهر التاسع ≥ 38 أسبوعاً أو مع G6PD!). 3) **التهاب حوض الكلى في الحمل (Pyelonephritis — سخونية وألم خاصرة):** **حجز إجباري فوري بالمستشفى** (خطر ولادة مبكرة وتسمم دم!) ← محاليل + **Ceftriaxone (Cefaxone) 1–2 g IV q24h** حتى 48 ساعة بدون حرارة ثم استكمال فموي حتى إتمام 10–14 يوماً. • ممنوعات قاتلة في الحمل: Ciprofloxacin/Levofloxacin، Doxycycline/Tetracyclines، Septrin (أول ثلث وآخر شهر)، و Gentamicin.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ACOG / IDSA"
+  },
+  {
+    "id": "kb-eg-playbook-61-gestational-htn",
+    "kind": "playbook",
+    "title": "ارتفاع الضغط المزمن والحملي والأدوية الآمنة في الحمل (Antihypertensives in Pregnancy)",
+    "rotation": "obgyn",
+    "keywords": ["gestational hypertension", "methyldopa", "aldomet", "nifedipine", "epilat retard", "labetalol", "acei", "ضغط الحمل", "ألدوميت", "إيبيلات"],
+    "summary": "الأدوية الآمنة للحمل في مصر: Aldomet (Methyldopa)، Epilat Retard (Nifedipine SR)، و Labetalol؛ وممنوع تماماً ACEi/ARBs (Capoten/Tritace/Tareg) و Atenolol!",
+    "clinicalText": "أوامر العيادة والاستقبال: 1) عند ضغط ≥ 140/90 في حامل: افحص فوراً بروتين البول وأعراض تسمم الحمل (صداع، زغللة، ألم أعلى البطن) وتحاليل CBC/كبد/كلى لاستبعاد Preeclampsia. 2) **الأدوية الآمنة للضغط في الحمل بالسوق المصري (هدف BP < 140/90):** **Methyldopa (Aldomet 250 mg)** 1–2 قرص كل 8 ساعات (الأشهر في مصر) + **Nifedipine Extended-Release (Epilat Retard 20 mg)** قرص كل 12 ساعة + **Labetalol** 100–400 mg كل 12 ساعة (إن توفر). 3) وقاية تسمم الحمل للحوامل عاليات الخطورة: **Aspirin 75–150 mg** يومياً من الأسبوع 12 حتى الولادة. • **ممنوعات قاتلة تشوه الجنين (تُوقف فوراً عند التخطيط للحمل أو اكتشافه):** جميع **ACE inhibitors** (Capoten / Tritace / Ezapril)، جميع **ARBs** (Tareg / Atacand / Cozaar)، و **Atenolol** (يسبب صغر حجم الجنين IUGR).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ACOG / NICE"
+  },
+  {
+    "id": "kb-eg-playbook-62-preterm-pprom",
+    "kind": "playbook",
+    "title": "الولادة المبكرة ونزول ماء الجنين المبكر (Preterm Labor & PPROM)",
+    "rotation": "obgyn",
+    "keywords": ["preterm labor", "pprom", "prom", "dexamethasone", "nifedipine", "erythromycin", "speculum", "ولادة مبكرة", "نزول ماء الجنين"],
+    "summary": "تقييم بـ Sterile Speculum فقط (ممنوع الفحص المهبلي اليدوي المتكرر!) + حقن الرئة Dexamethasone 6mg IM q12h × 4 (< 34 أسبوع) + مضاد PPROM (Erythromycin/Ampicillin).",
+    "clinicalText": "أوامر الاستقبال: 1) **ممنوع قاتل:** لا تُجرِ فحصاً مهبلياً يدوياً (Digital PV) في اشتباه PPROM أو نزيف الثلث الثالث! افحص بـ **Sterile Speculum** فقط (لتأكيد خروج السائل من عنق الرحم) + سونار لتقدير السائل ووضع الجنين والمشيمة + CTG لنبض الجنين. 2) **حقنة اكتمال رئة الجنين (عمر حمل 24–34 أسبوعاً):** **Dexamethasone 6 mg IM كل 12 ساعة × 4 جرعات** (في مصر: 1.5 سم من أمبول Dexamethasone 8mg/2ml كل 12 ساعة × 4 جرعات!). 3) في **PPROM** بدون التهاب (أقل من 34 أسبوعاً): حجز ومضاد حيوي وقائي **Erythromycin 250 mg PO q6h × 10 أيام** (أو بروتوكول Ampicillin IV 48س + Azithromycin 1g ثم Amoxicillin — **وتجنب Augmentin في PPROM** لزيادة خطر NEC بالوليد!). 4) في آلام الولادة المبكرة بدون عدوى: Tocolysis قصير 48 ساعة بـ Nifedipine PO لإعطاء فرصة لحقنة الرئة + MgSO4 لحماية مخ الجنين (< 32 أسبوعاً). • علامات التهاب السائل (Chorioamnionitis — حرارة، تسرع نبض، إفراز كريه): مضاد وريدي فوري وولادة عاجلة.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ACOG / RCOG"
+  },
+  {
+    "id": "kb-eg-playbook-63-mastitis-lactation",
+    "kind": "playbook",
+    "title": "التهاب الثدي أثناء الرضاعة والأدوية الآمنة للمرضع (Lactational Mastitis)",
+    "rotation": "obgyn",
+    "keywords": ["mastitis", "breast abscess", "lactation", "breastfeeding", "cephalexin", "flucloxacillin", "augmentin", "التهاب ثدي", "مرضعة", "رضاعة"],
+    "summary": "الاستمرار في الرضاعة وتفريغ الثدي جزء أساسي من العلاج! + Cephalexin/Flucloxacillin/Augmentin + Paracetamol/Ibuprofen آمنين تماماً؛ وسونار لو كتلة متموجة (خراج).",
+    "clinicalText": "أوامر العيادة والاستقبال: 1) **القاعدة الأهم للأم المرضعة:** لا توقفي الرضاعة! استمرار الإرضاع أو التشفيط اللطيف لتفريغ الثدي المصاب أساسي لمنع تحوّله لخرّاج، مع كمادات باردة بعد الرضاعة لتقليل التورم. 2) المسكنات الآمنة تماماً مع الرضاعة: **Ibuprofen 400 mg q8h** أو **Paracetamol 1 g q6–8h**. 3) المضاد الحيوي (عند سخونية ≥ 38.5°C أو عدم تحسن خلال 24–48 ساعة أو تشقق حلمة واضح): **Cephalexin (Ceporex) 500 mg q6h** أو **Flucloxacillin (Flumox/Flucamox) 500 mg q6h** أو **Augmentin 1 g q12h** لمدة 10 أيام (و Clindamycin 300 mg q8h لو حساسية بنسلين أو اشتباه MRSA). 4) إذا وُجدت كتلة محددة متموجة أو عدم تحسن بعد 48 ساعة ← سونار ثدي لاستبعاد **خرّاج الثدي** (يُعالج بالسحب بالإبرة تحت السونار أو التصريف مع استمرار الرضاعة).",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ABM 2022"
+  },
+  {
+    "id": "kb-eg-playbook-64-vaginitis-pid",
+    "kind": "playbook",
+    "title": "الالتهابات المهبلية والتهاب الحوض الحاد (Vaginitis & Acute PID)",
+    "rotation": "obgyn",
+    "keywords": ["vaginitis", "candidiasis", "bacterial vaginosis", "trichomonas", "pid", "clotrimazole", "fluconazole", "metronidazole", "التهاب مهبلي", "فطريات مهبل", "التهاب حوض"],
+    "summary": "الفطريات في الحمل = Clotrimazole موضعي 7 أيام (وممنوع Fluconazole فموي!)؛ BV/Trichomonas = Flagyl 500mg q12h × 7d؛ PID = Cefaxone 500mg IM + Doxy + Flagyl.",
+    "clinicalText": "أوامر العيادة: 1) **فطريات المهبل (Candidiasis — حكة وإفرازات بيضاء متجبنة):** لغير الحامل **Fluconazole (Diflucan / Fungican) 150 mg** كبسولة واحدة أو **Clotrimazole (Gyno-Canesten)** لبوس مهبلي؛ **في الحمل: ممنوع Fluconazole فموياً** ← استخدم **Clotrimazole موضعي 7 أيام فقط**! 2) **التهاب بكتيري (BV — رائحة سمك) أو Trichomonas (إفراز أخضر رغوي):** **Metronidazole (Flagyl / Amrizole) 500 mg q12h × 7 أيام** (مع علاج الزوج في Trichomonas!). 3) **التهاب الحوض الحاد (PID — ألم أسفل البطن + ألم تحريك عنق الرحم + سخونية):** استبعد الحمل/Ectopic أولاً! ثم **Ceftriaxone 500 mg IM جرعة واحدة** + **Doxycycline 100 mg q12h × 14 يوماً** + **Metronidazole 500 mg q12h × 14 يوماً** (وحجز بمضادات وريدية لو حامل أو سخونية عالية/قيء أو خراج مبيضي TOA).",
+    "sourceLabel": "بروتوكول اطمئن للعيادة المصرية — CDC STI"
+  },
+  {
+    "id": "kb-eg-playbook-65-ovarian-torsion",
+    "kind": "playbook",
+    "title": "التواء المبيض وانفجار كيس المبيض (Ovarian Torsion & Ruptured Cyst)",
+    "rotation": "obgyn",
+    "keywords": ["ovarian torsion", "ovarian cyst", "pelvic pain", "doppler", "laparoscopy", "التواء مبيض", "كيس مبيض", "ألم حوض مفاجئ"],
+    "summary": "ألم حوضي مفاجئ شديد في جانب واحد + غثيان وقيء ← اختبار حمل + سونار دوبلر + استدعاء نسا عاجل لمنظار فك الالتواء خلال ساعات لإنقاذ المبيض!",
+    "clinicalText": "أوامر الاستقبال: 1) أي أنثى (حتى المراهقات أو الحوامل!) بألم حوضي حاد مفاجئ في جانب واحد مصحوب بغثيان وقيء شديدين ← افترض **التواء المبيض (Ovarian Torsion)** حتى يثبت العكس! 2) اعمل فوراً: **اختبار حمل β-hCG** (لاستبعاد Ectopic) + **سونار حوض دوبلر** (مبيض متضخم مع كيس > 5 سم أو ضعف تدفق الدم — وتذكر أن وجود تدفق دوبلر طبيعي **لا ينفي** الالتواء لو الصورة السريرية قوية!). 3) التحضير الفوري: صيام NPO + كانيولا ومحاليل + مسكن وريدي ومضاد قيء + **استشارة نسا عاجلة لعمل منظار فك التواء (Laparoscopic Detorsion)** لإنقاذ المبيض. 4) في انفجار كيس المبيض البسيط المستقر (بدون نزيف داخلي كبير): تسكين ومراقبة Hb؛ أما لو نزيف داخلي وعدم استقرار = عمليات فورية.",
+    "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ACOG"
+  }
+]

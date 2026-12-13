@@ -89,17 +89,22 @@ function getDrugsDb() {
  * Searches pre-indexed Etmaen clinical knowledge base (Pediatrics curriculum,
  * verified rotation topics, 40 Rx templates, 43 formulary drugs, 7 procedures).
  */
-function searchEtmaenKb({ question, englishQuery, conditionKeywords = [], drugGenerics = [], rotation }) {
+export function searchEtmaenKb({ question, englishQuery, conditionKeywords = [], drugGenerics = [], rotation, params = {} }) {
   const kb = getKb();
   if (!kb.length) return [];
 
-  const qNorm = normalizeArabic(`${question} ${englishQuery} ${conditionKeywords.join(' ')} ${drugGenerics.join(' ')}`);
+  const cleanedQuestionForKb = params.isPregnant
+    ? String(question || '')
+    : String(question || '').replace(/(?:غير\s*حامل|ليست\s*حامل|لا\s*حمل|بدون\s*حمل|not\s*pregnant)/gi, ' ');
+  const qNorm = normalizeArabic(
+    `${cleanedQuestionForKb} ${englishQuery} ${conditionKeywords.join(' ')} ${drugGenerics.join(' ')}`
+  );
   const tokens = Array.from(
     new Set(
       qNorm
         .split(/\s+/)
         .map((t) => t.trim())
-        .filter((t) => t.length >= 2 && !/^(في|من|على|عن|هل|ما|ايه|ال|يا|دكتور|for|the|and|with|in|of|to|is)$/i.test(t))
+        .filter((t) => t.length >= 2 && !/^(في|من|على|عن|هل|ما|ايه|ال|يا|دكتور|عنده|عندها|لطفل|مريض|مريضه|for|the|and|with|in|of|to|is)$/i.test(t))
     )
   );
 
@@ -126,8 +131,14 @@ function searchEtmaenKb({ question, englishQuery, conditionKeywords = [], drugGe
       }
     }
 
+    // Avoid matching pregnancy-specific OB/GYN playbooks when patient is explicitly NOT pregnant
+    if (!params.isPregnant && entry.id === 'kb-eg-playbook-60-pregnancy-uti') {
+      score -= 18;
+    }
+
     if (score >= 10 && rotation && entry.rotation === rotation) score += 4;
-    if (score >= 10 && entry.id.startsWith('kb-ped-day-')) score += 3;
+    if (score >= 10 && entry.id.startsWith('kb-eg-playbook-')) score += 10;
+    if (score >= 10 && entry.id.startsWith('kb-ped-day-')) score += 5;
 
     if (score >= 12) {
       scored.push({ entry, score });
@@ -144,7 +155,9 @@ function searchEtmaenKb({ question, englishQuery, conditionKeywords = [], drugGe
     url: 'https://etmaen-pwa.vercel.app/',
     excerpt: entry.clinicalText,
     relevanceScore: score,
-    evidenceWeight: 88 + Math.min(8, Math.round(score / 10)),
+    evidenceWeight: entry.id.startsWith('kb-eg-playbook-')
+      ? 98 + Math.min(8, Math.round(score / 12))
+      : 88 + Math.min(8, Math.round(score / 10)),
   }));
 }
 
@@ -508,6 +521,7 @@ export async function retrieveAllEvidence({
     conditionKeywords,
     drugGenerics,
     rotation,
+    params,
   });
 
   const marketResults = searchEgyptianMarket({

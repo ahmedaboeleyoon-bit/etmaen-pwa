@@ -96,8 +96,10 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
 
   const isPediatric =
     isNeonate ||
-    (ageMonths !== null && ageMonths < 216) ||
-    /طفل|طفلة|أطفال|رضيع|رضيعة|مولود|وليد|عمره\s*\d|pediatric|child|infant|toddler/i.test(lower);
+    (ageMonths !== null
+      ? ageMonths < 216
+      : !/(?:بالغ|شاب|راجل|رجل|مسن|مُسن|سيدة|امرأة|adult)/i.test(lower) &&
+        /طفل|طفلة|أطفال|رضيع|رضيعة|مولود|وليد|pediatric|child|infant|toddler/i.test(lower));
 
   const lowerNoNegPreg = lower.replace(
     /(?:غير\s*حامل|ليست\s*حامل|لا\s*حمل|لا\s*يوجد\s*حمل|بدون\s*حمل|احتمال\s*حمل|not\s*pregnant)/gi,
@@ -127,8 +129,12 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     : 'male';
 
   const naMatch = raw.match(/(?:na\+?|\bصوديوم)\s*[:=]?\s*(\d{3}(?:\.\d+)?)/i);
+  const kMatch = raw.match(/(?:\bk\+?|بوتاسيوم)\s*[:=]?\s*(\d(?:\.\d+)?)/i);
+  const clMatch = raw.match(/(?:\bcl-?|كلوريد)\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)/i);
+  const hco3Match = raw.match(/(?:hco3-?|بيكربونات)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i);
   const rbsMatch = raw.match(/(?:rbs|glucose|سكر)\s*[:=]?\s*(\d{2,4})/i);
   const crMatch = raw.match(/(?:cr|creatinine|كرياتينين)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+  const tbsaMatch = /حرق|حروق|burn|tbsa/i.test(raw) ? raw.match(/(\d{1,2})\s*%/) : null;
 
   return {
     weightKg,
@@ -142,8 +148,12 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     hasRenalImpairment,
     sex,
     serumNa: naMatch ? parseFloat(naMatch[1]) : null,
+    serumK: kMatch ? parseFloat(kMatch[1]) : null,
+    serumCl: clMatch ? parseFloat(clMatch[1]) : null,
+    serumHco3: hco3Match ? parseFloat(hco3Match[1]) : null,
     rbs: rbsMatch ? parseFloat(rbsMatch[1]) : null,
     serumCr: crMatch ? parseFloat(crMatch[1]) : null,
+    burnTbsa: tbsaMatch ? parseFloat(tbsaMatch[1]) : null,
   };
 }
 
@@ -463,11 +473,183 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
       result: `${fmtNum(crCl, 1)} ml/min`,
       egyptianPractical:
         crCl < 30
-          ? 'قصور كلوي شديد (CrCl < 30): يلزم تعديل جرعات أغلب المضادات وتجنب NSAIDs و Metformin تماماً.'
-          : crCl < 60
-            ? 'قصور كلوي متوسط (CrCl 30–60): راجع تعديل جرعات الأدوية الكلوية.'
-            : 'تصفية كلوية مقبولة (> 60 ml/min).',
+          ? 'قصور كلوي شديد (CrCl < 30): أوقف Metformin و NSAIDs و Nitrofurantoin، خفّض Clexane لنصف الجرعة (1 mg/kg مرة يومياً) وعدّل جرعات المضادات (Augmentin / Cipro / Meropenem).'
+          : crCl < 50
+            ? 'قصور كلوي متوسط (CrCl 30–50): راجع تعديل جرعات المضادات الكلوية (Ciprofloxacin، Levofloxacin، Augmentin، Meropenem) وتجنّب NSAIDs.'
+            : 'تصفية كلوية مقبولة (> 50 ml/min).',
       maxCap: 'في الأطفال < 16 سنة يُستخدم Bedside Schwartz وليس Cockcroft-Gault.',
+    });
+  }
+
+  // 14) Plain Amoxicillin (E-Mox / Biomox) Pediatric Calculator (Tonsillitis vs AOM/CAP)
+  if (
+    w &&
+    params.isPediatric &&
+    !matchesDrug([/augmentin|أوجمنتين|اوجمنتين|hibiotic|هايبيوتك|curam|كيورام|clavulan/i]) &&
+    matchesDrug([/amoxicillin|e-?mox|biomox|ibiamox|أموكسيسيل|اموكسيسيل|إيموكس|ايموكس|لوز|حلق|أذن\s*وسطى|اذن\s*وسطي|التهاب\s*رئوي/i])
+  ) {
+    const gasDaily = Math.min(1000, w * 50);
+    const gasDose = gasDaily / 2;
+    const gasMl = (gasDose / 250) * 5;
+    const highDaily = Math.min(4000, w * 85);
+    const highDose = Math.min(2000, highDaily / 2);
+    const highMl = (highDose / 250) * 5;
+    calcs.push({
+      id: 'calc-amoxicillin-plain',
+      title: `أموكسيسيللين (E-Mox / Biomox 250mg/5ml) لوزن ${fmtNum(w)} كجم`,
+      formula: 'للوز (GAS): 50 mg/kg/day ÷ 2 لمدة 10 أيام (أقصى 1 جم/يوم) | للأذن الوسطى أو الالتهاب الرئوي: 80–90 mg/kg/day ÷ 2',
+      result: `للوز: ${fmtNum(gasDose, 0)} مجم كل 12 ساعة (= ${fmtNum(gasMl, 1)} سم) | للأذن/الصدر: ${fmtNum(highDose, 0)} مجم كل 12 ساعة (= ${fmtNum(highMl, 1)} سم)`,
+      egyptianPractical: `E-Mox / Biomox شراب 250mg/5ml: للوز ${fmtNum(gasMl, 1)} سم كل 12 ساعة × 10 أيام | للأذن/الصدر ${fmtNum(highMl, 1)} سم كل 12 ساعة`,
+      maxCap: 'الحد الأقصى للوز: 1000 مجم/يوم · وللأذن/الصدر: 4000 مجم/يوم (2 جم/جرعة)',
+    });
+  }
+
+  // 15) Cefixime (Suprax / Ximacef 100mg/5ml) Pediatric Calculator
+  if (
+    w &&
+    params.isPediatric &&
+    matchesDrug([/cefixime|suprax|ximacef|magnacef|سيفيكسيم|سوبراكس|زيماسيف|ماجناسيف/i])
+  ) {
+    const daily = Math.min(400, w * 8);
+    const mlOnce = (daily / 100) * 5;
+    calcs.push({
+      id: 'calc-cefixime',
+      title: `سيفيكسيم (Suprax / Ximacef 100mg/5ml) لوزن ${fmtNum(w)} كجم`,
+      formula: '8 mg/kg/day مرة واحدة يومياً (أو مقسمة كل 12 ساعة) لـ UTI أو التهابات بكتيرية (عمر ≥ 6 شهور)',
+      result: `${fmtNum(daily, 0)} مجم/يوم (= ${fmtNum(mlOnce, 1)} سم مرة واحدة يومياً من 100mg/5ml)`,
+      egyptianPractical: `Suprax / Ximacef شراب 100mg/5ml: ${fmtNum(mlOnce, 1)} سم مرة يومياً (أو ${fmtNum(mlOnce / 2, 1)} سم كل 12 ساعة)`,
+      maxCap: 'الحد الأقصى: 400 مجم/يوم (غير معتمد تحت عمر 6 شهور)',
+    });
+  }
+
+  // 16) Ondansetron (Danset / Zofran) Anti-emetic Pediatric Calculator
+  if (
+    w &&
+    params.isPediatric &&
+    matchesDrug([/ondansetron|danset|zofran|emeset|أوندانسيترون|دانسيت|زوفران|قيء|ترجيع/i])
+  ) {
+    const cap = w >= 40 ? 8 : 4;
+    const doseMg = Math.min(cap, w * 0.15);
+    const syrMl = (doseMg / 4) * 5; // 4mg/5ml
+    const ampMl = doseMg / 2; // 4mg/2ml = 2mg/ml
+    calcs.push({
+      id: 'calc-ondansetron',
+      title: `أوندانسيترون (Danset / Zofran) لوزن ${fmtNum(w)} كجم`,
+      formula: '0.15 mg/kg/dose (جرعة واحدة قبل بدء الإماهة الفموية لعمر ≥ 6 شهور)',
+      result: `${fmtNum(doseMg, 1)} مجم/جرعة (= ${fmtNum(syrMl, 1)} سم شراب 4mg/5ml أو ${fmtNum(ampMl, 2)} سم من أمبول 4mg/2ml)`,
+      egyptianPractical: `Danset شراب 4mg/5ml: ${fmtNum(syrMl, 1)} سم فموياً (أو نصف قرص ODT 4mg لوزن 8–15 كجم) وانتظر 15–30 دقيقة قبل ORS`,
+      maxCap: 'الحد الأقصى: 4 مجم (< 40 كجم) أو 8 مجم (≥ 40 كجم) — بديل آمن لـ Primperan في الأطفال',
+    });
+  }
+
+  // 17) Egyptian MgSO4 10% Protocol for Severe Preeclampsia / Eclampsia
+  if (
+    hasAny(combined, [/preeclamp|eclamps|تسمم\s*حمل|تشنج.*حامل|mgso4.*حمل|مغنيسيوم.*حمل|كبريتات\s*الماغنيسيوم/i])
+  ) {
+    calcs.push({
+      id: 'calc-mgso4-egypt',
+      title: 'بروتوكول MgSO4 10% المصري لتسمم الحمل والارتعاج (Preeclampsia / Eclampsia)',
+      formula: 'أمبول مصر 10% = 1 جم / 10 سم (وليس 50% الأمريكي!): تحميل 4 جم ببطء 15–20 د ← صيانة 1–2 جم/ساعة',
+      result: 'التحميل: 4 أمبولات MgSO4 10% (= 40 سم = 4 جم) في 100 سم محلول ملح خلال 20 دقيقة | الصيانة: 10–20 سم/ساعة (1–2 جم/ساعة)',
+      egyptianPractical: 'راقب كل ساعة: Patellar Reflex موجود + RR ≥ 16 + إدرار البول ≥ 30 سم/ساعة | الترياق الجاهز بجانب السرير: 1 أمبول Calcium Gluconate 10% (10 سم) وريدي بطيء',
+      maxCap: 'ممنوع الحقن الوريدي السريع (يوقف التنفس والقلب!) · خفّض الصيانة في القصور الكلوي أو قلة البول',
+      warning: 'انتبه لتركيز مصر: أمبول MgSO4 في المستشفيات المصرية 10% (1 جم/10 سم) — 4 جم تساوي 4 أمبولات (40 سم) بالتنقيط البطيء.',
+    });
+  }
+
+  // 18) Adult DKA Protocol (when NOT pediatric, or weight >= 35 kg / age >= 16)
+  if (
+    (!params.isPediatric || (w && w >= 40) || (ageY !== null && ageY >= 16)) &&
+    hasAny(combined, [/\bdka\b|حماض\s*كيتوني|غيبوبة\s*كيتونية/i])
+  ) {
+    const wt = w || 70;
+    const insulinRate = roundClean(wt * 0.1, 1);
+    calcs.push({
+      id: 'calc-adult-dka-egypt',
+      title: `بروتوكول DKA للبالغين في الاستقبال المصري${w ? ` (${fmtNum(w)} كجم)` : ' (مرجع 70 كجم)'}`,
+      formula: 'محاليل 0.9% NaCl أولاً ← فحص K+ قبل الإنسولين ← Actrapid 0.1 unit/kg/hr تسريب مستمر (50 وحدة في 50 سم = 1 وحدة/سم)',
+      result: `الساعة 1: 1 لتر Saline 0.9% | تسريب Actrapid: ${fmtNum(insulinRate, 1)} وحدة/ساعة (= ${fmtNum(insulinRate, 1)} سم/ساعة على سرنجة بمب 50u/50ml)`,
+      egyptianPractical: 'تحضير KCl 15% (2 mEq/ml) في مصر: لو K+ < 3.3 أجّل الإنسولين وأعطِ 10–20 سم KCl 15% في لتر ملح/ساعة | لو K+ 3.3–5.2 أضف 10–15 سم KCl 15% لكل لتر | عند هبوط السكر < 250 أضف D5%',
+      maxCap: 'ممنوع حقن KCl وريدي مباشر (IV Push) وممنوع بدء الإنسولين قبل التأكد من K+ ≥ 3.3 mEq/L!',
+      warning: 'راقب البوتاسيوم والسكر كل 1–2 ساعة، وتابع حتى انغلاق الفجوة الأنيونية (AG < 12 و HCO3 ≥ 15–18) قبل وقف تسريب الإنسولين.',
+    });
+  }
+
+  // 19) Acute Hyperkalemia Egyptian ER Bundle
+  if (
+    (params.serumK !== null && params.serumK >= 5.5) ||
+    hasAny(combined, [/hyperkalemia|فرط\s*بوتاسيوم|ارتفاع\s*بوتاسيوم|بوتاسيوم\s*عالي|peaked\s*t/i])
+  ) {
+    calcs.push({
+      id: 'calc-hyperkalemia-egypt',
+      title: `حزمة طوارئ فرط البوتاسيوم (Hyperkalemia)${params.serumK ? ` — K+ = ${params.serumK}` : ''}`,
+      formula: '1) حماية القلب Ca Gluconate 10% ← 2) إدخال K+ للخلايا (Actrapid + جلوكوز + Farcolin) ← 3) التخلص من K+ (Lasix / غسيل)',
+      result: '1 أمبول Calcium Gluconate 10% (10 سم) IV بطيء 3–5 د تحت ECG ← ثم 10 وحدات Actrapid IV + 50 سم D50% (أو 250 سم D10%)',
+      egyptianPractical: 'أضف جلسة Farcolin 10–20 مجم نيبولايزر + Lasix 40–80 مجم IV لو في إدرار بول (أو تجهيز غسيل كلوي طارئ لو انقطاع بول / فشل كلوي نهائي)',
+      maxCap: 'راقب السكر كل ساعة لمدة 4 ساعات بعد Actrapid (خطر هبوط سكر متأخر في مرضى الكلى!)',
+      warning: 'ممنوع إعطاء 10 وحدات Actrapid بدون جلوكوز إلا لو RBS > 250 mg/dL!',
+    });
+  }
+
+  // 20) Acute Burn Resuscitation (ATLS 10th Ed / Parkland Formula)
+  if (w && params.burnTbsa !== null && params.burnTbsa >= 10) {
+    const mult = params.isPediatric ? 3 : 2; // ATLS 10th ed: 2 ml adults, 3 ml children; Parkland classic = 4 ml
+    const atls24 = mult * w * params.burnTbsa;
+    const parkland24 = 4 * w * params.burnTbsa;
+    const first8Atls = atls24 / 2;
+    const first8Parkland = parkland24 / 2;
+    calcs.push({
+      id: 'calc-burn-fluids',
+      title: `محاليل الحروق (${params.burnTbsa}% TBSA · وزن ${fmtNum(w)} كجم)`,
+      formula: `ATLS (${mult} ml × الوزن × %TBSA) أو Parkland (4 ml × الوزن × %TBSA) من Ringer Lactate: النصف أول 8 ساعات من وقت الحرق`,
+      result: `ATLS: ${fmtNum(atls24, 0)} مل/24س (أول 8س: ${fmtNum(first8Atls, 0)} مل = ${fmtNum(first8Atls / 8, 0)} مل/س) | Parkland: ${fmtNum(parkland24, 0)} مل/24س (${fmtNum(first8Parkland / 8, 0)} مل/س)`,
+      egyptianPractical: 'استخدم Ringer Lactate وعدّل المعدل كل ساعة حسب إدرار البول (هدف البالغين 0.5 ml/kg/hr = ~35–50 سم/س · الأطفال 1 ml/kg/hr)',
+      maxCap: 'تُحسب الـ 8 ساعات الأولى من لحظة الحرق وليس من لحظة الوصول للاستقبال!',
+    });
+  }
+
+  // 21) Acute Hypoglycemia (Pediatric D10% vs Adult D25%/D10%)
+  if (
+    (params.rbs !== null && params.rbs < 70) ||
+    hasAny(combined, [/hypoglycemia|هبوط\s*سكر|نقص\s*سكر|غيبوبة\s*نقص\s*سكر/i])
+  ) {
+    if (params.isPediatric && w) {
+      const d10Ml = Math.min(250, w * 2);
+      calcs.push({
+        id: 'calc-peds-hypoglycemia',
+        title: `طوارئ هبوط السكر للأطفال — وزن ${fmtNum(w)} كجم (D10% فقط!)`,
+        formula: '2 ml/kg من Dextrose 10% (D10W) وريدي ببطء (= 0.2 g/kg) — ممنوع D50% المباشر في الأطفال الصغار!',
+        result: `${fmtNum(d10Ml, 0)} سم من Dextrose 10% وريدي ببطء ← أعد قياس RBS بعد 15 دقيقة`,
+        egyptianPractical: `اسحب ${fmtNum(d10Ml, 0)} سم جلوكوز 10% وريدي ببطء + ابدأ تسريب صيانة يحتوي جلوكوز (GIR 6–8 mg/kg/min في حديثي الولادة)`,
+        maxCap: 'لا تستخدم Dextrose 50% في الأطفال الصغار (يسبب نخراً وريدياً واضطراب أسمولية شديد)',
+      });
+    } else if (!params.isPediatric) {
+      calcs.push({
+        id: 'calc-adult-hypoglycemia',
+        title: 'طوارئ هبوط السكر للبالغين (الاستقبال المصري)',
+        formula: '25 جم جلوكوز وريدي: 100 سم D25% أو 250 سم D10% أو 50 سم D50% ← إعادة RBS بعد 15 دقيقة',
+        result: 'أعطِ 100 سم D25% (أو 250 سم D10% المتاح بالاستقبال الحكومي) وريدي فوري ← لو مفيش كانيولا: Glucagon 1mg IM',
+        egyptianPractical: 'في مرضى السلفونيل يوريا (Amaryl / Diamicron / Daonil) أو الإنسولين طويل المفعول: احجز المريض للملاحظة 24 ساعة مع محاليل جلوكوز لمنع انتكاس الهبوط!',
+        maxCap: 'أعطِ Thiamine 100mg IV قبل الجلوكوز في سوء التغذية الشديد أو الكحوليين لمنع Wernicke.',
+      });
+    }
+  }
+
+  // 22) Metabolic Acidosis: Anion Gap & Winter's Formula (when Na+, Cl-, HCO3- given)
+  if (params.serumNa !== null && params.serumCl !== null && params.serumHco3 !== null) {
+    const ag = params.serumNa - (params.serumCl + params.serumHco3);
+    const winterMin = roundClean(1.5 * params.serumHco3 + 8 - 2, 1);
+    const winterMax = roundClean(1.5 * params.serumHco3 + 8 + 2, 1);
+    calcs.push({
+      id: 'calc-ag-winters',
+      title: 'الفجوة الأنيونية (Anion Gap) ومعادلة Winter للحماض الأيضي',
+      formula: 'AG = Na − (Cl + HCO3) | Expected PaCO2 = (1.5 × HCO3) + 8 ± 2',
+      result: `Anion Gap = ${fmtNum(ag, 1)} mEq/L (${ag > 12 ? 'مرتفع HAGMA' : 'طبيعي NAGMA'}) | PaCO2 المتوقع: ${winterMin}–${winterMax} mmHg`,
+      egyptianPractical:
+        ag > 12
+          ? 'HAGMA (فكر في DKA، Lactic acidosis، فشل كلوي، أو تسمم) — قارن PaCO2 الفعلي في ABG بالمدى المتوقع لاكتشاف اضطراب تنفسي مصاحب.'
+          : 'NAGMA (فكر في إسهال شديد أو حُماض أنبوبي كلوي RTA أو محاليل Saline زائدة).',
+      maxCap: 'صحّح الفجوة الأنيونية للألبومين المنخفض: أضف 2.5 لكل نقص 1 g/dL في الألبومين عن 4.',
     });
   }
 

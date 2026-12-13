@@ -1,4 +1,4 @@
-// Clinical Safety Engine: PHI identifier scrubber + 15 hard clinical trap guardrails.
+// Clinical Safety Engine: PHI identifier scrubber + 42 hard Egyptian ER/Clinic fatal trap guardrails.
 
 /**
  * Strips inadvertent Protected Health Information (PHI) before any external LLM or API call.
@@ -203,6 +203,377 @@ const GUARDRAIL_RULES = [
         /عسل|honey|سموم|تسمم|كيروسين|جاز|كلور|بطاس|كوستيك|بطارية|battery|غسيل\s*معدة|lavage/i.test(
           combined
         )),
+  },
+  {
+    id: 'trap-sublingual-nifedipine',
+    severity: 'critical',
+    title: 'ممنوع تماماً إعطاء Epilat (Nifedipine) تحت اللسان!',
+    detail:
+      'وضع كبسولة Epilat 10mg تحت اللسان يسبب هبوطاً حاداً غير متحكم فيه للضغط وجلطات دماغية وقلبية قاتلة. يُستخدم Nifedipine Immediate-Release بالبلع الفموي فقط (PO) عند الحاجة، وفي طوارئ الضغط بأعضاء مستهدفة يُفضّل خفض تدريجي 15–25% بأدوية وريدية.',
+    matches: ({ combined }) =>
+      /epilat|إيبيلات|ايبيلات|nifedipine|نيفيديبين|تحت\s*اللسان.*ضغط|ضغط\s*عالي|ارتفاع\s*ضغط|hypertensive\s*(?:urgency|emergency)|preeclamp|تسمم\s*حمل/i.test(
+        combined
+      ),
+  },
+  {
+    id: 'trap-stroke-bp-lowering',
+    severity: 'critical',
+    title: 'فخ خفض الضغط في الجلطة الدماغية الإقفارية (Ischemic Stroke)',
+    detail:
+      'ممنوع خفض الضغط بسرعة في السكتة الدماغية الإقفارية! لا نبدأ خافض ضغط إلا إذا كان BP ≥ 220/120 mmHg (أو < 185/110 فقط للمرشّح لحقنة إذابة الجلطة tPA خلال 4.5 ساعة) لأن الضغط العالي يحمي تروية منطقة المخ المصابة (Penumbra).',
+    matches: ({ combined }) =>
+      /ischemic\s*stroke|سكتة\s*دماغية|جلطة\s*مخ|جلطة\s*دماغ|شلل\s*نصفي|تلعثم|stroke/i.test(combined),
+  },
+  {
+    id: 'trap-anticoag-thrombolysis-stroke',
+    severity: 'critical',
+    title: 'ممنوع الأسبرين أو Clexane قبل الأشعة المقطعية على المخ (CT Brain)!',
+    detail:
+      'في أي اشتباه جلطة مخ حادة: ممنوع تماماً إعطاء Aspirin أو Plavix أو Clexane أو مذيبات الجلطة قبل عمل Non-Contrast CT Brain فوري لاستبعاد النزيف المخي (Hemorrhagic Stroke).',
+    matches: ({ combined }) =>
+      /stroke|سكتة\s*دماغية|جلطة\s*مخ|جلطة\s*دماغ|شلل\s*نصفي|نزيف\s*مخ/i.test(combined),
+  },
+  {
+    id: 'trap-nitrate-rvmi-pde5',
+    severity: 'critical',
+    title: 'تحذير قاتل مع Dinitra / Nitroglycerin (جلطة البطين الأيمن والمنشطات الجنسية)',
+    detail:
+      'ممنوع إعطاء النيترات (Dinitra / Tridil) في جلطة الجدار السفلي مع إصابة البطين الأيمن (Inferior/RV MI) أو مع ضغط انقباضي < 90 mmHg أو إذا تناول المريض Sildenafil (Viagra) خلال 24 ساعة أو Tadalafil (Cialis) خلال 48 ساعة — يسبب هبوط ضغط قاتل!',
+    matches: ({ combined }) =>
+      /dinitra|دينيترا|tridil|تريديل|nitroglycerin|isosorbide|stemi|nstemi|\bacs\b|جلطة\s*قلب|ذبحة\s*صدرية|inferior\s*mi|rv\s*mi|sildenafil|viagra|فياجرا/i.test(
+        combined
+      ),
+  },
+  {
+    id: 'trap-ceftriaxone-im-iv-ringer',
+    severity: 'critical',
+    title: 'فخ فيال Ceftriaxone في مصر (IV vs IM وممنوع خلطه مع Ringer Lactate)',
+    detail:
+      'فيال السيفترياكسون العضلي (IM) يحتوي على Lidocaine وممنوع حقنه وريدياً نهائياً! كما يُمنع خلط Ceftriaxone مع Ringer Lactate أو أي محلول يحتوي على كالسيوم في نفس الكانيولا أو الكيس لتجنّب تكوّن رواسب كالسيوم خطيرة.',
+    matches: ({ combined }) =>
+      /ceftriaxone|cefaxone|xoraxon|wintriaxone|rocephin|سيفترياكسون|سيفاكسون|زوراكسون/i.test(combined),
+  },
+  {
+    id: 'trap-g6pd-egypt-drugs',
+    severity: 'critical',
+    title: 'قائمة ممنوعات أنيميا الفول (G6PD) الشائعة في مصر',
+    detail:
+      'ممنوع تماماً في مرضى أنيميا الفول: Septrin (Cotrimoxazole/Sulfa)، Nitrofurantoin (Uvamin/Macrofuran)، Ciprofloxacin/Quinolones، Aspirin بجرعات عالية، Novalgin/Metamizole، Chloramphenicol، Methylene Blue، والفول والبقوليات.',
+    matches: ({ combined }) =>
+      /g6pd|أنيميا\s*الفول|انيميا\s*الفول|تكسير\s*دم|فول.*انيميا|فوال/i.test(combined),
+  },
+  {
+    id: 'trap-beta-blocker-asthma-block',
+    severity: 'critical',
+    title: 'ممنوع حاصرات بيتا غير الانتقائية (Inderal) في الربو والـ AV Block',
+    detail:
+      'ممنوع Propranolol (Inderal) في مرضى الربو الشعبي (يسبب تشنجاً شعبياً حاداً قاتلاً)، وممنوع جميع حاصرات بيتا في الصدمة القلبية، فشل القلب الحاد غير المعاوض، و 2nd/3rd Degree AV Block.',
+    matches: ({ combined }) =>
+      /(?:inderal|propranolol|concor|bisoprolol|metoprolol|beta-?blocker|إنديرال|كونكور).*?(?:asthma|ربو|صفير|av\s*block|shock|صدمة|pulmonary\s*edema)|(?:asthma|ربو).*?(?:inderal|propranolol|beta-?blocker|إنديرال)/i.test(
+        combined
+      ),
+  },
+  {
+    id: 'trap-nsaid-renal-gi-preg',
+    severity: 'critical',
+    title: 'تحذير NSAIDs (Ketolac / Voltaren / Cataflam / Brufen) في الكلى والمعدة والحمل',
+    detail:
+      'تُمنع مضادات الالتهاب غير الستيرويدية (Ketolac / Voltaren / Brufen) في القصور الكلوي (AKI/CKD)، النزيف الهضمي أو القرحة النشطة، فشل القلب، كبار السن مع الجفاف، والثلث الثالث من الحمل؛ كما يُحظر استمرار Ketolac لأكثر من 5 أيام.',
+    matches: ({ params, combined }) =>
+      /ketolac|ketorolac|adolor|كيتولاك|أدولور|voltaren|declophen|cataflam|diclofenac|فولتارين|كتافلام|ديكلوفيناك|ibuprofen|brufen|بروفين|nsaid/i.test(
+        combined
+      ) &&
+      (params.hasRenalImpairment ||
+        params.isPregnant ||
+        /قرحة|نزيف\s*هضمي|قيء\s*دموي|melena|hematemesis|aki\b|ckd\b|قصور\s*كلوي|فشل\s*كلوي|فشل\s*قلب/i.test(
+          combined
+        )),
+  },
+  {
+    id: 'trap-clexane-renal-bleed',
+    severity: 'critical',
+    title: 'فخ Clexane (Enoxaparin) في القصور الكلوي الشديد (CrCl < 30)',
+    detail:
+      'في القصور الكلوي الشديد (CrCl < 30 ml/min) يتراكم Clexane ويسبب نزيفاً قاتلاً: تُخفض الجرعة العلاجية إلى 1 mg/kg مرة واحدة يومياً (أو يُستبدل بـ Unfractionated Heparin IV)، وممنوع مع النزيف النشط أو الصفائح < 50,000.',
+    matches: ({ params, combined }) =>
+      /clexane|enoxaparin|كليكسان|إنوكسابارين|انوكسابارين|lmwh/i.test(combined) &&
+      (params.hasRenalImpairment || /dvt|pulmonary\s*embolism|جلطة\s*ساق|جلطة\s*رئة|نزيف|صفائح/i.test(combined)),
+  },
+  {
+    id: 'trap-metformin-aki-contrast-dka',
+    severity: 'critical',
+    title: 'أوقف Metformin (Cidophage / Glucophage) فوراً في الطوارئ والقصور الكلوي',
+    detail:
+      'يجب إيقاف الميتفورمين فوراً عند eGFR < 30 أو AKI أو DKA أو الصدمة/تسمم الدم أو نقص الأكسجين الشديد أو قبل صبغة الأشعة بالوريد لتجنّب الحماض اللاكتيكي القاتل (Lactic Acidosis).',
+    matches: ({ params, combined }) =>
+      /metformin|cidophage|glucophage|ميتفورمين|سيدوفاج|جلوكوفاج/i.test(combined) &&
+      (params.hasRenalImpairment || /dka|aki|ckd|sepsis|تسمم\s*دم|صدمة|صبغة|contrast|قصور\s*كلوي/i.test(combined)),
+  },
+  {
+    id: 'trap-nitrofurantoin-term-g6pd-renal',
+    severity: 'critical',
+    title: 'موانع Nitrofurantoin (Uvamin / Macrofuran) في الكلى والتهاب الكلى وآخر الحمل',
+    detail:
+      'ممنوع صرف Nitrofurantoin في التهاب حوض الكلية (Pyelonephritis — لا يصل لنسيج الكلى!)، أو مع CrCl < 30، أو في الشهر التاسع من الحمل (≥ 38 أسبوعاً / عند الولادة لخطر تكسير دم الوليد)، أو مع أنيميا الفول G6PD.',
+    matches: ({ params, combined }) =>
+      /nitrofurantoin|uvamin|macrofuran|يوفامين|ماكروفيوران|نيتروفيورانتوين/i.test(combined) &&
+      (params.hasRenalImpairment ||
+        params.isPregnant ||
+        /pyelonephritis|التهاب\s*كلوي\s*علوي|خاصرة|g6pd|أنيميا\s*الفول/i.test(combined)),
+  },
+  {
+    id: 'trap-mgso4-egypt-conc',
+    severity: 'critical',
+    title: 'فخ تركيز أمبول MgSO4 في مصر (10% وليس 50%!) ومراقبة التسمم',
+    detail:
+      'أمبولات الماغنيسيوم في مصر تركيزها 10% (1 جم / 10 سم): جرعة التحميل 4 جم = 4 أمبولات (40 سم) تُعطى بالتنقيط البطيء خلال 15–20 دقيقة (ممنوع IV Push السريع!)، مع جاهزية أمبول Calcium Gluconate 10% (10 سم) بجانب السرير ومراقبة Patellar Reflex والتنفس والبول.',
+    matches: ({ combined }) =>
+      /preeclamp|eclamps|تسمم\s*حمل|ارتعاج|mgso4|magnesium\s*sulfate|كبريتات\s*الماغنيسيوم/i.test(combined),
+  },
+  {
+    id: 'trap-digoxin-hypokalemia-renal',
+    severity: 'critical',
+    title: 'فخ Lanoxin (Digoxin) مع هبوط البوتاسيوم (K+ < 3.5) أو القصور الكلوي',
+    detail:
+      'هبوط البوتاسيوم أو الماغنيسيوم أو القصور الكلوي يضاعف خطر تسمم الديجوكسين واضطرابات النظم القاتلة (Bidirectional VT / Complete Heart Block)؛ افحص K+ والكرياتينين دائماً قبل الجرعة.',
+    matches: ({ combined }) => /digoxin|lanoxin|ديجوكسين|لانوكسين/i.test(combined),
+  },
+  {
+    id: 'trap-hyperkalemia-insulin-no-glucose',
+    severity: 'critical',
+    title: 'فخ Actrapid في فرط البوتاسيوم: لا إنسولين بدون جلوكوز ومتابعة السكر 4 ساعات!',
+    detail:
+      'في علاج Hyperkalemia: لا تعطِ 10 وحدات Actrapid وريدياً بدون 25 جم جلوكوز (50 سم D50% أو 250 سم D10%) إلا لو السكر > 250 mg/dL، وتابع RBS كل ساعة لـ 4 ساعات لأن مرضى الكلى عرضة لهبوط سكر حاد متأخر.',
+    matches: ({ params, combined }) =>
+      (params.serumK !== null && params.serumK >= 5.5) ||
+      /hyperkalemia|فرط\s*بوتاسيوم|ارتفاع\s*بوتاسيوم|بوتاسيوم\s*عالي/i.test(combined),
+  },
+  {
+    id: 'trap-doxy-fluoro-peds-preg',
+    severity: 'critical',
+    title: 'موانع Ciprofloxacin / Levofloxacin و Doxycycline في الأطفال والحمل',
+    detail:
+      'تُمنع الكينولونات (Ciprofloxacin / Levofloxacin) في الحمل والرضاعة والأطفال < 18 سنة إلا لضرورة قصوى لا بديل لها، كما يُمنع Doxycycline في الحمل وتحت 8 سنوات (إلا في حالات خاصة مثل حمى الجبال الصخرية).',
+    matches: ({ params, combined }) =>
+      (params.isPediatric || params.isPregnant || params.isLactating) &&
+      /cipro|levofloxacin|moxifloxacin|fluoroquinolone|سيبرو|ليفوفلوكساسين|تافانيك|doxycycline|vibramycin|دوكسيسيكلين|فيبراميسين/i.test(
+        combined
+      ),
+  },
+  {
+    id: 'trap-aminoglycoside-preg-renal',
+    severity: 'critical',
+    title: 'تحذير Garamycin (Gentamicin) / Amikin (Amikacin) في الحمل والكلى',
+    detail:
+      'الأمينوجليكوزيدات ممنوعة في الحمل (تسمم سمعي وكلوي للجنين) وتحتاج ضبطاً دقيقاً بالوزن وتصفية الكرياتينين في القصور الكلوي مع متابعة الكرياتينين يومياً.',
+    matches: ({ params, combined }) =>
+      /gentamicin|garamycin|amikacin|amikin|جنتاميسين|جاراميسين|أميكاسين|اميكاسين/i.test(combined) &&
+      (params.isPregnant || params.hasRenalImpairment),
+  },
+  {
+    id: 'trap-ccb-hfref-wpw',
+    severity: 'critical',
+    title: 'ممنوع Isoptin (Verapamil) / Altiazem (Diltiazem) في HFrEF و WPW مع AF',
+    detail:
+      'حاصرات الكالسيوم غير الديهيدروبيريدينية ممنوعة في فشل القلب الانقباضي (HFrEF) وممنوعة قاتلة في Atrial Fibrillation المصحوب بمتلازمة WPW (تسرّع التوصيل عبر المسار الإضافي وقد تؤدي لـ VF!).',
+    matches: ({ combined }) =>
+      /verapamil|isoptin|diltiazem|altiazem|فيراباميل|أيزوبتين|ديلتيازيم|wpw\b|wolff-?parkinson/i.test(combined),
+  },
+  {
+    id: 'trap-adenosine-wpw-asthma',
+    severity: 'warning',
+    title: 'فخ إعطاء Adenosine في SVT (طريقة الحقن وموانع WPW والربو الشديد)',
+    detail:
+      'يُحقن Adenosine كدفعة سريعة جداً (Rapid IV Push خلال 1–2 ثانية) في وريد كبير يتبعها فوراً 20 سم Saline Flush؛ ويُمنع في Irregular Wide-Complex Tachycardia (اشتباه AF+WPW) ويُتجنب في نوبة الربو الحادة.',
+    matches: ({ combined }) => /adenosine|أدينوزين|ادينوزين|\bsvt\b|تسرع\s*فوق\s*بطيني/i.test(combined),
+  },
+  {
+    id: 'trap-tramadol-codeine-peds-seizure',
+    severity: 'critical',
+    title: 'ممنوع Tramadol / Codeine في الأطفال والمراهقين ومرضى الصرع',
+    detail:
+      'الكودايين والترامادول ممنوعان في الأطفال < 12 سنة (و < 18 سنة بعد استئصال اللوز لخطر تثبيط التنفس القاتل)، والترامادول يخفض عتبة التشنجات ويتداخل مع SSRIs (متلازمة السيروتونين).',
+    matches: ({ params, combined }) =>
+      /tramadol|ترامادول|codeine|كودايين/i.test(combined) &&
+      (params.isPediatric || /صرع|تشنج|seizure|ssri/i.test(combined)),
+  },
+  {
+    id: 'trap-steroid-eye-herpes',
+    severity: 'critical',
+    title: 'ممنوع قطرات الكورتيزون (Tobradex / Maxitrol) لاحمرار العين بدون Slit Lamp!',
+    detail:
+      'وصف قطرات كورتيزون لحالة احمرار عين في الاستقبال بدون استبعاد قرحة القرنية الهربسية (Herpetic Keratitis) بالصبغة والفحص قد يؤدي لتآكل وثقب القرنية وفقدان البصر!',
+    matches: ({ combined }) =>
+      /(?:tobradex|maxitrol|توبرادكس|قطرة\s*كورتيزون|احمرار\s*العين|رمد|قرحة\s*قرنية|corneal)/i.test(combined),
+  },
+  {
+    id: 'trap-hypoglycemia-thiamine',
+    severity: 'warning',
+    title: 'لا تنسَ Thiamine 100mg IV قبل الجلوكوز في الهزال الشديد أو قيء الحمل الشديد',
+    detail:
+      'إعطاء محاليل جلوكوز بدون Thiamine (فيتامين B1) في مرضى القيء الحملي المستعصي (Hyperemesis Gravidarum) أو سوء التغذية الشديد أو الكحوليين قد يُحفز اعتلال فيرنيك الدماغي (Wernicke Encephalopathy)!',
+    matches: ({ combined }) =>
+      /hyperemesis|قيء\s*حمل|هبوط\s*سكر|hypoglycemia|سوء\s*تغذية|كحول|wernicke/i.test(combined),
+  },
+  {
+    id: 'trap-organophosphate-atropine',
+    severity: 'critical',
+    title: 'فخ التسمم بالمبيدات الحشرية (Organophosphate): هدف الأتروبين جفاف الصدر!',
+    detail:
+      'في التسمم بالمبيدات الزراعية في مصر: هدف جرعات الأتروبين المتضاعفة هو جفاف إفرازات الصدر والشعب الهوائية (Clear Lungs) وليس اتساع حدقة العين! ولا تنسَ نزع الملابس وغسل الجلد وحماية الفريق الطبي، وممنوع Succinylcholine للتنبيب.',
+    matches: ({ combined }) =>
+      /organophosphate|مبيد|مبيدات|فوسفور|atropine.*تسمم|تسمم.*مبيد/i.test(combined),
+  },
+  {
+    id: 'trap-aluminum-phosphide-egypt',
+    severity: 'critical',
+    title: 'تحذير قاتل لحبة الغلة (Aluminum Phosphide): ممنوع الماء أو غسيل المعدة بالماء!',
+    detail:
+      'ملامسة حبة الغلة للماء أو محلول الملح تحرر غاز الفوسفين القاتل فوراً! ممنوع إعطاء ماء أو لبن أو غسيل معدة بالماء — يُستخدم زيت البرافين / جوز الهند إن وُجد مع نقل فوري للرعاية المركزة (ICU) ودعم الضغط والماغنيسيوم.',
+    matches: ({ combined }) => /حبة\s*الغلة|حبه\s*الغله|قرص\s*الغلة|aluminum\s*phosphide|فوسفين/i.test(combined),
+  },
+  {
+    id: 'trap-button-battery-emergency',
+    severity: 'critical',
+    title: 'طوارئ بلع البطارية (Button Battery): منظار خلال ساعتين بدون انتظار صيام!',
+    detail:
+      'البطارية العالقة بالمريء تسبب حرقاً كهربائياً وثقباً قاتلاً خلال ساعتين: استخراج بالمنظار فوراً دون انتظار صيام! لو البلع خلال < 12 ساعة وعمر الطفل > سنة: 10 سم عسل كل 10 دقائق في الطريق (ممنوع العسل < سنة)، وممنوع إحداث قيء.',
+    matches: ({ combined }) => /بطارية|بطاريه|button\s*battery|حجر\s*ساعة/i.test(combined),
+  },
+  {
+    id: 'trap-hyponatremia-ods',
+    severity: 'critical',
+    title: 'سقف تصحيح هبوط الصوديوم الشديد (Na+ < 120): حد أقصى 6–8 mEq/L خلال 24 ساعة!',
+    detail:
+      'رفع الصوديوم بسرعة (> 8–10 mEq/L في 24 ساعة) يسبب تحلل المايلين الجسري القاتل (Osmotic Demyelination Syndrome)؛ في التشنجات أو الغيبوبة فقط يُعطى 100–150 سم NaCl 3% خلال 20 دقيقة لرفع Na+ بـ 4–6 mEq ثم إبطاء التصحيح.',
+    matches: ({ params, combined }) =>
+      (params.serumNa !== null && params.serumNa < 125) ||
+      /hyponatremia|هبوط\s*صوديوم|نقص\s*صوديوم|صوديوم\s*منخفض/i.test(combined),
+  },
+  {
+    id: 'trap-copd-oxygen-target',
+    severity: 'warning',
+    title: 'هدف الأكسجين في مريض COPD: استهدف SpO2 بين 88%–92% فقط!',
+    detail:
+      'الأكسجين عالي التدفق العشوائي في مريض السدة الرئوية المزمنة (COPD) يرفع ثاني أكسيد الكربون ويسبب غيبوبة CO2 Narcosis — استخدم Venturi Mask (24%–28%) أو Nasal Cannula 1–2 L/min واستهدف 88%–92%.',
+    matches: ({ combined }) => /\bcopd\b|سدة\s*رئوية|سده\s*رئويه|احتباس\s*ثاني\s*أكسيد/i.test(combined),
+  },
+  {
+    id: 'trap-gout-allopurinol',
+    severity: 'warning',
+    title: 'فخ النقرس الحاد (Acute Gout): لا تبدأ ولا توقف Zyloric (Allopurinol) أثناء النوبة!',
+    detail:
+      'بدء أو إيقاف Allopurinol (Zyloric / No-Uric) أثناء نوبة النقرس الحادة يطيل النوبة ويزيد الألم سوءاً؛ عالج الالتهاب الحاد أولاً بـ Colchicine أو NSAID أو Prednisolone، ثم ابدأ خافض اليوريك بعد هدوء النوبة.',
+    matches: ({ combined }) => /gout|نقرس|allopurinol|zyloric|زيلوريك|كولشيسين|colchicine/i.test(combined),
+  },
+  {
+    id: 'trap-varicella-nsaid',
+    severity: 'critical',
+    title: 'ممنوع Ibuprofen / Aspirin في الجديري المائي (Chickenpox / Varicella)',
+    detail:
+      'الإيبوبروفين في الجديري المائي يرفع خطر التهاب اللفافة الناخر القاتل (Necrotizing Fasciitis) والأسبرين يسبب متلازمة راي — استخدم Paracetamol فقط لخفض الحرارة.',
+    matches: ({ combined }) => /جديري|جدرى|varicella|chickenpox/i.test(combined),
+  },
+  {
+    id: 'trap-hepatic-sedatives',
+    severity: 'critical',
+    title: 'ممنوع المهدئات (Benzodiazepines) و NSAIDs في مرضى تليف الكبد وغيبوبة الكبد',
+    detail:
+      'في مرضى تليف الكبد (شائع جداً في مصر): المهدئات تُفاقم غيبوبة الكبد وتُوقف التنفس، و NSAIDs تسبب نزيف دوالي وفشل كلوي كبدي (Hepatorenal Syndrome) — ابحث دائماً عن السبب المحفز للغيبوبة (نزيف، SBP، إمساك، هبوط K+).',
+    matches: ({ combined }) =>
+      /غيبوبة\s*كبد|hepatic\s*encephalopathy|تليف\s*كبد|cirrhosis|استسقاء|دوالي\s*مريء|variceal|\bsbp\b/i.test(combined),
+  },
+  {
+    id: 'trap-testicular-torsion-delay',
+    severity: 'critical',
+    title: 'طوارئ التواء الخصية (Testicular Torsion): لا تؤخر الجراحة بانتظار الدوبلر!',
+    detail:
+      'النافذة الذهبية لإنقاذ الخصية هي أول 6 ساعات؛ إذا كان الاشتباه السريري قوياً (ألم مفاجئ حاد، خصية مرتفعة أفقياً، غياب Cremasteric reflex) استدعِ المسالك للعمليات فوراً دون تأخير!',
+    matches: ({ combined }) => /التواء\s*خصية|التواء\s*الخصية|testicular\s*torsion|ألم\s*خصية|وجع\s*خصية/i.test(combined),
+  },
+  {
+    id: 'trap-ectopic-reproductive-age',
+    severity: 'critical',
+    title: 'قاعدة الاستقبال الذهبية: أي سيدة بسن الإنجاب بألم بطن أو نزيف = اختبار حمل β-hCG فوراً!',
+    detail:
+      'لا تخرج سيدة في سن الإنجاب بألم أسفل البطن أو دوخة/هبوط ضغط قبل استبعاد الحمل خارج الرحم المنفجر (Ruptured Ectopic Pregnancy) باختبار حمل فوري وسونار، ولا تنسَ حقنة Anti-D لو فصيلتها Rh سالب.',
+    matches: ({ combined }) =>
+      /ectopic|حمل\s*خارج\s*الرحم|نزيف\s*مهبلي|ألم\s*حوض|التواء\s*مبيض|ovarian\s*torsion/i.test(combined),
+  },
+  {
+    id: 'trap-pprom-no-pv',
+    severity: 'critical',
+    title: 'ممنوع الفحص المهبلي اليدوي المتكرر (Digital PV) في نزول ماء الجنين (PPROM) أو النزيف!',
+    detail:
+      'الفحص المهبلي اليدوي في PPROM يرفع خطر التهاب السائل الأمنيوسي القاتل (Chorioamnionitis) ويُقصّر مدة الحمل؛ وفي النزيف بالثلث الثاني/الثالث ممنوع PV قبل استبعاد المشيمة المتقدمة (Placenta Previa) بالسونار! استخدم Sterile Speculum فقط.',
+    matches: ({ combined }) => /pprom|prom\b|نزول\s*ماء\s*الجنين|مشيمة\s*متقدمة|placenta\s*previa/i.test(combined),
+  },
+  {
+    id: 'trap-scorpion-snake-tourniquet',
+    severity: 'warning',
+    title: 'فخ لدغة العقرب والثعبان في مصر: ممنوع التشريط أو المص أو الربط الخانق!',
+    detail:
+      'تشريط مكان اللدغة أو مص السم أو ربط الطرف بعنف (Tourniquet) يسبب غرغرينا ونزيفاً وعدوى شديدة؛ ثبّت الطرف على مستوى القلب، قيّم العلامات الحيوية وأعطِ المصل المصري المناسب في المستشفى.',
+    matches: ({ combined }) => /عقرب|ثعبان|لدغة\s*عقرب|لدغة\s*ثعبان|scorpion|snake\s*bite/i.test(combined),
+  },
+  {
+    id: 'trap-typhoid-widal-trap',
+    severity: 'warning',
+    title: 'الفخ المصري الشهير: تحليل Widal وحده لا يُشخّص التيفود!',
+    detail:
+      'تحليل Widal يعطي نتائج إيجابية كاذبة كثيرة في مصر لارتفاع الأجسام المضادة المتوطنة؛ التشخيص يعتمد على الصورة السريرية ومزرعة الدم (Blood Culture) أو البراز، وتجنّب صرف مضادات عشوائية بناءً على Widal 1/160 فقط.',
+    matches: ({ combined }) => /widal|فيدال|تيفود|typhoid|enteric\s*fever/i.test(combined),
+  },
+  {
+    id: 'trap-bronchiolitis-no-routine-meds',
+    severity: 'warning',
+    title: 'فخ التهاب الشعيبات الهوائية (Bronchiolitis / RSV): لا كورتيزون ولا مضادات روتينية!',
+    detail:
+      'العلاج الأساسي في التهاب الشعيبات الفيروسي (< سنتين) داعم فقط (شفط الأنف بمحلول ملح، أكسجين عند SpO2 < 90–92%، ترطيب/رضاعة) — الكورتيزون والمضادات الحيوية والموسعات الروتينية غير فعالة وتُتجنب إلا بشروط محددة.',
+    matches: ({ combined }) => /bronchiolitis|شعيبات\s*هوائية|التهاب\s*شعيبات|\brsv\b/i.test(combined),
+  },
+  {
+    id: 'trap-pancreatitis-no-routine-abx',
+    severity: 'warning',
+    title: 'فخ التهاب البنكرياس الحاد (Acute Pancreatitis): محاليل معتدلة ولا مضاد حيوي روتيني!',
+    detail:
+      'أثبتت تجربة WATERFALL أن المحاليل المعتدلة (Ringer Lactate 1.5 ml/kg/hr) أكثر أماناً من الضخ العنيف؛ ولا يُعطى مضاد حيوي وقائي روتيني إلا مع عدوى مثبتة (Infected Necrosis أو Cholangitis).',
+    matches: ({ combined }) => /pancreatitis|التهاب\s*بنكرياس|بنكرياس\s*حاد/i.test(combined),
+  },
+  {
+    id: 'trap-renal-colic-obstructed-infected',
+    severity: 'critical',
+    title: 'طوارئ المغص الكلوي: حصوة سادة + سخونية/عدوى = تحويل عاجل لتركيب دعامة (DJ / PCN)!',
+    detail:
+      'وجود ارتفاع حرارة أو رعشة مع انسداد حصوة بالكلية (Obstructed Infected Kidney) حالة طارئة تهدد الحياة بتسمم دموي (Urosepsis): ابدأ مضاداً وريدياً فورياً واستدعِ المسالك لتصريف الكلية العاجل ولا تكتفِ بالمسكنات!',
+    matches: ({ combined }) =>
+      /(?:مغص\s*كلوي|حصو(?:ة|ات)\s*(?:حالب|كل[ىي]|كلوية|مسالك)|renal\s*colic|ureteral\s*stone|kidney\s*stone)/i.test(
+        combined
+      ),
+  },
+  {
+    id: 'trap-diabetic-foot-vascular',
+    severity: 'warning',
+    title: 'فخ القدم السكري: لا تفتح أو تصف مضاداً فقط بدون فحص النبض (Dorsalis Pedis / Posterior Tibial)!',
+    detail:
+      'تقييم التروية الشريانية وعمق القرحة (Probe-to-Bone لاستبعاد Osteomyelitis) وتصوير الأشعة أساسي قبل القرار؛ القصور الشرياني الحاد مع عدوى يتطلب جراحة أوعية عاجلة.',
+    matches: ({ combined }) => /قدم\s*سكري|diabetic\s*foot/i.test(combined),
+  },
+  {
+    id: 'trap-pph-txa-window',
+    severity: 'warning',
+    title: 'قاعدة Kapron (Tranexamic Acid) في نزيف ما بعد الولادة (PPH): خلال أول 3 ساعات!',
+    detail:
+      'إعطاء Tranexamic Acid 1g IV (Kapron) خلال أول 3 ساعات من الولادة يخفض الوفيات بشكل كبير؛ كما يُمنع Methergine (Methylergometrine) في مريضات ارتفاع الضغط وتسمم الحمل!',
+    matches: ({ combined }) => /\bpph\b|نزيف\s*ما\s*بعد\s*الولادة|نزيف\s*بعد\s*الولادة|postpartum\s*hemorrhage/i.test(combined),
+  },
+  {
+    id: 'trap-dka-peds-cerebral-edema',
+    severity: 'critical',
+    title: 'فخ سحب التحاليل وإدارة المحاليل في التسمم بالباراسيتامول (NAC)',
+    detail:
+      'في التسمم بجرعة حادة من الباراسيتامول (> 150 mg/kg أو > 7.5–10 جم للبالغ): يُقاس مستوى الباراسيتامول بعد 4 ساعات من البلع (Rumack-Matthew) وفعالية N-Acetylcysteine (NAC) قصوى خلال أول 8 ساعات!',
+    matches: ({ combined }) => /تسمم.*(?:باراسيتامول|سيتال|paracetamol|acetaminophen)|(?:باراسيتامول|paracetamol).*(?:تسمم|overdose|جرعة\s*زائدة)/i.test(combined),
   },
 ];
 
