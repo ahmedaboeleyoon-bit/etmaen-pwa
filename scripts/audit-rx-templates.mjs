@@ -44,7 +44,7 @@ function assert(cond, msg) {
 
 // 1. Count & category checks
 assert(Array.isArray(RX_CATEGORIES) && RX_CATEGORIES.length === 8, `Expected 8 RX_CATEGORIES, got ${RX_CATEGORIES?.length}`);
-assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 100, `Expected 100 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
+assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 113, `Expected 113 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
 
 const categorySet = new Set(RX_CATEGORIES);
 const idSet = new Set();
@@ -79,8 +79,8 @@ for (const rx of RX_TEMPLATES) {
   assert(Array.isArray(rx.redFlags) && rx.redFlags.length >= 1, `${rx.id}: empty redFlags`);
 }
 
-// 2. Verify all IDs rx-01 .. rx-100 exist (preserves favorites & shift notes for rx-01..rx-40)
-for (let i = 1; i <= 100; i++) {
+// 2. Verify all IDs rx-01 .. rx-113 exist (preserves favorites & shift notes for rx-01..rx-40)
+for (let i = 1; i <= 113; i++) {
   const expectedId = `rx-${String(i).padStart(2, '0')}`;
   assert(byId.has(expectedId), `Missing expected sequential ID: ${expectedId}`);
 }
@@ -339,6 +339,72 @@ function rxFullText(id) {
   assert(/NO PV|ممنوع تماماً عمل فحص مهبلي يدوي/i.test(rxFullText('rx-100')) && /Placenta Previa/i.test(rxFullText('rx-100')), 'Rule 35c FAIL: rx-100 APH missing strict NO PV rule');
 }
 
+// Rule 36: rx-101 Chronic HTN -> Dual combo first-line + BAN ACEi+ARB together + BAN in pregnancy
+{
+  const full = rxFullText('rx-101');
+  assert(/Exforge|Amlodipine/i.test(full) && /ACEi \+ ARB/i.test(full) && /حامل/i.test(full), 'Rule 36 FAIL: rx-101 Chronic HTN missing dual combo or ACEi+ARB/pregnancy bans');
+}
+
+// Rule 37: rx-102 Tinea & Pityriasis -> Terbinafine + Ketoconazole shampoo + BAN Kenacomb/steroid creams
+{
+  const full = rxFullText('rx-102');
+  assert(/Terbinafine/i.test(full) && /Ketoconazole|Nizoral/i.test(full) && /Kenacomb|Tinea Incognito/i.test(full), 'Rule 37 FAIL: rx-102 Tinea missing Terbinafine, Nizoral, or Kenacomb ban');
+}
+
+// Rule 38: rx-103 Eczema -> Hydrocortisone 1% for face/folds + BAN Dermovate/Betnovate on face/diaper
+{
+  const full = rxFullText('rx-103');
+  assert(/Hydrocortisone 1%|Cortiderm/i.test(full) && /Dermovate/i.test(full) && /Diprofos/i.test(full), 'Rule 38 FAIL: rx-103 Eczema missing Hydrocortisone 1% face rule or potent steroid/Diprofos bans');
+}
+
+// Rule 39: rx-104 Herpes Zoster -> 72h Valacyclovir/Acyclovir + renal adjustment + Hutchinson's eye red flag
+{
+  const full = rxFullText('rx-104');
+  assert(/72 ساعة/i.test(full) && /Valacyclovir/i.test(full) && /Hutchinson/i.test(full) && /CrCl|الكرياتينين/i.test(full), 'Rule 39 FAIL: rx-104 Herpes Zoster missing 72h rule, Hutchinson sign, or renal adjustment');
+}
+
+// Rule 40: rx-105 Bell's Palsy -> 72h Prednisolone 60mg + Eye protection + Forehead sparing = Stroke!
+{
+  const full = rxFullText('rx-105');
+  assert(/60mg/i.test(full) && /72 ساعة/i.test(full) && /القرنية|الدموع|دموع/i.test(full) && /Central Stroke|جلطة مخية/i.test(full), 'Rule 40 FAIL: rx-105 Bell Palsy missing 60mg steroid, eye care, or central stroke rule');
+}
+
+// Rule 41: rx-106 Infant Diaper/Colic/GER + rx-107 Peds IDA & Rickets
+{
+  const f106 = rxFullText('rx-106');
+  const f107 = rxFullText('rx-107');
+  assert(/Zinc Oxide|Sudocrem/i.test(f106) && /Kenacomb/i.test(f106) && /Bilious|أخضر مراري/i.test(f106), 'Rule 41a FAIL: rx-106 missing Zinc Oxide, Kenacomb ban, or bilious vomiting red flag');
+  assert(/3–6 mg\/kg/i.test(f107) && /Vi-Drop/i.test(f107) && /Devarol-S/i.test(f107) && /كالسيوم/i.test(f107), 'Rule 41b FAIL: rx-107 missing elemental iron dosing, Vi-Drop, Calcium co-therapy, or Devarol-S guard');
+}
+
+// Rule 42: rx-108 Osteoarthritis -> Topical Diclofenac first-line + BAN chronic oral NSAIDs in CKD/elderly + Septic Arthritis rule
+{
+  const full = rxFullText('rx-108');
+  assert(/Diclofenac Gel|Voltaren Emulgel/i.test(full) && /Septic Arthritis/i.test(full), 'Rule 42 FAIL: rx-108 OA missing topical NSAID first-line or Septic Arthritis ban');
+}
+
+// Rule 43: rx-109 Adult Acute Asthma ER -> Farcolin + Atrovent + Early Steroid + MgSO4 10% (20ml=2g) + NO sedatives
+{
+  const full = rxFullText('rx-109');
+  assert(/Farcolin/i.test(full) && /Atrovent/i.test(full) && /MgSO4 10%/i.test(full) && /20 سم/i.test(full) && /مهدئ/i.test(full), 'Rule 43 FAIL: rx-109 Adult Acute Asthma ER missing core meds or sedative ban');
+}
+
+// Rule 44: rx-110 CO & Opioid/Tramadol + rx-111 Symptomatic Bradycardia
+{
+  const f110 = rxFullText('rx-110');
+  const f111 = rxFullText('rx-111');
+  assert(/Non-Rebreather/i.test(f110) && /Pulse Oximeter/i.test(f110) && /Naloxone/i.test(f110) && /الترامادول/i.test(f110), 'Rule 44a FAIL: rx-110 missing CO pulse-ox trap or Naloxone/Tramadol rules');
+  assert(/Atropine 1mg/i.test(f111) && /Transcutaneous Pacing/i.test(f111) && /0\.5mg/i.test(f111), 'Rule 44b FAIL: rx-111 Bradycardia missing Atropine 1mg, TCP, or <0.5mg warning');
+}
+
+// Rule 45: rx-112 Hypokalemia/Hypocalcemia + rx-113 Chemical Eye Burn/Corneal Abrasion
+{
+  const f112 = rxFullText('rx-112');
+  const f113 = rxFullText('rx-113');
+  assert(/KCl 15%/i.test(f112) && /Calcium Gluconate 10%/i.test(f112) && /MgSO4 10%/i.test(f112) && /IV Push/i.test(f112), 'Rule 45a FAIL: rx-112 missing KCl 15% no-push, Ca Gluconate 10%, or Mg replacement');
+  assert(/30 دقيقة/i.test(f113) && /Benox/i.test(f113) && /Pseudomonas/i.test(f113) && /Pred Forte|Tobradex/i.test(f113), 'Rule 45b FAIL: rx-113 Eye ER missing 30-min wash, Benox take-home ban, steroid drop ban, or Pseudomonas coverage');
+}
+
 // 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
 // (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
 const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
@@ -356,13 +422,13 @@ for (const rx of RX_TEMPLATES) {
 }
 
 console.log('=== ETMAEN RX ARCHIVE MEDICAL & STRUCTURAL AUDIT ===');
-console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 100`);
+console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 113`);
 console.log(`Specialties (${RX_CATEGORIES.length}):`);
 for (const [cat, count] of Object.entries(countsByCategory)) {
   console.log(`  - ${cat}: ${count}`);
 }
 console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both} (Total ER Tab = ${countsBySetting.er + countsBySetting.both}, Total Clinic Tab = ${countsBySetting.clinic + countsBySetting.both})`);
-console.log(`Medical Red-Line Rules: 35 checked`);
+console.log(`Medical Red-Line Rules: 45 checked`);
 console.log(`Warnings: ${warnings.length}`);
 console.log(`Errors: ${errors.length}`);
 
@@ -372,4 +438,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('\nAUDIT RESULT: 100/100 PASS (100% CLEAN)');
+console.log('\nAUDIT RESULT: 113/113 PASS (100% CLEAN)');
