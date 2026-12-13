@@ -44,7 +44,7 @@ function assert(cond, msg) {
 
 // 1. Count & category checks
 assert(Array.isArray(RX_CATEGORIES) && RX_CATEGORIES.length === 8, `Expected 8 RX_CATEGORIES, got ${RX_CATEGORIES?.length}`);
-assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 135, `Expected 135 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
+assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 150, `Expected 150 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
 
 const categorySet = new Set(RX_CATEGORIES);
 const idSet = new Set();
@@ -79,8 +79,8 @@ for (const rx of RX_TEMPLATES) {
   assert(Array.isArray(rx.redFlags) && rx.redFlags.length >= 1, `${rx.id}: empty redFlags`);
 }
 
-// 2. Verify all IDs rx-01 .. rx-135 exist (preserves favorites & shift notes for rx-01..rx-40)
-for (let i = 1; i <= 135; i++) {
+// 2. Verify all IDs rx-01 .. rx-150 exist (preserves favorites & shift notes for rx-01..rx-40)
+for (let i = 1; i <= 150; i++) {
   const expectedId = `rx-${String(i).padStart(2, '0')}`;
   assert(byId.has(expectedId), `Missing expected sequential ID: ${expectedId}`);
 }
@@ -502,6 +502,96 @@ function rxFullText(id) {
   assert(/BCG/i.test(rxFullText('rx-135')) && /Botulism/i.test(rxFullText('rx-135')) && /البقري/i.test(rxFullText('rx-135')), 'Rule 60c FAIL: rx-135 MOH Vaccines missing BCG schedule, infant honey ban, or cow milk <1y ban');
 }
 
+// Rule 61: Upgraded rx-66 (Appendicitis both + no post-op abx uncomplicated + beta-hCG) & rx-67 (Cholecystitis both + Tokyo + biliary colic no abx)
+{
+  assert(byId.get('rx-66').setting === 'both' && /β-hCG/i.test(rxFullText('rx-66')) && /مضاد.*بعد العملية/i.test(rxFullText('rx-66')), 'Rule 61a FAIL: rx-66 Appendicitis upgrade incomplete');
+  assert(byId.get('rx-67').setting === 'both' && /Tokyo/i.test(rxFullText('rx-67')) && /rx-148/i.test(rxFullText('rx-67')), 'Rule 61b FAIL: rx-67 Cholecystitis upgrade incomplete');
+}
+
+// Rule 62: rx-136 Warfarin High INR -> Oral Konakion 2.5-5mg (>10 no bleed) + PCC/FFP + 10mg IV slow (major bleed) + NO IM Vitamin K
+{
+  const full = rxFullText('rx-136');
+  assert(/Konakion/i.test(full) && /4-Factor PCC|FFP/i.test(full) && /عضلياً/i.test(full), 'Rule 62 FAIL: rx-136 Warfarin Reversal missing Konakion, PCC/FFP, or no-IM ban');
+}
+
+// Rule 63: rx-137 Hyperthyroidism -> Carbimazole + PTU 1st trimester pregnancy + Agranulocytosis sore throat/fever CBC rule
+{
+  const full = rxFullText('rx-137');
+  assert(/Carbimazole/i.test(full) && /PTU/i.test(full) && /Agranulocytosis/i.test(full), 'Rule 63 FAIL: rx-137 Hyperthyroidism missing Carbimazole, 1st-trimester PTU, or Agranulocytosis rule');
+}
+
+// Rule 64: rx-138 GDM -> Fasting < 95, 1h < 140, Insulin first-line, postpartum OGTT 6-12w
+{
+  const full = rxFullText('rx-138');
+  assert(/< 95/i.test(full) && /< 140/i.test(full) && /الإنسولين/i.test(full) && /6–12 أسبوعاً/i.test(full), 'Rule 64 FAIL: rx-138 GDM missing glycemic targets, Insulin first-line, or postpartum OGTT');
+}
+
+// Rule 65: rx-139 Aphthous/Herpes/Dental Abscess -> Ludwig's Angina red flag + Valacyclovir 24-48h
+{
+  const full = rxFullText('rx-139');
+  assert(/Ludwig/i.test(full) && /Valacyclovir/i.test(full) && /Trismus/i.test(full), 'Rule 65 FAIL: rx-139 Dental/Oral missing Ludwig Angina or Valacyclovir');
+}
+
+// Rule 66: rx-140 Male UTI & CAUTI -> 7-14d + change catheter first + BAN treating Asymptomatic Bacteriuria
+{
+  const full = rxFullText('rx-140');
+  assert(/7–14/i.test(full) && /Biofilm/i.test(full) && /Asymptomatic Bacteriuria/i.test(full), 'Rule 66 FAIL: rx-140 Male UTI/CAUTI missing 7-14d, catheter change, or no-ASB rule');
+}
+
+// Rule 67: rx-141 Shoulder/Elbow/Neck -> NO prolonged cervical collar + ACS rule out for left shoulder + Cervical Myelopathy red flag
+{
+  const full = rxFullText('rx-141');
+  assert(/Cervical Collar|طوق الرقبة/i.test(full) && /Cervical Myelopathy/i.test(full) && /ECG/i.test(full), 'Rule 67 FAIL: rx-141 MSK missing collar warning, ECG rule-out, or Myelopathy red flag');
+}
+
+// Rule 68: rx-142 Onychomycosis/Psoriasis/Alopecia -> Terbinafine 6w/12w + BAN systemic steroids in Psoriasis (Pustular!) + Minoxidil
+{
+  const full = rxFullText('rx-142');
+  assert(/Terbinafine/i.test(full) && /Pustular Psoriasis/i.test(full) && /Minoxidil/i.test(full), 'Rule 68 FAIL: rx-142 Derm missing Terbinafine, systemic steroid psoriasis ban, or Minoxidil');
+}
+
+// Rule 69: rx-143 Sickle Cell Crisis -> Fast opioids < 30-60m + NO Pethidine/ice + Acute Chest Syndrome + Fever >= 38.5 IV Ceftriaxone
+{
+  const full = rxFullText('rx-143');
+  assert(/Acute Chest Syndrome/i.test(full) && /Pethidine/i.test(full) && /Hydroxyurea/i.test(full), 'Rule 69 FAIL: rx-143 Sickle Cell missing ACS, Pethidine ban, or Hydroxyurea');
+}
+
+// Rule 70: rx-144 Breastfeeding Safety -> Deep latch/Lanolin + LactMed safe list + BAN Codeine/Tramadol/Pseudoephedrine/COCs <6m
+{
+  const full = rxFullText('rx-144');
+  assert(/Lanolin/i.test(full) && /Codeine|Tramadol/i.test(full) && /Pseudoephedrine/i.test(full), 'Rule 70 FAIL: rx-144 Breastfeeding missing Lanolin, Codeine/Tramadol ban, or decongestant warning');
+}
+
+// Rule 71: rx-145 Intussusception & Pyloric Stenosis -> Target Sign/Enema + Pyloric correct electrolytes FIRST before OR
+{
+  const full = rxFullText('rx-145');
+  assert(/Target Sign/i.test(full) && /Enema/i.test(full) && /Alkalosis/i.test(full) && /قبل تصحيح/i.test(full), 'Rule 71 FAIL: rx-145 Peds Surgery missing Target Sign, Enema, or Pyloric electrolyte-first rule');
+}
+
+// Rule 72: rx-146 Heat Stroke & Drowning -> Rapid cooling <39C in 30m + BAN antipyretics in Heat Stroke + Drowning 5 rescue breaths / NO Heimlich
+{
+  const full = rxFullText('rx-146');
+  assert(/30 دقيقة/i.test(full) && /خافضات الحرارة/i.test(full) && /5 أنفاس/i.test(full) && /Heimlich/i.test(full), 'Rule 72 FAIL: rx-146 Heat Stroke/Drowning missing cooling, antipyretic ban, or drowning ventilation rule');
+}
+
+// Rule 73: rx-147 Epiglottitis & Choking -> BAN throat exam/tongue depressor + NO Heimlich <1y (5 back blows/chest thrusts)
+{
+  const full = rxFullText('rx-147');
+  assert(/خافض اللسان/i.test(full) && /Back Blows/i.test(full) && /Heimlich.*< سنة|لرضيع عمره < سنة/i.test(full), 'Rule 73 FAIL: rx-147 Airway missing tongue-depressor ban or infant choking rule');
+}
+
+// Rule 74: rx-148 Acute Cholangitis & LGIB -> Charcot/Reynolds + ERCP < 24h + LGIB rule out rapid UGIB
+{
+  const full = rxFullText('rx-148');
+  assert(/ERCP/i.test(full) && /Charcot/i.test(full) && /UGIB/i.test(full), 'Rule 74 FAIL: rx-148 Cholangitis/LGIB missing ERCP, Charcot, or rapid-UGIB rule');
+}
+
+// Rule 75: rx-149 Acute Agitation (RBS/SpO2 first + NO Prone Restraint) + rx-150 Massive PE (<=500ml fluid limit + Alteplase/Streptokinase)
+{
+  assert(/RBS/i.test(rxFullText('rx-149')) && /Prone Restraint/i.test(rxFullText('rx-149')) && /QTc/i.test(rxFullText('rx-149')), 'Rule 75a FAIL: rx-149 Agitation missing RBS/SpO2 first, QTc, or no-prone-restraint rule');
+  assert(/500ml/i.test(rxFullText('rx-150')) && /Alteplase/i.test(rxFullText('rx-150')) && /Streptokinase/i.test(rxFullText('rx-150')), 'Rule 75b FAIL: rx-150 Massive PE missing <=500ml fluid cap or thrombolysis');
+}
+
 // 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
 // (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
 const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
@@ -519,13 +609,13 @@ for (const rx of RX_TEMPLATES) {
 }
 
 console.log('=== ETMAEN RX ARCHIVE MEDICAL & STRUCTURAL AUDIT ===');
-console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 135`);
+console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 150`);
 console.log(`Specialties (${RX_CATEGORIES.length}):`);
 for (const [cat, count] of Object.entries(countsByCategory)) {
   console.log(`  - ${cat}: ${count}`);
 }
 console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both} (Total ER Tab = ${countsBySetting.er + countsBySetting.both}, Total Clinic Tab = ${countsBySetting.clinic + countsBySetting.both})`);
-console.log(`Medical Red-Line Rules: 60 checked`);
+console.log(`Medical Red-Line Rules: 75 checked`);
 console.log(`Warnings: ${warnings.length}`);
 console.log(`Errors: ${errors.length}`);
 
@@ -535,4 +625,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('\nAUDIT RESULT: 135/135 PASS (100% CLEAN)');
+console.log('\nAUDIT RESULT: 150/150 PASS (100% CLEAN)');
