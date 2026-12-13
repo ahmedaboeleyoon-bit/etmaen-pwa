@@ -463,15 +463,32 @@ export interface DrugFormularyEntry {
   liveAlternatives?: MarketAlternativePreview[];
 }
 
+export type RxSetting = 'er' | 'clinic' | 'both';
+
+export type RxDrugRole = 'first_line' | 'er_stat' | 'alternative' | 'adjunct';
+
+export interface RxPrescriptionItem {
+  drug: string;
+  dose: string;
+  duration: string;
+  role?: RxDrugRole;
+  egpNote?: string;
+}
+
 export interface RxTemplate {
   id: string;
   title: string;
   category: string;
   rotation: RotationId;
+  setting?: RxSetting;
   complaint: string;
-  prescription: Array<{ drug: string; dose: string; duration: string }>;
+  prescription: RxPrescriptionItem[];
+  alternatives?: string[];
+  neverDo?: string[];
+  disposition?: string;
   patientAdvice: string[];
   redFlags: string[];
+  evidenceSource?: string;
 }
 
 export interface ProcedureItem {

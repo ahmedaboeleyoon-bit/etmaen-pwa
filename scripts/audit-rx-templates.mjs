@@ -1,0 +1,282 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+
+function loadTsModule(relPath) {
+  const fullPath = path.join(ROOT, relPath);
+  const src = fs.readFileSync(fullPath, 'utf8');
+  const transpiled = ts.transpileModule(src, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+      esModuleInterop: true,
+    },
+    fileName: fullPath,
+  }).outputText;
+
+  const mod = { exports: {} };
+  const sandbox = {
+    module: mod,
+    exports: mod.exports,
+    require: () => ({}),
+    console,
+  };
+  vm.runInNewContext(transpiled, sandbox, { filename: fullPath });
+  return mod.exports;
+}
+
+const { RX_CATEGORIES, RX_TEMPLATES } = loadTsModule('src/data/rxTemplates.ts');
+const rxViewSource = fs.readFileSync(path.join(ROOT, 'src/components/RxTemplatesView.tsx'), 'utf8');
+const rxDataSource = fs.readFileSync(path.join(ROOT, 'src/data/rxTemplates.ts'), 'utf8');
+
+const errors = [];
+const warnings = [];
+
+function assert(cond, msg) {
+  if (!cond) errors.push(msg);
+}
+
+// 1. Count & category checks
+assert(Array.isArray(RX_CATEGORIES) && RX_CATEGORIES.length === 8, `Expected 8 RX_CATEGORIES, got ${RX_CATEGORIES?.length}`);
+assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 76, `Expected 76 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
+
+const categorySet = new Set(RX_CATEGORIES);
+const idSet = new Set();
+const byId = new Map();
+const validSettings = new Set(['er', 'clinic', 'both']);
+const validRoles = new Set(['first_line', 'er_stat', 'alternative', 'adjunct']);
+
+for (const rx of RX_TEMPLATES) {
+  assert(!idSet.has(rx.id), `Duplicate Rx ID: ${rx.id}`);
+  idSet.add(rx.id);
+  byId.set(rx.id, rx);
+
+  assert(categorySet.has(rx.category), `${rx.id}: invalid category "${rx.category}"`);
+  assert(validSettings.has(rx.setting), `${rx.id}: invalid setting "${rx.setting}"`);
+  assert(rx.title?.trim().length >= 8, `${rx.id}: title too short`);
+  assert(rx.complaint?.trim().length >= 8, `${rx.id}: complaint too short`);
+  assert(rx.rotation?.trim().length >= 3, `${rx.id}: rotation missing`);
+  assert(rx.disposition?.trim().length >= 10, `${rx.id}: disposition missing/too short`);
+  assert(rx.evidenceSource?.trim().length >= 4, `${rx.id}: evidenceSource missing`);
+
+  assert(Array.isArray(rx.prescription) && rx.prescription.length >= 1, `${rx.id}: empty prescription`);
+  for (const [idx, p] of (rx.prescription || []).entries()) {
+    assert(p.drug?.trim().length >= 3, `${rx.id} item ${idx}: empty drug`);
+    assert(p.dose?.trim().length >= 4, `${rx.id} item ${idx}: empty dose`);
+    assert(p.duration?.trim().length >= 2, `${rx.id} item ${idx}: empty duration`);
+    assert(validRoles.has(p.role), `${rx.id} item ${idx}: invalid role "${p.role}"`);
+  }
+
+  assert(Array.isArray(rx.alternatives) && rx.alternatives.length >= 1, `${rx.id}: empty alternatives`);
+  assert(Array.isArray(rx.neverDo) && rx.neverDo.length >= 1, `${rx.id}: empty neverDo`);
+  assert(Array.isArray(rx.patientAdvice) && rx.patientAdvice.length >= 1, `${rx.id}: empty patientAdvice`);
+  assert(Array.isArray(rx.redFlags) && rx.redFlags.length >= 1, `${rx.id}: empty redFlags`);
+}
+
+// 2. Verify all IDs rx-01 .. rx-76 exist (preserves favorites & shift notes for rx-01..rx-40)
+for (let i = 1; i <= 76; i++) {
+  const expectedId = `rx-${String(i).padStart(2, '0')}`;
+  assert(byId.has(expectedId), `Missing expected sequential ID: ${expectedId}`);
+}
+
+// 3. Cross-reference integrity check (every rx-XX mentioned in text exists)
+for (const rx of RX_TEMPLATES) {
+  const blob = JSON.stringify(rx);
+  const matches = blob.match(/\brx-\d{2}\b/g) || [];
+  for (const ref of matches) {
+    assert(byId.has(ref), `${rx.id}: dangling cross-reference "${ref}"`);
+  }
+}
+
+// Verify specific semantic cross-references
+assert(byId.get('rx-48')?.title.includes('COPD'), 'rx-48 must be COPD');
+assert(byId.get('rx-61')?.title.includes('AOM'), 'rx-61 must be Pediatric AOM');
+assert(byId.get('rx-73')?.title.includes('MgSO4 10%'), 'rx-73 must be Severe Preeclampsia MgSO4 10%');
+assert(byId.get('rx-76')?.title.includes('PID'), 'rx-76 must be PID & PPROM');
+
+// 4. Strict 20-Point Medical Red-Line Audit
+function stripNegated(text) {
+  return String(text || '').replace(/\(وليس[^)]+\)|وليس\s+[^\s،.)]+/g, '');
+}
+function rxDrugsText(id) {
+  const rx = byId.get(id);
+  return (rx?.prescription || []).map((p) => `${p.role || ''}: ${stripNegated(p.drug)} | ${stripNegated(p.dose)} | ${p.duration}`).join('\n');
+}
+function rxFullText(id) {
+  return JSON.stringify(byId.get(id) || {});
+}
+
+// Rule 1: rx-01 Adult Tonsillitis -> Amoxicillin 10d first-line, NOT Augmentin first-line
+{
+  const rx = byId.get('rx-01');
+  const firstLines = rx.prescription.filter((p) => p.role === 'first_line').map((p) => `${p.drug} ${p.duration}`).join(' ');
+  assert(/Amoxicillin/i.test(firstLines) && /10 أيام/.test(firstLines), 'Rule 1 FAIL: rx-01 must have Amoxicillin x 10 days as first-line');
+  assert(!/Augmentin/i.test(firstLines), 'Rule 1 FAIL: rx-01 must NOT put Augmentin as first-line');
+}
+
+// Rule 2: rx-06 Adult AOM & rx-61 Pediatric AOM -> no Augmentin 457 at 90mg/kg
+{
+  assert(!/457/.test(rxDrugsText('rx-06')), 'Rule 2 FAIL: rx-06 (Adult AOM) must not prescribe Augmentin 457');
+  assert(!/457/.test(rxDrugsText('rx-61')), 'Rule 2 FAIL: rx-61 (Peds AOM) must not prescribe Augmentin 457 at high dose');
+  assert(/ES-600/i.test(rxDrugsText('rx-61')) && /80|90/.test(rxDrugsText('rx-61')), 'Rule 2 FAIL: rx-61 must use High-Dose Amoxicillin 80-90mg/kg + ES-600');
+}
+
+// Rule 3: rx-07 Allergic Rhinitis -> NO Pulmicort in prescription
+{
+  assert(!/Pulmicort/i.test(rxDrugsText('rx-07')), 'Rule 3 FAIL: rx-07 must NOT prescribe Pulmicort as nasal spray');
+  assert(/Nasonex|Flixonase|Avamys/i.test(rxDrugsText('rx-07')), 'Rule 3 FAIL: rx-07 must include proper intranasal steroid');
+}
+
+// Rule 4: rx-09 GERD -> NO routine Motilium/Domperidone in prescription
+{
+  assert(!/Motilium|Domperidone/i.test(rxDrugsText('rx-09')), 'Rule 4 FAIL: rx-09 must NOT prescribe routine Motilium/Domperidone');
+  assert(/QT|ECG/i.test(rxFullText('rx-09')), 'Rule 4 FAIL: rx-09 must include ECG/QT safety guidance');
+}
+
+// Rule 5: rx-10 H. pylori -> 14-day Quadruple therapy
+{
+  assert(/14 يوم/.test(rxDrugsText('rx-10')), 'Rule 5 FAIL: rx-10 H. pylori must be 14 days');
+  assert(/رباعي|Quadruple|Bismuth|Metronidazole/i.test(rxFullText('rx-10')), 'Rule 5 FAIL: rx-10 must use 14-day Quadruple therapy for Egypt');
+}
+
+// Rule 6: rx-12 Adult GE & rx-29 Peds GE -> NO Antinal/Nifuroxazide in prescription
+{
+  assert(!/Antinal|Nifuroxazide/i.test(rxDrugsText('rx-12')), 'Rule 6 FAIL: rx-12 must NOT prescribe Antinal');
+  assert(!/Antinal|Nifuroxazide/i.test(rxDrugsText('rx-29')), 'Rule 6 FAIL: rx-29 must NOT prescribe Antinal');
+}
+
+// Rule 7: rx-17 Uncomplicated Cystitis -> Nitrofurantoin/Fosfomycin first-line, NOT Ciprofar first-line
+{
+  const rx = byId.get('rx-17');
+  const firstLines = rx.prescription.filter((p) => p.role === 'first_line').map((p) => p.drug).join(' ');
+  assert(/Nitrofurantoin|Uvamin|Fosfomycin|Monurol/i.test(firstLines), 'Rule 7 FAIL: rx-17 must have Nitrofurantoin or Fosfomycin first-line');
+  assert(!/Cipro|Levoflox/i.test(firstLines), 'Rule 7 FAIL: rx-17 must NOT put Fluoroquinolone first-line');
+}
+
+// Rule 8: rx-21 Acute Gout -> options marked alternative + neverDo warns against NSAID+Steroid & Zyloric
+{
+  const rx = byId.get('rx-21');
+  const neverText = rx.neverDo.join(' ');
+  assert(rx.prescription.filter((p) => p.role === 'alternative').length >= 2, 'Rule 8 FAIL: rx-21 must mark choices clearly so NSAID+Steroid are not stacked');
+  assert(/Cataflam|NSAID/i.test(neverText) && /Solupred|كورتيزون/i.test(neverText), 'Rule 8 FAIL: rx-21 neverDo must ban NSAID + Steroid combo');
+  assert(/Zyloric|Allopurinol/i.test(neverText), 'Rule 8 FAIL: rx-21 neverDo must address Allopurinol/Zyloric during flare');
+}
+
+// Rule 9: rx-23 Hypertensive Urgency -> NO Epilat/Nifedipine in prescription
+{
+  assert(!/Epilat|Nifedipine/i.test(rxDrugsText('rx-23')), 'Rule 9 FAIL: rx-23 must NOT prescribe Epilat/Nifedipine');
+}
+
+// Rule 10: rx-25 IDA -> Modern once-daily / alternate-day iron
+{
+  assert(/مرة يومياً|مرة واحدة|يوماً بعد يوم|يوم بعد يوم/.test(rxDrugsText('rx-25')), 'Rule 10 FAIL: rx-25 must use modern once-daily/alternate-day elemental iron');
+}
+
+// Rule 11: rx-26 Hypoglycemia -> Egyptian D25%/D10% + Thiamine + Peds D10% 2ml/kg
+{
+  const full = rxFullText('rx-26');
+  assert(/D25%|جلوكوز 25%/.test(full) && /Thiamine/i.test(full) && /2 ml\/kg|2 سم\/كجم/.test(full), 'Rule 11 FAIL: rx-26 must include Egyptian D25%/D10%, Thiamine, and Peds D10% 2ml/kg');
+}
+
+// Rule 12: rx-30 Pediatric Fever -> Cetal 250mg/5ml concentration warning + no Brufen in Varicella + no Voltaren
+{
+  const full = rxFullText('rx-30');
+  assert(/250mg\/5ml/.test(full) && /120mg\/5ml/.test(full), 'Rule 12 FAIL: rx-30 must distinguish Cetal 250mg/5ml vs 120mg/5ml');
+  assert(/الجديري|Varicella/i.test(full) && /Voltaren/i.test(full), 'Rule 12 FAIL: rx-30 must ban Brufen in Varicella and ban Voltaren suppositories');
+}
+
+// Rule 13: rx-31 Pediatric Croup -> NO Solu-Cortef/Hydrocortisone; strictly Dexamethasone 0.6mg/kg (8mg/2ml) + Epinephrine neb
+{
+  const drugs = rxDrugsText('rx-31');
+  assert(!/Solu-Cortef|Hydrocortisone/i.test(drugs), 'Rule 13 FAIL: rx-31 must NEVER prescribe Solu-Cortef/Hydrocortisone');
+  assert(/Dexamethasone/i.test(drugs) && /0\.6\s*mg\/kg/.test(drugs) && /8mg\/2ml/.test(drugs), 'Rule 13 FAIL: rx-31 must prescribe Dexamethasone 0.6 mg/kg (8mg/2ml)');
+  assert(/Epinephrine|Adrenaline/i.test(drugs) && /0\.5\s*ml\/kg/.test(drugs), 'Rule 13 FAIL: rx-31 must prescribe nebulized Epinephrine 0.5 ml/kg');
+}
+
+// Rule 14: rx-41 ACS/STEMI -> Aspirin 300mg + Inferior/RV MI caution
+{
+  const full = rxFullText('rx-41');
+  assert(/300\s*mg|300\s*مجم/i.test(full) && /Inferior|البطين الأيمن|RV/i.test(full), 'Rule 14 FAIL: rx-41 must include Aspirin 300mg and RV/Inferior MI Nitrate/Morphine caution');
+}
+
+// Rule 15: rx-73 Severe Preeclampsia -> strictly MgSO4 10% (4 amp = 40ml = 4g), NEVER 50% in prescription
+{
+  const drugs = rxDrugsText('rx-73');
+  const full = rxFullText('rx-73');
+  assert(/10%/.test(drugs) && /4\s*أمبولات/.test(drugs), 'Rule 15 FAIL: rx-73 must use Egyptian MgSO4 10% (4 ampoules = 40ml = 4g)');
+  assert(!/50%/.test(drugs), 'Rule 15 FAIL: rx-73 must NOT prescribe MgSO4 50%');
+  assert(/Calcium Gluconate/i.test(full), 'Rule 15 FAIL: rx-73 must specify Calcium Gluconate 10% antidote');
+}
+
+// Rule 16: rx-43 Hyperkalemia -> Calcium Gluconate 10% first + Insulin/Dextrose + Salbutamol
+{
+  const full = rxFullText('rx-43');
+  assert(/Calcium Gluconate/i.test(full) && /Actrapid|Regular Insulin/i.test(full) && /Farcolin|Salbutamol/i.test(full), 'Rule 16 FAIL: rx-43 must include Calcium Gluconate 10%, Insulin+Dextrose, and Salbutamol');
+}
+
+// Rule 17: rx-44 Adult DKA -> Normal Saline first + K+ check (< 3.3 hold insulin!)
+{
+  const full = rxFullText('rx-44');
+  assert(/Normal Saline|0\.9%/i.test(full) && /3\.3/.test(full), 'Rule 17 FAIL: rx-44 must include Normal Saline first and K+ < 3.3 insulin hold rule');
+}
+
+// Rule 18: rx-46 Status Epilepticus -> Benzo + 2nd-line AED + RBS check + Eclampsia rx-73 link
+{
+  const full = rxFullText('rx-46');
+  assert(/Midazolam|Diazepam/i.test(full) && /Tiratam|Levetiracetam|Phenytoin/i.test(full) && /RBS/i.test(full) && /rx-73/.test(full), 'Rule 18 FAIL: rx-46 must cover Benzo, 2nd-line AED, RBS, and Eclampsia rx-73');
+}
+
+// Rule 19: rx-50 Acute UGIB Variceal -> Terlipressin/Octreotide + Ceftriaxone + Hb < 7 restrictive transfusion
+{
+  const full = rxFullText('rx-50');
+  assert(/Terlipressin|Octreotide|Glypressin|Sandostatin/i.test(full) && /Ceftriaxone/i.test(full) && /7/.test(full), 'Rule 19 FAIL: rx-50 must cover vasoactive drug, Ceftriaxone prophylaxis, and restrictive Hb < 7 transfusion');
+}
+
+// Rule 20: rx-60 Pediatric GAS Tonsillitis -> Amoxicillin 50 mg/kg/day x 10 days, NOT Augmentin first-line
+{
+  const rx = byId.get('rx-60');
+  const firstLines = rx.prescription.filter((p) => p.role === 'first_line').map((p) => `${p.drug} ${p.dose} ${p.duration}`).join(' ');
+  assert(/Amoxicillin|E-Mox|Biomox/i.test(firstLines) && /50\s*mg\/kg/i.test(firstLines) && /10 أيام/.test(firstLines), 'Rule 20 FAIL: rx-60 must prescribe Amoxicillin 50 mg/kg/day x 10 days first-line');
+  assert(!/Augmentin/i.test(firstLines), 'Rule 20 FAIL: rx-60 must NOT put Augmentin first-line');
+}
+
+// 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
+// (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
+const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
+const visibleGeminiView = rxViewSource.match(/جيميناي|جيمناي/gi) || [];
+assert(visibleGeminiData.length === 0, `Found visible Gemini mention in rxTemplates.ts: ${visibleGeminiData.join(', ')}`);
+assert(visibleGeminiView.length === 0, `Found visible Gemini mention in RxTemplatesView.tsx: ${visibleGeminiView.join(', ')}`);
+
+// Summary stats
+const countsByCategory = {};
+const countsBySetting = { er: 0, clinic: 0, both: 0 };
+for (const c of RX_CATEGORIES) countsByCategory[c] = 0;
+for (const rx of RX_TEMPLATES) {
+  countsByCategory[rx.category] = (countsByCategory[rx.category] || 0) + 1;
+  countsBySetting[rx.setting] = (countsBySetting[rx.setting] || 0) + 1;
+}
+
+console.log('=== ETMAEN RX ARCHIVE MEDICAL & STRUCTURAL AUDIT ===');
+console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 76`);
+console.log(`Specialties (${RX_CATEGORIES.length}):`);
+for (const [cat, count] of Object.entries(countsByCategory)) {
+  console.log(`  - ${cat}: ${count}`);
+}
+console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both}`);
+console.log(`Medical Red-Line Rules: 20 checked`);
+console.log(`Warnings: ${warnings.length}`);
+console.log(`Errors: ${errors.length}`);
+
+if (errors.length > 0) {
+  console.error('\nFAILED CHECKS:');
+  for (const e of errors) console.error(`  [FAIL] ${e}`);
+  process.exit(1);
+}
+
+console.log('\nAUDIT RESULT: 76/76 PASS (100% CLEAN)');

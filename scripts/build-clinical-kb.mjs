@@ -163,14 +163,17 @@ function main() {
     });
   }
 
-  // 3) 40 Clinic & ER Rx Templates
+  // 3) 76 Audited Egyptian Clinic & ER Rx Templates
   for (const rx of RX_TEMPLATES) {
     const drugsLine = (rx.prescription || [])
       .map((p) => `${p.drug}: ${p.dose} (${p.duration})`)
       .join(' | ');
+    const altsLine = rx.alternatives?.length ? ` • البدائل: ${rx.alternatives.join(' | ')}` : '';
+    const neverLine = rx.neverDo?.length ? ` • ممنوعات: ${rx.neverDo.join(' | ')}` : '';
+    const dispLine = rx.disposition ? ` • القرار: ${rx.disposition}` : '';
     const text = clampText(
-      `الشكوى: ${rx.complaint} • الروشتة: ${drugsLine} • نصائح: ${(rx.patientAdvice || []).join(' ')} • Red Flags: ${(rx.redFlags || []).join(' | ')}`,
-      1150
+      `الشكوى: ${rx.complaint} • الروشتة: ${drugsLine}${altsLine}${neverLine}${dispLine} • نصائح: ${(rx.patientAdvice || []).join(' ')} • Red Flags: ${(rx.redFlags || []).join(' | ')}`,
+      1450
     );
     kb.push({
       id: `kb-${rx.id}`,
@@ -180,7 +183,7 @@ function main() {
       keywords: extractKeywords(`${rx.title} ${rx.category} ${rx.complaint} ${drugsLine}`),
       summary: clampText(rx.complaint, 220),
       clinicalText: text,
-      sourceLabel: `أرشيف روشتات اطمئن — ${rx.category}`,
+      sourceLabel: `أرشيف روشتات اطمئن المُدقّق — ${rx.category}`,
     });
   }
 

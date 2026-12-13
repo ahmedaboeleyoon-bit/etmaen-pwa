@@ -1,5 +1,5 @@
 // 50-Case Egyptian ER & Clinic Accuracy Exam Suite («امتحان العقاد النافع المصري»)
-// Mode 1 (default): Instant 50-case deterministic audit of KB retrieval (182 entries),
+// Mode 1 (default): Instant 50-case deterministic audit of KB retrieval (218 entries),
 //                   22 calculators, 42 fatal traps, Egyptian market prices, router & triage gate.
 // Mode 2 (--live-llm): Also runs 10 flagship end-to-end live synthesis cases through /api/ask (muse-ember-1.1).
 
