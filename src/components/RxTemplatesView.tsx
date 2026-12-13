@@ -78,7 +78,6 @@ const RX_SEARCH_SYNONYMS: Record<string, string[]> = {
   مغص: ['colic', 'ibs'],
   انيميا: ['anemia', 'ida', 'g6pd'],
   فول: ['g6pd'],
-  تسمم: ['preeclampsia', 'poison'],
   حمل: ['pregnancy', 'preeclampsia', 'hyperemesis', 'pph'],
   صفراء: ['jaundice'],
   اذن: ['otitis', 'aom'],
@@ -95,6 +94,28 @@ const RX_SEARCH_SYNONYMS: Record<string, string[]> = {
   خراج: ['abscess'],
   بواسير: ['hemorrhoids', 'fissure'],
   عين: ['conjunctivitis'],
+  غله: ['aluminum phosphide', 'حبه الغله'],
+  مبيد: ['organophosphate', 'atropine'],
+  مبيدات: ['organophosphate', 'atropine'],
+  عقرب: ['scorpion', 'prazosin'],
+  ثعبان: ['snake', 'antivenom'],
+  سعار: ['rabies', 'erig'],
+  كلب: ['rabies', 'dog bite'],
+  عقره: ['rabies', 'dog bite'],
+  سحايا: ['meningitis'],
+  صوديوم: ['hyponatremia'],
+  غده: ['thyroid', 'adrenal'],
+  درقيه: ['thyroid'],
+  كظريه: ['adrenal'],
+  انعاش: ['acls', 'cardiac arrest'],
+  توقف: ['cardiac arrest', 'acls'],
+  رعاف: ['epistaxis'],
+  انسداد: ['obstruction', 'ischemia'],
+  خصيه: ['torsion'],
+  مشيمه: ['previa', 'abruption'],
+  تشنج: ['seizure', 'epilepticus', 'eclampsia'],
+  نزيف: ['hemorrhage', 'ugib', 'pph', 'epistaxis', 'ectopic'],
+  تسمم: ['sepsis', 'preeclampsia', 'poison', 'phosphide', 'organophosphate'],
 };
 
 function stripBoldMarkers(text: string): string {
@@ -273,7 +294,7 @@ export const RxTemplatesView: React.FC = () => {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="ابحث بـ شكوى أو دواء أو مرض (لوز، كروب، MgSO4، مسالك، مغص، DKA)..."
+          placeholder="ابحث بـ شكوى أو دواء أو طوارئ (كروب، حبة الغلة، عقرب، سعار، MgSO4، DKA)..."
           className="w-full rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] pr-10 pl-9 py-2.5 text-xs text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#64748B] dark:focus:border-[#94A3B8]"
         />
         {search && (

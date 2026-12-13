@@ -341,10 +341,10 @@ export const TodayTab: React.FC = () => {
           </span>
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug truncate">
-              روشتات العيادة
+              الاستقبال والروشتات
             </div>
             <div className="text-[11px] font-bold text-violet-700 dark:text-violet-300 tabular-nums mt-0.5">
-              {RX_TEMPLATES.length} روشتة جاهزة
+              {RX_TEMPLATES.length} بروتوكول وروشتة
             </div>
           </div>
         </button>

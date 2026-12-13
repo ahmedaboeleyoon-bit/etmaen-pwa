@@ -251,8 +251,8 @@ export const AskTab: React.FC = () => {
     },
     {
       id: 'rx',
-      title: 'روشتات العيادة',
-      subtitle: 'جرعات جاهزة ونصائح',
+      title: 'الاستقبال والروشتات',
+      subtitle: 'طوارئ استقبال وروشتات عيادة',
       badge: `${RX_TEMPLATES.length}`,
       Icon: FileText,
       iconWrap: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-400/30',
@@ -414,7 +414,7 @@ export const AskTab: React.FC = () => {
                 {searchResults.rxs.length > 0 && (
                   <div className="space-y-1">
                     <div className="text-[10px] font-bold text-violet-700 dark:text-violet-300">
-                      روشتات العيادة ({searchResults.rxs.length})
+                      الاستقبال والروشتات ({searchResults.rxs.length})
                     </div>
                     {searchResults.rxs.map((r) => (
                       <button

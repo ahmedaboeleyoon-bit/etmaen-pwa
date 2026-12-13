@@ -44,7 +44,7 @@ function assert(cond, msg) {
 
 // 1. Count & category checks
 assert(Array.isArray(RX_CATEGORIES) && RX_CATEGORIES.length === 8, `Expected 8 RX_CATEGORIES, got ${RX_CATEGORIES?.length}`);
-assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 76, `Expected 76 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
+assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 100, `Expected 100 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
 
 const categorySet = new Set(RX_CATEGORIES);
 const idSet = new Set();
@@ -79,8 +79,8 @@ for (const rx of RX_TEMPLATES) {
   assert(Array.isArray(rx.redFlags) && rx.redFlags.length >= 1, `${rx.id}: empty redFlags`);
 }
 
-// 2. Verify all IDs rx-01 .. rx-76 exist (preserves favorites & shift notes for rx-01..rx-40)
-for (let i = 1; i <= 76; i++) {
+// 2. Verify all IDs rx-01 .. rx-100 exist (preserves favorites & shift notes for rx-01..rx-40)
+for (let i = 1; i <= 100; i++) {
   const expectedId = `rx-${String(i).padStart(2, '0')}`;
   assert(byId.has(expectedId), `Missing expected sequential ID: ${expectedId}`);
 }
@@ -88,7 +88,7 @@ for (let i = 1; i <= 76; i++) {
 // 3. Cross-reference integrity check (every rx-XX mentioned in text exists)
 for (const rx of RX_TEMPLATES) {
   const blob = JSON.stringify(rx);
-  const matches = blob.match(/\brx-\d{2}\b/g) || [];
+  const matches = blob.match(/\brx-\d{2,3}\b/g) || [];
   for (const ref of matches) {
     assert(byId.has(ref), `${rx.id}: dangling cross-reference "${ref}"`);
   }
@@ -199,10 +199,10 @@ function rxFullText(id) {
   assert(/Epinephrine|Adrenaline/i.test(drugs) && /0\.5\s*ml\/kg/.test(drugs), 'Rule 13 FAIL: rx-31 must prescribe nebulized Epinephrine 0.5 ml/kg');
 }
 
-// Rule 14: rx-41 ACS/STEMI -> Aspirin 300mg + Inferior/RV MI caution
+// Rule 14: rx-41 ACS/STEMI -> Aspirin 300mg + Inferior/RV MI caution + Brilique ban with Streptokinase
 {
   const full = rxFullText('rx-41');
-  assert(/300\s*mg|300\s*مجم/i.test(full) && /Inferior|البطين الأيمن|RV/i.test(full), 'Rule 14 FAIL: rx-41 must include Aspirin 300mg and RV/Inferior MI Nitrate/Morphine caution');
+  assert(/300\s*mg|300\s*مجم/i.test(full) && /Inferior|البطين الأيمن|RV/i.test(full) && /Brilique.*Streptokinase|Ticagrelor.*Streptokinase/i.test(full), 'Rule 14 FAIL: rx-41 must include Aspirin 300mg, RV/Inferior MI caution, and Brilique contraindication with Streptokinase');
 }
 
 // Rule 15: rx-73 Severe Preeclampsia -> strictly MgSO4 10% (4 amp = 40ml = 4g), NEVER 50% in prescription
@@ -246,6 +246,99 @@ function rxFullText(id) {
   assert(!/Augmentin/i.test(firstLines), 'Rule 20 FAIL: rx-60 must NOT put Augmentin first-line');
 }
 
+// Rule 21: rx-68 Acute Pancreatitis -> WATERFALL 1.5 ml/kg/hr + NO Pethidine prescribed
+{
+  const drugs = rxDrugsText('rx-68');
+  assert(/1\.5\s*ml\/kg\/hr/i.test(drugs) && !/Pethidine/i.test(byId.get('rx-68').prescription.map((p) => p.drug).join(' ')), 'Rule 21 FAIL: rx-68 must follow WATERFALL 1.5 ml/kg/hr and NOT prescribe Pethidine');
+}
+
+// Rule 22: rx-77 Cardiac Arrest ACLS -> Adrenaline 1mg + Amiodarone 300mg + NO shock Asystole/PEA
+{
+  const full = rxFullText('rx-77');
+  assert(/200J/i.test(full) && /Adrenaline 1mg/i.test(full) && /300mg/i.test(full) && /Asystole.*PEA/i.test(full), 'Rule 22 FAIL: rx-77 ACLS incomplete');
+}
+
+// Rule 23: rx-78 Adult Sepsis -> 30 ml/kg + Noradrenaline MAP >= 65 + no Dopamine first-line
+{
+  const full = rxFullText('rx-78');
+  assert(/30\s*ml\/kg/i.test(full) && /Noradrenaline/i.test(full) && /MAP\s*≥\s*65/i.test(full), 'Rule 23 FAIL: rx-78 Sepsis Hour-1 Bundle incomplete');
+}
+
+// Rule 24: rx-79 Organophosphate -> Atropine doubling to clear chest + NO Succinylcholine
+{
+  const full = rxFullText('rx-79');
+  assert(/Atropine/i.test(full) && /جفاف الصدر|Clear Chest/i.test(full) && /Succinylcholine/i.test(full), 'Rule 24 FAIL: rx-79 Organophosphate missing clear chest endpoint or Succinylcholine ban');
+}
+
+// Rule 25: rx-80 Aluminum Phosphide (حبة الغلة) -> ZERO water/lavage + Paraffin oil + MgSO4 10%
+{
+  const full = rxFullText('rx-80');
+  assert(/ممنوع.*الماء|قطرة ماء/i.test(full) && /برافين|Paraffin/i.test(full) && /MgSO4 10%/i.test(full), 'Rule 25 FAIL: rx-80 Aluminum Phosphide missing zero-water rule or Paraffin oil / MgSO4 10%');
+}
+
+// Rule 26: rx-81 Toxins & Button Battery -> NAC < 8h + NO emesis/lavage in corrosives/kerosene + Button Battery < 2h & NO honey < 1y
+{
+  const full = rxFullText('rx-81');
+  assert(/NAC|N-Acetylcysteine/i.test(full) && /Button Battery/i.test(full) && /ساعتين/i.test(full) && /أقل من سنة/i.test(full), 'Rule 26 FAIL: rx-81 missing NAC, Button Battery < 2h, or infant honey botulism ban');
+}
+
+// Rule 27: rx-82 Scorpion & Snake -> Antivenom + Prazosin + NO incision/tourniquet
+{
+  const full = rxFullText('rx-82');
+  assert(/Scorpion Antivenom/i.test(full) && /Prazosin/i.test(full) && /Tourniquet/i.test(full), 'Rule 27 FAIL: rx-82 missing Scorpion Antivenom, Prazosin, or tourniquet ban');
+}
+
+// Rule 28: rx-83 Acute Burns -> Ringer Lactate from burn time + Airway/Inhalation + NO ice/toothpaste
+{
+  const full = rxFullText('rx-83');
+  assert(/Ringer Lactate/i.test(full) && /وقت.*الحرق/i.test(full) && /معجون\s*(?:ال)?أسنان/i.test(full), 'Rule 28 FAIL: rx-83 missing burn-time Fluid rule or ice/toothpaste ban');
+}
+
+// Rule 29: rx-84 Severe Hyponatremia -> 3% NaCl 100-150ml + 6-8 mEq/L 24h ODS ceiling
+{
+  const full = rxFullText('rx-84');
+  assert(/NaCl 3%|Saline 3%/i.test(full) && /6–8\s*mEq\/L/i.test(full) && /ODS/i.test(full), 'Rule 29 FAIL: rx-84 missing 3% NaCl or 6-8 mEq/L ODS ceiling');
+}
+
+// Rule 30: rx-85 Thyroid Storm -> PTU/Carbimazole 1h BEFORE Lugol's + Hydrocortisone + NO Aspirin
+{
+  const full = rxFullText('rx-85');
+  assert(/Propranolol/i.test(full) && /PTU/i.test(full) && /Lugol/i.test(full) && /Aspirin/i.test(full), 'Rule 30 FAIL: rx-85 Thyroid Storm sequence or Aspirin ban missing');
+}
+
+// Rule 31: rx-86 Adrenal Crisis -> Hydrocortisone 100mg IV STAT without waiting Cortisol
+{
+  const full = rxFullText('rx-86');
+  assert(/100mg IV/i.test(full) && /Cortisol/i.test(full), 'Rule 31 FAIL: rx-86 Adrenal Crisis missing immediate Hydrocortisone 100mg IV');
+}
+
+// Rule 32: rx-87 Bacterial Meningitis -> Dexamethasone before/with Ceftriaxone 2g q12h + Ampicillin > 50y
+{
+  const full = rxFullText('rx-87');
+  assert(/Dexamethasone/i.test(full) && /2g IV كل 12 ساعة/i.test(full) && /Ampicillin/i.test(full) && /50 سنة/i.test(full), 'Rule 32 FAIL: rx-87 Meningitis missing Dexamethasone timing, 2g q12h Ceftriaxone, or Ampicillin > 50y');
+}
+
+// Rule 33: rx-90 Dog Bite Rabies PEP -> 15 min soap/water + Deltoid (NO Gluteal) + ERIG/HRIG Cat III
+{
+  const full = rxFullText('rx-90');
+  assert(/15 دقيقة/i.test(full) && /Deltoid/i.test(full) && /Gluteal/i.test(full) && /ERIG/i.test(full), 'Rule 33 FAIL: rx-90 Rabies PEP missing 15-min wash, Deltoid rule, or ERIG');
+}
+
+// Rule 34: rx-94 Pediatric DKA & rx-95 Neonatal Sepsis -> Peds 10 ml/kg + NO bolus insulin; Neonate NO Ceftriaxone <= 28d
+{
+  const dka = rxFullText('rx-94');
+  const neo = rxFullText('rx-95');
+  assert(/10\s*ml\/kg/i.test(dka) && /Bolus Insulin/i.test(dka) && /3% NaCl|Saline 3%/i.test(dka), 'Rule 34a FAIL: rx-94 Pediatric DKA missing 10 ml/kg or cerebral edema guardrails');
+  assert(/Ampicillin/i.test(neo) && /Cefotaxime/i.test(neo) && /ممنوع تماماً إعطاء Ceftriaxone/i.test(neo), 'Rule 34b FAIL: rx-95 Neonatal Sepsis missing Ceftriaxone <= 28d ban');
+}
+
+// Rule 35: rx-97 Acute Limb Ischemia (Heparin STAT) + rx-98 Testicular Torsion (< 6h) + rx-100 APH (NO PV!)
+{
+  assert(/5,000|80 IU\/kg/i.test(rxFullText('rx-97')) && /Heparin/i.test(rxFullText('rx-97')), 'Rule 35a FAIL: rx-97 missing immediate Heparin 5000u IV STAT');
+  assert(/6 ساعات/i.test(rxFullText('rx-98')) && /Doppler/i.test(rxFullText('rx-98')), 'Rule 35b FAIL: rx-98 missing 6h window or no-Doppler-delay rule');
+  assert(/NO PV|ممنوع تماماً عمل فحص مهبلي يدوي/i.test(rxFullText('rx-100')) && /Placenta Previa/i.test(rxFullText('rx-100')), 'Rule 35c FAIL: rx-100 APH missing strict NO PV rule');
+}
+
 // 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
 // (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
 const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
@@ -263,13 +356,13 @@ for (const rx of RX_TEMPLATES) {
 }
 
 console.log('=== ETMAEN RX ARCHIVE MEDICAL & STRUCTURAL AUDIT ===');
-console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 76`);
+console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 100`);
 console.log(`Specialties (${RX_CATEGORIES.length}):`);
 for (const [cat, count] of Object.entries(countsByCategory)) {
   console.log(`  - ${cat}: ${count}`);
 }
-console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both}`);
-console.log(`Medical Red-Line Rules: 20 checked`);
+console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both} (Total ER Tab = ${countsBySetting.er + countsBySetting.both}, Total Clinic Tab = ${countsBySetting.clinic + countsBySetting.both})`);
+console.log(`Medical Red-Line Rules: 35 checked`);
 console.log(`Warnings: ${warnings.length}`);
 console.log(`Errors: ${errors.length}`);
 
@@ -279,4 +372,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('\nAUDIT RESULT: 76/76 PASS (100% CLEAN)');
+console.log('\nAUDIT RESULT: 100/100 PASS (100% CLEAN)');

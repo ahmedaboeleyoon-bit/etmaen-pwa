@@ -114,7 +114,7 @@
     "kind": "playbook",
     "title": "لدغة العقرب والثعبان في مصر (Scorpion Sting & Snake Bite)",
     "rotation": "emergency",
-    "keywords": ["scorpion", "snake", "antivenom", "prazosin", "tetanus", "لدغة عقرب", "لدغة ثعبان", "مصل العقرب", "مصل الثعبان"],
+    "keywords": ["scorpion", "sting", "snake", "bite", "antivenom", "prazosin", "tetanus", "لدغة عقرب", "لدغة ثعبان", "مصل العقرب", "مصل الثعبان", "عقرب", "ثعبان", "الصعيد", "تعرق"],
     "summary": "تهدئة وتثبيت الطرف، منع التشريط والربط، مصل العقرب/الثعبان المصري حسب الدرجة، و Prazosin في تسمم العقرب مع ارتفاع الضغط أو الارتشاح.",
     "clinicalText": "أوامر الاستقبال: 1) ممنوع تماماً تشريط مكان اللدغة أو مص السم أو وضع رباط خانق (Tourniquet)؛ نظّف الجرح وثبّت الطرف على مستوى القلب وأعطِ مسكن Paracetamol وتطعيم تيتانوس حسب التاريخ. 2) لدغة العقرب (شائعة بالصعيد والمحافظات): الدرجة 1 (ألم موضعي فقط) = تسكين وملاحظة 4–6 ساعات؛ الدرجة 2–3 (تعرق، قيء، ارتفاع ضغط، تسرع قلب، ارتشاح رئوي، اضطراب وعي خاصة في الأطفال) = حجز ICU + مصل العقرب المصري (Scorpion Antivenom) ببطء تحت متابعة الحساسية + Prazosin فموياً (30 mcg/kg للأطفال، 0.5–1 mg للبالغ) لكسر عاصفة الكاتيكولامين. 3) لدغة الثعبان: اسحب CBC، PT/INR، Fibrinogen، وظائف كلى + قياس محيط الطرف كل ساعة؛ أعطِ مصل الثعبان (Polyvalent Snake Antivenom) وريدياً بالتنقيط في Saline عند ظهور تورم متصاعد أو نزيف/تطاول INR أو أعراض عصبية (تدلي جفون/ضعف تنفس) ومراقبة 24 ساعة.",
     "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — وزارة الصحة المصرية"
@@ -234,7 +234,7 @@
     "kind": "playbook",
     "title": "العاصفة الدرقية الحادة (Thyroid Storm)",
     "rotation": "emergency",
-    "keywords": ["thyroid storm", "hyperthyroidism", "ptu", "carbimazole", "propranolol", "inderal", "lugol", "hydrocortisone", "عاصفة درقية", "تسمم غدة درقية"],
+    "keywords": ["thyroid", "storm", "thyroid storm", "hyperthyroidism", "ptu", "carbimazole", "propranolol", "inderal", "lugol", "iodine", "hydrocortisone", "عاصفة درقية", "تسمم غدة درقية", "ترتيب", "حرارة", "نبض"],
     "summary": "الترتيب الإلزامي: PTU/Carbimazole أولاً ← Propranolol ← Hydrocortisone ← ثم اليود (Lugol) بعد ساعة على الأقل من PTU!",
     "clinicalText": "أوامر الاستقبال (تشخيص سريري بـ Burch-Wartofsky Score ≥ 45: سخونية، تسرع قلب > 130، اضطراب وعي/هياج، إسهال — لا تنتظر نتيجة TSH لبدء العلاج!): 1) مثبط تصنيع الهرمون أولاً: **Propylthiouracil (PTU)** 500–1000 mg تحميل ثم 250 mg كل 4 ساعات (أو Carbimazole/Methimazole 20 mg كل 4–6 ساعات المتوفر بكثرة في مصر). 2) حاصر بيتا: **Propranolol (Inderal)** 60–80 mg PO كل 4–6 ساعات (تجنبه في الربو!). 3) كورتيزون لمنع تحويل T4→T3: **Hydrocortisone 100 mg IV كل 8 ساعات** (أو Dexamethasone 2 mg IV q6h). 4) محلول اليود (**Lugol's Iodine** 5–8 نقط كل 6 ساعات) **بعد ساعة واحدة على الأقل من PTU/Carbimazole** (ممنوع قبله لأنه يزود تصنيع الهرمون!). 5) تبريد و Paracetamol (ممنوع Aspirin لأنه يزيح T4 من البروتين!) وعلاج السبب المحفز. • القرار: حجز ICU فوري.",
     "sourceLabel": "بروتوكول اطمئن للاستقبال المصري — ATA"
