@@ -1239,7 +1239,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
   },
   {
     id: 'rx-31',
-    title: 'الخناق الحنجري الفيروسي في الأطفال (Pediatric Croup)',
+    title: 'الخناق الحنجري الفيروسي — الكروب في الأطفال (Pediatric Croup)',
     category: 'أطفال وحديثي الولادة',
     rotation: 'pediatrics',
     setting: 'er',

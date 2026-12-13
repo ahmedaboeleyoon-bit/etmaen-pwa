@@ -22,7 +22,7 @@ import { useApp } from '../context/AppContext';
 import { normalizeQuery } from '../lib/storage';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { MedicalText } from './MedicalText';
-import type { RxDrugRole, RxSetting, RxTemplate } from '../types';
+import type { GlossaryTerm, RxDrugRole, RxSetting, RxTemplate } from '../types';
 
 type SettingFilter = 'all' | 'er' | 'clinic' | 'favorites';
 
@@ -60,40 +60,103 @@ const ROLE_META: Record<RxDrugRole, { label: string; cls: string }> = {
   },
 };
 
+const RX_SEARCH_SYNONYMS: Record<string, string[]> = {
+  كروب: ['croup', 'خناق'],
+  لوز: ['tonsillitis', 'لوزتين'],
+  زايده: ['appendicitis', 'زائده'],
+  الزايده: ['appendicitis', 'زائده'],
+  ضغط: ['hypertension', 'preeclampsia'],
+  سكر: ['diabetes', 'dka', 'hypoglycemia'],
+  سخونيه: ['fever', 'حراره'],
+  حراره: ['fever', 'سخونيه'],
+  جلطه: ['stemi', 'dvt', 'stroke'],
+  ربو: ['asthma'],
+  دوالي: ['variceal', 'ugib'],
+  مسالك: ['uti', 'cystitis', 'pyelonephritis'],
+  نزله: ['gastroenteritis', 'اسهال'],
+  حساسيه: ['anaphylaxis', 'allergic', 'urticaria'],
+  مغص: ['colic', 'ibs'],
+  انيميا: ['anemia', 'ida', 'g6pd'],
+  فول: ['g6pd'],
+  تسمم: ['preeclampsia', 'poison'],
+  حمل: ['pregnancy', 'preeclampsia', 'hyperemesis', 'pph'],
+  صفراء: ['jaundice'],
+  اذن: ['otitis', 'aom'],
+  جيوب: ['sinusitis'],
+  قرحه: ['gerd', 'pylori', 'ulcer'],
+  معده: ['gerd', 'pylori', 'gastritis'],
+  نقرس: ['gout'],
+  صداع: ['migraine'],
+  دوخه: ['bppv', 'vertigo', 'دوار'],
+  ديدان: ['pinworms', 'enterobius'],
+  جديري: ['varicella'],
+  جرب: ['scabies'],
+  حرق: ['burn'],
+  خراج: ['abscess'],
+  بواسير: ['hemorrhoids', 'fissure'],
+  عين: ['conjunctivitis'],
+};
+
+function stripBoldMarkers(text: string): string {
+  return text.replace(/\*\*/g, '');
+}
+
+const FormattedRxText: React.FC<{
+  text: string;
+  onSelectTerm: (term: GlossaryTerm) => void;
+}> = ({ text, onSelectTerm }) => {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const inner = part.slice(2, -2);
+          return (
+            <strong key={i} className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <MedicalText text={inner} onSelectTerm={onSelectTerm} plainInline />
+            </strong>
+          );
+        }
+        return <MedicalText key={i} text={part} onSelectTerm={onSelectTerm} plainInline />;
+      })}
+    </>
+  );
+};
+
 function formatRxForClipboard(rx: RxTemplate): string {
   const lines: string[] = [];
   lines.push(`℞ ${rx.title}`);
-  lines.push(`التشخيص/الشكوى: ${rx.complaint}`);
+  lines.push(`التشخيص/الشكوى: ${stripBoldMarkers(rx.complaint)}`);
   lines.push('');
   lines.push('الأدوية والجرعات:');
   rx.prescription.forEach((p, idx) => {
     const roleTxt = p.role ? ` [${ROLE_META[p.role].label}]` : '';
-    lines.push(`${idx + 1}. ${p.drug}${roleTxt}`);
-    lines.push(`   • الجرعة: ${p.dose} | المدة: ${p.duration}`);
+    lines.push(`${idx + 1}. ${stripBoldMarkers(p.drug)}${roleTxt}`);
+    lines.push(`   • الجرعة: ${stripBoldMarkers(p.dose)} | المدة: ${p.duration}`);
   });
   if (rx.alternatives && rx.alternatives.length > 0) {
     lines.push('');
     lines.push('بدائل الحساسية / الحمل / الكلى:');
-    rx.alternatives.forEach((alt) => lines.push(`• ${alt}`));
+    rx.alternatives.forEach((alt) => lines.push(`• ${stripBoldMarkers(alt)}`));
   }
   if (rx.neverDo && rx.neverDo.length > 0) {
     lines.push('');
     lines.push('⚠️ ممنوعات قاتلة:');
-    rx.neverDo.forEach((n) => lines.push(`• ${n}`));
+    rx.neverDo.forEach((n) => lines.push(`• ${stripBoldMarkers(n)}`));
   }
   if (rx.disposition) {
     lines.push('');
-    lines.push(`القرار (حجز vs خروج): ${rx.disposition}`);
+    lines.push(`القرار (حجز vs خروج): ${stripBoldMarkers(rx.disposition)}`);
   }
   if (rx.patientAdvice.length > 0) {
     lines.push('');
     lines.push('نصائح للمريض:');
-    rx.patientAdvice.forEach((a) => lines.push(`• ${a}`));
+    rx.patientAdvice.forEach((a) => lines.push(`• ${stripBoldMarkers(a)}`));
   }
   if (rx.redFlags.length > 0) {
     lines.push('');
     lines.push('علامات العودة الفورية للاستقبال:');
-    rx.redFlags.forEach((rf) => lines.push(`• ${rf}`));
+    rx.redFlags.forEach((rf) => lines.push(`• ${stripBoldMarkers(rf)}`));
   }
   lines.push('');
   lines.push('— أرشيف روشتات «اطمئن» المُدقّق طبياً (للتعليم ودعم القرار السريري فقط).');
@@ -150,23 +213,21 @@ export const RxTemplatesView: React.FC = () => {
   const filteredRx = useMemo(() => {
     const rawQ = debouncedSearch.trim().toLowerCase();
     const normQ = normalizeQuery(rawQ);
+    const expandedTerms = [rawQ, normQ];
+    if (normQ) {
+      for (const [key, syns] of Object.entries(RX_SEARCH_SYNONYMS)) {
+        if (normQ.includes(key)) {
+          expandedTerms.push(...syns);
+        }
+      }
+    }
+    const uniqueTerms = Array.from(new Set(expandedTerms.filter(Boolean)));
+
     return settingFilteredBase.filter((item) => {
       if (selectedCat !== 'الكل' && item.category !== selectedCat) return false;
       if (!rawQ) return true;
-      return (
-        item.title.toLowerCase().includes(rawQ) ||
-        normalizeQuery(item.title).includes(normQ) ||
-        item.complaint.toLowerCase().includes(rawQ) ||
-        normalizeQuery(item.complaint).includes(normQ) ||
-        item.category.toLowerCase().includes(rawQ) ||
-        item.prescription.some(
-          (p) =>
-            p.drug.toLowerCase().includes(rawQ) ||
-            normalizeQuery(p.drug).includes(normQ) ||
-            p.dose.toLowerCase().includes(rawQ)
-        ) ||
-        (item.alternatives || []).some((a) => a.toLowerCase().includes(rawQ))
-      );
+      const haystack = `${item.title} ${normalizeQuery(item.title)} ${item.complaint} ${normalizeQuery(item.complaint)} ${item.category} ${item.prescription.map((p) => `${p.drug} ${normalizeQuery(p.drug)} ${p.dose} ${p.egpNote || ''}`).join(' ')} ${(item.alternatives || []).join(' ')} ${(item.neverDo || []).join(' ')}`.toLowerCase();
+      return uniqueTerms.some((term) => haystack.includes(term));
     });
   }, [settingFilteredBase, selectedCat, debouncedSearch]);
 
@@ -389,33 +450,34 @@ export const RxTemplatesView: React.FC = () => {
                           return (
                             <div
                               key={idx}
-                              className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3 text-xs space-y-1.5"
+                              className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3 text-xs space-y-2"
                             >
-                              <div className="flex items-start justify-between gap-2 flex-wrap">
-                                <div className="font-bold text-[13px] text-[#0F172A] dark:text-[#F1F5F9] leading-snug flex-1 min-w-0">
-                                  <MedicalText text={p.drug} onSelectTerm={openGlossaryTerm} />
-                                </div>
-                                <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-                                  {roleMeta && (
-                                    <span
-                                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${roleMeta.cls}`}
-                                    >
-                                      {roleMeta.label}
-                                    </span>
-                                  )}
-                                  <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1]">
-                                    {p.duration}
+                              <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                                {roleMeta ? (
+                                  <span
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${roleMeta.cls}`}
+                                  >
+                                    {roleMeta.label}
                                   </span>
-                                </div>
+                                ) : (
+                                  <span />
+                                )}
+                                <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1]">
+                                  {p.duration}
+                                </span>
                               </div>
 
-                              <div className="text-[12.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.7]">
-                                <MedicalText text={p.dose} onSelectTerm={openGlossaryTerm} plainInline />
+                              <div className="font-bold text-[13px] text-[#0F172A] dark:text-[#F1F5F9] leading-[1.6]">
+                                <FormattedRxText text={p.drug} onSelectTerm={openGlossaryTerm} />
+                              </div>
+
+                              <div className="text-[12.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.75]">
+                                <FormattedRxText text={p.dose} onSelectTerm={openGlossaryTerm} />
                               </div>
 
                               {p.egpNote && (
-                                <div className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] border-r-2 border-[#CBD5E1] dark:border-[#475569] pr-2.5 leading-[1.6]">
-                                  {p.egpNote}
+                                <div className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] border-r-2 border-[#CBD5E1] dark:border-[#475569] pr-2.5 leading-[1.65]">
+                                  <FormattedRxText text={p.egpNote} onSelectTerm={openGlossaryTerm} />
                                 </div>
                               )}
                             </div>
@@ -436,7 +498,7 @@ export const RxTemplatesView: React.FC = () => {
                             <li key={idx} className="flex items-start gap-1.5">
                               <span className="text-[#94A3B8] select-none">•</span>
                               <span>
-                                <MedicalText text={alt} onSelectTerm={openGlossaryTerm} plainInline />
+                                <FormattedRxText text={alt} onSelectTerm={openGlossaryTerm} />
                               </span>
                             </li>
                           ))}
@@ -456,7 +518,7 @@ export const RxTemplatesView: React.FC = () => {
                             <li key={idx} className="flex items-start gap-1.5">
                               <span className="text-[#DC2626] font-bold select-none">•</span>
                               <span>
-                                <MedicalText text={nd} onSelectTerm={openGlossaryTerm} plainInline />
+                                <FormattedRxText text={nd} onSelectTerm={openGlossaryTerm} />
                               </span>
                             </li>
                           ))}
