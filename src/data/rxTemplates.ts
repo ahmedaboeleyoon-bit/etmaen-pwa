@@ -492,7 +492,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'إسهال مائي حاد + مغص بطن بسيط بدون دم بالبراز وبدون سخونية ≥ 38.5°م وبدون جفاف شديد',
     prescription: [
       {
-        drug: 'Lohidran / Rehydran (ORS محلول إماهة فموي)',
+        drug: 'Lohydran / Rehydran-N / Hydro-Safe (ORS محلول إماهة فموي)',
         dose: 'كيس على 200ml ماء بعد كل مرة إسهال (أو 1 لتر Ringer Lactate IV بالاستقبال عند الجفاف)',
         duration: 'حتى توقف الإسهال',
         role: 'first_line',
@@ -534,12 +534,12 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Flagyl 500mg أو Amrizole 500mg (Metronidazole) — يتبعه قاتل أكياس الأميبا!',
-        dose: 'للأميبا: **500–750mg كل 8 ساعات (7–10 أيام)** يتبعها **Diloxanide Furoate (Furazol) 500mg q8h × 10 أيام** لقتل الأكياس (Cysts) ومنع الانتكاس! · للجيارديا: **250–500mg كل 8 ساعات (5–7 أيام)**',
+        dose: 'للأميبا: **500–750mg كل 8 ساعات (7–10 أيام)** يتبعها **Furamebe 500mg أو Amoebyl 500mg (Diloxanide Furoate الصافي)** كل 8س × 10 أيام لقتل الأكياس (Cysts) ومنع الانتكاس! · للجيارديا: **250–500mg كل 8 ساعات (5–7 أيام)**',
         duration: '7–10 أيام (+10 قاتل أكياس)',
         role: 'first_line',
       },
       {
-        drug: 'Lohidran (ORS) + Buscopan 10mg عند المغص',
+        drug: 'Lohydran / Rehydran-N (ORS) + Buscopan 10mg عند المغص',
         dose: 'تعويض السوائل بانتظام + مسكن مغص عند اللزوم',
         duration: '3–5 أيام',
         role: 'adjunct',
@@ -552,10 +552,11 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'بعد علاج الأميبا النسيجية: يُنصح بعامل معوي للقضاء على الأكياس (Luminal agent مثل Diloxanide / Furazol) لمنع الانتكاس.',
+      'بعد علاج الأميبا النسيجية: يُنصح بعامل معوي صافي للقضاء على الأكياس (Furamebe / Amoebyl — Diloxanide Furoate 500mg) لمنع الانتكاس.',
     ],
     neverDo: [
       'ممنوع تماماً Loperamide (Imodium) في الدوسنتاريا الأميبية!',
+      'ممنوع تماماً إعطاء Furazole بعد كورس Flagyl مباشرة (لأن Furazole بمصر مركّب يحتوي أصلاً على Metronidazole — فيُضاعف مدة Flagyl لـ 20 يوماً! استخدم Furamebe أو Amoebyl الصافي فقط!).',
       'لا تشخّص الأميبا لمجرد وجود أكياس بدون أعراض في كل إسهال مائي عادي.',
     ],
     disposition: 'علاج منزلي؛ حجز فوري عند جفاف شديد أو ألم RUQ مع حرارة عالية (اشتباه خراج كبدي أميبي ← سونار كبد!).',
@@ -657,10 +658,11 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '3) Rifaximin 550mg (Trencidia / Gastrobiotic)',
+        drug: '3) Rifaximin 550mg (Traviguard 550mg / Idibact 550mg)',
         dose: 'قرص **550mg كل 12 ساعة** (إضافة فعّالة للوقاية الثانوية ومنع تكرار نوبات الغيبوبة الكبدية)',
         duration: 'مستمر',
         role: 'first_line',
+        egpNote: 'انتبه لتركيز السوق المصري: Gastrobiotic تركيزه 200mg فقط (للإسهال)، أما للغيبوبة الكبدية فالمعتمد هو تركيز 550mg (Traviguard / Idibact)!',
       },
     ],
     alternatives: [
@@ -694,7 +696,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: 'البديل الأول (جرعة واحدة): Monurol 3g كيس (Fosfomycin)',
+        drug: 'البديل الأول (جرعة واحدة): Monuril / Fosforon 3g كيس (Fosfomycin)',
         dose: 'كيس واحد 3g يُذاب في نصف كوب ماء مساءً قبل النوم بعد تفريغ المثانة',
         duration: 'جرعة واحدة فقط',
         role: 'alternative',
@@ -1173,20 +1175,21 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'طفل بإسهال مائي (مثال لوزن 10 كجم) بدون جفاف أو بجفاف خفيف–متوسط بدون صدمة',
     prescription: [
       {
-        drug: 'Rehydran / Lohidran (ORS منخفض الأسمولية — كيس على 200ml ماء)',
+        drug: 'Rehydran-N / Lohydran / Hydro-Safe (ORS منخفض الأسمولية — كيس على 200ml ماء)',
         dose: 'Plan A: 50–100ml بعد كل إسهال (< سنتين) أو 100–200ml (≥ سنتين) · Plan B (متوسط): 75 ml/kg خلال 4 ساعات (= 750ml لوزن 10 كجم)',
         duration: 'حتى توقف الإسهال',
         role: 'first_line',
       },
       {
-        drug: 'Sulfozinc / Zinc Origin شراب (Zinc 20mg/5ml)',
-        dose: '10mg (2.5ml) يومياً لعمر < 6 شهور · 20mg (5ml) يومياً لعمر ≥ 6 شهور',
+        drug: 'Sulfozinc / Zinc Origin شراب (Zinc 20mg/5ml — افحص التركيز!)',
+        dose: '10mg (2.5ml من تركيز 20mg/5ml) يومياً لعمر < 6 شهور · 20mg (5ml) يومياً لعمر ≥ 6 شهور',
         duration: '10–14 يوماً كاملة',
         role: 'first_line',
+        egpNote: 'انتبه: يتوفر بمصر Sulfozinc بتركيزين (20mg/5ml و 10mg/5ml) — راجع تركيز العبوة الفعلية قبل الحساب!',
       },
       {
-        drug: 'Danset شراب 4mg/5ml (Ondansetron — فقط للقيء الذي يعوق الشرب لعمر ≥ 6 شهور)',
-        dose: '0.15 mg/kg جرعة واحدة (لوزن 10 كجم = 1.5mg = ~2ml) وانتظر 20 د قبل بدء ORS',
+        drug: 'Jonda / Nausicease شراب 4mg/5ml أو Emerest 4mg ODT (أو أمبول Danset بالاستقبال — فقط للقيء ≥ 6 شهور)',
+        dose: '0.15 mg/kg جرعة واحدة (لوزن 10 كجم = 1.5mg = ~2ml شراب 4mg/5ml) وانتظر 20 د قبل بدء ORS',
         duration: 'جرعة واحدة عند اللزوم',
         role: 'adjunct',
       },
@@ -1548,7 +1551,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'فطرية: إفرازات بيضاء متجبنة وحكة شديدة · بكتيرية (BV): رائحة سمك · Trichomonas: إفراز أصفر/أخضر رغوي',
     prescription: [
       {
-        drug: 'الفطريات (غير حامل): Diflucan / Fungican 150mg (Fluconazole) أو Gyno-Canesten (Clotrimazole)',
+        drug: 'الفطريات (غير حامل): Diflucan / Fungican 150mg (Fluconazole) أو Canesten 2% / Candistan (Clotrimazole)',
         dose: 'Fluconazole 150mg كبسولة واحدة فموية — أو Clotrimazole لبوس مهبلي (في الحمل: Clotrimazole موضعي 7 أيام فقط!)',
         duration: 'جرعة واحدة (أو 7 أيام للحامل)',
         role: 'first_line',
@@ -1971,7 +1974,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'ألم شديد بالأذن يزيد بشدة عند الضغط على الـ Tragus أو شد الصيوان + حكة وإفرازات وتورم القناة الخارجية',
     prescription: [
       {
-        drug: 'Ciprocin / Ciloxan / Ciprodex نقط أذن (Ciprofloxacin ± Dexamethasone)',
+        drug: 'Ciprocin 0.3% / Ciloxan / Ciprocort / Peopo-Otic نقط أذن (Ciprofloxacin ± Steroid)',
         dose: '3–4 نقط بالأذن المصابة كل 12 ساعة (تُغطي Pseudomonas و Staph وآمنة حتى لو الطبلة مثقوبة!)',
         duration: '7 أيام',
         role: 'first_line',
@@ -2141,7 +2144,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: 'في الدوار الحاد الشديد مع قيء: Danset 4mg IV/PO أو Dramamine (Dimenhydrinate) 50mg',
+        drug: 'في الدوار الحاد الشديد مع قيء: Danset 4mg IV/PO أو Dramenex (Dimenhydrinate) 50mg',
         dose: 'لمدة **3 أيام فقط** خلال المرحلة الحادة (الإطالة تمنع تعافي المخ الدهليزي!)',
         duration: '2–3 أيام بحد أقصى',
         role: 'er_stat',
@@ -2158,7 +2161,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     ],
     neverDo: [
       'ممنوع ترويح مريض دوار غير قادر على الوقوف أو المشي لوحده بدون استبعاد جلطة الحفرة الخلفية (Posterior Circulation Stroke ← MRI)!',
-      'لا تكتب Dramamine أو Stugeron لشهور متصلة (يؤخر التعويض المركزي ويسبب دوخة مزمنة!).',
+      'لا تكتب Dramenex أو Stugeron لشهور متصلة (يؤخر التعويض المركزي ويسبب دوخة مزمنة!).',
     ],
     disposition: 'خروج فقط إذا استطاع المشي بثبات دون علامات عصبية؛ حجز وتصوير MRI عاجل لأي علامة مركزية.',
     patientAdvice: [
@@ -2552,6 +2555,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         dose: '**1–2 mg/kg/day** مرة صباحاً (أقصى 40mg < 12 سنة) — مثال 15 كجم = 22.5–30mg (= **7.5–10 سم**)',
         duration: '3–5 أيام فقط',
         role: 'first_line',
+        egpNote: 'انتبه لفخ التركيز بمصر: Predsol العادي 5mg/5ml بينما Predsol Forte = 15mg/5ml (3 أضعاف التركيز — احسب على العبوة الفعلية!)',
       },
       {
         drug: '3) في النوبة الشديدة المقاومة: MgSO4 10% IV (أمبول مصري 1g/10ml)',
@@ -2643,7 +2647,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'التهاب الحفاضات (Napkin Dermatitis): كريم Zinc Oxide سميك (Sudocrem / Sanosan) + كريم Miconazole لو فطريات بالثنايا (لون أحمر لامع مع نقاط جانبية Satellite lesions).',
+      'التهاب الحفاضات (Napkin Dermatitis): كريم Zinc Oxide سميك (Sudocrem / Zinc Olive) + كريم Miconaz 2% لو فطريات بالثنايا (لون أحمر لامع مع نقاط جانبية Satellite lesions).',
     ],
     neverDo: [
       'ممنوع تماماً Brufen (Ibuprofen) أو Aspirin في الجديري المائي (خطر Necrotizing Fasciitis و Reye Syndrome قاتل!) — Paracetamol فقط!',
@@ -2697,6 +2701,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     neverDo: [
       'ممنوع تماماً إغفال اختبار الحمل (β-hCG) لأي أنثى في سن الإنجاب بألم أسفل البطن الأيمن (استبعاد Ectopic Pregnancy — rx-99!).',
       'ممنوع تماماً صرف مضادات حيوية فموية لمدة أسبوع بعد استئصال الزائدة غير المضاعفة (لا فائدة وتزيد المقاومة والإسهال)، وممنوع وصف Ceftriaxone كل 12 ساعة للزائدة!',
+      'ممنوع خلط Ceftriaxone (Cefaxone) مع محلول Ringer Lactate في نفس الخط الوريدي بدون غسيل بالمحلول الملحي (يترسّب مع الكالسيوم!).',
       'ممنوع إعطاء ملينات أو حقن شرجية قبل العملية (تزيد خطر انفجار الزائدة!).',
     ],
     disposition: 'حجز جراحة عامة فوري لإجراء Laparoscopic Appendectomy خلال 24 ساعة؛ خروج بعد 24–48 ساعة للزائدة غير المضاعفة.',
@@ -2878,7 +2883,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '3) للبواسير الحادة: Daflon 500mg (Diosmin) + كريم موضعي قصير (Procto-Glyvenol / Factu ≤ 7 أيام)',
+        drug: '3) للبواسير الحادة: Daflon 500mg (Diosmin) + كريم موضعي قصير (Procto-Glyvenol / Faktu / Sediproct ≤ 7 أيام)',
         dose: 'Daflon في النوبة الحادة: 6 أقراص/يوم (4 أيام) ← 4 أقراص/يوم (3 أيام) ← قرصين/يوم',
         duration: '7–14 يوم',
         role: 'adjunct',
@@ -3171,11 +3176,11 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'er_stat',
       },
       {
-        drug: '4) رافع الضغط الخط الأول: Noradrenaline (Levophed) تسريب مستمر لاستهداف MAP ≥ 65 mmHg',
+        drug: '4) رافع الضغط الخط الأول: Noradrenaline (Levophrine 4mg/4ml أو Mylan 8mg/4ml) لاستهداف MAP ≥ 65 mmHg',
         dose: 'ابدأه مبكراً إذا بقي **MAP < 65** رغم المحاليل (يُسمح ببدئه مؤقتاً في كانيولا طرفية كبيرة لحين تركيب Central Line!)',
         duration: 'ICU مستمر',
         role: 'first_line',
-        egpNote: 'في الصدمة المقاومة للـ Noradrenaline: أضف Hydrocortisone (Solu-Cortef) 50mg IV q6h + Vasopressin إن وُجد.',
+        egpNote: 'انتبه لتركيز الأمبول بمصر: Levophrine (4mg/4ml = 1mg/ml) بينما Noradrenaline Mylan (8mg/4ml = 2mg/ml = الضعف!) · وفي الصدمة المقاومة أضف Hydrocortisone 50mg IV q6h.',
       },
     ],
     alternatives: [
@@ -3184,6 +3189,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     neverDo: [
       'ممنوع تأخير المضاد الحيوي الوريدي لانتظار السونار أو الأشعة أو نتيجة المزرعة في الصدمة الإنتانية (كل ساعة تأخير ترفع الوفيات!).',
       'ممنوع استخدام Dopamine كخط أول بدل Noradrenaline (يرفع اضطرابات النظم والوفيات!).',
+      'ممنوع خلط Ceftriaxone (Cefaxone) في نفس الخط الوريدي مع Ringer Lactate بدون غسيل بالمحلول الملحي (يترسّب مع الكالسيوم!).',
     ],
     disposition: 'حجز فوري ICU / رعاية متوسطة مع قسطرة بولية لحساب الخارج (هدف ≥ 0.5 ml/kg/hr) وإعادة Lactate بعد 2–4 ساعات.',
     patientAdvice: [
@@ -3726,6 +3732,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     ],
     neverDo: [
       'ممنوع تماماً إعطاء أي طعام أو ماء أو دواء فموي أو حقنة شرجية لمريض بطن متخشبة!',
+      'ممنوع خلط Ceftriaxone (Cefaxone) مع Ringer Lactate في نفس الخط الوريدي بدون غسيل بالمحلول الملحي (يترسّب مع الكالسيوم!).',
       'ممنوع تأخير استدعاء الجراحة أو الاكتفاء بمسكن وصرف مريض ألم بطن مفاجئ حاد.',
     ],
     disposition: 'حجز جراحة عاجل ← غرفة العمليات فوراً لإغلاق الثقب وغسل البريتون.',
@@ -3923,6 +3930,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     neverDo: [
       'ممنوع تماماً إعطاء ملينات فموية (Lactulose / Senna) أو حقن شرجية لمريض انسداد معوي (يضاعف القيء وخطر الانفجار!).',
       'ممنوع تماماً نسيان فحص مناطق الفتق (Inguinal / Femoral / Umbilical) بالعين واليد — الفتق المختنق عملية طارئة فوراً!',
+      'عند إعطاء Ceftriaxone مع Ringer Lactate: ممنوع خلطهما بنفس الخط الوريدي بدون غسيل بـ Saline (يترسّب مع الكالسيوم!).',
     ],
     disposition: 'حجز جراحة عامة للجميع ← عمليات طارئة فوراً عند أي فتق مختنق أو علامة اختناق أمعاء.',
     patientAdvice: [
@@ -4150,7 +4158,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) حماية القرنية الإلزامية (لمنع قرحة العين والعمى!): قطرة مرطبة نهاراً + مرهم وتغطية العين ليلاً',
-        dose: 'قطرة دموع صناعية خالية من المواد الحافظة (**Refresh / Systane / Tears Naturale**) كل **1–2 ساعة نهاراً** + **مرهم مرطب (Tears Guard / Duratears) وإغلاق الجفن بشريط طبي لطيف أثناء النوم!**',
+        dose: 'قطرة دموع صناعية خالية من المواد الحافظة (**Refresh / Systane / Tears Guard**) كل **1–2 ساعة نهاراً** + **جل/مرهم مرطب للعين (Corneregel / مرهم مرطب خالٍ من المواد الحافظة) وإغلاق الجفن بشريط طبي لطيف أثناء النوم!**',
         duration: 'حتى عودة إغلاق الجفن كاملاً',
         role: 'er_stat',
       },
@@ -4272,7 +4280,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) مضاد الفيروسات (أقصى فعالية خلال أول 72 ساعة من ظهور الطفح!): Valacyclovir أو Acyclovir',
-        dose: 'الأفضل: **Valacyclovir (Valtrex / Valavir) 1000mg كل 8 ساعات × 7 أيام** · البديل الاقتصادي: **Acyclovir (Zovirax / Acyclovir) 800mg خمس مرات يومياً × 7 أيام** (مع تعديل الجرعة إلزامياً لو CrCl < 50!)',
+        dose: 'الأفضل: **Valacyclovir (Valtrex / Valtrovir / Cicloherp) 1000mg كل 8 ساعات × 7 أيام** · البديل الاقتصادي: **Acyclovir (Zovirax / Acyclovir) 800mg خمس مرات يومياً × 7 أيام** (مع تعديل الجرعة إلزامياً لو CrCl < 50!)',
         duration: '7 أيام كاملة',
         role: 'first_line',
         egpNote: 'ابدأه حتى بعد 72 ساعة لو ما زالت تظهر حويصلات جديدة أو مع ضعف المناعة أو إصابة العين (Ophthalmic Zoster)!',
@@ -4351,20 +4359,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'أكثر 3 شكاوى يومية للرضّع بالعيادة والوحدة الصحية: تسلخات الحفاض، بكاء المغص المسائي، أو القشط/الارتجاع البسيط في رضيع يزيد وزنه طبيعياً',
     prescription: [
       {
-        drug: '1) تسلخات الحفاض التلامسية: غيار متكرر + تهوية + طبقة سميكة Zinc Oxide (Sudocrem / Zinc Olive / Sanosan)',
+        drug: '1) تسلخات الحفاض التلامسية: غيار متكرر + تهوية + طبقة سميكة Zinc Oxide (Sudocrem / Zinc Olive)',
         dose: 'غسل بماء فاتر (بدون مناديل معطرة!) + تجفيف بالتربيت + **طبقة سميكة Zinc Oxide مع كل غيار حفاض** (تعمل كحاجز ضد البول والبراز!)',
         duration: 'مع كل غيار حتى الشفاء',
         role: 'first_line',
       },
       {
-        drug: '2) لو التسلخ أحمر قاني بالثنيات مع حبوب متفرقة حوله (Candida): أضف كريم Nystatin أو Miconazole (Daktarin / Mycoheal)',
-        dose: 'دهان **Daktarin / Mycoheal 2%** مرتين إلى 3 مرات يومياً لمدة **7–10 أيام** تحت طبقة Zinc Oxide (ومع التهاب شديد جداً فقط: **Hydrocortisone 1%** طبقة رقيقة جداً × 3–5 أيام فقط!)',
+        drug: '2) لو التسلخ أحمر قاني بالثنيات مع حبوب متفرقة حوله (Candida): أضف كريم Nystatin أو Miconazole (Miconaz / Micoban 2%)',
+        dose: 'دهان **Miconaz / Micoban 2% كريم** مرتين إلى 3 مرات يومياً لمدة **7–10 أيام** تحت طبقة Zinc Oxide (ومع التهاب شديد جداً فقط: **Hydrocortisone 1%** طبقة رقيقة جداً × 3–5 أيام فقط!)',
         duration: '7–10 أيام',
         role: 'alternative',
       },
       {
         drug: '3) مغص الرضّع (Colic) والارتجاع الفسيولوجي ("Happy Spitter"): طمأنة + وضعية التغذية + Simethicone عند اللزوم',
-        dose: 'تكريع الرضيع + حمله بوضع شبه قائم **20–30 دقيقة بعد الرضعة** + تجنّب الإفراط بالرضاعة · **Simethicone نقط (Dentnox)** قبل الرضعة عند اللزوم (و **Lactobacillus reuteri** للمغص في الرضاعة الطبيعية)',
+        dose: 'تكريع الرضيع + حمله بوضع شبه قائم **20–30 دقيقة بعد الرضعة** + تجنّب الإفراط بالرضاعة · **Simethicone نقط (Baby Rest 40mg/0.6ml)** قبل الرضعة عند اللزوم (و **Lactobacillus reuteri** للمغص في الرضاعة الطبيعية)',
         duration: 'يتحسن تلقائياً عند 3–4 شهور',
         role: 'adjunct',
       },
@@ -4399,14 +4407,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '2) الوقاية اليومية من لين العظام (لكل طفل مصري): Vi-Drop نقط (Vitamin D3 — ~100 IU/نقطة)',
+        drug: '2) الوقاية اليومية من لين العظام (لكل طفل مصري): Vidrop نقط (Vitamin D3 — 2800 IU/ml ≈ 100 IU/نقطة)',
         dose: 'عمر **0–12 شهراً: 4 نقط (400 IU) يومياً** · عمر **≥ سنة: 6 نقط (600 IU) يومياً** طوال العام',
         duration: 'يومي وقائي',
         role: 'first_line',
       },
       {
         drug: '3) علاج الكساح النشط (Nutritional Rickets): Vitamin D3 علاجي + كالسيوم فموي إلزامي!',
-        dose: '**Vitamin D3 يومياً × 8–12 أسبوعاً**: `< 12م` = **2,000 IU/يوم** (20 نقطة Vi-Drop) · `1–12س` = **3,000–6,000 IU/يوم** **+ كالسيوم عنصري فموي 50–75 mg/kg/day (Caldin-C / Pedical)** لمنع هبوط الكالسيوم أثناء التئام العظم!',
+        dose: '**Vitamin D3 يومياً × 8–12 أسبوعاً**: `< 12م` = **2,000 IU/يوم** (20 نقطة Vidrop) · `1–12س` = **3,000–6,000 IU/يوم** **+ كالسيوم عنصري فموي 50–75 mg/kg/day (شراب Osteocare Liquid / Caldin Zinc / Hi-Cal / Pedical)** لمنع هبوط الكالسيوم أثناء التئام العظم!',
         duration: '8–12 أسبوعاً ثم وقائي',
         role: 'first_line',
         egpNote: 'تحذير مصري: حقنة Devarol-S (200,000 IU) تُحفظ فقط لعدم الالتزام بالفموي وتحت متابعة معملية، وليست روتينية بدون تشخيص!',
@@ -4566,14 +4574,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) هبوط البوتاسيوم الشديد (< 2.5 أو تغيرات ECG أو NPO): KCl 15% (أمبول مصر 10ml = 20 mEq) مخفف ببطء فقط!',
-        dose: 'في كانيولا طرفية: **بحد أقصى 40 mEq (= 2 أمبول) في لتر Normal Saline** بمعدل **≤ 10 mEq/ساعة (= 5 سم/ساعة)**! (وفي الخفيف/المتوسط 2.5–3.4: **الأقراص/الشراب الفموي Slow-K** هي الأكثر أماناً!)',
+        dose: 'في كانيولا طرفية: **بحد أقصى 40 mEq (= 2 أمبول) في لتر Normal Saline** بمعدل **≤ 10 mEq/ساعة (= 5 سم/ساعة)**! (وفي الخفيف/المتوسط 2.5–3.4: **الأقراص/الشراب الفموي Pota-K 600 SR / Sanso Potassium** هي الأكثر أماناً!)',
         duration: 'مع إعادة K+ كل 2–4 ساعات',
         role: 'er_stat',
         egpNote: 'تحذير قاتل: ممنوع تخفيف KCl في جلوكوز (يرفع الإنسولين ويُهبط K+ أكثر!) — استخدم Normal Saline 0.9% فقط!',
       },
       {
         drug: '2) هبوط الكالسيوم الحاد / التكزّز (Tetany / QTc طويل / تشنجات): Calcium Gluconate 10% (أمبول مصر 1g/10ml)',
-        dose: '**1–2 أمبول (= 10–20 سم) Calcium Gluconate 10%** مخففة في 50–100ml D5% أو Saline **وريدياً ببطء خلال 10–20 دقيقة** تحت ECG! (ويتبعها تسريب مستمر بالرعاية + كالسيوم فموي و One-Alpha عند اللزوم)',
+        dose: '**1–2 أمبول (= 10–20 سم) Calcium Gluconate 10%** مخففة في 50–100ml D5% أو Saline **وريدياً ببطء خلال 10–20 دقيقة** تحت ECG! (ويتبعها تسريب مستمر بالرعاية + كالسيوم فموي و One Alpha عند اللزوم)',
         duration: 'فوري STAT ثم متابعة',
         role: 'er_stat',
       },
@@ -4593,7 +4601,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     ],
     disposition: 'حجز ومونيتور ECG مستمر لأي K+ < 2.5 أو تغيرات ECG أو تكزّز كالسيوم حقيقي (خاصة بعد جراحة الغدة الدرقية).',
     patientAdvice: [
-      'معالجة السبب الأساسي (مدرات البول، القيء/الإسهال المزمن، أو الالتزام بالكالسيوم و One-Alpha بعد استئصال الدرقية).',
+      'معالجة السبب الأساسي (مدرات البول، القيء/الإسهال المزمن، أو الالتزام بالكالسيوم و One Alpha بعد استئصال الدرقية).',
     ],
     redFlags: ['ضعف عضلي صاعد أو ضيق تنفس أو VT/Torsades في هبوط K+', 'تشنج حنجري (Laryngospasm / Stridor) أو تشنجات أو تطاول QTc في هبوط الكالسيوم', 'انتفاخ أو ألم شديد مكان الكانيولا أثناء تسريب الكالسيوم/البوتاسيوم (أوقف الخط فوراً!)'],
     evidenceSource: 'UK / AHA Electrolytes Emergency',
@@ -4656,7 +4664,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '2) إذا لم يصل LDL للهدف رغم أقصى ستاتين محتمل: إضافة Ezetrol / Ezoleta 10mg (Ezetimibe)',
+        drug: '2) إذا لم يصل LDL للهدف رغم أقصى ستاتين محتمل: إضافة Ezetrol / Choletimb 10mg (Ezetimibe)',
         dose: 'قرص **10mg يومياً** مع الستاتين (يُخفض LDL بنسبة إضافية ~20% بأمان ممتاز بدون آثار عضلية!)',
         duration: 'مستمر',
         role: 'adjunct',
@@ -4693,7 +4701,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) نقص فيتامين D الشديد (< 20 ng/mL): Cholecalciferol (Vitamin D3) 50,000 IU أسبوعياً × 8 أسابيع',
-        dose: '**قرص/كبسولة 50,000 IU (Ossofortin / Davalindi / Biodal) مرة واحدة أسبوعياً مع وجبة دسمة لمدة 8 أسابيع** (أو 5,000–6,000 IU يومياً × 8 أسابيع) ← ثم صيانة **1,000–2,000 IU يومياً**!',
+        dose: '**قرص/جرعة 50,000 IU أسبوعياً (Breva D3 / Cholecalcital / Ossofortin 50,000 IU) مع وجبة دسمة × 8 أسابيع** — أو يومياً **Davalindi 5,000 IU قرص يومياً × 8 أسابيع** (انتبه: Davalindi ليس 50,000 IU!) ← ثم صيانة **1,000–2,000 IU يومياً**!',
         duration: '8 أسابيع تحميل ثم صيانة',
         role: 'first_line',
         egpNote: 'أعد قياس 25(OH)D بعد 3 شهور؛ وتأكد من كفاية الكالسيوم الغذائي (1000mg/يوم).',
@@ -4709,7 +4717,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       'أسباب نقص B12 الشائعة بمصر: Metformin طويل الأمد (افحص B12 سنوياً!)، PPIs المزمنة، جراحات السمنة/التكميم، والنباتيين؛ وأضف Folic Acid 1–5mg فقط بعد التأكد من مستوى B12 أو بالتوازي معه!',
     ],
     neverDo: [
-      'ممنوع تماماً علاج نقص فيتامين D الغذائي العادي بـ One-Alpha (Alfacalcidol) أو Calcitriol (النشط لا يرفع 25-OH-D ويسبب فرط كالسيوم وتكلس كلى! One-Alpha مخصص لقصور الكلى المزمن أو قصور الجار درقية فقط!).',
+      'ممنوع تماماً علاج نقص فيتامين D الغذائي العادي بـ One Alpha / Bon-One (Alfacalcidol) أو Calcitriol (النشط لا يرفع 25-OH-D ويسبب فرط كالسيوم وتكلس كلى! One Alpha مخصص لقصور الكلى المزمن أو قصور الجار درقية فقط!).',
       'الممنوع القاتل في أنيميا MCV > 100: ممنوع تماماً صرف Folic Acid وحده قبل استبعاد وعلاج نقص B12 (يُحسّن صورة الدم كذباً بينما يستمر تدمير النخاع الشوكي بشكل دائم!).',
     ],
     disposition: 'متابعة بالعيادة وإعادة CBC/Retics خلال 2–4 أسابيع لـ B12 و 25(OH)D بعد 3 شهور.',
@@ -4888,7 +4896,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الأساس لكل الدرجات (خفيف/متوسط): Adapalene 0.1% Gel ليلاً + Benzoyl Peroxide 2.5–5% صباحاً',
-        dose: '**Adapalene / Differin 0.1% Gel** نقطة بحجم البسلة للوجه كله مساءً (ابدأ يوماً بعد يوم أول أسبوعين لتجنّب التقشير!) + **Akneroxid (Benzoyl Peroxide)** صباحاً + غسول لطيف ومرطب Oil-Free وواقي شمس!',
+        dose: '**Adapalene / Marpalene / Acnescave 0.1% Gel** نقطة بحجم البسلة للوجه كله مساءً (ابدأ يوماً بعد يوم أول أسبوعين لتجنّب التقشير!) + **Akneroxid (Benzoyl Peroxide)** صباحاً + غسول لطيف ومرطب Oil-Free وواقي شمس!',
         duration: '8–12 أسبوعاً لظهور النتيجة الكاملة',
         role: 'first_line',
       },
@@ -4959,7 +4967,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'زائدة جلدية خشنة مؤلمة باليد أو باطن القدم بها نقط سوداء دقيقة (شعيرات دموية متجلطة — فيروس HPV)',
     prescription: [
       {
-        drug: '1) الخط الأول بالعيادة (للأصحاء بدون سكر أو قصور شرياني!): Salicylic Acid 17% (Collomak / Duofilm)',
+        drug: '1) الخط الأول بالعيادة (للأصحاء بدون سكر أو قصور شرياني!): Salicylic Acid 17% (Collomak / Cornide)',
         dose: 'نقع المكان بماء دافئ **5–10 دقائق** ← برد سطحي لطيف بمبرد مخصص ← حماية الجلد السليم حولها بفازلين ← **نقطة Collomak على الثؤلول فقط مساءً يومياً** لمدة **6–12 أسبوعاً**!',
         duration: '6–12 أسبوعاً بصبر وانتظام',
         role: 'first_line',
@@ -4975,7 +4983,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       'مسمار القدم الاحتكاكي (Corn — بدون نقط سوداء): تصحيح الحذاء الضيق + وسادة سيليكون (ولا تُستخدم لاصقات Salicylic أبداً في مرضى السكري!).',
     ],
     neverDo: [
-      'الممنوع القاتل للقدم: ممنوع تماماً صرف Collomak / Duofilm / لاصقات عين السمكة (Salicylic Acid) لأي مريض سكري أو ضعف أعصاب أو قصور شرايين بالقدم (يسبب حرقاً كيميائياً وقرحة قدم سكري قد تنتهي ببتر!).',
+      'الممنوع القاتل للقدم: ممنوع تماماً صرف Collomak / Cornide / لاصقات عين السمكة (Salicylic Acid) لأي مريض سكري أو ضعف أعصاب أو قصور شرايين بالقدم (يسبب حرقاً كيميائياً وقرحة قدم سكري قد تنتهي ببتر!).',
       'ممنوع تماماً وضع Salicylic Acid على الوجه أو الأعضاء التناسلية أو الجلد المتشقق النازف!',
     ],
     disposition: 'علاج منزلي للأصحاء؛ تحويل عاجل للجلدية/عيادة القدم السكري في أي مريض سكري أو ثآليل تناسلية أو وجهية.',
@@ -5301,7 +5309,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'شمع أذن: كتمة أذن وضعف سمع بعد الاستحمام وظهور شمع ساد بالمنظار · حنجرة: بحة/اختفاء صوت بعد دور برد أو إجهاد صوتي',
     prescription: [
       {
-        drug: '1) تليين شمع الأذن المتصلب (فقط لو الطبلة سليمة تماماً!): Dewax / Waxol / Remowax نقط أو زيت زيتون طبي',
+        drug: '1) تليين شمع الأذن المتصلب (فقط لو الطبلة سليمة تماماً!): Remowax 5% / Wax Out / Glycerin Bicarbonate نقط',
         dose: '**3–5 نقط بالأذن المصابة مرتين يومياً لمدة 3–5 أيام** لتليين الشمع ← ثم غسيل أذن لطيف بماء دافئ (37°م) أو شفط بعيادة ENT عند اللزوم!',
         duration: '3–5 أيام قبل الغسيل',
         role: 'first_line',
@@ -5478,7 +5486,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '3) التغذية التكميلية المثالية (أول سنتين): رضاعة طبيعية حصرية 6 شهور ← إدخال الطعام عند 6 شهور',
-        dose: 'ابدأ عند **6 شهور** بأطعمة غنية بالحديد (صفار بيض، عدس، كبدة/لحم مهروس، شوفان، خضار وفواكه مهروسة) + **Vi-Drop (4 نقط < سنة · 6 نقط ≥ سنة)**!',
+        dose: 'ابدأ عند **6 شهور** بأطعمة غنية بالحديد (صفار بيض، عدس، كبدة/لحم مهروس، شوفان، خضار وفواكه مهروسة) + **Vidrop (4 نقط < سنة · 6 نقط ≥ سنة)**!',
         duration: 'أول سنتين',
         role: 'first_line',
       },
@@ -5756,7 +5764,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '2) الصدفية اللويحية البسيطة (Plaque Psoriasis): كريم مركّب Calcipotriol + Betamethasone (Daivobet / Dovobet)',
+        drug: '2) الصدفية اللويحية البسيطة (Plaque Psoriasis): كريم مركّب Calcipotriol + Betamethasone (Daivobet / Calcipoheal-Cort)',
         dose: 'دهان **مرة واحدة مساءً × 4–8 أسابيع** (أقصى 30% من الجسم) + مرطّب ثقيل (Vaseline / Urea 10%) يومياً — للوجه والثنيات فقط: **Hydrocortisone 1%** أو **Tacrolimus**!',
         duration: '4–8 أسابيع ثم صيانة مرتين/أسبوع',
         role: 'first_line',
@@ -5833,8 +5841,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'تشقق وألم الحلمات، احتقان الثدي المؤلم، قلق الأم من قلة اللبن، أو سؤال المرضعة عن أمان الأدوية الشائعة لها وللرضيع',
     prescription: [
       {
-        drug: '1) تشقق الحلمات: تصحيح الالتقام العميق (Deep Latch) + دهان Pure Lanolin (Purelan / Sanosan) أو لبن الأم',
-        dose: 'دهان **Pure Lanolin** بعد كل رضعة (آمن تماماً ولا يحتاج غسلاً قبل الرضاعة!) + تهوية الحلمة — وإذا وُجد ألم حارق لامع + قُلاع بفم الرضيع: **Daktarin كريم للحلمة + Mycostatin للرضيع معاً!**',
+        drug: '1) تشقق الحلمات: تصحيح الالتقام العميق (Deep Latch) + دهان Pure Lanolin (Purelan) أو لبن الأم',
+        dose: 'دهان **Pure Lanolin (Purelan)** بعد كل رضعة (آمن تماماً ولا يحتاج غسلاً قبل الرضاعة!) + تهوية الحلمة — وإذا وُجد ألم حارق لامع + قُلاع بفم الرضيع: **Miconaz / Micoban 2% كريم للحلمة + Mycostatin للرضيع معاً!**',
         duration: 'حتى شفاء التشقق (5–7 أيام)',
         role: 'first_line',
       },

@@ -374,7 +374,7 @@ function rxFullText(id) {
   const f106 = rxFullText('rx-106');
   const f107 = rxFullText('rx-107');
   assert(/Zinc Oxide|Sudocrem/i.test(f106) && /Kenacomb/i.test(f106) && /Bilious|أخضر مراري/i.test(f106), 'Rule 41a FAIL: rx-106 missing Zinc Oxide, Kenacomb ban, or bilious vomiting red flag');
-  assert(/3–6 mg\/kg/i.test(f107) && /Vi-Drop/i.test(f107) && /Devarol-S/i.test(f107) && /كالسيوم/i.test(f107), 'Rule 41b FAIL: rx-107 missing elemental iron dosing, Vi-Drop, Calcium co-therapy, or Devarol-S guard');
+  assert(/3–6 mg\/kg/i.test(f107) && /Vidrop/i.test(f107) && /Devarol-S/i.test(f107) && /كالسيوم/i.test(f107), 'Rule 41b FAIL: rx-107 missing elemental iron dosing, Vidrop, Calcium co-therapy, or Devarol-S guard');
 }
 
 // Rule 42: rx-108 Osteoarthritis -> Topical Diclofenac first-line + BAN chronic oral NSAIDs in CKD/elderly + Septic Arthritis rule
@@ -407,7 +407,7 @@ function rxFullText(id) {
 
 // Rule 46: Upgraded existing clinic Rx (rx-13 Amoeba cysts, rx-18 Nitrofurantoin trimesters, rx-39 CDC Trichomonas 7d, rx-57 Brucella pregnancy Septrin caution)
 {
-  assert(/Diloxanide|Furazol/i.test(rxFullText('rx-13')), 'Rule 46a FAIL: rx-13 Amoebic Dysentery missing luminal cyst agent');
+  assert(/Furamebe|Amoebyl/i.test(rxFullText('rx-13')) && /Furazole/i.test(byId.get('rx-13').neverDo.join(' ')), 'Rule 46a FAIL: rx-13 Amoebic Dysentery must use pure Furamebe/Amoebyl and warn against double-Flagyl Furazole');
   assert(/الثلث الأول/i.test(rxFullText('rx-18')) && /38/.test(rxFullText('rx-18')), 'Rule 46b FAIL: rx-18 Pregnancy UTI missing 1st-trimester & >=38w Nitrofurantoin rules');
   assert(/7 أيام/i.test(rxFullText('rx-39')) && /2g/i.test(rxFullText('rx-39')), 'Rule 46c FAIL: rx-39 Trichomonas missing CDC 7-day female vs 2g male rule');
   assert(/الأسبوع 36|الثلث الأول/i.test(rxFullText('rx-57')), 'Rule 46d FAIL: rx-57 Brucellosis missing pregnancy Septrin trimester caution');
@@ -419,10 +419,10 @@ function rxFullText(id) {
   assert(/Ator|Rosuvastatin/i.test(full) && /Fenofibrate|Lipanthyl/i.test(full) && /Gemfibrozil/i.test(full), 'Rule 47 FAIL: rx-114 Dyslipidemia missing Statin, Fenofibrate, or Gemfibrozil ban');
 }
 
-// Rule 48: rx-115 Adult Vit D & B12 -> 50,000 IU weekly + BAN One-Alpha for nutritional Vit D + BAN Folic alone before B12
+// Rule 48: rx-115 Adult Vit D & B12 -> 50,000 IU weekly + BAN One Alpha for nutritional Vit D + BAN Folic alone before B12
 {
   const full = rxFullText('rx-115');
-  assert(/50,000 IU/i.test(full) && /One-Alpha/i.test(full) && /Folic Acid/i.test(full) && /B12/i.test(full), 'Rule 48 FAIL: rx-115 Vit D/B12 missing 50,000 IU, One-Alpha ban, or Folic-before-B12 ban');
+  assert(/50,000 IU/i.test(full) && /One Alpha/i.test(full) && /Folic Acid/i.test(full) && /B12/i.test(full), 'Rule 48 FAIL: rx-115 Vit D/B12 missing 50,000 IU, One Alpha ban, or Folic-before-B12 ban');
 }
 
 // Rule 49: rx-116 Diabetic Neuropathy -> Duloxetine/Pregabalin/Gabapentin + BAN Tramadol/Opioids
@@ -592,6 +592,46 @@ function rxFullText(id) {
   assert(/500ml/i.test(rxFullText('rx-150')) && /Alteplase/i.test(rxFullText('rx-150')) && /Streptokinase/i.test(rxFullText('rx-150')), 'Rule 75b FAIL: rx-150 Massive PE missing <=500ml fluid cap or thrombolysis');
 }
 
+// Rule 76: Egyptian Formulary Precision — rx-16 Rifaximin 550mg (Traviguard/Idibact, NOT Gastrobiotic 200mg!)
+{
+  const full = rxFullText('rx-16');
+  assert(/Traviguard 550mg|Idibact 550mg/i.test(full) && /200mg/i.test(full), 'Rule 76 FAIL: rx-16 must specify real Egyptian 550mg Rifaximin brands and warn Gastrobiotic is 200mg');
+}
+
+// Rule 77: Egyptian Formulary Precision — rx-115 Vit D (Breva D3 / Cholecalcital / Ossofortin 50,000 IU vs daily Davalindi 5,000 IU)
+{
+  const full = rxFullText('rx-115');
+  assert(/Breva D3|Cholecalcital/i.test(full) && /Davalindi 5,000 IU/i.test(full) && !/Biodal/i.test(full), 'Rule 77 FAIL: rx-115 must separate real weekly 50,000 IU brands from daily Davalindi 5,000 IU');
+}
+
+// Rule 78: Egyptian Concentration Traps — rx-29 Sulfozinc 20 vs 10 & Jonda/Nausicease + rx-63 Predsol 5 vs Predsol Forte 15
+{
+  assert(/10mg\/5ml/i.test(rxFullText('rx-29')) && /Jonda|Nausicease/i.test(rxFullText('rx-29')), 'Rule 78a FAIL: rx-29 missing Sulfozinc 2x concentration warning or real oral Ondansetron brands');
+  assert(/5mg\/5ml/i.test(rxFullText('rx-63')) && /15mg\/5ml/i.test(rxFullText('rx-63')), 'Rule 78b FAIL: rx-63 missing Predsol 5mg vs Predsol Forte 15mg (3x) concentration trap warning');
+}
+
+// Rule 79: Egyptian ER IV Traps — rx-78 Levophrine 4mg/4ml vs Mylan 8mg/4ml + Ceftriaxone/Ringer line-flush rule in rx-66, 78, 91, 96
+{
+  assert(/Levophrine 4mg\/4ml/i.test(rxFullText('rx-78')) && /8mg\/4ml/i.test(rxFullText('rx-78')), 'Rule 79a FAIL: rx-78 missing Egyptian Noradrenaline 4mg/4ml vs 8mg/4ml concentration warning');
+  for (const id of ['rx-66', 'rx-78', 'rx-91', 'rx-96']) {
+    assert(/كالسيوم|Calcium/i.test(byId.get(id).neverDo.join(' ')), `Rule 79b FAIL: ${id} prescribes Ceftriaxone + Ringer without line-flush calcium warning`);
+  }
+}
+
+// Rule 80: Zero unbalanced ** markdown bold markers across all 150 Rx + zero non-Egyptian/misspelled legacy brands
+{
+  for (const rx of RX_TEMPLATES) {
+    const fields = [rx.title, rx.complaint, rx.disposition, ...(rx.alternatives||[]), ...(rx.neverDo||[]), ...(rx.patientAdvice||[]), ...(rx.redFlags||[]), ...rx.prescription.flatMap((p) => [p.drug, p.dose, p.duration, p.egpNote||''])];
+    for (const f of fields) {
+      const cnt = (String(f||'').match(/\*\*/g) || []).length;
+      assert(cnt % 2 === 0, `Rule 80a FAIL: ${rx.id} has unbalanced ** bold markers in "${String(f).slice(0, 60)}"`);
+    }
+  }
+  const bannedLegacy = /\b(Lohidran|Monurol|Trencidia|Dramamine|Factu|Levophed|Dentnox|Mycoheal|Ezoleta|Biodal|Valavir|Dewax|Waxol|Dovobet|Duratears|Ciprodex|Gyno-Canesten)\b/g;
+  const legacyHits = rxDataSource.match(bannedLegacy) || [];
+  assert(legacyHits.length === 0, `Rule 80b FAIL: found non-Egyptian/misspelled legacy brand names: ${Array.from(new Set(legacyHits)).join(', ')}`);
+}
+
 // 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
 // (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
 const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
@@ -615,7 +655,7 @@ for (const [cat, count] of Object.entries(countsByCategory)) {
   console.log(`  - ${cat}: ${count}`);
 }
 console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both} (Total ER Tab = ${countsBySetting.er + countsBySetting.both}, Total Clinic Tab = ${countsBySetting.clinic + countsBySetting.both})`);
-console.log(`Medical Red-Line Rules: 75 checked`);
+console.log(`Medical Red-Line Rules: 80 checked`);
 console.log(`Warnings: ${warnings.length}`);
 console.log(`Errors: ${errors.length}`);
 
