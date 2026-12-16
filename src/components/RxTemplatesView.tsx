@@ -1,13 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Building2,
   Check,
   ChevronDown,
-  ChevronUp,
+  ChevronLeft,
   Copy,
-  FileText,
-  Pill,
   Repeat2,
   Search,
   ShieldAlert,
@@ -26,37 +25,53 @@ import type { GlossaryTerm, RxDrugRole, RxSetting, RxTemplate } from '../types';
 
 type SettingFilter = 'all' | 'er' | 'clinic' | 'favorites';
 
-const SETTING_META: Record<RxSetting, { label: string; cls: string }> = {
+export interface RxTemplatesViewProps {
+  onBack?: () => void;
+}
+
+const SETTING_META: Record<
+  RxSetting,
+  { shortLabel: string; label: string; dotCls: string; badgeCls: string }
+> = {
   er: {
+    shortLabel: 'استقبال',
     label: 'طوارئ واستقبال',
-    cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-400/25',
+    dotCls: 'bg-rose-500',
+    badgeCls:
+      'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-400/25',
   },
   clinic: {
+    shortLabel: 'عيادة',
     label: 'عيادة وخروج',
-    cls: 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300/70 dark:border-slate-700',
+    dotCls: 'bg-teal-600 dark:bg-teal-400',
+    badgeCls:
+      'bg-teal-50/80 text-teal-800 border-teal-200/80 dark:bg-teal-500/12 dark:text-teal-300 dark:border-teal-400/25',
   },
   both: {
+    shortLabel: 'استقبال ← بيت',
     label: 'استقبال ← بيت',
-    cls: 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-400/25',
+    dotCls: 'bg-sky-500',
+    badgeCls:
+      'bg-sky-50/90 text-sky-800 border-sky-200/80 dark:bg-sky-500/12 dark:text-sky-300 dark:border-sky-400/25',
   },
 };
 
 const ROLE_META: Record<RxDrugRole, { label: string; cls: string }> = {
   er_stat: {
     label: 'أمر فوري STAT',
-    cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-400/25',
+    cls: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-400/25',
   },
   first_line: {
     label: 'خط أول',
-    cls: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-transparent',
+    cls: 'bg-teal-50 text-teal-800 border-teal-200/80 dark:bg-teal-500/15 dark:text-teal-200 dark:border-teal-400/25',
   },
   alternative: {
     label: 'بديل (اختر واحداً)',
-    cls: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300/80 dark:border-slate-600',
+    cls: 'bg-slate-100/90 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
   },
   adjunct: {
     label: 'داعم / مسكن',
-    cls: 'bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-slate-700',
+    cls: 'bg-slate-50 text-slate-600 border-slate-200/70 dark:bg-slate-800/70 dark:text-slate-400 dark:border-slate-700/70',
   },
 };
 
@@ -199,6 +214,8 @@ const RX_SEARCH_SYNONYMS: Record<string, string[]> = {
   ذهان: ['agitation', 'haloperidol'],
 };
 
+const PAGE_SIZE = 36;
+
 function stripBoldMarkers(text: string): string {
   return text.replace(/\*\*/g, '');
 }
@@ -214,7 +231,7 @@ const FormattedRxText: React.FC<{
         if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
           const inner = part.slice(2, -2);
           return (
-            <strong key={i} className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <strong key={i} className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               <MedicalText text={inner} onSelectTerm={onSelectTerm} plainInline />
             </strong>
           );
@@ -265,7 +282,7 @@ function formatRxForClipboard(rx: RxTemplate): string {
   return lines.join('\n');
 }
 
-export const RxTemplatesView: React.FC = () => {
+export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
   const {
     openGlossaryTerm,
     askGeminiWithPrompt,
@@ -281,18 +298,71 @@ export const RxTemplatesView: React.FC = () => {
   const debouncedSearch = useDebouncedValue(search, 120);
   const [settingFilter, setSettingFilter] = useState<SettingFilter>('all');
   const [selectedCat, setSelectedCat] = useState<string>('الكل');
-  const [expandedId, setExpandedId] = useState<string | null>(RX_TEMPLATES[0]?.id ?? null);
-  const [openNoteIds, setOpenNoteIds] = useState<Record<string, boolean>>({});
+  const [activeRxId, setActiveRxId] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  // Per-detail collapsible reference panels (keep initial prescription view ultra-clean)
+  const [openPanels, setOpenPanels] = useState<{
+    alternatives: boolean;
+    advice: boolean;
+    redFlags: boolean;
+    note: boolean;
+  }>({
+    alternatives: false,
+    advice: false,
+    redFlags: false,
+    note: false,
+  });
+
+  const savedScrollYRef = useRef(0);
+
+  // Handle deep-linking from Global Search or Shift Bag directly into the full-focus Reader View
   useEffect(() => {
     if (selectedRxId) {
-      setExpandedId(selectedRxId);
+      savedScrollYRef.current = window.scrollY;
+      setActiveRxId(selectedRxId);
       setSettingFilter('all');
       setSelectedCat('الكل');
       setSelectedRxId(null);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   }, [selectedRxId, setSelectedRxId]);
+
+  // Reset pagination when filter or search changes
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [debouncedSearch, settingFilter, selectedCat]);
+
+  const activeRx = useMemo(
+    () => (activeRxId ? RX_TEMPLATES.find((r) => r.id === activeRxId) ?? null : null),
+    [activeRxId]
+  );
+
+  // Reset collapsible secondary panels whenever a new Rx is opened (auto-open note only if user saved one)
+  useEffect(() => {
+    if (!activeRx) return;
+    const hasSavedNote = Boolean((personalNotes[`rx:${activeRx.id}`] || '').trim());
+    setOpenPanels({
+      alternatives: false,
+      advice: false,
+      redFlags: false,
+      note: hasSavedNote,
+    });
+  }, [activeRx?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const openRxDetail = (rxId: string) => {
+    savedScrollYRef.current = window.scrollY;
+    setActiveRxId(rxId);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const closeRxDetail = () => {
+    setActiveRxId(null);
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: savedScrollYRef.current, behavior: 'instant' as ScrollBehavior });
+    });
+  };
 
   const settingFilteredBase = useMemo(() => {
     return RX_TEMPLATES.filter((item) => {
@@ -350,76 +420,469 @@ export const RxTemplatesView: React.FC = () => {
     }, 1800);
   };
 
-  return (
-    <div className="space-y-3.5 animate-fade-in">
-      {/* Clean Header Summary */}
-      <div className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] px-4 py-3 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="font-bold text-sm text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-            <FileText className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
-            <span>أرشيف الروشتات المصرية المُدقّق ({RX_TEMPLATES.length})</span>
+  // ============================================================================
+  // VIEW B: DEDICATED FULL-FOCUS CLINICAL PRESCRIPTION READER (Distraction-Free)
+  // ============================================================================
+  if (activeRx) {
+    const starred = favorites.rx.includes(activeRx.id);
+    const noteKey = `rx:${activeRx.id}`;
+    const savedNote = personalNotes[noteKey] || '';
+    const settingMeta = activeRx.setting ? SETTING_META[activeRx.setting] : null;
+    const isCopied = copiedId === activeRx.id;
+
+    return (
+      <div className="space-y-4 animate-fade-in">
+        {/* Clean Single Sticky Reader Toolbar */}
+        <div className="sticky top-[74px] z-20 flex items-center justify-between gap-2 rounded-full bg-white/92 dark:bg-[#1E293B]/92 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] px-2.5 py-1.5">
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={closeRxDetail}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-colors cursor-pointer"
+          >
+            <ArrowRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8]" aria-hidden="true" />
+            <span>كل الروشتات</span>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => handleCopyRx(activeRx)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              {isCopied ? (
+                <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+              )}
+              <span>{isCopied ? 'تم النسخ' : 'نسخ'}</span>
+            </button>
+
+            <button
+              type="button"
+              data-sound="soft-tap"
+              aria-label={starred ? 'إزالة من المفضلة' : 'حفظ في شنطة الشفت'}
+              onClick={() => toggleFavorite('rx', activeRx.id)}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition active:scale-90 cursor-pointer ${
+                starred
+                  ? 'bg-amber-400/15 text-amber-500'
+                  : 'text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-500'
+              }`}
+            >
+              <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
+            </button>
           </div>
-          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
-            8 تخصصات منظمة · تركيزات مصر الحقيقية · بدائل الحساسية والحمل والكلى · ممنوعات قاتلة
-          </p>
         </div>
-        <span className="text-[11px] font-bold text-amber-600 dark:text-amber-300 shrink-0 tabular-nums">
-          ★ {favorites.rx.length}
-        </span>
+
+        {/* Spacious Paper-Like Prescription Sheet (Zero Box-Inside-Box Clutter) */}
+        <article className="rounded-[24px] bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_24px_-10px_rgba(15,23,42,0.06)] px-5 py-5 sm:px-7 sm:py-6 space-y-6">
+          {/* 1. Calm Header & Clinical Trigger */}
+          <header className="space-y-2.5 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-2 flex-wrap text-[12px]">
+              {settingMeta && (
+                <span
+                  className={`inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full border ${settingMeta.badgeCls}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${settingMeta.dotCls}`} aria-hidden="true" />
+                  <span>{settingMeta.label}</span>
+                </span>
+              )}
+              <span className="font-medium text-[#64748B] dark:text-[#94A3B8]">
+                {activeRx.category}
+              </span>
+              {activeRx.evidenceSource && (
+                <span className="text-[#94A3B8] dark:text-[#64748B]">
+                  · {activeRx.evidenceSource}
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-[19px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-[1.45]">
+              {activeRx.title}
+            </h2>
+
+            <p className="text-[14px] text-[#475569] dark:text-[#94A3B8] leading-[1.85]">
+              <MedicalText text={activeRx.complaint} onSelectTerm={openGlossaryTerm} plainInline />
+            </p>
+          </header>
+
+          {/* 2. Prescription Orders — Clean Numbered Flow with Hairline Dividers */}
+          <section className="space-y-1">
+            <div className="flex items-baseline justify-between gap-2 pb-1">
+              <h3 className="text-[13px] font-bold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+                ℞ الأوامر والروشتة المعتمدة
+              </h3>
+              <span className="text-[11.5px] text-[#94A3B8] dark:text-[#64748B]">
+                اضغط أي دواء للأمان والأسعار
+              </span>
+            </div>
+
+            <ol className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {activeRx.prescription.map((p, idx) => {
+                const roleMeta = p.role ? ROLE_META[p.role] : null;
+                return (
+                  <li key={idx} className="py-4 first:pt-2 last:pb-0 space-y-2">
+                    {/* Meta line: step number + calm role tag + duration */}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-[#334155] dark:text-[#CBD5E1] text-[12px] font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        {idx + 1}
+                      </span>
+                      {roleMeta && (
+                        <span
+                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${roleMeta.cls}`}
+                        >
+                          {roleMeta.label}
+                        </span>
+                      )}
+                      {p.duration && (
+                        <span className="text-[12px] text-[#64748B] dark:text-[#94A3B8]">
+                          · {p.duration}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Drug name */}
+                    <div className="text-[15px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-[1.65] pr-1">
+                      <FormattedRxText text={p.drug} onSelectTerm={openGlossaryTerm} />
+                    </div>
+
+                    {/* Dose & administration */}
+                    <div className="text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85] pr-1">
+                      <FormattedRxText text={p.dose} onSelectTerm={openGlossaryTerm} />
+                    </div>
+
+                    {/* Quiet bedside pearl */}
+                    {p.egpNote && (
+                      <div className="mt-1 mr-1 border-r-2 border-slate-200 dark:border-slate-700 pr-3 text-[13px] text-[#64748B] dark:text-[#94A3B8] leading-[1.75]">
+                        <FormattedRxText text={p.egpNote} onSelectTerm={openGlossaryTerm} />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          {/* 3. Fatal Traps / Never Do — The ONLY Crimson Callout on the Sheet */}
+          {activeRx.neverDo && activeRx.neverDo.length > 0 && (
+            <section className="border-r-[3px] border-[#DC2626] bg-[#FEF2F2]/70 dark:bg-rose-950/20 rounded-l-2xl px-4 py-3.5 space-y-2">
+              <div className="text-[13.5px] font-bold text-[#B91C1C] dark:text-rose-400 flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>ممنوعات قاتلة (إوعى تعمل كده)</span>
+              </div>
+              <ul className="space-y-1.5 text-[13.5px] text-[#1E293B] dark:text-[#F1F5F9] leading-[1.8]">
+                {activeRx.neverDo.map((nd, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-[#DC2626] font-bold select-none mt-0.5">•</span>
+                    <span>
+                      <FormattedRxText text={nd} onSelectTerm={openGlossaryTerm} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* 4. Clinical Disposition (Admit vs Discharge) */}
+          {activeRx.disposition && (
+            <section className="rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A]/60 px-4 py-3.5 flex items-start gap-2.5 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8]">
+              <Building2
+                className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-1"
+                aria-hidden="true"
+              />
+              <div>
+                <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] ml-1.5">
+                  القرار (حجز vs خروج):
+                </span>
+                <span>{activeRx.disposition}</span>
+              </div>
+            </section>
+          )}
+
+          {/* 5. Clean Borderless Expandable Reference Sections (Arrow right next to label) */}
+          <div className="border-t border-slate-100 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+            {/* Alternatives (Allergy / Pregnancy / Renal) */}
+            {activeRx.alternatives && activeRx.alternatives.length > 0 && (
+              <div className="py-3">
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  aria-expanded={openPanels.alternatives}
+                  onClick={() =>
+                    setOpenPanels((p) => ({ ...p, alternatives: !p.alternatives }))
+                  }
+                  className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#E2E8F0] hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  <Repeat2 className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                  <span>بدائل الحساسية والحمل والكلى ({activeRx.alternatives.length})</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-4 h-4 text-[#94A3B8] transition-transform duration-150 ${
+                      openPanels.alternatives ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {openPanels.alternatives && (
+                  <ul className="mt-3 space-y-2 pr-1 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8] animate-fade-in">
+                    {activeRx.alternatives.map((alt, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-[#94A3B8] select-none mt-0.5">•</span>
+                        <span>
+                          <FormattedRxText text={alt} onSelectTerm={openGlossaryTerm} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {/* Red Flags */}
+            {activeRx.redFlags.length > 0 && (
+              <div className="py-3">
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  aria-expanded={openPanels.redFlags}
+                  onClick={() => setOpenPanels((p) => ({ ...p, redFlags: !p.redFlags }))}
+                  className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#B91C1C] dark:text-rose-400 hover:opacity-85 transition-opacity cursor-pointer"
+                >
+                  <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>علامات العودة الفورية للاستقبال ({activeRx.redFlags.length})</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-4 h-4 text-rose-400 transition-transform duration-150 ${
+                      openPanels.redFlags ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {openPanels.redFlags && (
+                  <ul className="mt-3 space-y-2 pr-1 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8] animate-fade-in">
+                    {activeRx.redFlags.map((rf, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-[#DC2626] select-none mt-0.5">•</span>
+                        <span>
+                          <MedicalText text={rf} onSelectTerm={openGlossaryTerm} plainInline />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {/* Patient Advice */}
+            {activeRx.patientAdvice.length > 0 && (
+              <div className="py-3">
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  aria-expanded={openPanels.advice}
+                  onClick={() => setOpenPanels((p) => ({ ...p, advice: !p.advice }))}
+                  className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#E2E8F0] hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  <Stethoscope
+                    className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]"
+                    aria-hidden="true"
+                  />
+                  <span>نصائح مهمة للمريض ({activeRx.patientAdvice.length})</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-4 h-4 text-[#94A3B8] transition-transform duration-150 ${
+                      openPanels.advice ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {openPanels.advice && (
+                  <ul className="mt-3 space-y-2 pr-1 text-[13.5px] text-[#475569] dark:text-[#94A3B8] leading-[1.8] animate-fade-in">
+                    {activeRx.patientAdvice.map((adv, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-[#94A3B8] select-none mt-0.5">•</span>
+                        <span>
+                          <MedicalText text={adv} onSelectTerm={openGlossaryTerm} plainInline />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {/* Shift Note */}
+            <div className="pt-3">
+              <button
+                type="button"
+                data-sound="soft-tap"
+                aria-expanded={openPanels.note}
+                onClick={() => setOpenPanels((p) => ({ ...p, note: !p.note }))}
+                className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <StickyNote className="w-4 h-4" aria-hidden="true" />
+                <span>
+                  {savedNote.trim() ? 'ملاحظتي المحفوظة من الشفت' : 'إضافة ملاحظة خاصة للشفت'}
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`w-4 h-4 text-[#94A3B8] transition-transform duration-150 ${
+                    openPanels.note ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {openPanels.note && (
+                <div className="mt-2.5 animate-fade-in">
+                  <textarea
+                    rows={3}
+                    value={savedNote}
+                    onChange={(e) => setPersonalNote(noteKey, e.target.value)}
+                    placeholder="اكتب ملاحظة النايب أو بروتوكول مستشفاك هنا (تُحفظ تلقائياً في شنطة الشفت)..."
+                    className="w-full rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-[13.5px] leading-[1.7] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-teal-500/60"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 6. Clean Footer Actions */}
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => handleCopyRx(activeRx)}
+              className="flex-1 py-2.5 px-4 rounded-2xl bg-[#F1F5F9] dark:bg-slate-800 hover:bg-[#E2E8F0] dark:hover:bg-slate-700 text-[#0F172A] dark:text-[#F8FAFC] text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              {isCopied ? (
+                <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              ) : (
+                <Copy className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+              )}
+              <span>{isCopied ? 'تم نسخ الروشتة' : 'نسخ الروشتة كاملة'}</span>
+            </button>
+
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() =>
+                askGeminiWithPrompt(
+                  `أحتاج تخصيص روشتة "${activeRx.title}" لحالة مريض محددة (تعديل الوزن/الحمل/الكلى/الحساسية)`
+                )
+              }
+              className="flex-1 py-2.5 px-4 rounded-2xl bg-teal-50/90 dark:bg-teal-500/12 hover:bg-teal-100/80 dark:hover:bg-teal-500/20 border border-teal-200/80 dark:border-teal-400/25 text-teal-800 dark:text-teal-200 text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>تخصيص لحالة مريض في اسألني</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // VIEW A: CALM, AIRY INDEX BROWSE VIEW (Apple-Health-Style Single Paper List)
+  // ============================================================================
+  const displayedRx = filteredRx.slice(0, visibleCount);
+  const remainingCount = filteredRx.length - displayedRx.length;
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {/* Compact Top Bar (only when embedded as focused Rx tool) */}
+      {onBack && (
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-700/80 text-[12.5px] font-semibold text-[#334155] dark:text-[#E2E8F0] hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] transition-colors cursor-pointer"
+          >
+            <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" aria-hidden="true" />
+            <span>أدواتي</span>
+          </button>
+
+          <span className="text-[12px] font-semibold text-[#64748B] dark:text-[#94A3B8] tabular-nums">
+            {RX_TEMPLATES.length} بروتوكولاً مُدقّقاً
+          </span>
+        </div>
+      )}
+
+      {/* Calm Title Block */}
+      <div className="space-y-1 px-0.5">
+        <h2 className="text-[20px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
+          الاستقبال والروشتات
+        </h2>
+        <p className="text-[13px] text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+          اختر أي حالة لعرض الروشتة بتركيزات مصر والبدائل والممنوعات بوضوح وهدوء.
+        </p>
       </div>
 
-      {/* Smart Search Bar */}
+      {/* Spacious Search Input */}
       <div className="relative">
-        <Search className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+        <Search
+          className="w-4 h-4 text-[#94A3B8] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+          aria-hidden="true"
+        />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="ابحث بـ شكوى أو دواء أو طوارئ (كروب، حبة الغلة، عقرب، سعار، MgSO4، DKA)..."
-          className="w-full rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] pr-10 pl-9 py-2.5 text-xs text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#64748B] dark:focus:border-[#94A3B8]"
+          placeholder="ابحث بشكوى أو دواء (كروب، ماريفان، زائدة، تسمم الحمل، DKA)..."
+          className="w-full rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200/90 dark:border-slate-700/80 shadow-[0_1px_4px_rgba(15,23,42,0.03)] pr-11 pl-10 py-3 text-[14px] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-teal-500/60 dark:focus:border-teal-400/50 transition-colors"
         />
         {search && (
           <button
             type="button"
             aria-label="مسح البحث"
             onClick={() => setSearch('')}
-            className="w-6 h-6 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+            className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-[#64748B] dark:text-slate-200 flex items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {/* Row 1: Setting Segmented Filter (All / ER / Clinic / Favorites) */}
-      <div className="grid grid-cols-4 gap-1.5">
+      {/* Calm iOS-Style Segmented Control */}
+      <div
+        role="tablist"
+        aria-label="تصفية مكان الحالة"
+        className="rounded-2xl bg-slate-200/60 dark:bg-slate-800/80 p-1 grid grid-cols-4 gap-1"
+      >
         {(
           [
-            { id: 'all', label: `الكل (${RX_TEMPLATES.length})` },
-            { id: 'er', label: `استقبال (${erCount})` },
-            { id: 'clinic', label: `عيادة (${clinicCount})` },
-            { id: 'favorites', label: `★ (${favorites.rx.length})` },
-          ] as Array<{ id: SettingFilter; label: string }>
+            { id: 'all', label: 'الكل', count: RX_TEMPLATES.length },
+            { id: 'er', label: 'استقبال', count: erCount },
+            { id: 'clinic', label: 'عيادة', count: clinicCount },
+            { id: 'favorites', label: '★', count: favorites.rx.length },
+          ] as Array<{ id: SettingFilter; label: string; count: number }>
         ).map((tab) => {
           const active = settingFilter === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               data-sound="soft-tap"
               onClick={() => setSettingFilter(tab.id)}
-              className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer tabular-nums ${
+              className={`py-2 px-1 rounded-xl text-[12px] transition-all cursor-pointer tabular-nums ${
                 active
-                  ? 'bg-[#0F172A] dark:bg-[#F1F5F9] text-white dark:text-[#0F172A] border-[#0F172A] dark:border-[#F1F5F9]'
-                  : 'bg-white dark:bg-[#1E293B] text-[#475569] dark:text-[#CBD5E1] border-[#E2E8F0] dark:border-[#334155] hover:border-[#94A3B8]'
+                  ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white font-bold shadow-[0_1px_3px_rgba(15,23,42,0.08)]'
+                  : 'text-[#64748B] dark:text-[#94A3B8] font-medium hover:text-[#0F172A] dark:hover:text-slate-200'
               }`}
             >
-              {tab.label}
+              <span>{tab.label}</span>
+              <span
+                className={`mr-1 text-[11px] ${
+                  active ? 'text-[#64748B] dark:text-slate-300' : 'text-[#94A3B8] dark:text-slate-500'
+                }`}
+              >
+                {tab.count}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* Row 2: 8 Clean Structured Specialties with Live Counters */}
+      {/* Quiet Horizontal Specialty Filter Strip */}
       <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
         {(['الكل', ...RX_CATEGORIES] as const).map((cat) => {
           const count = categoryCounts[cat] ?? 0;
@@ -430,87 +893,88 @@ export const RxTemplatesView: React.FC = () => {
               type="button"
               data-sound="soft-tap"
               onClick={() => setSelectedCat(cat)}
-              className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold shrink-0 border transition-colors cursor-pointer tabular-nums ${
+              className={`px-3.5 py-1.5 rounded-full text-[12.5px] shrink-0 border transition-colors cursor-pointer tabular-nums ${
                 active
-                  ? 'bg-[#334155] dark:bg-[#E2E8F0] text-white dark:text-[#0F172A] border-[#334155] dark:border-[#E2E8F0]'
-                  : 'bg-[#F8FAFC] dark:bg-[#0F172A] text-[#475569] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#334155] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                  ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-200 border-teal-200 dark:border-teal-400/30 font-bold'
+                  : 'bg-white dark:bg-[#1E293B] text-[#475569] dark:text-[#94A3B8] border-slate-200/80 dark:border-slate-800 font-medium hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
-              {cat} ({count})
+              {cat} <span className="opacity-70">({count})</span>
             </button>
           );
         })}
       </div>
 
-      {/* Rx Templates Accordion List */}
-      <div className="space-y-2.5">
-        {filteredRx.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] p-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+      {/* Clean Single-Surface Apple-Health-Style Index List */}
+      {filteredRx.length === 0 ? (
+        <div className="rounded-[22px] bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 px-6 py-10 text-center space-y-2">
+          <p className="text-[14px] font-semibold text-[#334155] dark:text-[#E2E8F0]">
             {settingFilter === 'favorites'
-              ? 'لا توجد روشتات مفضلة بعد — اضغط ★ بجانب أي روشتة لحفظها في شنطة الشفت.'
-              : 'لا توجد روشتات مطابقة لهذا الفلتر أو البحث.'}
-          </div>
-        ) : (
-          filteredRx.map((rx) => {
-            const isOpen = expandedId === rx.id;
-            const starred = favorites.rx.includes(rx.id);
-            const noteKey = `rx:${rx.id}`;
-            const savedNote = personalNotes[noteKey] || '';
-            const showNote = Boolean(openNoteIds[rx.id] || savedNote.trim());
-            const settingMeta = rx.setting ? SETTING_META[rx.setting] : null;
-            const isCopied = copiedId === rx.id;
+              ? 'لا توجد روشتات مفضلة بعد'
+              : 'لا توجد روشتات مطابقة للبحث'}
+          </p>
+          <p className="text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
+            {settingFilter === 'favorites'
+              ? 'اضغط ★ بجانب أي روشتة لحفظها والوصول إليها فوراً أثناء الشفت.'
+              : 'جرّب كلمة أبسط مثل «كروب» أو «ضغط» أو امسح الفلتر.'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="rounded-[22px] bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.05)] divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
+            {displayedRx.map((rx) => {
+              const starred = favorites.rx.includes(rx.id);
+              const hasNote = Boolean((personalNotes[`rx:${rx.id}`] || '').trim());
+              const settingMeta = rx.setting ? SETTING_META[rx.setting] : null;
 
-            return (
-              <div
-                key={rx.id}
-                className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] overflow-hidden"
-              >
+              return (
                 <div
+                  key={rx.id}
                   role="button"
                   tabIndex={0}
                   data-sound="card-nav"
-                  onClick={() => setExpandedId(isOpen ? null : rx.id)}
+                  onClick={() => openRxDetail(rx.id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setExpandedId(isOpen ? null : rx.id);
+                      openRxDetail(rx.id);
                     }
                   }}
-                  className="w-full text-right p-4 flex items-start justify-between gap-2.5 cursor-pointer"
+                  className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/90 dark:hover:bg-slate-800/40 active:bg-slate-100/80 dark:active:bg-slate-800/70 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10.5px] font-semibold text-[#475569] dark:text-[#94A3B8]">
-                        {rx.category}
-                      </span>
-                      {settingMeta && (
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${settingMeta.cls}`}
-                        >
-                          {settingMeta.label}
-                        </span>
-                      )}
-                      {rx.evidenceSource && (
-                        <span className="text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                          · {rx.evidenceSource}
-                        </span>
-                      )}
-                      {savedNote.trim() && (
-                        <span className="text-[10px] font-bold text-amber-600 dark:text-amber-300 inline-flex items-center gap-0.5">
-                          <StickyNote className="w-3 h-3" aria-hidden="true" />
-                          <span>ملاحظة</span>
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-[14px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                    <h3 className="text-[14.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.45]">
                       {rx.title}
                     </h3>
-                    <p className="text-[12px] text-[#475569] dark:text-[#94A3B8] leading-[1.6] line-clamp-2">
-                      <MedicalText text={rx.complaint} onSelectTerm={openGlossaryTerm} plainInline />
-                    </p>
+
+                    <div className="flex items-center gap-2 flex-wrap text-[12px] text-[#64748B] dark:text-[#94A3B8]">
+                      {settingMeta && (
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${settingMeta.dotCls}`}
+                            aria-hidden="true"
+                          />
+                          <span>{settingMeta.shortLabel}</span>
+                        </span>
+                      )}
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                        ·
+                      </span>
+                      <span className="truncate">{rx.category}</span>
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                        ·
+                      </span>
+                      <span className="tabular-nums">{rx.prescription.length} أدوية</span>
+                      {hasNote && (
+                        <StickyNote
+                          className="w-3 h-3 text-amber-500 shrink-0"
+                          aria-label="تحتوي على ملاحظة شفت"
+                        />
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0 mt-0.5">
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       data-sound="soft-tap"
@@ -521,227 +985,37 @@ export const RxTemplatesView: React.FC = () => {
                       }}
                       className={`w-8 h-8 rounded-full flex items-center justify-center transition active:scale-90 cursor-pointer ${
                         starred
-                          ? 'bg-amber-400/20 text-amber-500'
-                          : 'bg-[#F1F5F9] dark:bg-[#0F172A] text-[#64748B] hover:text-amber-500'
+                          ? 'text-amber-500 bg-amber-400/12'
+                          : 'text-slate-300 dark:text-slate-600 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
+                      <Star
+                        className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`}
+                        aria-hidden="true"
+                      />
                     </button>
-                    <span className="w-8 h-8 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] flex items-center justify-center text-[#64748B] dark:text-[#94A3B8]">
-                      {isOpen ? (
-                        <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                      )}
-                    </span>
+                    <ChevronLeft
+                      className="w-4 h-4 text-slate-300 dark:text-slate-600 shrink-0"
+                      aria-hidden="true"
+                    />
                   </div>
                 </div>
+              );
+            })}
+          </div>
 
-                {isOpen && (
-                  <div className="px-4 pb-4 pt-3 space-y-3.5 border-t border-[#E2E8F0] dark:border-[#334155] animate-fade-in">
-                    {/* Prescription Rows */}
-                    <div className="space-y-2">
-                      <div className="text-[11.5px] font-bold text-[#334155] dark:text-[#CBD5E1] flex items-center gap-1.5">
-                        <Pill className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
-                        <span>الأوامر والروشتة المعتمدة (اضغط أي دواء Rx لبطاقة الأمان والأسعار)</span>
-                      </div>
-
-                      <div className="space-y-2">
-                        {rx.prescription.map((p, idx) => {
-                          const roleMeta = p.role ? ROLE_META[p.role] : null;
-                          return (
-                            <div
-                              key={idx}
-                              className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3 text-xs space-y-2"
-                            >
-                              <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                                {roleMeta ? (
-                                  <span
-                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${roleMeta.cls}`}
-                                  >
-                                    {roleMeta.label}
-                                  </span>
-                                ) : (
-                                  <span />
-                                )}
-                                <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1]">
-                                  {p.duration}
-                                </span>
-                              </div>
-
-                              <div className="font-bold text-[13px] text-[#0F172A] dark:text-[#F1F5F9] leading-[1.6]">
-                                <FormattedRxText text={p.drug} onSelectTerm={openGlossaryTerm} />
-                              </div>
-
-                              <div className="text-[12.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.75]">
-                                <FormattedRxText text={p.dose} onSelectTerm={openGlossaryTerm} />
-                              </div>
-
-                              {p.egpNote && (
-                                <div className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] border-r-2 border-[#CBD5E1] dark:border-[#475569] pr-2.5 leading-[1.65]">
-                                  <FormattedRxText text={p.egpNote} onSelectTerm={openGlossaryTerm} />
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Alternatives (Allergy / Pregnancy / Renal / Economic) */}
-                    {rx.alternatives && rx.alternatives.length > 0 && (
-                      <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A]/80 border border-[#E2E8F0] dark:border-[#334155] p-3 space-y-1.5">
-                        <div className="text-[11.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-                          <Repeat2 className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
-                          <span>بدائل الحساسية / الحمل / الكلى</span>
-                        </div>
-                        <ul className="space-y-1 text-[12px] text-[#475569] dark:text-[#CBD5E1] leading-[1.7]">
-                          {rx.alternatives.map((alt, idx) => (
-                            <li key={idx} className="flex items-start gap-1.5">
-                              <span className="text-[#94A3B8] select-none">•</span>
-                              <span>
-                                <FormattedRxText text={alt} onSelectTerm={openGlossaryTerm} />
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Fatal Traps / Never Do (Calm Crimson Right Border ONLY) */}
-                    {rx.neverDo && rx.neverDo.length > 0 && (
-                      <div className="border-r-[3px] border-[#DC2626] pr-3 py-0.5 space-y-1.5">
-                        <div className="text-[12px] font-bold text-[#DC2626] flex items-center gap-1.5">
-                          <ShieldAlert className="w-3.5 h-3.5 text-[#DC2626] shrink-0" aria-hidden="true" />
-                          <span>ممنوعات قاتلة (إوعى تعمل كده)</span>
-                        </div>
-                        <ul className="space-y-1 text-[12px] text-[#0F172A] dark:text-[#F1F5F9] leading-[1.7]">
-                          {rx.neverDo.map((nd, idx) => (
-                            <li key={idx} className="flex items-start gap-1.5">
-                              <span className="text-[#DC2626] font-bold select-none">•</span>
-                              <span>
-                                <FormattedRxText text={nd} onSelectTerm={openGlossaryTerm} />
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Clinical Disposition (Admit vs Discharge) */}
-                    {rx.disposition && (
-                      <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A]/80 border border-[#E2E8F0] dark:border-[#334155] px-3 py-2.5 text-[12px] text-[#334155] dark:text-[#CBD5E1] leading-[1.65] flex items-start gap-2">
-                        <Building2 className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-1" aria-hidden="true" />
-                        <div>
-                          <span className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1">
-                            القرار (حجز vs خروج):
-                          </span>
-                          <span>{rx.disposition}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Patient Advice */}
-                    <div className="space-y-1">
-                      <div className="text-[11.5px] font-bold text-[#334155] dark:text-[#CBD5E1] flex items-center gap-1.5">
-                        <Stethoscope className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
-                        <span>نصائح مهمة للمريض:</span>
-                      </div>
-                      <ul className="space-y-1 pr-1 text-[12px] text-[#475569] dark:text-[#94A3B8] leading-[1.7]">
-                        {rx.patientAdvice.map((adv, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5">
-                            <span className="text-[#94A3B8] select-none">•</span>
-                            <span>
-                              <MedicalText text={adv} onSelectTerm={openGlossaryTerm} plainInline />
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {/* Red Flags */}
-                    <div className="border-r-[3px] border-[#DC2626]/70 pr-3 py-0.5 space-y-1">
-                      <div className="text-[11.5px] font-bold text-[#DC2626] flex items-center gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>متى يعود للاستقبال فوراً (Red Flags)</span>
-                      </div>
-                      <ul className="space-y-1 text-[12px] text-[#334155] dark:text-[#CBD5E1] leading-[1.7]">
-                        {rx.redFlags.map((rf, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5">
-                            <span className="text-[#DC2626] select-none">•</span>
-                            <span>
-                              <MedicalText text={rf} onSelectTerm={openGlossaryTerm} plainInline />
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {/* Action Bar: Copy Rx · Customize in Ask AI · Shift Note */}
-                    <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#334155] flex items-center gap-2 flex-wrap">
-                      <button
-                        type="button"
-                        data-sound="soft-tap"
-                        onClick={() => handleCopyRx(rx)}
-                        className="px-3 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[11.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        {isCopied ? (
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        )}
-                        <span>{isCopied ? 'تم النسخ' : 'نسخ الروشتة'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        data-sound="soft-tap"
-                        onClick={() =>
-                          askGeminiWithPrompt(
-                            `أحتاج تخصيص روشتة "${rx.title}" لحالة مريض محددة (تعديل الوزن/الحمل/الكلى/الحساسية)`
-                          )
-                        }
-                        className="px-3 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[11.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>تخصيص لحالة مريض</span>
-                      </button>
-
-                      {!showNote && (
-                        <button
-                          type="button"
-                          data-sound="soft-tap"
-                          onClick={() => setOpenNoteIds((p) => ({ ...p, [rx.id]: true }))}
-                          className="px-3 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[11.5px] font-semibold text-[#475569] dark:text-[#94A3B8] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                        >
-                          <StickyNote className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>ملاحظة شفت</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {showNote && (
-                      <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-2.5 space-y-1.5">
-                        <div className="text-[10.5px] font-bold text-[#475569] dark:text-[#94A3B8] flex items-center gap-1">
-                          <StickyNote className="w-3 h-3" aria-hidden="true" />
-                          <span>ملاحظتي من الشفت (تحفظ تلقائياً في شنطة الشفت)</span>
-                        </div>
-                        <textarea
-                          rows={2}
-                          value={savedNote}
-                          onChange={(e) => setPersonalNote(noteKey, e.target.value)}
-                          placeholder="اكتب ملاحظة النايب أو بروتوكول مستشفاك هنا..."
-                          className="w-full rounded-lg bg-white dark:bg-[#1E293B] border border-[#CBD5E1] dark:border-[#475569] px-2.5 py-1.5 text-[11.5px] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none"
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
+          {remainingCount > 0 && (
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+              className="w-full py-3 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 text-[13px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer tabular-nums"
+            >
+              عرض المزيد (متبقي {remainingCount} روشتة)
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

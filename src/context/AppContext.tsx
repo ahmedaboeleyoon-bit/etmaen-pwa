@@ -251,7 +251,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     soundEngine.setHapticsEnabled(prefs.hapticsEnabled);
   }, [prefs.soundEnabled, prefs.hapticsEnabled]);
 
-  // Apply Dark/Light class, color-scheme, Apple Liquid Glass mode & comfortable font scale to <html>
+  // Apply Dark/Light class, color-scheme, theme-color meta, Apple Liquid Glass mode & comfortable font scale to <html>
   useEffect(() => {
     const root = document.documentElement;
     if (prefs.theme === 'dark') {
@@ -262,6 +262,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     root.style.colorScheme = prefs.theme;
     root.setAttribute('data-liquid-glass', prefs.liquidGlass === false ? 'off' : 'on');
     root.setAttribute('data-font-scale', prefs.fontScale);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', prefs.theme === 'dark' ? '#050c17' : '#F4F8FC');
+    }
     savePrefs(prefs);
   }, [prefs]);
 

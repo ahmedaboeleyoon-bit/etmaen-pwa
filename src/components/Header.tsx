@@ -22,6 +22,7 @@ import {
 export const Header: React.FC = () => {
   const { activeTab, activeTool, prefs, setRotation, toggleSound, toggleTheme, isOnline, openWelcomeSplash } = useApp();
   const isWideChat = activeTab === 'ask' && activeTool === 'gemini';
+  const isWideRx = activeTab === 'ask' && activeTool === 'rx';
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const switcherRef = useRef<HTMLDivElement | null>(null);
@@ -59,7 +60,7 @@ export const Header: React.FC = () => {
     <header className="sticky top-0 z-30 safe-top px-3.5 pt-2.5 pb-2">
       <div
         className={`${
-          isWideChat ? 'max-w-md lg:max-w-5xl' : 'max-w-md'
+          isWideChat ? 'max-w-md lg:max-w-5xl' : isWideRx ? 'max-w-[680px]' : 'max-w-md'
         } mx-auto flex items-center justify-between gap-2 px-3 py-2 transition-colors duration-150 ease-out ${
           scrolled
             ? 'lg-header-pill'

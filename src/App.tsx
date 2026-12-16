@@ -73,6 +73,7 @@ const EtmaenShell: React.FC = () => {
   }, [openTool]);
 
   const isFocusedClinicalChat = !shareToken && activeTab === 'ask' && activeTool === 'gemini';
+  const isFocusedRxReader = !shareToken && activeTab === 'ask' && activeTool === 'rx';
 
   // Idle-warm the 3 secondary tab JS chunks (never touches the 4.5MB drug JSON) so tab switching is 0ms instant
   useEffect(() => {
@@ -96,7 +97,7 @@ const EtmaenShell: React.FC = () => {
   return (
     <div
       className={`relative min-h-screen overflow-x-hidden ${
-        isFocusedClinicalChat || shareToken
+        isFocusedClinicalChat || isFocusedRxReader || shareToken
           ? 'bg-[#F8FAFC] dark:bg-[#0F172A]'
           : ''
       }`}
@@ -104,9 +105,9 @@ const EtmaenShell: React.FC = () => {
       {/* Shared hidden SVG optical definitions for Apple Liquid Glass */}
       <LiquidGlassDefs />
 
-      {/* Layer z-0: Realistic Canvas 2D hexagonal snowfall (disabled behind focused clinical chat / shared view for distraction-free reading) */}
+      {/* Layer z-0: Realistic Canvas 2D hexagonal snowfall (disabled behind focused clinical chat, Rx reader, and shared view for distraction-free reading) */}
       <SnowCanvas
-        enabled={prefs.snowEnabled && !isFocusedClinicalChat && !shareToken}
+        enabled={prefs.snowEnabled && !isFocusedClinicalChat && !isFocusedRxReader && !shareToken}
         paused={isAnyModalOpen}
         darkMode={prefs.theme === 'dark'}
       />
@@ -124,7 +125,11 @@ const EtmaenShell: React.FC = () => {
 
             <main
               className={`flex-1 w-full mx-auto px-4 pt-2 ${
-                isFocusedClinicalChat ? 'max-w-[740px] lg:max-w-[1060px] pb-6' : 'max-w-md pb-32'
+                isFocusedClinicalChat
+                  ? 'max-w-[740px] lg:max-w-[1060px] pb-6'
+                  : isFocusedRxReader
+                    ? 'max-w-[680px] pb-32'
+                    : 'max-w-md pb-32'
               }`}
             >
               {activeTab === 'today' && <TodayTab />}

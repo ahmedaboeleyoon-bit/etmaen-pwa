@@ -23,10 +23,11 @@ const KEYS = {
   FAVORITES: 'etmaen_favorites_v1',
   PERSONAL_NOTES: 'etmaen_notes_v1',
   QA_HISTORY: 'etmaen_qa_history_v1',
+  THEME_DEFAULT_LIGHT_V1: 'etmaen_theme_default_light_v1',
 };
 
 export const DEFAULT_PREFS: AppPreferences = {
-  theme: 'dark',
+  theme: 'light',
   liquidGlass: true,
   snowEnabled: true,
   soundEnabled: true,
@@ -65,7 +66,17 @@ function safeWrite<T>(key: string, value: T) {
 
 export function loadPrefs(): AppPreferences {
   const saved = safeRead<Partial<AppPreferences>>(KEYS.PREFS, {});
-  return { ...DEFAULT_PREFS, ...saved };
+  const merged: AppPreferences = { ...DEFAULT_PREFS, ...saved };
+  try {
+    if (!localStorage.getItem(KEYS.THEME_DEFAULT_LIGHT_V1)) {
+      localStorage.setItem(KEYS.THEME_DEFAULT_LIGHT_V1, '1');
+      merged.theme = 'light';
+      savePrefs(merged);
+    }
+  } catch {
+    // Ignore storage quota/privacy issues cleanly
+  }
+  return merged;
 }
 
 export function savePrefs(prefs: AppPreferences) {
