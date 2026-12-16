@@ -22,12 +22,18 @@ export function resolveTopicStations(topic: Topic): TopicStations {
   const txCard = topic.cards[3];
   const firstQ = topic.questions[0];
 
-  const synthesizedOptions: [string, string] = firstQ && firstQ.options.length >= 2
-    ? [
-        firstQ.options[firstQ.correctIndex] || firstQ.options[0],
-        firstQ.options[(firstQ.correctIndex + 1) % firstQ.options.length] || firstQ.options[1],
-      ]
-    : ['تقييم ABCDE وفحص العلامات الحيوية أولاً', 'الانتظار بدون فحص أو تدخل أولي'];
+  const validOpts =
+    firstQ && Array.isArray(firstQ.options)
+      ? firstQ.options.filter((o) => typeof o === 'string' && o.trim().length > 0)
+      : [];
+  const safeCorrectIdx =
+    firstQ && validOpts.length >= 2 && firstQ.correctIndex >= 0 && firstQ.correctIndex < validOpts.length
+      ? firstQ.correctIndex
+      : 0;
+  const synthesizedOptions: [string, string] =
+    validOpts.length >= 2
+      ? [validOpts[safeCorrectIdx], validOpts[(safeCorrectIdx + 1) % validOpts.length]]
+      : ['تقييم ABCDE وفحص العلامات الحيوية أولاً', 'الانتظار بدون فحص أو تدخل أولي'];
 
   const labsList: LabRowItem[] =
     labsCard?.bullets?.length > 0
@@ -88,12 +94,17 @@ export function resolveTopicStations(topic: Topic): TopicStations {
     },
     station2: {
       whatHappens: topic.summary,
-      commonCauses: scenario?.bullets?.slice(0, 3) || ['تأكد من التاريخ المرضي والأدوية المحفزة'],
+      commonCauses:
+        scenario?.bullets && scenario.bullets.length > 0
+          ? scenario.bullets.slice(0, 3)
+          : ['تأكد من التاريخ المرضي والأدوية المحفزة'],
       redFlags:
-        redFlags?.bullets?.slice(0, 4).map((txt) => ({
-          text: txt,
-          whyNote: redFlags.pearl,
-        })) || [{ text: 'تراجع الوعي أو اضطراب العلامات الحيوية' }],
+        redFlags?.bullets && redFlags.bullets.length > 0
+          ? redFlags.bullets.slice(0, 4).map((txt) => ({
+              text: txt,
+              whyNote: redFlags.pearl,
+            }))
+          : [{ text: 'تراجع الوعي أو اضطراب العلامات الحيوية' }],
     },
     station3: {
       subtitle: 'اضغط على الصف المميز بالأحمر لاكتشاف أخطر نقطة',

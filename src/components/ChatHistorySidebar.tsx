@@ -245,7 +245,7 @@ export const ChatHistorySidebar: React.FC<ChatHistorySidebarProps> = ({
       {desktopOpen && (
         <aside
           aria-label="سجل المحادثات الطبية"
-          className="hidden lg:flex flex-col w-72 shrink-0 h-[calc(100vh-120px)] sticky top-[88px] rounded-[26px] lg-card-quiet overflow-hidden"
+          className="hidden lg:flex flex-col w-72 shrink-0 h-[calc(100dvh-120px)] sticky top-[88px] rounded-[26px] lg-card-quiet overflow-hidden"
         >
           <SidebarBody
             sessions={sessions}
@@ -271,7 +271,7 @@ export const ChatHistorySidebar: React.FC<ChatHistorySidebarProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-[82vw] max-w-[310px] h-full lg-sheet rounded-l-[28px] border-l border-white/25 safe-top safe-bottom shadow-2xl animate-fade-in overscroll-contain"
+              className="w-[82vw] max-w-[310px] h-full lg-sheet rounded-l-[28px] border-l border-slate-200/80 dark:border-white/15 safe-top safe-bottom shadow-2xl animate-fade-in overscroll-contain"
             >
               <SidebarBody
                 sessions={sessions}

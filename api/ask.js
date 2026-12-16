@@ -294,6 +294,39 @@ function safeParseModelJson(rawText) {
   }
 }
 
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://etmaen-pwa.vercel.app',
+  'capacitor://localhost',
+  'https://localhost',
+  'http://localhost',
+]);
+
+function applyCorsHeaders(req, res, exposeHeaders) {
+  const origin = typeof req.headers?.origin === 'string' ? req.headers.origin.trim() : '';
+  const isAllowedOrigin =
+    Boolean(origin) &&
+    (ALLOWED_CORS_ORIGINS.has(origin) ||
+      /^https:\/\/etmaen(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) ||
+      /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin));
+
+  if (isAllowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (exposeHeaders) {
+    res.setHeader('Access-Control-Expose-Headers', exposeHeaders);
+  }
+  return !origin || isAllowedOrigin;
+}
+
+function remainingBudgetMs(deadlineMs, desiredMs) {
+  if (!Number.isFinite(deadlineMs)) return desiredMs;
+  const left = deadlineMs - Date.now();
+  return left <= 0 ? 0 : Math.min(desiredMs, left);
+}
+
 async function callGeminiJson(
   model,
   apiKey,
@@ -306,10 +339,10 @@ async function callGeminiJson(
 ) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  )}:generateContent`;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  let timeoutId;
 
   const generationConfig = {
     temperature,
@@ -334,9 +367,13 @@ async function callGeminiJson(
   }
 
   try {
+    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
@@ -356,7 +393,7 @@ async function callGeminiJson(
     }
 
     const parsed = safeParseModelJson(rawText);
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { ok: false, status: 502, details: 'Malformed JSON from model' };
     }
 
@@ -374,15 +411,19 @@ async function callGeminiJson(
 async function callGeminiText(model, apiKey, promptText, temperature = 0.6, timeoutMs = 8000) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  )}:generateContent`;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  let timeoutId;
 
   try {
+    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: promptText }] }],
@@ -420,7 +461,8 @@ function normalizeHistory(rawHistory) {
   const cleaned = [];
   for (const item of rawHistory.slice(-10)) {
     if (!item || (item.role !== 'user' && item.role !== 'assistant')) continue;
-    const rawText = String(item.text || item.content || '').trim();
+    if (item.role === 'assistant' && item.response_type === 'clarification_card') continue;
+    const rawText = String(item.text || item.content || '').trim().slice(0, 1200);
     if (!rawText) continue;
     const { cleanText } = stripPHI(rawText);
     cleaned.push({
@@ -547,7 +589,7 @@ function detectNewCaseDeterministic(cleanQuestion, history) {
     // 2) Different patient age or weight paired with a full clinical case presentation (e.g. new child 6yo 20kg vs old 2yo 12kg)
     const currParams = extractPatientParamsFromText(q, {});
     const prevParams = extractPatientParamsFromText(lastUserTurn.text, {});
-    const mentionsPatientWord = /(?:^|\s)(?:طفل|طفلة|رضيع|وليد|مريض|مريضة|عيان|سيدة|شاب|حالة)\b/i.test(q);
+    const mentionsPatientWord = /(?:^|\s)(?:طفل|طفلة|رضيع|وليد|مريض|مريضة|عيان|سيدة|شاب|حالة)(?=\s|$|[!؟?.,،])/i.test(q);
     const ageChangedSignificantly =
       currParams.ageMonths !== null &&
       prevParams.ageMonths !== null &&
@@ -585,9 +627,12 @@ export function extractActiveCaseMessages(history) {
   let startIdx = 0;
   for (let i = clinicalHistory.length - 1; i >= 0; i--) {
     const item = clinicalHistory[i];
-    // Stored explicit router_mode on assistant reply marks the exact preceding user turn as the NEW_CLINICAL_CASE start
+    // Stored explicit router_mode on assistant reply marks the exact preceding user turn(s) as the NEW_CLINICAL_CASE start
     if (item.role === 'assistant' && item.router_mode === 'NEW_CLINICAL_CASE') {
-      startIdx = i > 0 && clinicalHistory[i - 1].role === 'user' ? i - 1 : i;
+      startIdx = i;
+      while (startIdx > 0 && clinicalHistory[startIdx - 1].role === 'user') {
+        startIdx--;
+      }
       break;
     }
     if (item.role === 'user' && i >= 1) {
@@ -601,8 +646,13 @@ export function extractActiveCaseMessages(history) {
   return clinicalHistory.slice(startIdx).slice(-6);
 }
 
-function mergeEpisodePatientParams(currentParams, episodeBackfillParams, plannerOverrides = {}) {
+function mergeEpisodePatientParams(currentParams, episodeBackfillParams, plannerOverrides = {}, currentText = '') {
   const ov = plannerOverrides || {};
+  const currNorm = normalizeArabicLite(currentText);
+  const explicitlyNotPregnant = /(?:غير\s*حامل|مش\s*حامل|ليست\s*حامل|لا\s*يوجد\s*حمل|مفيش\s*حمل|not\s*pregnant|non-?pregnant)/i.test(currNorm);
+  const explicitlyNotLactating = /(?:غير\s*مرضع|مش\s*مرضع|مش\s*بترضع|لا\s*ترضع|not\s*(?:lactating|breastfeeding))/i.test(currNorm);
+  const explicitlyNormalRenal = /(?:الكلي\s*طبيعي|وظائف\s*الكلي\s*طبيعي|بدون\s*قصور\s*كلوي|لا\s*يوجد\s*قصور\s*كلوي|مفيش\s*فشل\s*كلوي|normal\s*(?:renal|kidney))/i.test(currNorm);
+
   const weightKg =
     currentParams.weightKg ??
     (typeof ov.weightKg === 'number' && ov.weightKg > 0 && ov.weightKg <= 250 ? ov.weightKg : null) ??
@@ -611,7 +661,7 @@ function mergeEpisodePatientParams(currentParams, episodeBackfillParams, planner
 
   const ageMonths =
     currentParams.ageMonths ??
-    (typeof ov.ageMonths === 'number' && ov.ageMonths >= 0 ? ov.ageMonths : null) ??
+    (typeof ov.ageMonths === 'number' && ov.ageMonths >= 0 && ov.ageMonths <= 1440 ? ov.ageMonths : null) ??
     episodeBackfillParams?.ageMonths ??
     null;
 
@@ -619,7 +669,7 @@ function mergeEpisodePatientParams(currentParams, episodeBackfillParams, planner
     currentParams.isNeonate ||
     Boolean(ov.isNeonate) ||
     (ageMonths !== null && ageMonths < 1) ||
-    (!currentParams.ageMonths && Boolean(episodeBackfillParams?.isNeonate));
+    (currentParams.ageMonths === null && Boolean(episodeBackfillParams?.isNeonate));
 
   const isInfantUnder6m = ageMonths !== null ? ageMonths < 6 : Boolean(currentParams.isInfantUnder6m || episodeBackfillParams?.isInfantUnder6m);
 
@@ -635,12 +685,17 @@ function mergeEpisodePatientParams(currentParams, episodeBackfillParams, planner
     isNeonate,
     isInfantUnder6m,
     isPediatric,
-    isPregnant: currentParams.isPregnant || Boolean(ov.isPregnant) || Boolean(episodeBackfillParams?.isPregnant),
-    isLactating: currentParams.isLactating || Boolean(ov.isLactating) || Boolean(episodeBackfillParams?.isLactating),
-    hasRenalImpairment:
-      currentParams.hasRenalImpairment ||
-      Boolean(ov.hasRenalImpairment) ||
-      Boolean(episodeBackfillParams?.hasRenalImpairment),
+    isPregnant: explicitlyNotPregnant
+      ? false
+      : currentParams.isPregnant || Boolean(ov.isPregnant) || Boolean(episodeBackfillParams?.isPregnant),
+    isLactating: explicitlyNotLactating
+      ? false
+      : currentParams.isLactating || Boolean(ov.isLactating) || Boolean(episodeBackfillParams?.isLactating),
+    hasRenalImpairment: explicitlyNormalRenal
+      ? false
+      : currentParams.hasRenalImpairment ||
+        Boolean(ov.hasRenalImpairment) ||
+        Boolean(episodeBackfillParams?.hasRenalImpairment),
     sex: currentParams.sex === 'female' ? 'female' : episodeBackfillParams?.sex || currentParams.sex,
     serumNa: currentParams.serumNa ?? episodeBackfillParams?.serumNa ?? null,
     serumK: currentParams.serumK ?? episodeBackfillParams?.serumK ?? null,
@@ -690,7 +745,7 @@ const CASUAL_INTERN_CHAT_RE =
   /(?:نظم|تنظيم|اذاكر|مذاكره|نصيحه|نصايح|نصائح|ازاي\s*اتعامل\s*مع\s*(?:الضغط|التوتر|الشيفت|النبطشيه|النايب)|اصعب\s*راوند|احسن\s*مصدر|اول\s*اسبوع\s*في\s*راوند|اول\s*شيفت|اتكلم\s*معايا|دردشه|امتياز\s*مصر|سنه\s*الامتياز|نبطشيه)/i;
 
 const PATIENT_CASE_CUE_RE =
-  /(?:عيان|مريض|مريضه|طفل|طفله|رضيع|وليد|حامل|جرعه|جرعات|كيلو|كجم|مجم|مل\b|سم\b|اعراض|علامات|تشخيص|مضاد|مسكن|تحليل|رسم\s*قلب|سونار|ضغط[هها]?\s*\d|سكر[هها]?\s*\d|حراره\s*\d)/i;
+  /(?:عيان|مريض|مريضه|طفل|طفله|رضيع|وليد|حامل|جرعه|جرعات|كيلو|كجم|مجم|(?:مل|سم)(?=\s|$|[!؟?.,،])|اعراض|علامات|تشخيص|مضاد|مسكن|تحليل|رسم\s*قلب|سونار|ضغط[هها]?\s*\d|سكر[هها]?\s*\d|حراره\s*\d)/i;
 
 function isConversationalChitchat(cleanQuestion, hasImage) {
   if (hasImage) return { isConversational: false, kind: null };
@@ -837,7 +892,7 @@ function getFallbackConversationalText(cleanQuestion) {
   if (/زهقان|مخنوق|تعبان|شيفت\s*تقيل/i.test(norm)) {
     return 'ربنا يقوّيك يا دكتور ويعينك على تعب الشيفت، خد نفس عميق وربنا يعدّيها على خير وأنا معاك في أي حاجة تحتاجها.';
   }
-  if (/^(?:تمام|ماشي|فل|اشطه|قشطه|اوكي|ok|okay)\b/i.test(norm)) {
+  if (/^(?:تمام|ماشي|فل|اشطه|قشطه|اوكي|ok|okay)(?=\s|$|[!؟?.,،])/i.test(norm)) {
     return 'تمام يا دكتور، أنا جاهز معاك في أي وقت تحتاجني فيه.';
   }
   return 'أهلاً يا دكتور! الحمد لله بخير وزي الفل، ربنا يعينك على يومك وقولي لو في أي سؤال أو حالة حابب نراجعها سوا.';
@@ -1001,23 +1056,67 @@ const KNOWN_RX_GENERICS = [
   'erythromycin',
   'cefadroxil',
   'flucloxacillin',
+  'valproate',
+  'digoxin',
+  'verapamil',
+  'diltiazem',
+  'tramadol',
+  'codeine',
+  'metformin',
+  'amikacin',
+  'cotrimoxazole',
+  'septrin',
+  'warfarin',
+  'clexane',
+  'morphine',
+  'pethidine',
+  'lithium',
+  'carbimazole',
+  'methimazole',
+  'propylthiouracil',
+  'spironolactone',
+  'captopril',
+  'enalapril',
+  'lisinopril',
+  'losartan',
+  'valsartan',
+  'atorvastatin',
+  'simvastatin',
+  'isotretinoin',
+  'tetracycline',
+  'ofloxacin',
+  'moxifloxacin',
+  'ceftazidime',
+  'cefepime',
+  'linezolid',
+  'phenobarbital',
+  'carbamazepine',
+  'insulin',
+  'potassium chloride',
 ];
 
-function extractDrugGenericsFromSynthesizedText(text) {
+function extractDrugGenericsFromSynthesizedText(text, maxCount = 10) {
   const lower = String(text || '').toLowerCase();
   if (!lower) return [];
   const found = [];
   for (const g of KNOWN_RX_GENERICS) {
     if (new RegExp(`\\b${g}\\b`, 'i').test(lower)) {
-      const normalized = g === 'adrenaline' ? 'epinephrine' : g === 'acetaminophen' ? 'paracetamol' : g;
+      const normalized =
+        g === 'adrenaline'
+          ? 'epinephrine'
+          : g === 'acetaminophen'
+            ? 'paracetamol'
+            : g === 'clexane'
+              ? 'enoxaparin'
+              : g;
       if (!found.includes(normalized)) found.push(normalized);
-      if (found.length >= 4) break;
+      if (found.length >= maxCount) break;
     }
   }
   return found;
 }
 
-async function runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, episodeHistory) {
+async function runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, episodeHistory, deadlineMs = Infinity) {
   const currentFallback = regexFallbackPlan(cleanQuestion);
   const historyUserText = episodeHistory
     .filter((h) => h.role === 'user')
@@ -1081,7 +1180,8 @@ Return ONLY valid JSON:
 }`;
 
   let res = { ok: false, parsed: null };
-  if (museApiKey) {
+  const plannerBudget = remainingBudgetMs(deadlineMs, 7500);
+  if (museApiKey && plannerBudget >= 2500) {
     res = await callMuseEmberJson({
       apiKey: museApiKey,
       model: PRIMARY_MUSE_MODEL,
@@ -1089,18 +1189,22 @@ Return ONLY valid JSON:
       temperature: 0.0,
       maxTokens: 700,
       reasoningEffort: 'minimal',
-      timeoutMs: 7500,
+      timeoutMs: plannerBudget,
     });
   }
-  if ((!res.ok || !res.parsed) && geminiApiKey) {
-    res = await callGeminiJson(PLANNER_MODEL, geminiApiKey, prompt, 0.0, 7500, null, null, {
+  const geminiPlannerBudget = remainingBudgetMs(deadlineMs, 7500);
+  if ((!res.ok || !res.parsed) && geminiApiKey && geminiPlannerBudget >= 2500) {
+    res = await callGeminiJson(PLANNER_MODEL, geminiApiKey, prompt, 0.0, geminiPlannerBudget, null, null, {
       thinkingBudget: 0,
     });
   }
   if (!res.ok || !res.parsed) {
+    const keepEpisode =
+      episodeHistory.length > 0 &&
+      (isExplicitFollowUpPhrase(cleanQuestion) || !currentFallback.matched);
     return {
-      ...episodeFallback,
-      caseRelation: episodeHistory.length > 0 ? 'same_case_followup' : 'new_case',
+      ...(keepEpisode ? episodeFallback : currentFallback),
+      caseRelation: keepEpisode ? 'same_case_followup' : 'new_case',
       patientOverrides: {},
     };
   }
@@ -1302,13 +1406,16 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
   const out = [];
   const seen = new Set();
   const pushUnique = (item) => {
-    if (!item || !item.label || !item.promptText) return;
-    const key = item.label.trim().toLowerCase();
+    if (!item || typeof item !== 'object') return;
+    const rawLabel = String(item.label ?? '').trim();
+    const rawPrompt = String(item.promptText ?? '').trim();
+    if (!rawLabel || !rawPrompt) return;
+    const key = rawLabel.toLowerCase();
     if (seen.has(key) || out.length >= 3) return;
     seen.add(key);
     const mode = item.mode === 'prefill' ? 'prefill' : 'send';
-    let label = String(item.label).trim().slice(0, 42);
-    let promptText = String(item.promptText).trim().slice(0, 90);
+    let label = rawLabel.slice(0, 42);
+    let promptText = rawPrompt.slice(0, 90);
 
     // Ensure prefill chips are clean fill-in prefixes ("وزن الطفل: ") rather than questions
     if (mode === 'prefill') {
@@ -1525,7 +1632,7 @@ function buildDeterministicFallbackSynthesis({
     egyptianExamples,
     clinicalPearl,
     limitations:
-      'تم عرض المختصر الموثّق من بروتوكول اطمئن والحاسبة بسبب انتهاء حصة gemini-4-hydrogen اليومية المجانية مؤقتاً.',
+      'تم عرض المختصر الموثّق من بروتوكول اطمئن والحاسبة بسبب تعذر الوصول المؤقت لمحرك الصياغة الذكي.',
     relatedQuestions: [],
     glossary: [],
     canConvertToStudyDeck: false,
@@ -1533,16 +1640,18 @@ function buildDeterministicFallbackSynthesis({
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Expose-Headers', 'X-Clinical-Model-Used, X-Clinical-Reviewer, X-Clinical-Router-Mode');
+  const corsAllowed = applyCorsHeaders(
+    req,
+    res,
+    'X-Clinical-Model-Used, X-Clinical-Reviewer, X-Clinical-Router-Mode'
+  );
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method === 'OPTIONS') return res.status(corsAllowed ? 204 : 403).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  const requestDeadline = Date.now() + 50_000;
   const museApiKey = process.env.MUSE_EMBER_API_KEY;
-  const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  const geminiApiKey = process.env.GEMINI_API_KEY;
   if (!museApiKey && !geminiApiKey) {
     return res.status(503).json({
       error: 'SERVICE_UNAVAILABLE',
@@ -1551,19 +1660,41 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-    const rawImage = body.image && typeof body.image === 'object' ? body.image : null;
-    const validImage =
-      rawImage &&
-      typeof rawImage.data === 'string' &&
-      rawImage.data.length > 50 &&
-      rawImage.data.length <= 4_800_000 &&
-      /^image\/(jpeg|jpg|png|webp)$/i.test(String(rawImage.mimeType || ''))
-        ? {
-            data: rawImage.data.replace(/^data:image\/[a-z]+;base64,/i, ''),
-            mimeType: String(rawImage.mimeType).toLowerCase() === 'image/jpg' ? 'image/jpeg' : String(rawImage.mimeType).toLowerCase(),
-          }
-        : null;
+    let body;
+    try {
+      body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    } catch {
+      return res.status(400).json({ error: 'INVALID_JSON', message: 'صيغة الطلب غير صالحة.' });
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({ error: 'INVALID_BODY', message: 'بيانات الطلب غير صالحة.' });
+    }
+
+    let validImage = null;
+    if (body.image != null) {
+      const rawImage = typeof body.image === 'object' && !Array.isArray(body.image) ? body.image : null;
+      const mimeRaw = String(rawImage?.mimeType || '').trim().toLowerCase();
+      const mimeOk = /^image\/(jpeg|jpg|png|webp)$/.test(mimeRaw);
+      const strippedBase64 =
+        typeof rawImage?.data === 'string'
+          ? rawImage.data.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '').replace(/\s+/g, '')
+          : '';
+      const base64Ok =
+        strippedBase64.length > 50 &&
+        strippedBase64.length <= 3_600_000 &&
+        /^[A-Za-z0-9+/=]+$/.test(strippedBase64);
+
+      if (!rawImage || !mimeOk || !base64Ok) {
+        return res.status(400).json({
+          error: 'INVALID_IMAGE',
+          message: 'الصورة المرفقة غير صالحة أو حجمها أكبر من المسموح (صيغ JPG/PNG/WebP فقط).',
+        });
+      }
+      validImage = {
+        data: strippedBase64,
+        mimeType: mimeRaw === 'image/jpg' ? 'image/jpeg' : mimeRaw,
+      };
+    }
 
     let rawQuestion = String(body.question || body.query || body.message || '').trim();
     if (!rawQuestion && validImage) {
@@ -1574,7 +1705,9 @@ export default async function handler(req, res) {
     const rotation =
       typeof body.rotation === 'string' && ROTATION_NAMES[body.rotation] ? body.rotation : 'emergency';
     const patientContext =
-      body.patientContext && typeof body.patientContext === 'object' ? body.patientContext : {};
+      body.patientContext && typeof body.patientContext === 'object' && !Array.isArray(body.patientContext)
+        ? body.patientContext
+        : {};
     const history = normalizeHistory(body.history);
     const skipClarification = body.skip_clarification === true || body.skipClarification === true;
     const clarificationText = formatClarificationAnswersForClinicalText(body.clarification_answers);
@@ -1582,15 +1715,20 @@ export default async function handler(req, res) {
       typeof body.original_question === 'string' && body.original_question.trim().length >= 2
         ? body.original_question.trim()
         : rawQuestion;
+
+    const minQuestionLen = history.length > 0 ? 1 : 2;
+    if (originalQuestionRaw.length < minQuestionLen && rawQuestion.length < minQuestionLen) {
+      return res.status(400).json({ error: 'QUESTION_REQUIRED', message: 'اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب.' });
+    }
+    if (originalQuestionRaw.length > 1500 || rawQuestion.length > 1500) {
+      return res.status(400).json({ error: 'QUESTION_TOO_LONG', message: 'الرسالة طويلة جداً (الحد الأقصى 1500 حرف).' });
+    }
+
     if (clarificationText && !rawQuestion.includes(clarificationText)) {
       rawQuestion = `${originalQuestionRaw}\nالبيانات المحددة من الطبيب: ${clarificationText}`;
     }
-
-    if (rawQuestion.length < 2) {
-      return res.status(400).json({ error: 'QUESTION_REQUIRED', message: 'اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب.' });
-    }
-    if (rawQuestion.length > 1500) {
-      return res.status(400).json({ error: 'QUESTION_TOO_LONG', message: 'الرسالة طويلة جداً (الحد الأقصى 1500 حرف).' });
+    if (rawQuestion.length > 2400) {
+      rawQuestion = rawQuestion.slice(0, 2400);
     }
 
     // Stage 0: Strip PHI
@@ -1668,7 +1806,7 @@ export default async function handler(req, res) {
         : routeDecision.active_case_messages.slice(0, -1);
 
     // Stage 1: Clinical Query Planner (scoped ONLY to active_case_messages — never full session history or rotation bias)
-    const plan = await runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, priorActiveCaseMessages);
+    const plan = await runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, priorActiveCaseMessages, requestDeadline);
     if (
       !validImage &&
       String(plan.clinicalIntent || '').toLowerCase() === 'chitchat_greeting' &&
@@ -1714,7 +1852,8 @@ export default async function handler(req, res) {
     const params = mergeEpisodePatientParams(
       currentRegexParams,
       episodeBackfillParams,
-      plan.patientOverrides
+      plan.patientOverrides,
+      cleanQuestion
     );
 
     // Stage 2: Parallel Multi-Source Evidence Retrieval + Deterministic Math (strictly scoped to active case)
@@ -1759,7 +1898,12 @@ export default async function handler(req, res) {
 
     let synthRes = { ok: false, status: 502, details: '' };
     let fallbackQualityRes = null;
+    let museFailedInPrimary = false;
+    let geminiAuthFailed = false;
     for (const candidate of SYNTH_CHAIN) {
+      const budgetMs = remainingBudgetMs(requestDeadline, candidate.timeoutMs);
+      if (budgetMs < 4000) break;
+
       let attempt;
       if (candidate.provider === 'meta') {
         if (!museApiKey) continue;
@@ -1770,49 +1914,71 @@ export default async function handler(req, res) {
           temperature: 0.1,
           maxTokens: candidate.maxTokens || 4096,
           reasoningEffort: candidate.reasoningEffort || 'low',
-          timeoutMs: candidate.timeoutMs,
+          timeoutMs: budgetMs,
           imagePart: validImage,
         });
+        if (!attempt.ok) {
+          museFailedInPrimary = true;
+          if (attempt.status === 401 || attempt.status === 403) {
+            // Skip duplicate Meta candidate on auth failure
+            synthRes = attempt;
+            continue;
+          }
+        }
       } else {
-        if (!geminiApiKey) continue;
+        if (!geminiApiKey || geminiAuthFailed) continue;
         attempt = await callGeminiJson(
           candidate.model,
           geminiApiKey,
           synthPrompt,
           0.1,
-          candidate.timeoutMs,
+          budgetMs,
           CLINICAL_SYNTHESIS_SCHEMA,
           validImage,
           candidate.thinkingConfig
         );
+        if (!attempt.ok && (attempt.status === 401 || attempt.status === 403)) {
+          geminiAuthFailed = true;
+          synthRes = attempt;
+          continue;
+        }
         if (!attempt.ok && attempt.status === 400 && candidate.thinkingConfig) {
-          attempt = await callGeminiJson(
-            candidate.model,
-            geminiApiKey,
-            synthPrompt,
-            0.1,
-            candidate.timeoutMs,
-            CLINICAL_SYNTHESIS_SCHEMA,
-            validImage,
-            null
-          );
+          const retryBudget = remainingBudgetMs(requestDeadline, candidate.timeoutMs);
+          if (retryBudget >= 4000) {
+            attempt = await callGeminiJson(
+              candidate.model,
+              geminiApiKey,
+              synthPrompt,
+              0.1,
+              retryBudget,
+              CLINICAL_SYNTHESIS_SCHEMA,
+              validImage,
+              null
+            );
+          }
         }
         if (!attempt.ok && attempt.status === 400) {
-          attempt = await callGeminiJson(
-            candidate.model,
-            geminiApiKey,
-            synthPrompt,
-            0.1,
-            candidate.timeoutMs,
-            null,
-            validImage,
-            null
-          );
+          const retryBudget = remainingBudgetMs(requestDeadline, candidate.timeoutMs);
+          if (retryBudget >= 4000) {
+            attempt = await callGeminiJson(
+              candidate.model,
+              geminiApiKey,
+              synthPrompt,
+              0.1,
+              retryBudget,
+              null,
+              validImage,
+              null
+            );
+          }
         }
       }
       if (attempt.ok && attempt.parsed) {
         const hasValidPoints =
-          Array.isArray(attempt.parsed.summary_points) && attempt.parsed.summary_points.length > 0;
+          Array.isArray(attempt.parsed.summary_points) &&
+          attempt.parsed.summary_points.some(
+            (pt) => pt && typeof (pt.text || pt.detail) === 'string' && String(pt.text || pt.detail).trim().length > 0
+          );
         if (!hasValidPoints || hasGarbledArabicLatinGlue(attempt.parsed)) {
           if (!fallbackQualityRes) fallbackQualityRes = attempt;
           continue;
@@ -1847,17 +2013,16 @@ export default async function handler(req, res) {
     }
 
     if (!synthRes.ok || !synthRes.parsed) {
+      console.error('[api/ask] synthesis failed:', synthRes.status, String(synthRes.details || '').slice(0, 220));
       if (synthRes.status === 429) {
         return res.status(429).json({
-          error: 'HYDROGEN_QUOTA_EXCEEDED',
-          message:
-            'انتهت الحصة المجانية اليومية لنموذج gemini-4-hydrogen (20 طلب/يوم). فعّل الفوترة على Google AI Studio أو اسمح بتفعيل نموذج احتياطي تلقائي عند انتهاء الحصة.',
+          error: 'RATE_LIMIT_EXCEEDED',
+          message: 'تم الوصول مؤقتاً للحد الأقصى لطلبات المحرك الطبي. انتظر لحظات وحاول مجدداً.',
         });
       }
       return res.status(502).json({
         error: 'CLINICAL_SYNTHESIS_FAILED',
         message: 'تعذر إتمام صياغة الإجابة الطبية الآن، حاول مرة أخرى بعد لحظات.',
-        details: String(synthRes.details || '').slice(0, 220),
       });
     }
 
@@ -1918,37 +2083,65 @@ export default async function handler(req, res) {
       .slice(0, 3);
 
     // Stage 3.5: Zero-latency deterministic fatal-contradiction check BEFORE returning to doctor.
-    // Only triggers an automated peer-review pass if a fatal clinical trap contradiction is detected
-    // OR when a fallback model (not primary muse-ember-1.1) produced the draft.
-    const draftCombined = [
+    // Checks each step individually so a disclaimer in one step never masks a dangerous order in another.
+    const draftSteps = [
       directAnswer,
       ...summary_points.map((p) => `${p.heading || ''} ${p.text}`),
-    ].join(' ');
-    const detectedFatalContradiction =
-      (params.isNeonate && /(?:أعطِ|اعط|ابدأ|جرعة)[^.\n]{0,35}ceftriaxone/i.test(draftCombined)) ||
-      (/(?:تحت\s*اللسان|sublingual)[^.\n]{0,35}(?:nifedipine|epilat|نيفيديبين|إيبيلات)/i.test(draftCombined) &&
-        !/ممنوع|تجنب|لا\s*تعط/i.test(draftCombined)) ||
-      (/uncomplicated|غير\s*مضاعف/i.test(activeClinicalText) &&
-        /appendic|زائدة|زايدة/i.test(activeClinicalText) &&
-        /ceftriaxone[^.\n]{0,35}(?:كل\s*12\s*ساع|q12h)/i.test(draftCombined)) ||
-      (/mgso4\s*50%|كبريتات\s*الماغنيسيوم\s*50%/i.test(draftCombined) && !/ليس\s*50%|وليس\s*50%/i.test(draftCombined));
+    ];
+    const detectedFatalContradiction = draftSteps.some((step) => {
+      const hasNegation = /ممنوع|تجنب|لا\s*تعط|وليس|ليس|خطر\s*إعطاء/i.test(step);
+      if (
+        params.isNeonate &&
+        /(?:أعطِ|اعط|ابدأ|جرعة|وريدي|عضلي)[^.\n]{0,40}(?:ceftriaxone|سيفترياكسون|سيفاكسون)/i.test(step) &&
+        !hasNegation
+      ) {
+        return true;
+      }
+      if (
+        /(?:تحت\s*اللسان|sublingual)[^.\n]{0,35}(?:nifedipine|epilat|نيفيديبين|إيبيلات|ايبيلات)/i.test(step) &&
+        !hasNegation
+      ) {
+        return true;
+      }
+      if (
+        /uncomplicated|غير\s*مضاعف/i.test(activeClinicalText) &&
+        /appendic|زائدة|زايدة|زايده/i.test(activeClinicalText) &&
+        /(?:ceftriaxone|سيفترياكسون)[^.\n]{0,35}(?:كل\s*12\s*ساع|q12h)/i.test(step)
+      ) {
+        return true;
+      }
+      if (/mgso4\s*50%|كبريتات\s*الماغنيسيوم\s*50%/i.test(step) && !/ليس\s*50%|وليس\s*50%|تخفيف/i.test(step)) {
+        return true;
+      }
+      return false;
+    });
 
     const usedMuseAsPrimary = synthRes.modelUsed === PRIMARY_MUSE_MODEL;
-    const museReview =
-      usedMuseAsPrimary && !detectedFatalContradiction
-        ? { status: 'primary', model: PRIMARY_MUSE_MODEL }
-        : await runMuseEmberPeerReview({
-            apiKey: museApiKey,
-            cleanQuestion,
-            params,
-            verifiedCalculations,
-            draft: {
-              title: String(parsed.title || cleanQuestion).slice(0, 140),
-              directAnswer,
-              red_flags,
-              summary_points,
-            },
-          });
+    const reviewBudgetMs = remainingBudgetMs(requestDeadline, 10_000);
+    let museReview;
+    if (usedMuseAsPrimary && !detectedFatalContradiction) {
+      museReview = { status: 'primary', model: PRIMARY_MUSE_MODEL };
+    } else if (museFailedInPrimary || reviewBudgetMs < 4000) {
+      museReview = {
+        status: 'skipped',
+        model: PRIMARY_MUSE_MODEL,
+        reason: museFailedInPrimary ? 'primary_muse_unavailable' : 'deadline_budget',
+      };
+    } else {
+      museReview = await runMuseEmberPeerReview({
+        apiKey: museApiKey,
+        cleanQuestion,
+        params,
+        verifiedCalculations,
+        draft: {
+          title: String(parsed.title || cleanQuestion).slice(0, 140),
+          directAnswer,
+          red_flags,
+          summary_points,
+        },
+        timeoutMs: reviewBudgetMs,
+      });
+    }
 
     if (museReview.status === 'refined') {
       for (const fix of museReview.pointFixes || []) {
@@ -2003,24 +2196,20 @@ export default async function handler(req, res) {
 
     // Post-synthesis Egyptian Market enrichment: if diagnosis-only question had no drugGenerics in Stage 2,
     // match the actual drugs prescribed in summary_points in <5ms so Egyptian brands & prices always appear!
+    const allPrescribedGenerics = extractDrugGenericsFromSynthesizedText(combinedAnswerText, 10);
     let finalEgyptianMarketMatches = egyptianMarketMatches;
-    if (finalEgyptianMarketMatches.length === 0) {
-      const prescribedGenerics = extractDrugGenericsFromSynthesizedText(combinedAnswerText);
-      if (prescribedGenerics.length > 0) {
-        finalEgyptianMarketMatches = searchEgyptianMarket({
-          question: /\bIV\b|وريدي|حقن|أمبول|امبول|فيال/i.test(combinedAnswerText) ? 'حقن فيال' : '',
-          drugGenerics: prescribedGenerics,
-          params,
-        });
-      }
+    if (finalEgyptianMarketMatches.length === 0 && allPrescribedGenerics.length > 0) {
+      finalEgyptianMarketMatches = searchEgyptianMarket({
+        question: /\bIV\b|وريدي|حقن|أمبول|امبول|فيال/i.test(combinedAnswerText) ? 'حقن فيال' : '',
+        drugGenerics: allPrescribedGenerics.slice(0, 4),
+        params,
+      });
     }
 
     const safetyAlerts = runClinicalSafetyGuardrails({
       question: activeClinicalText,
       params,
-      drugGenerics: Array.from(
-        new Set([...plan.drugGenerics, ...extractDrugGenericsFromSynthesizedText(combinedAnswerText)])
-      ),
+      drugGenerics: Array.from(new Set([...plan.drugGenerics, ...allPrescribedGenerics])),
       answerText: combinedAnswerText,
     });
 
@@ -2078,7 +2267,25 @@ export default async function handler(req, res) {
       relatedQuestions: Array.isArray(parsed.relatedQuestions)
         ? parsed.relatedQuestions.map(String).slice(0, 3)
         : [],
-      glossary: Array.isArray(parsed.glossary) ? parsed.glossary.slice(0, 8) : [],
+      glossary: Array.isArray(parsed.glossary)
+        ? parsed.glossary
+            .filter(
+              (g) =>
+                g &&
+                typeof g === 'object' &&
+                typeof g.term === 'string' &&
+                g.term.trim().length > 0 &&
+                typeof g.arabicMeaning === 'string' &&
+                g.arabicMeaning.trim().length > 0
+            )
+            .slice(0, 8)
+            .map((g) => ({
+              term: g.term.trim().slice(0, 80),
+              fullExpansion: typeof g.fullExpansion === 'string' ? g.fullExpansion.trim().slice(0, 140) : undefined,
+              arabicMeaning: g.arabicMeaning.trim().slice(0, 140),
+              clinicalNote: typeof g.clinicalNote === 'string' ? g.clinicalNote.trim().slice(0, 260) : '',
+            }))
+        : [],
       canConvertToStudyDeck: parsed.canConvertToStudyDeck !== false,
       sources,
       verifiedCalculations,
@@ -2089,8 +2296,9 @@ export default async function handler(req, res) {
       createdAt: new Date().toISOString(),
     });
   } catch (err) {
+    console.error('[api/ask] unexpected error:', err);
     return res.status(500).json({
-      error: err instanceof Error ? err.message : 'Unexpected error',
+      error: 'INTERNAL_SERVER_ERROR',
       message: 'حدث خطأ غير متوقع أثناء البحث الطبي، حاول مرة أخرى.',
     });
   }

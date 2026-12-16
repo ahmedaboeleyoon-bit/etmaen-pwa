@@ -17,6 +17,7 @@ import {
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import { useApp } from '../context/AppContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { normalizeQuery } from '../lib/storage';
 import { GlassTabs } from '@/components/liquid-glass';
 import type { DrugDosageFormCode, SafetyLevel } from '../types';
 import {
@@ -154,8 +155,30 @@ export const DrugDirectoryView: React.FC = () => {
     });
   }, [marketIndex, debouncedSearch, marketFilter, favoriteMarketIds, visibleLimit]);
 
+  // Precompute market matches for all curated ER drugs ONCE when marketIndex loads (eliminates 1.19M iterations/render!)
+  const curatedMarketHits = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof findMarketDrugByName>>();
+    if (!marketIndex) return map;
+    for (const drug of EGYPTIAN_DRUG_FORMULARY) {
+      map.set(drug.id, findMarketDrugByName(marketIndex, drug.name));
+    }
+    return map;
+  }, [marketIndex]);
+
+  const marketRowMeta = useMemo(() => {
+    const map = new Map<number, { altCount: number; hasCuratedSafety: boolean }>();
+    for (const drug of marketSearchResult.items) {
+      map.set(drug.id, {
+        altCount: marketIndex ? getSameActiveCount(marketIndex, drug) : 0,
+        hasCuratedSafety: Boolean(matchCuratedFormularyForMarketDrug(drug)),
+      });
+    }
+    return map;
+  }, [marketSearchResult.items, marketIndex]);
+
   const filteredCuratedDrugs = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
+    const qNorm = normalizeQuery(q);
     return EGYPTIAN_DRUG_FORMULARY.filter((drug) => {
       if (safetyFilter === 'preg_safe' && drug.safety.pregnancy.level !== 'safe') return false;
       if (safetyFilter === 'lact_safe' && drug.safety.lactation.level !== 'safe') return false;
@@ -167,6 +190,8 @@ export const DrugDirectoryView: React.FC = () => {
         drug.name.toLowerCase().includes(q) ||
         drug.activeIngredient.toLowerCase().includes(q) ||
         drug.category.toLowerCase().includes(q) ||
+        (qNorm.length > 0 && normalizeQuery(drug.category).includes(qNorm)) ||
+        (qNorm.length > 0 && normalizeQuery(drug.activeIngredient).includes(qNorm)) ||
         drug.aliases.some((a) => a.toLowerCase().includes(q)) ||
         drug.economicAlternatives.some((e) => e.name.toLowerCase().includes(q))
       );
@@ -364,25 +389,21 @@ export const DrugDirectoryView: React.FC = () => {
                   {marketSearchResult.items.map((drug) => {
                     const favKey = `eg-${drug.id}`;
                     const starred = favorites.drugs.includes(favKey);
-                    const altCount = marketIndex ? getSameActiveCount(marketIndex, drug) : 0;
-                    const hasCuratedSafety = Boolean(matchCuratedFormularyForMarketDrug(drug));
+                    const meta = marketRowMeta.get(drug.id);
+                    const altCount = meta?.altCount || 0;
+                    const hasCuratedSafety = meta?.hasCuratedSafety || false;
                     return (
                       <div
                         key={drug.id}
-                        role="button"
-                        tabIndex={0}
-                        data-sound="term"
-                        onClick={() => openMarketDrugById(drug.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            openMarketDrugById(drug.id);
-                          }
-                        }}
-                        className="drug-row-virtual w-full text-right ios-card-quiet p-3.5 hover:border-emerald-400/50 transition-transform transition-opacity duration-150 ease-out active:scale-[0.99] cursor-pointer space-y-2"
+                        className="drug-row-virtual w-full text-right ios-card-quiet p-3.5 hover:border-emerald-400/50 transition-[transform,opacity] duration-150 ease-out space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1 space-y-0.5">
+                          <button
+                            type="button"
+                            data-sound="term"
+                            onClick={() => openMarketDrugById(drug.id)}
+                            className="min-w-0 flex-1 text-right space-y-0.5 cursor-pointer"
+                          >
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span
                                 dir="ltr"
@@ -408,33 +429,35 @@ export const DrugDirectoryView: React.FC = () => {
                                 {drug.active}
                               </p>
                             )}
-                          </div>
+                          </button>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            <div className="text-left">
+                            <button
+                              type="button"
+                              data-sound="term"
+                              onClick={() => openMarketDrugById(drug.id)}
+                              className="text-left cursor-pointer"
+                            >
                               {drug.price > 0 ? (
                                 <span className="inline-block px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30 text-xs font-extrabold tabular-nums">
                                   {formatEgpPrice(drug.price)} ج.م
                                 </span>
                               ) : (
-                                <span className="inline-block px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 text-[10px] font-semibold">
+                                <span className="inline-block px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-semibold">
                                   غير مسعّر
                                 </span>
                               )}
-                            </div>
+                            </button>
 
                             <button
                               type="button"
                               data-sound="soft-tap"
                               aria-label={starred ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleFavorite('drugs', favKey);
-                              }}
+                              onClick={() => toggleFavorite('drugs', favKey)}
                               className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 ${
                                 starred
                                   ? 'bg-amber-400/20 text-amber-500'
-                                  : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-400 hover:text-amber-500'
+                                  : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-amber-500'
                               }`}
                             >
                               <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
@@ -442,7 +465,12 @@ export const DrugDirectoryView: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+                        <button
+                          type="button"
+                          data-sound="term"
+                          onClick={() => openMarketDrugById(drug.id)}
+                          className="w-full flex items-center gap-1.5 flex-wrap text-[10px] text-right cursor-pointer"
+                        >
                           <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
                             {drug.formLabel}
                           </span>
@@ -461,13 +489,13 @@ export const DrugDirectoryView: React.FC = () => {
                             <span
                               dir="ltr"
                               style={{ unicodeBidi: 'isolate' }}
-                              className="inline-flex items-center gap-1 text-slate-400 truncate max-w-[140px]"
+                              className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 truncate max-w-[140px]"
                             >
                               <Building2 className="w-3 h-3 shrink-0" />
                               <span className="truncate">{drug.company}</span>
                             </span>
                           )}
-                        </div>
+                        </button>
                       </div>
                     );
                   })}
@@ -519,24 +547,19 @@ export const DrugDirectoryView: React.FC = () => {
             <div className="space-y-2.5">
               {filteredCuratedDrugs.map((drug) => {
                 const starred = favorites.drugs.includes(drug.id);
-                const marketHit = marketIndex ? findMarketDrugByName(marketIndex, drug.name) : null;
+                const marketHit = curatedMarketHits.get(drug.id) ?? null;
                 return (
                   <div
                     key={drug.id}
-                    role="button"
-                    tabIndex={0}
-                    data-sound="term"
-                    onClick={() => openDrugByName(drug.name)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openDrugByName(drug.name);
-                      }
-                    }}
-                    className="w-full text-right ios-card-quiet p-3.5 hover:border-emerald-400/50 transition active:scale-[0.99] cursor-pointer space-y-2.5"
+                    className="w-full text-right ios-card-quiet p-3.5 hover:border-emerald-400/50 transition space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <button
+                        type="button"
+                        data-sound="term"
+                        onClick={() => openDrugByName(drug.name)}
+                        className="flex items-center gap-2.5 min-w-0 flex-1 text-right cursor-pointer"
+                      >
                         <span className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
                           <Pill className="w-4 h-4" />
                         </span>
@@ -558,24 +581,21 @@ export const DrugDirectoryView: React.FC = () => {
                               {drug.economicAlternatives.length} بديل
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate mt-0.5">
                             {drug.activeIngredient}
                           </p>
                         </div>
-                      </div>
+                      </button>
 
                       <button
                         type="button"
                         data-sound="soft-tap"
                         aria-label={starred ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavorite('drugs', drug.id);
-                        }}
+                        onClick={() => toggleFavorite('drugs', drug.id)}
                         className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 ${
                           starred
                             ? 'bg-amber-400/20 text-amber-500'
-                            : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-400 hover:text-amber-500'
+                            : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-amber-500'
                         }`}
                       >
                         <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
@@ -583,7 +603,12 @@ export const DrugDirectoryView: React.FC = () => {
                     </div>
 
                     {/* 4 Compact Safety Badges */}
-                    <div className="grid grid-cols-4 gap-1.5 text-[10px]">
+                    <button
+                      type="button"
+                      data-sound="term"
+                      onClick={() => openDrugByName(drug.name)}
+                      className="w-full grid grid-cols-4 gap-1.5 text-[10px] cursor-pointer"
+                    >
                       <div
                         className={`rounded-lg border px-1.5 py-1 flex items-center justify-center gap-1 font-bold ${safetyPillClass(
                           drug.safety.pregnancy.level
@@ -616,7 +641,7 @@ export const DrugDirectoryView: React.FC = () => {
                         <Activity className="w-3 h-3 shrink-0" />
                         <span>ضغط: {safetyShortText(drug.safety.hypertension.level)}</span>
                       </div>
-                    </div>
+                    </button>
                   </div>
                 );
               })}

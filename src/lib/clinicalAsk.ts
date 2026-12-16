@@ -41,6 +41,7 @@ export interface AskClinicalQuestionParams {
   image?: Pick<ClinicalImagePayload, 'data' | 'mimeType'> | null;
   skipClarification?: boolean;
   clarificationAnswers?: ClarificationAnswerSelection[];
+  signal?: AbortSignal;
 }
 
 /**
@@ -134,17 +135,32 @@ export async function compressClinicalImageFile(file: File): Promise<ClinicalIma
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    const base64 = dataUrl.replace(/^data:image\/[a-zA-Z+]+;base64,/, '');
+    const safeMime: ClinicalImagePayload['mimeType'] =
+      file.type === 'image/png' || file.type === 'image/webp' ? file.type : 'image/jpeg';
+    const base64 = dataUrl.replace(/^data:image\/[^;]+;base64,/i, '');
+    if (base64.length > 3_400_000) {
+      throw new Error('حجم الصورة أكبر من الحد المسموح. التقط صورة أصغر أو أقل دقة.');
+    }
     return {
       data: base64,
-      mimeType: 'image/jpeg',
+      mimeType: safeMime,
       previewUrl: dataUrl,
       name: file.name || 'صورة طبية',
     };
   }
+  // Fill solid white background so transparent PNG lab/ECG captures don't turn black in JPEG
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, width, height);
   ctx.drawImage(img, 0, 0, width, height);
-  const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-  const base64 = compressedDataUrl.replace(/^data:image\/jpeg;base64,/, '');
+  let compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+  let base64 = compressedDataUrl.replace(/^data:image\/[^;]+;base64,/i, '');
+  if (base64.length > 3_000_000) {
+    compressedDataUrl = canvas.toDataURL('image/jpeg', 0.62);
+    base64 = compressedDataUrl.replace(/^data:image\/[^;]+;base64,/i, '');
+  }
+  if (base64.length > 3_400_000) {
+    throw new Error('حجم الصورة بعد الضغط ما زال كبيراً جداً. جرّب قص الصورة على الأرقام فقط.');
+  }
 
   return {
     data: base64,
@@ -192,9 +208,10 @@ export async function askClinicalQuestion({
   image,
   skipClarification,
   clarificationAnswers,
+  signal,
 }: AskClinicalQuestionParams): Promise<GeneralMedicalAnswer> {
   const clean = question.trim();
-  if (clean.length < 2 && !image?.data) {
+  if (clean.length < 1 && !image?.data) {
     throw new Error('اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب أولاً.');
   }
 
@@ -205,7 +222,19 @@ export async function askClinicalQuestion({
   }
 
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 58_000);
+  let timedOut = false;
+  const onExternalAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      controller.abort();
+    } else {
+      signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  const timeoutId = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 58_000);
 
   try {
     const res = await fetch(getClinicalAskEndpoint(), {
@@ -256,7 +285,12 @@ export async function askClinicalQuestion({
     if (err instanceof HttpApiError) {
       throw err;
     }
-    if (err instanceof DOMException && err.name === 'AbortError') {
+    if ((err as { name?: string } | null)?.name === 'AbortError') {
+      if (!timedOut && signal?.aborted) {
+        const cancelErr = new Error('REQUEST_CANCELLED');
+        cancelErr.name = 'AbortError';
+        throw cancelErr;
+      }
       throw new Error('استغرق الرد وقتاً أطول من المعتاد. جرّب إعادة المحاولة.');
     }
     // Only show offline message when browser reports offline or a true network fetch failure occurs
@@ -272,5 +306,8 @@ export async function askClinicalQuestion({
     throw new Error('حدث خطأ غير متوقع أثناء الاتصال بمحرك البحث الطبي.');
   } finally {
     window.clearTimeout(timeoutId);
+    if (signal) {
+      signal.removeEventListener('abort', onExternalAbort);
+    }
   }
 }

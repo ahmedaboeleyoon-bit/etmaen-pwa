@@ -147,11 +147,17 @@ export const ShiftBagView: React.FC = () => {
     return out;
   }, [personalNotes, marketIndex]);
 
+  const loadingMarketFavorites = hasMarketKeys && !marketIndex;
+
   const isEmpty =
+    !loadingMarketFavorites &&
     starredRx.length === 0 &&
     starredDrugs.length === 0 &&
     starredProcedures.length === 0 &&
     noteItems.length === 0;
+
+  const totalBagCount =
+    starredRx.length + starredDrugs.length + starredProcedures.length + noteItems.length;
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -160,8 +166,8 @@ export const ShiftBagView: React.FC = () => {
           <BriefcaseMedical className="w-4 h-4 text-amber-500" />
           <span>شنطة الشفت — المفضلة ★ وملاحظاتك</span>
         </span>
-        <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
-          {starredRx.length + starredDrugs.length + starredProcedures.length} عنصر
+        <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+          {loadingMarketFavorites ? 'جاري التحميل...' : `${totalBagCount} عنصر`}
         </span>
       </div>
 
@@ -213,7 +219,8 @@ export const ShiftBagView: React.FC = () => {
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
                       setSelectedRxId(rx.id);
                       openTool('rx');
                     }

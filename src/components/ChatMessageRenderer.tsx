@@ -282,22 +282,56 @@ const CALC_MATCHERS: Array<{ idPattern: RegExp; stepPattern: RegExp }> = [
     stepPattern: /salbutamol|farcolin|atrovent|prednisolone|فاركولين|سالبوتامول|بريدنيزولون|ربو|جلس/i,
   },
   {
-    idPattern: /calc-maintenance-fluids|calc-shock-bolus|calc-ors-plan-b/,
+    idPattern: /calc-amoxicillin-plain/,
+    stepPattern: /amoxicillin|e-mox|biomox|أموكسيسيلين|اموكسيسيلين|إيموكس/i,
+  },
+  {
+    idPattern: /calc-cefixime/,
+    stepPattern: /cefixime|suprax|ximecef|سيفيكسيم|سوبراكس/i,
+  },
+  {
+    idPattern: /calc-ondansetron/,
+    stepPattern: /ondansetron|danset|zofran|أوندانسيترون|دانست|زوفران/i,
+  },
+  {
+    idPattern: /calc-fluids|calc-maintenance-fluids|calc-shock-bolus|calc-ors-plan-b/,
     stepPattern: /محاليل|صيانة|bolus|صدمة|إماهة|ors|ringer|saline|محلول/i,
   },
   {
-    idPattern: /calc-corrected-na/,
-    stepPattern: /صوديوم|sodium|na\+/i,
+    idPattern: /calc-burn-fluids/,
+    stepPattern: /حروق|حرق|parkland|باركلاند|رينجر|ringer/i,
+  },
+  {
+    idPattern: /calc-adult-dka-egypt/,
+    stepPattern: /dka|إنسولين|انسولين|أكترابيد|actrapid|حماض/i,
+  },
+  {
+    idPattern: /calc-hyperkalemia-egypt/,
+    stepPattern: /بوتاسيوم|hyperkalemia|كالسيوم\s*جلوكونات|calcium\s*gluconate/i,
+  },
+  {
+    idPattern: /calc-mgso4-egypt/,
+    stepPattern: /mgso4|ماغنسيوم|مغنيسيوم|تسمم\s*الحمل|ارتعاج/i,
+  },
+  {
+    idPattern: /calc-adult-hypoglycemia|calc-peds-hypoglycemia/,
+    stepPattern: /هبوط\s*السكر|جلوكوز|dextrose|d10|d25|hypoglycemia/i,
+  },
+  {
+    idPattern: /calc-corrected-na|calc-ag-winters/,
+    stepPattern: /صوديوم|sodium|na\+|فجوة|anion\s*gap|winter/i,
   },
   {
     idPattern: /calc-crcl/,
     stepPattern: /كل[ىي]|كلوي|crcl|creatinine|كرياتينين/i,
   },
   {
-    idPattern: /calc-peds-vitals/,
+    idPattern: /calc-age-vitals|calc-peds-vitals/,
     stepPattern: /علامات\s*حيوية|ضغط|أنبوب|ett|vitals/i,
   },
 ];
+
+const EMPTY_GLOSSARY: GlossaryTerm[] = [];
 
 interface UnifiedActionCard {
   key: string;
@@ -456,7 +490,7 @@ export const CitationInspectorSheet: React.FC<{
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[82vh] flex flex-col rounded-t-[28px] bg-white dark:bg-[#1E293B] border-t border-[#E2E8F0] dark:border-[#334155] px-5 pt-3 pb-6 safe-bottom animate-sheet-up will-change-transform overscroll-contain shadow-2xl"
+        className="w-full max-w-md max-h-[82dvh] flex flex-col rounded-t-[28px] bg-white dark:bg-[#1E293B] border-t border-[#E2E8F0] dark:border-[#334155] px-5 pt-3 pb-6 safe-bottom animate-sheet-up overscroll-contain shadow-2xl"
       >
         <div className="w-12 h-1.5 rounded-full bg-[#CBD5E1] dark:bg-[#475569] mx-auto mb-3.5" />
 
@@ -722,12 +756,19 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   }
 
   const allSources = answer.sources || [];
+  const safeGlossary = answer.glossary && answer.glossary.length > 0 ? answer.glossary : EMPTY_GLOSSARY;
   const redFlags =
     (answer.red_flags && answer.red_flags.length > 0 ? answer.red_flags : answer.redFlags) || [];
   const thinkingSteps = answer.thinking_steps || [];
   const missingChips = answer.missing_info_chips || [];
   const safetyAlerts = answer.safetyAlerts || [];
   const marketMatches = answer.egyptianMarketMatches || [];
+  const egyptianExamples = answer.egyptianExamples || [];
+  const limitations: string[] = Array.isArray(answer.limitations)
+    ? answer.limitations.filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+    : typeof answer.limitations === 'string' && answer.limitations.trim().length > 0
+      ? [answer.limitations.trim()]
+      : [];
   const hasLocalRag = answer.has_local_rag_match !== false;
   const generalWarning =
     answer.general_knowledge_warning ||
@@ -736,7 +777,8 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
       : undefined);
 
   const showPearl = !isClinicalPearlRedundant(answer.clinicalPearl, unifiedCards, redFlags);
-  const hasBottomAccordions = safetyAlerts.length > 0 || (!readOnly && marketMatches.length > 0);
+  const hasEgyptianSection = !readOnly && (marketMatches.length > 0 || egyptianExamples.length > 0);
+  const hasBottomAccordions = safetyAlerts.length > 0 || hasEgyptianSection;
 
   const handleCopy = () => {
     onCopyReply?.(answer);
@@ -746,8 +788,8 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
 
   return (
     <article className="space-y-4 text-[#0F172A] dark:text-[#F1F5F9] animate-fade-in">
-      {/* Subtle Monochrome Collapsible Thinking Bar (Closed by default) */}
-      {(thinkingSteps.length > 0 || uniqueSources.length > 0) && (
+      {/* Subtle Monochrome Collapsible Thinking Bar (Only when thinking steps actually exist) */}
+      {thinkingSteps.length > 0 && (
         <details className="thinking-disclosure">
           <summary
             data-sound="soft-tap"
@@ -765,15 +807,13 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
           </summary>
 
           <div className="mt-2.5 pr-3.5 border-r-2 border-[#CBD5E1] dark:border-[#334155] space-y-1.5 text-[13px] text-[#475569] dark:text-[#94A3B8] leading-[1.75]">
-            {thinkingSteps.length > 0 && (
-              <ol className="space-y-1 list-decimal list-inside">
-                {thinkingSteps.map((step, i) => (
-                  <li key={i} dir="auto">
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            )}
+            <ol className="space-y-1 list-decimal list-inside">
+              {thinkingSteps.map((step, i) => (
+                <li key={i} dir="rtl">
+                  {step}
+                </li>
+              ))}
+            </ol>
           </div>
         </details>
       )}
@@ -785,7 +825,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h3
-              dir="auto"
+              dir="rtl"
               className="text-[17px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug"
             >
               {answer.title}
@@ -800,13 +840,13 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
 
           {answer.directAnswer && (
             <p
-              dir="auto"
+              dir="rtl"
               className="text-[14.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]"
             >
               {renderTextWithCitations(
                 answer.directAnswer,
                 allSources,
-                answer.glossary || [],
+                safeGlossary,
                 openGlossaryTerm,
                 onSelectCitation
               )}
@@ -829,11 +869,11 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               {redFlags.slice(0, 3).map((rf, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="text-[#DC2626] font-bold select-none">•</span>
-                  <span dir="auto">
+                  <span dir="rtl">
                     {renderTextWithCitations(
                       rf,
                       allSources,
-                      answer.glossary || [],
+                      safeGlossary,
                       openGlossaryTerm,
                       onSelectCitation,
                       false
@@ -869,14 +909,14 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                     </span>
 
                     <div
-                      dir="auto"
+                      dir="rtl"
                       className="text-[15px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9] flex-1 min-w-0"
                     >
                       {card.heading && (
                         <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
                           {renderBidiDoseText(
                             card.heading,
-                            answer.glossary || [],
+                            safeGlossary,
                             openGlossaryTerm,
                             `hd-${card.key}`,
                             false
@@ -887,7 +927,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                       {renderTextWithCitations(
                         card.orderText,
                         allSources,
-                        answer.glossary || [],
+                        safeGlossary,
                         openGlossaryTerm,
                         onSelectCitation
                       )}
@@ -923,12 +963,12 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                   {/* Single Critical Drug Warning directly under that step (Shown ONCE only) */}
                   {card.calc?.warning && (
                     <p
-                      dir="auto"
+                      dir="rtl"
                       className="pr-6 text-[13.5px] font-bold leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]"
                     >
                       تنبيه: {renderBidiDoseText(
                         card.calc.warning,
-                        answer.glossary || [],
+                        safeGlossary,
                         openGlossaryTerm,
                         `wrn-${card.key}`,
                         false
@@ -984,7 +1024,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                     <div className="mr-6 mt-1.5 pr-3 border-r-2 border-[#CBD5E1] dark:border-[#475569] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
                       {renderBidiDoseText(
                         card.whyDetail,
-                        answer.glossary || [],
+                        safeGlossary,
                         openGlossaryTerm,
                         `why-${card.key}`,
                         false
@@ -998,7 +1038,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                       <div className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         {renderBidiDoseText(
                           card.calc.result,
-                          answer.glossary || [],
+                          safeGlossary,
                           openGlossaryTerm,
                           `cres-${card.key}`,
                           false
@@ -1007,7 +1047,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                       <div className="text-[#0F172A] dark:text-[#F1F5F9]">
                         {renderBidiDoseText(
                           card.calc.egyptianPractical,
-                          answer.glossary || [],
+                          safeGlossary,
                           openGlossaryTerm,
                           `cpr-${card.key}`,
                           false
@@ -1016,7 +1056,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                       <div className="text-[12px]">
                         {renderBidiDoseText(
                           `${card.calc.formula} · ${card.calc.maxCap}`,
-                          answer.glossary || [],
+                          safeGlossary,
                           openGlossaryTerm,
                           `cfrm-${card.key}`,
                           false
@@ -1032,7 +1072,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
           {/* Optional Non-Obvious Bedside Pearl (Neutral monochrome, suppressed if redundant) */}
           {showPearl && answer.clinicalPearl && (
             <p
-              dir="auto"
+              dir="rtl"
               className="pr-3 border-r-2 border-[#94A3B8] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]"
             >
               <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1">
@@ -1040,7 +1080,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               </strong>
               {renderBidiDoseText(
                 answer.clinicalPearl,
-                answer.glossary || [],
+                safeGlossary,
                 openGlossaryTerm,
                 'pearl',
                 false
@@ -1079,7 +1119,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                     <p className="text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]">
                       {renderBidiDoseText(
                         alert.detail,
-                        answer.glossary || [],
+                        safeGlossary,
                         openGlossaryTerm,
                         `al-${alert.id}`,
                         true
@@ -1091,59 +1131,85 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
             </details>
           )}
 
-          {/* Row 2: Egyptian Trade Names & Prices (Unboxed collapsible) */}
-          {!readOnly && marketMatches.length > 0 && (
+          {/* Row 2: Egyptian Trade Names & Prices (Unboxed collapsible; renders DB matches OR curated egyptianExamples fallback) */}
+          {hasEgyptianSection && (
             <details className="thinking-disclosure">
               <summary
                 data-sound="soft-tap"
                 className="py-1.5 px-0.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
               >
                 <Pill className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
-                <span>الأسماء التجارية وأسعار مصر ({marketMatches.length})</span>
+                <span>
+                  الأسماء التجارية وأسعار مصر (
+                  {marketMatches.length > 0 ? marketMatches.length : egyptianExamples.length})
+                </span>
                 <ChevronDown className="thinking-chevron w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               </summary>
 
               <div className="pr-6 pb-2 pt-1 space-y-2.5">
-                {marketMatches.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    data-sound="term"
-                    onClick={() => openMarketDrugById(m.id)}
-                    className="w-full text-right py-1 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div
-                        dir="ltr"
-                        className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate text-right"
+                {marketMatches.length > 0
+                  ? marketMatches.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        data-sound="term"
+                        onClick={() => openMarketDrugById(m.id)}
+                        className="w-full text-right py-1 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity"
                       >
-                        {m.name}
+                        <div className="min-w-0 flex-1">
+                          <div
+                            dir="ltr"
+                            className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate text-right"
+                          >
+                            {m.name}
+                          </div>
+                          <div className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] truncate">
+                            {m.arabic ? `${m.arabic} · ` : ''}
+                            {m.formLabel}
+                            {m.alternativesCount > 0 ? ` · ${m.alternativesCount} بديل` : ''}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[12.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
+                            {m.price > 0 ? `${formatEgpPrice(m.price)} ج.م` : 'غير مسعّر'}
+                          </span>
+                          <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                        </div>
+                      </button>
+                    ))
+                  : egyptianExamples.map((ex, i) => (
+                      <div key={i} className="py-0.5 text-[13px] leading-[1.7] text-[#334155] dark:text-[#CBD5E1]">
+                        •{' '}
+                        {renderBidiDoseText(
+                          ex,
+                          safeGlossary,
+                          openGlossaryTerm,
+                          `ex-${i}`,
+                          false
+                        )}
                       </div>
-                      <div className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] truncate">
-                        {m.arabic ? `${m.arabic} · ` : ''}
-                        {m.formLabel}
-                        {m.alternativesCount > 0 ? ` · ${m.alternativesCount} بديل` : ''}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[12.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
-                        {m.price > 0 ? `${formatEgpPrice(m.price)} ج.م` : 'غير مسعّر'}
-                      </span>
-                      <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
-                    </div>
-                  </button>
-                ))}
+                    ))}
               </div>
             </details>
           )}
         </section>
       )}
 
-      {/* Subtle Neutral Note if no matched local protocol */}
-      {generalWarning && (
-        <div className="flex items-start gap-1.5 text-[12px] text-[#64748B] dark:text-[#94A3B8] leading-5">
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{generalWarning}</span>
+      {/* Subtle Neutral Note if no matched local protocol or limitations present */}
+      {(generalWarning || limitations.length > 0) && (
+        <div className="space-y-1 text-[12px] text-[#64748B] dark:text-[#94A3B8] leading-5">
+          {generalWarning && (
+            <div className="flex items-start gap-1.5">
+              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{generalWarning}</span>
+            </div>
+          )}
+          {limitations.slice(0, 2).map((lim, i) => (
+            <div key={i} className="flex items-start gap-1.5">
+              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{lim}</span>
+            </div>
+          ))}
         </div>
       )}
 

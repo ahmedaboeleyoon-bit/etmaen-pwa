@@ -23,6 +23,8 @@ class LoudAlarmEngine {
   private ctx: AudioContext | null = null;
   private ringInterval: number | null = null;
   private vibeInterval: number | null = null;
+  private activeOscillators = new Set<OscillatorNode>();
+  private activeMasters = new Set<GainNode>();
   private isRinging = false;
 
   private ensureContext(): AudioContext | null {
@@ -49,8 +51,10 @@ class LoudAlarmEngine {
     this.isRinging = true;
 
     const playAlarmBurst = () => {
+      if (!this.isRinging) return;
       const ctx = this.ensureContext();
-      if (!ctx) return;
+      // Never stack oscillators on a suspended context (avoids audio bomb on resume)
+      if (!ctx || ctx.state !== 'running') return;
       const now = ctx.currentTime;
 
       // Compressor boosts perceived loudness cleanly without harsh clipping
@@ -64,6 +68,7 @@ class LoudAlarmEngine {
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.92, now);
       compressor.connect(master).connect(ctx.destination);
+      this.activeMasters.add(master);
 
       // 3 crisp high-clarity rising alarm pulses (A5 -> C#6 -> E6)
       const pulses = [
@@ -92,6 +97,18 @@ class LoudAlarmEngine {
         osc2.connect(g);
         g.connect(compressor);
 
+        this.activeOscillators.add(osc1);
+        this.activeOscillators.add(osc2);
+        osc1.onended = () => {
+          this.activeOscillators.delete(osc1);
+        };
+        osc2.onended = () => {
+          this.activeOscillators.delete(osc2);
+          if (this.activeOscillators.size === 0) {
+            this.activeMasters.delete(master);
+          }
+        };
+
         osc1.start(t);
         osc2.start(t);
         osc1.stop(t + 0.26);
@@ -116,11 +133,14 @@ class LoudAlarmEngine {
   }
 
   public async startLoudAlarm(alsoRingNative = true) {
+    if (this.isRinging) return;
     if (alsoRingNative && isNativeAndroid()) {
       try {
+        this.isRinging = true;
         await NativeAlarm.startLoudRing();
         return;
       } catch {
+        this.isRinging = false;
         // Fallback to loud Web Audio if native call fails
       }
     }
@@ -136,6 +156,26 @@ class LoudAlarmEngine {
     if (this.vibeInterval !== null) {
       window.clearInterval(this.vibeInterval);
       this.vibeInterval = null;
+    }
+    for (const osc of this.activeOscillators) {
+      try {
+        osc.stop();
+        osc.disconnect();
+      } catch {
+        // Ignore already-stopped oscillators
+      }
+    }
+    this.activeOscillators.clear();
+    for (const master of this.activeMasters) {
+      try {
+        master.disconnect();
+      } catch {
+        // Ignore
+      }
+    }
+    this.activeMasters.clear();
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
     }
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try {
@@ -156,10 +196,17 @@ class LoudAlarmEngine {
   public async scheduleDailyAlarm(
     timeHHMM: string
   ): Promise<{ ok: boolean; mode: 'native' | 'web'; message: string }> {
-    const [hStr, mStr] = timeHHMM.split(':');
-    const hour = Number(hStr);
-    const minute = Number(mStr);
-    if (Number.isNaN(hour) || Number.isNaN(minute)) {
+    const match = /^(\d{1,2}):(\d{2})$/.exec((timeHHMM || '').trim());
+    const hour = match ? Number(match[1]) : Number.NaN;
+    const minute = match ? Number(match[2]) : Number.NaN;
+    if (
+      !Number.isInteger(hour) ||
+      !Number.isInteger(minute) ||
+      hour < 0 ||
+      hour > 23 ||
+      minute < 0 ||
+      minute > 59
+    ) {
       return { ok: false, mode: 'web', message: 'صيغة الوقت غير صحيحة.' };
     }
 

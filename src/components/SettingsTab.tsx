@@ -68,10 +68,13 @@ export const SettingsTab: React.FC = () => {
     reopenOnboarding,
   } = useApp();
 
-  const isIosDevice = useMemo(
-    () => typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent),
-    []
-  );
+  const isIosDevice = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    return (
+      /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    );
+  }, []);
 
   const [openSection, setOpenSection] = useState<AccordionId | null>('rotation_alarm');
   const [showOtherAlarmPlatform, setShowOtherAlarmPlatform] = useState(false);
@@ -927,7 +930,7 @@ export const SettingsTab: React.FC = () => {
                     <KeyRound className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      dir="ltr"
+                      dir="auto"
                       value={activationCode}
                       onChange={(e) => setActivationCode(e.target.value.toUpperCase())}
                       placeholder="كود التفعيل (InstaPay / فودافون كاش)"
@@ -946,7 +949,9 @@ export const SettingsTab: React.FC = () => {
                 {codeMsg && (
                   <div
                     className={`text-[11px] flex items-center gap-1 ${
-                      codeMsg.ok ? 'text-emerald-500' : 'text-rose-500'
+                      codeMsg.ok
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-rose-700 dark:text-rose-300'
                     }`}
                   >
                     {codeMsg.ok && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
@@ -1035,19 +1040,19 @@ export const SettingsTab: React.FC = () => {
               )}
             </div>
 
-            {/* AI Features v1 Status Note */}
+            {/* Upcoming AI Features Status Note */}
             <div className="p-4 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
                   <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>الميزات الذكية (اسألني · تحاليل و ECG · محاكي OSCE)</span>
+                  <span>تحاليل و ECG بالكاميرا · محاكي OSCE</span>
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/18 text-amber-800 dark:text-amber-200 border border-amber-400/30 shrink-0">
                   سيتوفر قريباً
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
-                مغلقة مؤقتاً في الإصدار الأول للتركيز على السرعة والعمل الأوفلاين الكامل، وستتوفر في التحديث القادم.
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-5">
+                أداة «اسألني» السريرية متاحة ومفعّلة الآن، بينما أدوات الكاميرا ومحاكي OSCE قيد التطوير للتحديث القادم.
               </p>
             </div>
           </div>

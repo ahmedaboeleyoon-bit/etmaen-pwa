@@ -2,11 +2,46 @@
 // Secure server-side proxy: Meta Muse Ember (muse-ember-1.1) PRIMARY with Gemini fallback.
 // Set MUSE_EMBER_API_KEY (and optional GEMINI_API_KEY) in Vercel -> Project Settings -> Environment Variables.
 
-import { callMuseEmberJson, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
+import { stripPHI } from './_lib/clinicalSafety.js';
+import { callMuseEmberJson, PRIMARY_MUSE_MODEL, safeParseJsonText } from './_lib/museEmberClient.js';
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
 const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+const ALLOWED_GEMINI_MODELS = new Set([GEMINI_MODEL, ...FALLBACK_MODELS]);
 const ATTEMPT_TIMEOUT_MS = 22000;
+
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://etmaen-pwa.vercel.app',
+  'capacitor://localhost',
+  'https://localhost',
+  'http://localhost',
+]);
+
+function applyCorsHeaders(req, res, exposeHeaders) {
+  const origin = typeof req.headers?.origin === 'string' ? req.headers.origin.trim() : '';
+  const isAllowedOrigin =
+    Boolean(origin) &&
+    (ALLOWED_CORS_ORIGINS.has(origin) ||
+      /^https:\/\/etmaen(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) ||
+      /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin));
+
+  if (isAllowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (exposeHeaders) {
+    res.setHeader('Access-Control-Expose-Headers', exposeHeaders);
+  }
+  return !origin || isAllowedOrigin;
+}
+
+function remainingBudgetMs(deadlineMs, desiredMs) {
+  if (!Number.isFinite(deadlineMs)) return desiredMs;
+  const left = deadlineMs - Date.now();
+  return left <= 0 ? 0 : Math.min(desiredMs, left);
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -27,18 +62,22 @@ function extractJsonText(data) {
   return raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
 }
 
-async function callSingleModel(model, apiKey, parts, temperature = 0.35) {
+async function callSingleModel(model, apiKey, parts, temperature = 0.35, timeoutMs = ATTEMPT_TIMEOUT_MS) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  )}:generateContent`;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
+  let timeoutId;
 
   try {
+    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
@@ -60,11 +99,14 @@ async function callSingleModel(model, apiKey, parts, temperature = 0.35) {
       return { ok: false, status: 502, details: 'Empty Gemini text part' };
     }
 
-    const parsed = JSON.parse(rawText);
+    const parsed = safeParseJsonText(rawText);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, status: 502, details: 'Malformed JSON object from model' };
+    }
     return { ok: true, modelUsed: model, parsed };
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      return { ok: false, status: 504, details: `Timed out after ${ATTEMPT_TIMEOUT_MS}ms` };
+      return { ok: false, status: 504, details: `Timed out after ${timeoutMs}ms` };
     }
     return {
       ok: false,
@@ -77,53 +119,75 @@ async function callSingleModel(model, apiKey, parts, temperature = 0.35) {
 }
 
 /**
- * Tries primaryModel (gemini-4-hydrogen) with 22s per-attempt timeout and 1 retry on 503/429.
- * If primaryModel times out (504) or keeps returning 503/429, seamlessly falls back to FALLBACK_MODELS.
+ * Tries Meta Muse Ember (primary) then Gemini fallback chain strictly within the request deadline budget.
  */
-async function callPrimaryWithResilience(primaryModel, museApiKey, geminiApiKey, promptOrParts, temperature = 0.35) {
+async function callPrimaryWithResilience(
+  primaryModel,
+  museApiKey,
+  geminiApiKey,
+  promptOrParts,
+  temperature = 0.35,
+  deadlineMs = Date.now() + 50_000
+) {
   const parts = Array.isArray(promptOrParts) ? promptOrParts : [{ text: promptOrParts }];
   let lastFail = { status: 502, details: '' };
 
   // 1) Primary Engine: Meta Muse Ember (muse-ember-1.1)
   if (museApiKey) {
-    const textPart = parts
-      .filter((p) => p && typeof p.text === 'string')
-      .map((p) => p.text)
-      .join('\n');
-    const inlineImg = parts.find((p) => p && p.inlineData?.data && p.inlineData?.mimeType)?.inlineData || null;
-    const museRes = await callMuseEmberJson({
-      apiKey: museApiKey,
-      model: PRIMARY_MUSE_MODEL,
-      userPrompt: textPart,
-      temperature,
-      maxTokens: 6000,
-      reasoningEffort: 'low',
-      timeoutMs: 26000,
-      imagePart: inlineImg,
-    });
-    if (museRes.ok) return museRes;
-    lastFail = museRes;
+    const museBudget = remainingBudgetMs(deadlineMs, 26000);
+    if (museBudget >= 4000) {
+      const textPart = parts
+        .filter((p) => p && typeof p.text === 'string')
+        .map((p) => p.text)
+        .join('\n');
+      const inlineImg = parts.find((p) => p && p.inlineData?.data && p.inlineData?.mimeType)?.inlineData || null;
+      const museRes = await callMuseEmberJson({
+        apiKey: museApiKey,
+        model: PRIMARY_MUSE_MODEL,
+        userPrompt: textPart,
+        temperature,
+        maxTokens: 6000,
+        reasoningEffort: 'low',
+        timeoutMs: museBudget,
+        imagePart: inlineImg,
+      });
+      if (museRes.ok && museRes.parsed && typeof museRes.parsed === 'object' && !Array.isArray(museRes.parsed)) {
+        return museRes;
+      }
+      lastFail = museRes;
+    }
   }
 
   // 2) Fallback: Gemini chain (only if Muse Ember is unavailable)
   if (!geminiApiKey) return lastFail;
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await callSingleModel(primaryModel, geminiApiKey, parts, temperature);
+    const budget = remainingBudgetMs(deadlineMs, ATTEMPT_TIMEOUT_MS);
+    if (budget < 4000) return lastFail;
+    const res = await callSingleModel(primaryModel, geminiApiKey, parts, temperature, budget);
     if (res.ok) return res;
     lastFail = res;
-    if (res.status !== 503 && res.status !== 429 && res.status !== 504) {
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
+      return lastFail;
+    }
+    if (res.status !== 503 && res.status !== 429) {
       break;
     }
-    if (res.status === 504) break;
-    if (attempt === 0) await sleep(1200);
+    if (attempt === 0 && remainingBudgetMs(deadlineMs, 1500) >= 1500) {
+      await sleep(1200);
+    }
   }
 
   for (const fallbackModel of FALLBACK_MODELS) {
     if (fallbackModel === primaryModel) continue;
-    const res = await callSingleModel(fallbackModel, geminiApiKey, parts, temperature);
+    const budget = remainingBudgetMs(deadlineMs, ATTEMPT_TIMEOUT_MS);
+    if (budget < 4000) break;
+    const res = await callSingleModel(fallbackModel, geminiApiKey, parts, temperature, budget);
     if (res.ok) return res;
     lastFail = res;
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
+      break;
+    }
   }
 
   return lastFail;
@@ -380,22 +444,19 @@ function buildGeneralQaPrompt(question, rotation) {
 }
 
 export default async function handler(req, res) {
-  // CORS headers so both https://etmaen-pwa.vercel.app and Capacitor Android APK work seamlessly
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Expose-Headers', 'X-Gemini-Model-Used');
+  const corsAllowed = applyCorsHeaders(req, res, 'X-Gemini-Model-Used');
 
   if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+    return res.status(corsAllowed ? 204 : 403).end();
   }
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const requestDeadline = Date.now() + 50_000;
   const museApiKey = process.env.MUSE_EMBER_API_KEY;
-  const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  const geminiApiKey = process.env.GEMINI_API_KEY;
   if (!museApiKey && !geminiApiKey) {
     return res.status(503).json({
       error: 'AI_KEY_MISSING',
@@ -404,22 +465,54 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-    const model = typeof body.model === 'string' && body.model ? body.model : GEMINI_MODEL;
+    let body;
+    try {
+      body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    } catch {
+      return res.status(400).json({ error: 'INVALID_JSON', message: 'صيغة الطلب غير صالحة.' });
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({ error: 'INVALID_BODY', message: 'بيانات الطلب غير صالحة.' });
+    }
+
+    const requestedModel = typeof body.model === 'string' ? body.model.trim() : '';
+    const model = ALLOWED_GEMINI_MODELS.has(requestedModel) ? requestedModel : GEMINI_MODEL;
     const temperature = body.mode === 'deep_explain' ? 0.3 : 0.35;
+    const safeRotation =
+      typeof body.rotation === 'string' && Object.prototype.hasOwnProperty.call(ROTATION_NAMES, body.rotation)
+        ? body.rotation
+        : 'emergency';
 
     let promptOrParts = '';
     if (body.mode === 'deep_explain') {
-      promptOrParts = `اشرح لطبيب امتياز مصري بلغة بسيطة ومطمئنة وبعمق إكلينيكي سبب صحة الإجابة "${body.correctAnswer}" للسؤال التالي حول "${body.topicTitle}":
-"${body.questionStem}"
+      const topicTitle = stripPHI(String(body.topicTitle || '').trim().slice(0, 200)).cleanText;
+      const questionStem = stripPHI(String(body.questionStem || '').trim().slice(0, 1200)).cleanText;
+      const correctAnswer = stripPHI(String(body.correctAnswer || '').trim().slice(0, 400)).cleanText;
+      if (!topicTitle || !questionStem || !correctAnswer) {
+        return res.status(400).json({ error: 'DEEP_EXPLAIN_FIELDS_REQUIRED', message: 'بيانات السؤال غير مكتملة.' });
+      }
+      promptOrParts = `اشرح لطبيب امتياز مصري بلغة بسيطة ومطمئنة وبعمق إكلينيكي سبب صحة الإجابة "${correctAnswer}" للسؤال التالي حول "${topicTitle}":
+"${questionStem}"
 أرجع JSON فقط بالشكل: {"deepExplanation": "الشرح العميق في 4-5 أسطر عملية"}`;
     } else if (body.mode === 'lab_ecg_reader') {
-      const imageBase64 = String(body.imageBase64 || '').trim();
-      const mimeType = String(body.mimeType || 'image/jpeg');
+      const rawBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64.trim() : '';
+      const strippedBase64 = rawBase64.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '').replace(/\s+/g, '');
+      const mimeRaw = String(body.mimeType || 'image/jpeg').trim().toLowerCase();
+      const mimeOk = /^image\/(jpeg|jpg|png|webp)$/.test(mimeRaw);
+      const mimeType = mimeRaw === 'image/jpg' ? 'image/jpeg' : mimeRaw;
       const scanType = body.scanType === 'ecg' ? 'ecg' : 'lab';
-      const clinicalContext = String(body.clinicalContext || '').trim();
-      if (!imageBase64) {
-        return res.status(400).json({ error: 'imageBase64 is required' });
+      const clinicalContext = stripPHI(String(body.clinicalContext || '').trim().slice(0, 1000)).cleanText;
+
+      if (
+        !mimeOk ||
+        strippedBase64.length <= 50 ||
+        strippedBase64.length > 3_600_000 ||
+        !/^[A-Za-z0-9+/=]+$/.test(strippedBase64)
+      ) {
+        return res.status(400).json({
+          error: 'INVALID_IMAGE',
+          message: 'الصورة المرفقة غير صالحة أو حجمها أكبر من المسموح (صيغ JPG/PNG/WebP فقط).',
+        });
       }
       const scanPrompt = `أنت استشاري مصري خبير في الطوارئ والباطنة تساعد طبيب امتياز في قراءة صورة ${
         scanType === 'ecg' ? 'رسم قلب (ECG)' : 'ورقة تحاليل معملية (Labs / ABG / CBC / KFT / LFT)'
@@ -445,20 +538,24 @@ ${clinicalContext ? `السياق الإكلينيكي الذي ذكره الط�
   "redFlags": ["علامة خطر تستدعي استدعاء النائب أو العناية فوراً"]
 }`;
       promptOrParts = [
-        { inlineData: { mimeType, data: imageBase64 } },
+        { inlineData: { mimeType, data: strippedBase64 } },
         { text: scanPrompt },
       ];
     } else if (body.mode === 'osce_chat') {
-      const caseTitle = String(body.caseTitle || '');
-      const patientPersona = String(body.patientPersona || '');
-      const doctorMessage = String(body.doctorMessage || '').trim();
+      const caseTitle = stripPHI(String(body.caseTitle || '').trim().slice(0, 200)).cleanText;
+      const patientPersona = stripPHI(String(body.patientPersona || '').trim().slice(0, 1000)).cleanText;
+      const doctorMessage = stripPHI(String(body.doctorMessage || '').trim().slice(0, 1200)).cleanText;
       const history = Array.isArray(body.history) ? body.history : [];
       if (!doctorMessage) {
         return res.status(400).json({ error: 'doctorMessage is required' });
       }
       const historyText = history
+        .filter((m) => m && typeof m === 'object' && typeof m.text === 'string' && m.text.trim())
         .slice(-12)
-        .map((m) => `${m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض'}: ${m.text}`)
+        .map((m) => {
+          const roleLabel = m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض';
+          return `${roleLabel}: ${stripPHI(m.text.trim().slice(0, 500)).cleanText}`;
+        })
         .join('\n');
 
       promptOrParts = `أنت تمثل دور مريض مصري (أو ممرضة الاستقبال إذا طلب الطبيب قياس علامات حيوية أو رسم قلب ECG أو تحاليل) في محاكاة OSCE لطبيب امتياز.
@@ -479,12 +576,22 @@ ${historyText || '(بداية الكشف)'}
   "labOrExamUpdate": "نتيجة الفحص أو العلامات الحيوية أو ECG إن طُلبت، أو نص فارغ إذا لم يطلب"
 }`;
     } else if (body.mode === 'osce_evaluate') {
-      const caseTitle = String(body.caseTitle || '');
-      const patientPersona = String(body.patientPersona || '');
-      const expectedRedFlags = Array.isArray(body.expectedRedFlags) ? body.expectedRedFlags : [];
+      const caseTitle = stripPHI(String(body.caseTitle || '').trim().slice(0, 200)).cleanText;
+      const patientPersona = stripPHI(String(body.patientPersona || '').trim().slice(0, 1000)).cleanText;
+      const expectedRedFlags = Array.isArray(body.expectedRedFlags)
+        ? body.expectedRedFlags
+            .filter((x) => typeof x === 'string' && x.trim())
+            .slice(0, 15)
+            .map((x) => x.trim().slice(0, 200))
+        : [];
       const history = Array.isArray(body.history) ? body.history : [];
       const historyText = history
-        .map((m) => `${m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض'}: ${m.text}`)
+        .filter((m) => m && typeof m === 'object' && typeof m.text === 'string' && m.text.trim())
+        .slice(-24)
+        .map((m) => {
+          const roleLabel = m.role === 'doctor' ? 'الطبيب' : m.role === 'nurse' ? 'التمريض' : 'المريض';
+          return `${roleLabel}: ${stripPHI(m.text.trim().slice(0, 500)).cleanText}`;
+        })
         .join('\n');
 
       promptOrParts = `أنت أستاذ ممتحن (OSCE Examiner) لطيف وموضوعي في كلية طب مصرية. قيّم أداء طبيب الامتياز في حالة: "${caseTitle}".
@@ -504,36 +611,42 @@ ${historyText || '(لم يرسل الطبيب أي أسئلة بعد)'}
   "idealManagement": ["الخطوة المثالية 1 بأسماء أدوية مصرية", "الخطوة 2", "الخطوة 3"]
 }`;
     } else if (body.mode === 'general_qa') {
-      const question = String(body.question || body.query || '').trim();
-      const rotation = String(body.rotation || 'emergency');
+      const question = stripPHI(String(body.question || body.query || '').trim().slice(0, 1500)).cleanText;
       if (!question) {
         return res.status(400).json({ error: 'question is required' });
       }
-      promptOrParts = buildGeneralQaPrompt(question, rotation);
+      promptOrParts = buildGeneralQaPrompt(question, safeRotation);
     } else {
-      const query = String(body.query || '').trim();
-      const rotation = String(body.rotation || 'emergency');
+      const query = stripPHI(String(body.query || '').trim().slice(0, 1500)).cleanText;
       if (!query) {
         return res.status(400).json({ error: 'query is required' });
       }
-      promptOrParts = buildTopicPrompt(query, rotation);
+      promptOrParts = buildTopicPrompt(query, safeRotation);
     }
 
-    const result = await callPrimaryWithResilience(model, museApiKey, geminiApiKey, promptOrParts, temperature);
+    const result = await callPrimaryWithResilience(
+      model,
+      museApiKey,
+      geminiApiKey,
+      promptOrParts,
+      temperature,
+      requestDeadline
+    );
     if (!result.ok) {
+      console.error('[api/gemini-topic] upstream error:', result.status, String(result.details || '').slice(0, 220));
       return res.status(502).json({
-        error: `AI API (${result.status})`,
-        message: `تعذر الحصول على رد من الخادم (${result.status}). حاول مرة أخرى بعد لحظات.`,
-        details: String(result.details || '').slice(0, 300),
+        error: 'UPSTREAM_AI_ERROR',
+        message: 'تعذر الحصول على رد من الخادم حالياً. حاول مرة أخرى بعد لحظات.',
       });
     }
 
     res.setHeader('X-Gemini-Model-Used', result.modelUsed);
     return res.status(200).json(result.parsed);
   } catch (err) {
+    console.error('[api/gemini-topic] unexpected error:', err);
     return res.status(500).json({
-      error: err instanceof Error ? err.message : 'Unexpected server error',
-      message: 'حدث خطأ أثناء معالجة رد Gemini، حاول مرة أخرى.',
+      error: 'INTERNAL_SERVER_ERROR',
+      message: 'حدث خطأ غير متوقع أثناء معالجة الرد الطبي، حاول مرة أخرى.',
     });
   }
 }

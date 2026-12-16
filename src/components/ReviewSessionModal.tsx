@@ -113,16 +113,19 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
 
   return createPortal(
     <div
+      onClick={onClose}
       className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
+      aria-label={`مراجعة موضوع ${topic.title}`}
     >
       <div
+        onClick={(e) => e.stopPropagation()}
         style={{
           transform: sheetDragY > 0 ? `translate3d(0, ${sheetDragY}px, 0)` : undefined,
           transition: isDraggingSheet ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up will-change-transform"
+        className="w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
       >
         {/* Header + Drag Handle */}
         <div

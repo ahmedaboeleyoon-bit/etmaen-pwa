@@ -100,16 +100,14 @@ export async function callMuseEmberJson({
     return { ok: false, status: 503, details: 'MUSE_EMBER_API_KEY not configured' };
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
+  const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
   const messages = [];
   if (systemPrompt && systemPrompt.trim()) {
     messages.push({ role: 'system', content: systemPrompt.trim() });
   }
 
-  if (imagePart?.data && imagePart?.mimeType) {
-    const cleanData = String(imagePart.data).replace(/^data:image\/[a-z+]+;base64,/i, '');
+  if (imagePart?.data && imagePart?.mimeType && ALLOWED_MIMES.has(String(imagePart.mimeType))) {
+    const cleanData = String(imagePart.data).replace(/^data:image\/[^;]+;base64,/i, '');
     messages.push({
       role: 'user',
       content: [
@@ -135,7 +133,10 @@ export async function callMuseEmberJson({
     body.reasoning_effort = reasoningEffort;
   }
 
+  const controller = new AbortController();
+  let timeoutId;
   try {
+    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     const res = await fetch(META_MUSE_ENDPOINT, {
       method: 'POST',
       headers: {
@@ -169,7 +170,7 @@ export async function callMuseEmberJson({
     }
 
     const parsed = safeParseJsonText(rawText);
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { ok: false, status: 502, details: 'Malformed JSON from Muse Ember' };
     }
 
@@ -207,9 +208,6 @@ export async function callMuseEmberText({
     return { ok: false, status: 503, details: 'MUSE_EMBER_API_KEY not configured' };
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
   const messages = [];
   if (systemPrompt && systemPrompt.trim()) {
     messages.push({ role: 'system', content: systemPrompt.trim() });
@@ -226,7 +224,10 @@ export async function callMuseEmberText({
     body.reasoning_effort = reasoningEffort;
   }
 
+  const controller = new AbortController();
+  let timeoutId;
   try {
+    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     const res = await fetch(META_MUSE_ENDPOINT, {
       method: 'POST',
       headers: {

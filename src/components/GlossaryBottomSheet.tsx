@@ -67,17 +67,19 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
         style={{
           transform: dragY > 0 ? `translate3d(0, ${dragY}px, 0)` : undefined,
           transition: dragging ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md rounded-t-[34px] lg-sheet px-6 pt-3 pb-7 safe-bottom animate-sheet-up touch-pan-x will-change-transform"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-[34px] lg-sheet px-6 pt-3 pb-7 safe-bottom animate-sheet-up"
       >
         {/* iOS Drag-to-Dismiss Handle */}
-        <div className="py-1 -mt-1 mb-4 cursor-grab active:cursor-grabbing">
+        <div
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          className="py-2 -mt-1 mb-3 cursor-grab active:cursor-grabbing touch-none"
+        >
           <div className="w-12 h-1.5 rounded-full bg-slate-300/90 dark:bg-slate-600/80 mx-auto" />
         </div>
 

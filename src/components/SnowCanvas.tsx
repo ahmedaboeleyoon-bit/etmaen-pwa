@@ -143,6 +143,12 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({
 
   useEffect(() => {
     if (!enabled) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -153,7 +159,7 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    const resize = () => {
+    const applySize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -164,7 +170,15 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    resize();
+    const resize = () => {
+      // Ignore small mobile browser URL-bar height-only changes during scroll
+      if (Math.abs(window.innerWidth - width) < 4 && Math.abs(window.innerHeight - height) < 120) {
+        return;
+      }
+      applySize();
+    };
+
+    applySize();
     window.addEventListener('resize', resize);
 
     // Pre-render high-quality offscreen sprites for crisp 60fps hexagonal crystals & soft flakes

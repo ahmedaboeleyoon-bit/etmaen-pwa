@@ -238,7 +238,7 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
                 <div className="pt-0.5">
                   <input
                     type="text"
-                    inputMode={/وزن|ضغط/i.test(q.label) ? 'decimal' : 'text'}
+                    inputMode={/وزن|سكر|rbs/i.test(q.label) && !/ضغط/i.test(q.label) ? 'decimal' : 'text'}
                     disabled={disabled}
                     value={customInput}
                     onChange={(e) => handleInputChange(q, e.target.value)}

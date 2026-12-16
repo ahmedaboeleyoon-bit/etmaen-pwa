@@ -15,7 +15,7 @@ export function stripPHI(rawText) {
   }
 
   // 2) Egyptian mobile phone numbers (010 / 011 / 012 / 015 + optional +20)
-  const phoneRe = /(?:\+?2)?0?1[0125]\d{8}\b/g;
+  const phoneRe = /(?<!\d)(?:\+?20)?01[0125]\d{8}(?!\d)/g;
   if (phoneRe.test(clean)) {
     clean = clean.replace(phoneRe, '[هاتف_محذوف]');
     stripped = true;
@@ -178,7 +178,7 @@ const GUARDRAIL_RULES = [
       'البريمبيران يسبب أعراضاً خارج هرمية وتشنجات عضلية حادة (Acute Dystonia / Oculogyric Crisis) في الأطفال وممنوع تماماً تحت سنة؛ البديل المفضّل عند اللزوم Ondansetron (Danset) بجرعة 0.15 mg/kg.',
     matches: ({ params, combined }) =>
       params.isPediatric &&
-      /metoclopramide|primperan|plasil|ميتوكلوبراميد|بريمبيران|برازول|ترجيع|قيء/i.test(combined),
+      /metoclopramide|primperan|plasil|ميتوكلوبراميد|بريمبيران|بلازيل|ترجيع|قيء/i.test(combined),
   },
   {
     id: 'trap-pregnancy-teratogens',
@@ -199,10 +199,10 @@ const GUARDRAIL_RULES = [
     detail:
       'ممنوع العسل تحت عمر سنة (خطر Infant Botulism). وفي بلع الكيروسين/الجاز أو الكلور/البطاس (Corrosives): ممنوع تماماً إحداث قيء أو غسيل معدة أو فحم نشط لأنها تضاعف التهاب الرئة الكيميائي وحرق المريء!',
     matches: ({ params, combined }) =>
+      (params.isPediatric && /عسل|honey/i.test(combined)) ||
+      (/كيروسين|جاز|كلور|بطاس|كوستيك|بطارية|بطاريه|battery|غسيل\s*معد[ةه]|lavage/i.test(combined)) ||
       (params.isPediatric &&
-        /عسل|honey|سموم|تسمم|كيروسين|جاز|كلور|بطاس|كوستيك|بطارية|battery|غسيل\s*معدة|lavage/i.test(
-          combined
-        )),
+        /سموم|تسمم(?!\s*(?:دم|الدم|حمل|الحمل))/i.test(combined)),
   },
   {
     id: 'trap-sublingual-nifedipine',
@@ -260,7 +260,7 @@ const GUARDRAIL_RULES = [
     detail:
       'ممنوع تماماً في مرضى أنيميا الفول: Septrin (Cotrimoxazole/Sulfa)، Nitrofurantoin (Uvamin/Macrofuran)، Ciprofloxacin/Quinolones، Aspirin بجرعات عالية، Novalgin/Metamizole، Chloramphenicol، Methylene Blue، والفول والبقوليات.',
     matches: ({ combined }) =>
-      /g6pd|أنيميا\s*الفول|انيميا\s*الفول|تكسير\s*دم|فول.*انيميا|فوال/i.test(combined),
+      /g6pd|[أا]نيميا\s*(?:ال)?فول|تكسير\s*دم|فول.*انيميا|فوال/i.test(combined),
   },
   {
     id: 'trap-beta-blocker-asthma-block',
@@ -319,7 +319,7 @@ const GUARDRAIL_RULES = [
       /nitrofurantoin|uvamin|macrofuran|يوفامين|ماكروفيوران|نيتروفيورانتوين/i.test(combined) &&
       (params.hasRenalImpairment ||
         params.isPregnant ||
-        /pyelonephritis|التهاب\s*كلوي\s*علوي|خاصرة|g6pd|أنيميا\s*الفول/i.test(combined)),
+        /pyelonephritis|التهاب\s*كلوي\s*علوي|خاصر[ةه]|g6pd|[أا]نيميا\s*(?:ال)?فول/i.test(combined)),
   },
   {
     id: 'trap-mgso4-egypt-conc',
@@ -568,25 +568,35 @@ const GUARDRAIL_RULES = [
     matches: ({ combined }) => /\bpph\b|نزيف\s*ما\s*بعد\s*الولادة|نزيف\s*بعد\s*الولادة|postpartum\s*hemorrhage/i.test(combined),
   },
   {
-    id: 'trap-dka-peds-cerebral-edema',
+    id: 'trap-paracetamol-nac-window',
     severity: 'critical',
-    title: 'فخ سحب التحاليل وإدارة المحاليل في التسمم بالباراسيتامول (NAC)',
+    title: 'توقيت مستوى الباراسيتامول والترياق NAC في التسمم الحاد',
     detail:
       'في التسمم بجرعة حادة من الباراسيتامول (> 150 mg/kg أو > 7.5–10 جم للبالغ): يُقاس مستوى الباراسيتامول بعد 4 ساعات من البلع (Rumack-Matthew) وفعالية N-Acetylcysteine (NAC) قصوى خلال أول 8 ساعات!',
     matches: ({ combined }) => /تسمم.*(?:باراسيتامول|سيتال|paracetamol|acetaminophen)|(?:باراسيتامول|paracetamol).*(?:تسمم|overdose|جرعة\s*زائدة)/i.test(combined),
   },
 ];
 
+function normalizeArabicForSafety(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[\u064B-\u065F\u0670]/g, '');
+}
+
 /**
- * Evaluates all 15 high-stakes clinical trap guardrails against query, extracted patient context,
- * identified generics, and draft answer text.
+ * Evaluates all high-stakes clinical trap guardrails against query, extracted patient context,
+ * identified generics, and draft answer text (matching both raw and Arabic-normalized forms).
  * @returns {Array<{id: string, severity: 'critical' | 'warning', title: string, detail: string}>}
  */
 export function runClinicalSafetyGuardrails({ question, params, drugGenerics = [], answerText = '' }) {
-  // Primary matching focuses on question + extracted generics so safety alerts trigger on actual clinical scenario/drug intent
-  // rather than negatively phrased warnings already inside the LLM output; keep answerText only for critical IV/drug-prep specifics.
-  const queryAndGenerics = `${question || ''} ${(drugGenerics || []).join(' ')}`.toLowerCase();
-  const fullContext = `${queryAndGenerics} ${answerText || ''}`.toLowerCase();
+  const rawQuery = `${question || ''} ${(drugGenerics || []).join(' ')}`.toLowerCase();
+  const normQuery = normalizeArabicForSafety(rawQuery);
+  const queryAndGenerics = `${rawQuery} ${normQuery}`;
+  const rawFull = `${rawQuery} ${answerText || ''}`.toLowerCase();
+  const fullContext = `${rawFull} ${normalizeArabicForSafety(rawFull)}`;
   const alerts = [];
   const seen = new Set();
 

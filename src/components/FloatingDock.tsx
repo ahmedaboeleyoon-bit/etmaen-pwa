@@ -56,9 +56,9 @@ export const FloatingDock: React.FC = () => {
                 <div
                   aria-hidden="true"
                   style={{
-                    width: 'calc(25% - 4px)',
-                    right: '2px',
-                    transform: `translate3d(-${activeIndex * 100}%, 0, 0)`,
+                    width: 'calc((100% - 12px) / 4)',
+                    right: '0px',
+                    transform: `translate3d(calc(-${activeIndex} * (100% + 4px)), 0, 0)`,
                   }}
                   className="pointer-events-none absolute top-0 bottom-0 rounded-full lg-dock-lens"
                 />

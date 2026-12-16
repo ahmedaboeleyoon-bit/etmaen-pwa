@@ -5,6 +5,7 @@ class SoothingSoundEngine {
   private enabled = true;
   private hapticsEnabled = true;
   private listenerAttached = false;
+  private captureHandler: ((event: PointerEvent) => void) | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -26,6 +27,9 @@ class SoothingSoundEngine {
 
   public setEnabled(enabled: boolean) {
     this.enabled = enabled;
+    if (!enabled && this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
   }
 
   public setHapticsEnabled(enabled: boolean) {
@@ -51,28 +55,31 @@ class SoothingSoundEngine {
    * Attaches global pointerdown listener in CAPTURE PHASE so no tap is ever missed
    * even if React handlers stop propagation or immediately unmount the pressed element.
    */
-  public initCaptureListener() {
-    if (typeof window === 'undefined' || this.listenerAttached) return;
-    this.listenerAttached = true;
-
-    window.addEventListener(
-      'pointerdown',
-      (event: PointerEvent) => {
-        // Always unlock AudioContext on first user gesture (critical for iOS Safari)
-        this.ensureContext();
-        if (!this.enabled) return;
-
+  public initCaptureListener(): () => void {
+    if (typeof window === 'undefined') return () => {};
+    if (!this.listenerAttached) {
+      this.listenerAttached = true;
+      this.captureHandler = (event: PointerEvent) => {
         const target = event.target as HTMLElement | null;
         const soundEl = target?.closest?.('[data-sound]') as HTMLElement | null;
         if (!soundEl) return;
 
         const soundAttr = soundEl.getAttribute('data-sound') as SoundType | null;
         if (soundAttr) {
+          // Run haptics independently of sound mute, and only unlock AudioContext when sound is enabled
           this.play(soundAttr);
         }
-      },
-      { capture: true, passive: true }
-    );
+      };
+
+      window.addEventListener('pointerdown', this.captureHandler, { capture: true, passive: true });
+    }
+    return () => {
+      if (this.captureHandler && typeof window !== 'undefined') {
+        window.removeEventListener('pointerdown', this.captureHandler, { capture: true });
+        this.captureHandler = null;
+        this.listenerAttached = false;
+      }
+    };
   }
 
   public play(type: SoundType) {

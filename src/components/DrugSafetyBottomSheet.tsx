@@ -143,17 +143,19 @@ export const DrugSafetyBottomSheet: React.FC<DrugSafetyBottomSheetProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
         style={{
           transform: dragY > 0 ? `translate3d(0, ${dragY}px, 0)` : undefined,
           transition: dragging ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="w-full max-w-md max-h-[90vh] flex flex-col rounded-t-[34px] lg-sheet px-5 pt-3 pb-6 safe-bottom animate-sheet-up touch-pan-x will-change-transform"
+        className="w-full max-w-md max-h-[90dvh] flex flex-col rounded-t-[34px] lg-sheet px-5 pt-3 pb-6 safe-bottom animate-sheet-up"
       >
-        {/* Drag Handle */}
-        <div className="py-1 -mt-1 mb-3 cursor-grab active:cursor-grabbing shrink-0">
+        {/* Drag Handle (touch drag scoped strictly to handle so inner body scrolls smoothly!) */}
+        <div
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          className="py-2 -mt-1 mb-2 cursor-grab active:cursor-grabbing shrink-0 touch-none"
+        >
           <div className="w-12 h-1.5 rounded-full bg-slate-300/90 dark:bg-slate-600/80 mx-auto" />
         </div>
 

@@ -36,6 +36,15 @@ export const WelcomeReassuranceSplash: React.FC = () => {
     return () => window.clearInterval(interval);
   }, [showWelcomeSplash, msgIndex, closeWelcomeSplash]);
 
+  useEffect(() => {
+    if (!showWelcomeSplash) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeWelcomeSplash();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showWelcomeSplash, closeWelcomeSplash]);
+
   if (!showWelcomeSplash) return null;
 
   return createPortal(

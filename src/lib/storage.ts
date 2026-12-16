@@ -83,8 +83,13 @@ export function savePrefs(prefs: AppPreferences) {
   safeWrite(KEYS.PREFS, prefs);
 }
 
+function safeReadArray<T>(key: string): T[] {
+  const val = safeRead<unknown>(key, []);
+  return Array.isArray(val) ? (val as T[]) : [];
+}
+
 export function loadStoredTopics(): Topic[] {
-  return safeRead<Topic[]>(KEYS.TOPICS, []);
+  return safeReadArray<Topic>(KEYS.TOPICS);
 }
 
 export function saveStoredTopics(topics: Topic[]) {
@@ -92,7 +97,7 @@ export function saveStoredTopics(topics: Topic[]) {
 }
 
 export function loadSrsProgress(): SrsProgress[] {
-  return safeRead<SrsProgress[]>(KEYS.SRS, []);
+  return safeReadArray<SrsProgress>(KEYS.SRS);
 }
 
 export function saveSrsProgress(list: SrsProgress[]) {
@@ -100,7 +105,7 @@ export function saveSrsProgress(list: SrsProgress[]) {
 }
 
 export function loadMistakes(): MistakeItem[] {
-  return safeRead<MistakeItem[]>(KEYS.MISTAKES, []);
+  return safeReadArray<MistakeItem>(KEYS.MISTAKES);
 }
 
 export function saveMistakes(list: MistakeItem[]) {
@@ -108,7 +113,7 @@ export function saveMistakes(list: MistakeItem[]) {
 }
 
 export function loadCompletedDoses(): string[] {
-  return safeRead<string[]>(KEYS.COMPLETED_DOSES, []);
+  return safeReadArray<string>(KEYS.COMPLETED_DOSES);
 }
 
 export function saveCompletedDoses(ids: string[]) {
@@ -116,7 +121,7 @@ export function saveCompletedDoses(ids: string[]) {
 }
 
 export function loadCachedDyk(): DidYouKnowItem[] {
-  return safeRead<DidYouKnowItem[]>(KEYS.DYK_CACHE, []);
+  return safeReadArray<DidYouKnowItem>(KEYS.DYK_CACHE);
 }
 
 export function saveCachedDyk(items: DidYouKnowItem[]) {
@@ -124,7 +129,7 @@ export function saveCachedDyk(items: DidYouKnowItem[]) {
 }
 
 export function loadCompletedProcedures(): string[] {
-  return safeRead<string[]>(KEYS.PROCEDURES_DONE, []);
+  return safeReadArray<string>(KEYS.PROCEDURES_DONE);
 }
 
 export function saveCompletedProcedures(ids: string[]) {
@@ -132,7 +137,7 @@ export function saveCompletedProcedures(ids: string[]) {
 }
 
 export function loadCompletedOsce(): string[] {
-  return safeRead<string[]>(KEYS.OSCE_DONE, []);
+  return safeReadArray<string>(KEYS.OSCE_DONE);
 }
 
 export function saveCompletedOsce(ids: string[]) {
@@ -179,7 +184,12 @@ export function saveQaHistory(items: GeneralMedicalAnswer[]) {
 
 export function loadOrCreateGuestProfile(): UserProfile {
   const existing = safeRead<UserProfile | null>(KEYS.GUEST_PROFILE, null);
-  if (existing && existing.trialEndsAt) {
+  if (
+    existing &&
+    typeof existing === 'object' &&
+    typeof existing.trialEndsAt === 'string' &&
+    Number.isFinite(Date.parse(existing.trialEndsAt))
+  ) {
     return existing;
   }
   const now = new Date();
@@ -245,7 +255,8 @@ export function downloadExportBundle(bundle: ExportBundle) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  // Delay revokeObjectURL so Safari / iOS WebKit finishes streaming the download
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 export function parseImportedJson(rawText: string): {
@@ -282,27 +293,50 @@ export function parseImportedJson(rawText: string): {
               ) as Array<[string, string]>
             )
           : undefined;
+      const rawFav =
+        obj.favorites && typeof obj.favorites === 'object' && !Array.isArray(obj.favorites)
+          ? (obj.favorites as Record<string, unknown>)
+          : null;
+      const safeFav: Partial<FavoritesState> | undefined = rawFav
+        ? {
+            rx: Array.isArray(rawFav.rx) ? rawFav.rx.filter((x): x is string => typeof x === 'string') : [],
+            drugs: Array.isArray(rawFav.drugs) ? rawFav.drugs.filter((x): x is string => typeof x === 'string') : [],
+            procedures: Array.isArray(rawFav.procedures)
+              ? rawFav.procedures.filter((x): x is string => typeof x === 'string')
+              : [],
+            topics: Array.isArray(rawFav.topics)
+              ? rawFav.topics.filter((x): x is string => typeof x === 'string')
+              : [],
+          }
+        : undefined;
       return {
         topics: valid.map((t) => ({ ...t, source: t.source || 'imported' })),
-        srsProgress: Array.isArray(obj.srsProgress) ? (obj.srsProgress as SrsProgress[]) : undefined,
-        mistakes: Array.isArray(obj.mistakes) ? (obj.mistakes as MistakeItem[]) : undefined,
+        srsProgress: Array.isArray(obj.srsProgress)
+          ? (obj.srsProgress as unknown[]).filter(
+              (s): s is SrsProgress =>
+                Boolean(s && typeof s === 'object' && typeof (s as SrsProgress).topicId === 'string')
+            )
+          : undefined,
+        mistakes: Array.isArray(obj.mistakes)
+          ? (obj.mistakes as unknown[]).filter(
+              (m): m is MistakeItem =>
+                Boolean(m && typeof m === 'object' && typeof (m as MistakeItem).id === 'string')
+            )
+          : undefined,
         completedDoseTopicIds: Array.isArray(obj.completedDoseTopicIds)
-          ? (obj.completedDoseTopicIds as string[])
+          ? obj.completedDoseTopicIds.filter((x): x is string => typeof x === 'string')
           : undefined,
         preferences:
-          obj.preferences && typeof obj.preferences === 'object'
+          obj.preferences && typeof obj.preferences === 'object' && !Array.isArray(obj.preferences)
             ? (obj.preferences as Partial<AppPreferences>)
             : undefined,
-        favorites:
-          obj.favorites && typeof obj.favorites === 'object'
-            ? (obj.favorites as Partial<FavoritesState>)
-            : undefined,
+        favorites: safeFav,
         personalNotes: rawNotes,
         completedProcedureIds: Array.isArray(obj.completedProcedureIds)
-          ? (obj.completedProcedureIds as string[])
+          ? obj.completedProcedureIds.filter((x): x is string => typeof x === 'string')
           : undefined,
         completedOsceIds: Array.isArray(obj.completedOsceIds)
-          ? (obj.completedOsceIds as string[])
+          ? obj.completedOsceIds.filter((x): x is string => typeof x === 'string')
           : undefined,
       };
     }
@@ -317,12 +351,24 @@ export function parseImportedJson(rawText: string): {
 function isValidTopic(item: unknown): item is Topic {
   if (!item || typeof item !== 'object') return false;
   const t = item as Partial<Topic>;
+  const hasStages = Boolean(
+    t.stages &&
+      typeof t.stages === 'object' &&
+      t.stages.stage2 &&
+      t.stages.stage3 &&
+      t.stages.stage4
+  );
   return Boolean(
     typeof t.id === 'string' &&
+      t.id.trim().length > 0 &&
+      typeof t.slug === 'string' &&
+      t.slug.trim().length > 0 &&
       typeof t.title === 'string' &&
+      t.title.trim().length > 0 &&
       Array.isArray(t.cards) &&
       t.cards.length === 4 &&
       Array.isArray(t.questions) &&
-      t.questions.length >= 1
+      t.questions.length >= 1 &&
+      hasStages
   );
 }

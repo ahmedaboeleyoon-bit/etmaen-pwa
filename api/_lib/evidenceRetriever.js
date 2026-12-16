@@ -71,8 +71,12 @@ function getDrugsDb() {
   }
   try {
     const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (!raw || !Array.isArray(raw.i) || !Array.isArray(raw.a) || !Array.isArray(raw.c)) {
+      cachedDrugsDb = null;
+      return null;
+    }
     const byActiveKeyCount = new Map();
-    for (const row of raw.i || []) {
+    for (const row of raw.i) {
       const akIdx = row[8];
       if (akIdx > 0) {
         byActiveKeyCount.set(akIdx, (byActiveKeyCount.get(akIdx) || 0) + 1);
@@ -104,14 +108,14 @@ export function searchEtmaenKb({ question, englishQuery, conditionKeywords = [],
       qNorm
         .split(/\s+/)
         .map((t) => t.trim())
-        .filter((t) => t.length >= 2 && !/^(في|من|على|عن|هل|ما|ايه|ال|يا|دكتور|عنده|عندها|لطفل|مريض|مريضه|for|the|and|with|in|of|to|is)$/i.test(t))
+        .filter((t) => t.length >= 2 && !/^(في|من|علي|على|عن|هل|ما|ايه|ال|يا|دكتور|عنده|عندها|لطفل|مريض|مريضه|for|the|and|with|in|of|to|is)$/i.test(t))
     )
   );
 
   const scored = [];
   for (const entry of kb) {
     const titleNorm = normalizeArabic(entry.title);
-    const kwNorm = (entry.keywords || []).join(' ').toLowerCase();
+    const kwNorm = normalizeArabic((entry.keywords || []).join(' '));
     const summaryNorm = normalizeArabic(entry.summary);
     const bodyNorm = normalizeArabic(entry.clinicalText);
 
@@ -132,8 +136,13 @@ export function searchEtmaenKb({ question, englishQuery, conditionKeywords = [],
     }
 
     // Avoid matching pregnancy-specific OB/GYN playbooks when patient is explicitly NOT pregnant
-    if (!params.isPregnant && entry.id === 'kb-eg-playbook-60-pregnancy-uti') {
-      score -= 18;
+    const isPregnancySpecificEntry =
+      entry.id === 'kb-eg-playbook-60-pregnancy-uti' ||
+      entry.id === 'kb-eg-playbook-61-gestational-htn' ||
+      entry.id === 'kb-rx-18' ||
+      entry.id === 'kb-seed-obgyn-uti-anemia-preg';
+    if (!params.isPregnant && isPregnancySpecificEntry) {
+      score -= 36;
     }
 
     if (score >= 10 && rotation && entry.rotation === rotation) score += 4;
@@ -175,14 +184,29 @@ export function searchEgyptianMarket({ question, drugGenerics = [], params = {} 
   const qAr = normalizeArabic(question);
   const terms = [];
 
+  const DRUG_DB_ALIASES = {
+    epinephrine: ['epinephrine', 'adrenaline'],
+    'magnesium sulfate': ['magnesium sulphate', 'magnesium sulfate'],
+    clavulanate: ['clavulanic acid'],
+    acetaminophen: ['paracetamol'],
+    albuterol: ['salbutamol'],
+  };
+
   for (const g of drugGenerics) {
     const clean = String(g || '').toLowerCase().trim();
-    if (clean.length >= 3) terms.push(clean);
+    if (clean.length >= 3) {
+      const expanded = DRUG_DB_ALIASES[clean] || [clean];
+      for (const alias of expanded) {
+        if (!terms.includes(alias)) terms.push(alias);
+      }
+    }
   }
 
   // Also capture explicit brand, English words, and strength numbers (e.g. 457, 600, 250) from user text
+  const ENG_NON_DRUG_STOP =
+    /^(with|that|this|from|what|when|where|which|have|has|been|dose|dosing|mg\/kg|ml\/kg|croup|asthma|fever|pain|neonate|child|children|pregnant|pregnancy|acute|chronic|severe|mild|moderate|pediatric|adult|patient|supportive|care|cold|oral|rest|fluid|fluids|shock|sepsis|stroke|burn|burns|heart|liver|renal|kidney|blood|urine|test|score|case|first|line|step|steps|grade|stage|type|high|low|normal|left|right|side|back|chest|head|neck|throat|cough|vomit|vomiting|diarrhea|rash|infection|treatment|management|protocol|emergency|clinic|hospital|doctor|male|female|year|years|month|months|week|weeks|days|hour|hours|uncomplicated|complicated|appendicitis|cholecystitis|pneumonia|meningitis|gastroenteritis|bronchiolitis|tonsillitis|sinusitis|otitis|cellulitis|abscess|anemia|jaundice|seizure|epilepsy|migraine|vertigo|gout|ulcer|gerd|colitis|colic|stone|stones)$/i;
   const engTokens = (qRaw.match(/[a-z][a-z0-9-]{3,}/g) || []).filter(
-    (w) => !/^(with|that|this|from|what|when|dose|mg\/kg|ml\/kg|croup|asthma|fever|pain|neonate|child|pregnant)$/i.test(w)
+    (w) => !ENG_NON_DRUG_STOP.test(w)
   );
   for (const t of engTokens) {
     if (!terms.includes(t)) terms.push(t);
@@ -219,9 +243,24 @@ export function searchEgyptianMarket({ question, drugGenerics = [], params = {} 
     for (const term of terms) {
       if (nameLower.startsWith(term)) score += 35;
       else if (nameLower.includes(term)) score += 24;
-      if (activeLower === term) score += 30;
-      else if (activeLower.includes(term)) score += 18;
+      if (activeLower === term) score += 38;
+      else if (activeLower.includes(term)) score += 16;
     }
+
+    // Penalize unrelated anesthetic/topical combinations when seeking plain emergency injectables
+    if (
+      (terms.includes('epinephrine') || terms.includes('adrenaline')) &&
+      /lidocaine|lignocaine|bupivacaine|mepivacaine|articaine|dental/i.test(`${nameLower} ${activeLower}`)
+    ) {
+      score -= 35;
+    }
+    if (
+      (terms.includes('magnesium sulphate') || terms.includes('magnesium sulfate')) &&
+      (formCode === 5 || /gel|cream|massage|menthol|camphor|clove/i.test(`${nameLower} ${activeLower}`))
+    ) {
+      score -= 35;
+    }
+    if (score <= 0) continue;
 
     if (score === 0 && arTokens.length) {
       const arNorm = normalizeArabic(arabic);
@@ -339,7 +378,10 @@ async function fetchJsonWithTimeout(url, timeoutMs) {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      await res.body?.cancel?.().catch(() => {});
+      return null;
+    }
     return await res.json();
   } catch {
     return null;
@@ -355,7 +397,8 @@ async function searchEuropePmc(englishQuery) {
   const cleanQ = String(englishQuery || '').replace(/[^\w\s-]/g, ' ').trim();
   if (!cleanQ) return [];
 
-  const filteredQ = `${cleanQ} AND PUB_YEAR:[2019 TO 2026] AND (PUB_TYPE:"Practice Guideline" OR PUB_TYPE:"Guideline" OR PUB_TYPE:"Systematic Review" OR PUB_TYPE:"Meta-Analysis" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Review")`;
+  const maxYear = Math.max(2026, new Date().getFullYear());
+  const filteredQ = `(${cleanQ}) AND PUB_YEAR:[2019 TO ${maxYear}] AND (PUB_TYPE:"Practice Guideline" OR PUB_TYPE:"Guideline" OR PUB_TYPE:"Systematic Review" OR PUB_TYPE:"Meta-Analysis" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Review")`;
   let json = await fetchJsonWithTimeout(
     `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(filteredQ)}&format=json&resultType=core&pageSize=6`,
     4500
@@ -363,7 +406,7 @@ async function searchEuropePmc(englishQuery) {
 
   let results = json?.resultList?.result || [];
   if (results.length === 0) {
-    const broadQ = `${cleanQ} AND PUB_YEAR:[2018 TO 2026]`;
+    const broadQ = `(${cleanQ}) AND PUB_YEAR:[2018 TO ${maxYear}]`;
     json = await fetchJsonWithTimeout(
       `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(broadQ)}&format=json&resultType=core&pageSize=5`,
       3000
@@ -410,7 +453,8 @@ async function searchPubMed(englishQuery) {
   const cleanQ = String(englishQuery || '').replace(/[^\w\s-]/g, ' ').trim();
   if (!cleanQ) return [];
 
-  const term = `(${cleanQ}) AND ("2019/01/01"[PDAT] : "2026/12/31"[PDAT]) AND (practice guideline[pt] OR systematic review[pt] OR meta-analysis[pt] OR review[pt] OR randomized controlled trial[pt])`;
+  const maxYear = Math.max(2026, new Date().getFullYear());
+  const term = `(${cleanQ}) AND ("2019/01/01"[PDAT] : "${maxYear}/12/31"[PDAT]) AND (practice guideline[pt] OR systematic review[pt] OR meta-analysis[pt] OR review[pt] OR randomized controlled trial[pt])`;
   const searchJson = await fetchJsonWithTimeout(
     `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(term)}&retmax=5&sort=relevance&retmode=json`,
     4500
@@ -475,12 +519,18 @@ async function searchOpenFda(drugGenerics = []) {
       const pickSection = (arr, limit = 260) =>
         Array.isArray(arr) && arr[0] ? String(arr[0]).replace(/\s+/g, ' ').trim().slice(0, limit) : '';
 
+      const boxed = pickSection(doc.boxed_warning, 200);
+      const dosage = pickSection(doc.dosage_and_administration, 260);
+      const peds = pickSection(doc.pediatric_use, 200);
+      const preg = pickSection(doc.pregnancy, 180);
+      const contra = pickSection(doc.contraindications, 200);
+
       const pieces = [
-        doc.boxed_warning ? `تحذير FDA: ${pickSection(doc.boxed_warning, 200)}` : '',
-        doc.dosage_and_administration ? `الجرعة: ${pickSection(doc.dosage_and_administration, 260)}` : '',
-        doc.pediatric_use ? `الأطفال: ${pickSection(doc.pediatric_use, 200)}` : '',
-        doc.pregnancy ? `الحمل: ${pickSection(doc.pregnancy, 180)}` : '',
-        doc.contraindications ? `الموانع: ${pickSection(doc.contraindications, 200)}` : '',
+        boxed ? `تحذير FDA: ${boxed}` : '',
+        dosage ? `الجرعة: ${dosage}` : '',
+        peds ? `الأطفال: ${peds}` : '',
+        preg ? `الحمل: ${preg}` : '',
+        contra ? `الموانع: ${contra}` : '',
       ].filter(Boolean);
 
       if (!pieces.length) return null;

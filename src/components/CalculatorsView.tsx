@@ -10,21 +10,40 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { Ltr } from './MedicalText';
 import { GlassTabs } from '@/components/liquid-glass';
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
+
+function parsePosNum(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function parseNonNegNum(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
 
 export const CalculatorsView: React.FC = () => {
   const { prefs, openTool } = useApp();
   const liquidEnabled = prefs.liquidGlass !== false;
   const [calcTab, setCalcTab] = useState<'peds' | 'er'>('peds');
 
-  // 1) Pediatrics weight-based calculator
-  const [weightKg, setWeightKg] = useState<number>(12);
+  // 1) Pediatrics weight-based calculator (string state prevents silent "" -> 0 -> 3kg clamping overdose)
+  const [weightInput, setWeightInput] = useState<string>('12');
+  const parsedWeight = parsePosNum(weightInput);
+  const weightOutOfRange = parsedWeight !== null && (parsedWeight < 3 || parsedWeight > 45);
+  const weightValid = parsedWeight !== null && parsedWeight >= 3 && parsedWeight <= 45;
 
   const pedsDoses = useMemo(() => {
-    const w = Math.max(3, Math.min(45, Number.isFinite(weightKg) ? weightKg : 12));
+    if (!weightValid || parsedWeight === null) return null;
+    const w = parsedWeight;
 
-    // Paracetamol: 15 mg/kg/dose q6h (cap single dose at 500mg for child < 45kg)
+    // Paracetamol: 15 mg/kg/dose q6h (cap single dose at 500mg for child <= 45kg)
     const paraMg = Math.min(500, Math.round(w * 15));
     const para120Ml = (paraMg / 24).toFixed(1);
     const para250Ml = (paraMg / 50).toFixed(1);
@@ -76,44 +95,66 @@ export const CalculatorsView: React.FC = () => {
       maintPerHr: Math.round(maintPerHr),
       maintPerDay: Math.round(maintPerDay),
     };
-  }, [weightKg]);
+  }, [weightValid, parsedWeight]);
 
-  // 2) Emergency / Internal Calculators
+  const sliderWeight = parsedWeight !== null ? Math.max(3, Math.min(45, parsedWeight)) : 12;
+
+  // 2) Emergency / Internal Calculators (explicit string state -> zero silent fallback)
   // Corrected Na
-  const [measuredNa, setMeasuredNa] = useState(130);
-  const [rbs, setRbs] = useState(480);
+  const [measuredNaInput, setMeasuredNaInput] = useState('130');
+  const [rbsInput, setRbsInput] = useState('480');
 
   const correctedNa = useMemo(() => {
-    const na = Number.isFinite(measuredNa) ? measuredNa : 130;
-    const glucose = Number.isFinite(rbs) ? rbs : 100;
-    const factor = glucose > 400 ? 0.024 : 0.016;
-    const delta = Math.max(0, glucose - 100) * factor;
+    const na = parsePosNum(measuredNaInput);
+    const glucose = parseNonNegNum(rbsInput);
+    if (na === null || glucose === null || na < 80 || na > 200 || glucose > 2500) return null;
+    const isHigh = glucose > 400;
+    const factorPer100 = isHigh ? 2.4 : 1.6;
+    const delta = (Math.max(0, glucose - 100) / 100) * factorPer100;
     return {
       val: (na + delta).toFixed(1),
-      factor: glucose > 400 ? '0.024 (RBS > 400)' : '0.016',
+      factorLabel: isHigh ? '2.4 (لـ RBS > 400)' : '1.6',
     };
-  }, [measuredNa, rbs]);
+  }, [measuredNaInput, rbsInput]);
 
   // Anion Gap
-  const [agNa, setAgNa] = useState(138);
-  const [agCl, setAgCl] = useState(100);
-  const [agHco3, setAgHco3] = useState(14);
+  const [agNaInput, setAgNaInput] = useState('138');
+  const [agClInput, setAgClInput] = useState('100');
+  const [agHco3Input, setAgHco3Input] = useState('14');
   const anionGap = useMemo(() => {
-    const val = (Number(agNa) || 0) - ((Number(agCl) || 0) + (Number(agHco3) || 0));
-    return Math.round(val * 10) / 10;
-  }, [agNa, agCl, agHco3]);
+    const na = parsePosNum(agNaInput);
+    const cl = parsePosNum(agClInput);
+    const hco3 = parseNonNegNum(agHco3Input);
+    if (na === null || cl === null || hco3 === null || na < 80 || na > 200) return null;
+    return Math.round((na - (cl + hco3)) * 10) / 10;
+  }, [agNaInput, agClInput, agHco3Input]);
 
   // Cockcroft-Gault CrCl
-  const [cgAge, setCgAge] = useState(55);
-  const [cgWeight, setCgWeight] = useState(75);
-  const [cgCr, setCgCr] = useState(1.6);
+  const [cgAgeInput, setCgAgeInput] = useState('55');
+  const [cgWeightInput, setCgWeightInput] = useState('75');
+  const [cgCrInput, setCgCrInput] = useState('1.6');
   const [cgSex, setCgSex] = useState<'male' | 'female'>('male');
   const crCl = useMemo(() => {
-    const cr = Math.max(0.2, Number(cgCr) || 1);
-    const raw = ((140 - (Number(cgAge) || 50)) * (Number(cgWeight) || 70)) / (72 * cr);
+    const age = parsePosNum(cgAgeInput);
+    const weight = parsePosNum(cgWeightInput);
+    const cr = parsePosNum(cgCrInput);
+    if (
+      age === null ||
+      weight === null ||
+      cr === null ||
+      age < 1 ||
+      age > 120 ||
+      weight < 10 ||
+      weight > 300 ||
+      cr < 0.2 ||
+      cr > 30
+    ) {
+      return null;
+    }
+    const raw = ((140 - age) * weight) / (72 * cr);
     const adjusted = cgSex === 'female' ? raw * 0.85 : raw;
     return Math.max(0, Math.round(adjusted));
-  }, [cgAge, cgWeight, cgCr, cgSex]);
+  }, [cgAgeInput, cgWeightInput, cgCrInput, cgSex]);
 
   // GCS
   const [gcsE, setGcsE] = useState(4);
@@ -122,20 +163,23 @@ export const CalculatorsView: React.FC = () => {
   const gcsTotal = gcsE + gcsV + gcsM;
 
   // Parkland Burn
-  const [burnWt, setBurnWt] = useState(70);
-  const [burnTbsa, setBurnTbsa] = useState(25);
+  const [burnWtInput, setBurnWtInput] = useState('70');
+  const [burnTbsaInput, setBurnTbsaInput] = useState('25');
   const parkland = useMemo(() => {
-    const wt = Math.max(1, Number(burnWt) || 70);
-    const pct = Math.max(1, Math.min(100, Number(burnTbsa) || 20));
+    const wt = parsePosNum(burnWtInput);
+    const pct = parsePosNum(burnTbsaInput);
+    if (wt === null || pct === null || wt < 2 || wt > 250 || pct < 1 || pct > 100) return null;
     const total24h = Math.round(4 * wt * pct);
     const first8h = Math.round(total24h / 2);
+    const second16h = total24h - first8h;
     return {
       total24h,
       first8h,
+      second16h,
       first8Rate: Math.round(first8h / 8),
-      next16Rate: Math.round(first8h / 16),
+      next16Rate: Math.round(second16h / 16),
     };
-  }, [burnWt, burnTbsa]);
+  }, [burnWtInput, burnTbsaInput]);
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -207,37 +251,42 @@ export const CalculatorsView: React.FC = () => {
 
       {calcTab === 'peds' ? (
         <div className="space-y-3">
-          {/* Weight Selector (Official WebGL2 Liquid Glass RangeSlider) */}
+          {/* Weight Selector */}
           <section className="ios-card ios-card-amber p-4 space-y-3 overflow-visible">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                <label
+                  htmlFor="calc-peds-weight"
+                  className="text-xs font-bold text-slate-900 dark:text-white block"
+                >
                   وزن الطفل (كجم)
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  تتحسب الجرعات بالملي فوراً وأوفلاين
+                </label>
+                <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                  النطاق المدعوم: 3 – 45 كجم (أوفلاين)
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
                 <input
+                  id="calc-peds-weight"
                   type="number"
+                  inputMode="decimal"
                   min={3}
                   max={45}
                   step={0.5}
                   aria-label="وزن الطفل بالكيلوجرام"
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(Number(e.target.value))}
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
                   className="w-20 text-center rounded-2xl bg-amber-500/15 border border-amber-400/35 px-2 py-2 text-sm font-extrabold text-amber-800 dark:text-amber-200 tabular-nums"
                 />
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">كجم</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">كجم</span>
               </div>
             </div>
 
             {liquidEnabled ? (
               <div dir="ltr" className="w-full py-1" aria-label="شريط وزن الطفل">
                 <RangeSlider
-                  value={pedsDoses.w}
-                  onChange={(v) => setWeightKg(v)}
+                  value={sliderWeight}
+                  onChange={(v) => setWeightInput(String(v))}
                   min={3}
                   max={45}
                   step={0.5}
@@ -254,184 +303,229 @@ export const CalculatorsView: React.FC = () => {
                 max={45}
                 step={0.5}
                 aria-label="شريط وزن الطفل"
-                value={pedsDoses.w}
-                onChange={(e) => setWeightKg(Number(e.target.value))}
+                value={sliderWeight}
+                onChange={(e) => setWeightInput(e.target.value)}
                 className="w-full accent-amber-500 cursor-pointer"
               />
             )}
-            <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
-              <span>3 كجم (حديث ولادة)</span>
+            <div
+              dir={liquidEnabled ? 'ltr' : 'rtl'}
+              className="flex justify-between text-[10px] text-slate-600 dark:text-slate-400 font-semibold"
+            >
+              <span>3 كجم (مولود)</span>
               <span>12 كجم (~سنتين)</span>
-              <span>25 كجم (~8 سنوات)</span>
+              <span>25 كجم (~8س)</span>
               <span>45 كجم</span>
             </div>
+
+            {(weightOutOfRange || parsedWeight === null) && (
+              <div className="rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/30 px-3 py-2 text-[11px] font-semibold text-rose-700 dark:text-rose-300 flex items-start gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {parsedWeight === null
+                    ? 'أدخل وزناً صحيحاً بين 3 و 45 كجم لحساب الجرعات بدقة.'
+                    : parsedWeight < 3
+                      ? 'الوزن أقل من 3 كجم (خديج / NICU) — لا تُستخدم حاسبة الأطفال العامة؛ راجع بروتوكول الحضّانة (Neofax).'
+                      : 'الوزن أكبر من 45 كجم — استخدم جرعات البالغين القصوى بدلاً من حاسبة الأطفال.'}
+                </span>
+              </div>
+            )}
           </section>
 
           {/* Computed Syrup Cards */}
-          <div className="space-y-2.5">
-            {/* Paracetamol */}
-            <div className="ios-card-quiet p-4 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Paracetamol (<span dir="ltr">Cetal / Abimol</span>)
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    15 mg/kg/dose كل 6 ساعات (آمن من عمر يوم)
-                  </p>
+          {pedsDoses && (
+            <div className="space-y-2.5">
+              {/* Paracetamol */}
+              <div className="ios-card-quiet p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <Ltr>Paracetamol (Cetal / Abimol)</Ltr>
+                    </h3>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                      <Ltr>15 mg/kg/dose</Ltr> كل 6 ساعات (آمن من عمر يوم)
+                    </p>
+                  </div>
+                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    <Ltr>{pedsDoses.paraMg} mg</Ltr>
+                  </span>
                 </div>
-                <span className="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                  {pedsDoses.paraMg} mg
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
-                  <div className="text-[10px] text-slate-400">شراب عادي 120mg/5ml</div>
-                  <div className="font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
-                    {pedsDoses.para120Ml} مل / جرعة
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
+                    <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                      شراب عادي <Ltr>120mg/5ml</Ltr>
+                    </div>
+                    <div className="font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
+                      {pedsDoses.para120Ml} مل / جرعة
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
+                    <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                      فورت <Ltr>250mg/5ml</Ltr>
+                    </div>
+                    <div className="font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
+                      {pedsDoses.para250Ml} مل / جرعة
+                    </div>
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
-                  <div className="text-[10px] text-slate-400">فورت 250mg/5ml</div>
-                  <div className="font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
-                    {pedsDoses.para250Ml} مل / جرعة
+              </div>
+
+              {/* Ibuprofen */}
+              <div className="ios-card-quiet p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <Ltr>Ibuprofen (Brufen 100mg/5ml)</Ltr>
+                    </h3>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                      <Ltr>10 mg/kg/dose</Ltr> كل 8 ساعات
+                    </p>
                   </div>
+                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                    {pedsDoses.ibuMl} مل (<Ltr>{pedsDoses.ibuMg} mg</Ltr>)
+                  </span>
                 </div>
-              </div>
-            </div>
-
-            {/* Ibuprofen */}
-            <div className="ios-card-quiet p-4 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Ibuprofen (<span dir="ltr">Brufen 100mg/5ml</span>)
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    10 mg/kg/dose كل 8 ساعات
-                  </p>
-                </div>
-                <span className="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                  {pedsDoses.ibuMl} مل ({pedsDoses.ibuMg} mg)
-                </span>
-              </div>
-              <p className="text-[10px] text-amber-700 dark:text-amber-300 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 shrink-0" />
-                <span>تجنب تحت عمر 6 أشهر أو في حالات الجفاف الشديد لحماية الكلى.</span>
-              </p>
-            </div>
-
-            {/* Amox/Clav */}
-            <div className="ios-card-quiet p-4 space-y-2">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Amoxicillin/Clav (<span dir="ltr">Augmentin / Hibiotic</span>)
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  الجرعة كل 12 ساعة (مضبوطة على مكون الأموكسيسيلين)
+                <p className="text-[10.5px] text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 shrink-0" />
+                  <span>تجنب تحت عمر 6 أشهر أو في حالات الجفاف الشديد أو الجديري المائي.</span>
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
-                  <div className="text-[10px] text-slate-400">تركيز 457 (45 mg/kg/d)</div>
-                  <div className="font-extrabold text-cyan-700 dark:text-cyan-300 mt-0.5">
-                    {pedsDoses.aug457Ml} مل كل 12 ساعة
+
+              {/* Amox/Clav */}
+              <div className="ios-card-quiet p-4 space-y-2">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <Ltr>Amoxicillin/Clav (Augmentin / Hibiotic)</Ltr>
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                    الجرعة كل 12 ساعة (مضبوطة على مكون الأموكسيسيلين)
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
+                    <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                      تركيز <Ltr>457 (45 mg/kg/d)</Ltr>
+                    </div>
+                    <div className="font-extrabold text-cyan-700 dark:text-cyan-300 mt-0.5">
+                      {pedsDoses.aug457Ml} مل كل 12 ساعة
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
+                    <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                      تركيز <Ltr>ES 600 (90 mg/kg/d)</Ltr>
+                    </div>
+                    <div className="font-extrabold text-cyan-700 dark:text-cyan-300 mt-0.5">
+                      {pedsDoses.aug600Ml} مل كل 12 ساعة
+                    </div>
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
-                  <div className="text-[10px] text-slate-400">تركيز ES 600 (90 mg/kg/d)</div>
-                  <div className="font-extrabold text-cyan-700 dark:text-cyan-300 mt-0.5">
-                    {pedsDoses.aug600Ml} مل كل 12 ساعة
+              </div>
+
+              {/* Azithromycin & Fluids */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="ios-card-quiet p-3.5 space-y-1">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    <Ltr>Zithromax / Xithrone</Ltr>
+                  </div>
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                    <Ltr>200mg/5ml</Ltr> · مرة يومياً × 3 أيام
+                  </div>
+                  <div className="text-sm font-extrabold text-violet-700 dark:text-violet-300 pt-1">
+                    {pedsDoses.aziMl} مل (<Ltr>{pedsDoses.aziMg} mg</Ltr>)
+                  </div>
+                </div>
+
+                <div className="ios-card-quiet p-3.5 space-y-1">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    محاليل الصيانة (<Ltr>4-2-1</Ltr>)
+                  </div>
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                    <Ltr>Holliday-Segar</Ltr> اليومية
+                  </div>
+                  <div className="text-sm font-extrabold text-sky-700 dark:text-sky-300 pt-1">
+                    {pedsDoses.maintPerHr} مل/ساعة
+                  </div>
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                    ({pedsDoses.maintPerDay} مل / 24 ساعة)
                   </div>
                 </div>
               </div>
             </div>
-
-            {/* Azithromycin & Fluids */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="ios-card-quiet p-3.5 space-y-1">
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  Zithromax / Xithrone
-                </div>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  200mg/5ml · مرة يومياً × 3 أيام
-                </div>
-                <div className="text-sm font-extrabold text-violet-700 dark:text-violet-300 pt-1">
-                  {pedsDoses.aziMl} مل ({pedsDoses.aziMg} mg)
-                </div>
-              </div>
-
-              <div className="ios-card-quiet p-3.5 space-y-1">
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  محاليل الصيانة (4-2-1)
-                </div>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  Holliday-Segar اليومية
-                </div>
-                <div className="text-sm font-extrabold text-sky-700 dark:text-sky-300 pt-1">
-                  {pedsDoses.maintPerHr} مل/ساعة
-                </div>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  ({pedsDoses.maintPerDay} مل / 24 ساعة)
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       ) : (
         <div className="space-y-3">
-          {/* 1. Cockcroft-Gault CrCl (Connected to Drug Directory!) */}
+          {/* 1. Cockcroft-Gault CrCl */}
           <section className="ios-card-quiet p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
                 <Droplets className="w-4 h-4 text-cyan-500" />
-                <span>تصفية الكلى (Cockcroft-Gault CrCl)</span>
+                <span>تصفية الكلى (<Ltr>Cockcroft-Gault CrCl</Ltr>)</span>
               </div>
               <span
                 className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
-                  crCl >= 60
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : crCl >= 30
-                      ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                      : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                  crCl === null
+                    ? 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                    : crCl >= 60
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : crCl >= 30
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                        : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                 }`}
               >
-                {crCl} mL/min
+                {crCl === null ? 'أدخل القيم' : <Ltr>{crCl} mL/min</Ltr>}
               </span>
             </div>
 
             <div className="grid grid-cols-4 gap-2 text-xs">
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">السن</label>
+                <label htmlFor="cg-age" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                  السن
+                </label>
                 <input
+                  id="cg-age"
                   type="number"
-                  value={cgAge}
-                  onChange={(e) => setCgAge(Number(e.target.value))}
+                  inputMode="numeric"
+                  min={1}
+                  max={120}
+                  value={cgAgeInput}
+                  onChange={(e) => setCgAgeInput(e.target.value)}
                   className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">الوزن kg</label>
+                <label htmlFor="cg-weight" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                  الوزن <Ltr>kg</Ltr>
+                </label>
                 <input
+                  id="cg-weight"
                   type="number"
-                  value={cgWeight}
-                  onChange={(e) => setCgWeight(Number(e.target.value))}
+                  inputMode="decimal"
+                  min={10}
+                  max={300}
+                  value={cgWeightInput}
+                  onChange={(e) => setCgWeightInput(e.target.value)}
                   className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">Creatinine</label>
+                <label htmlFor="cg-cr" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                  <Ltr>Creatinine</Ltr>
+                </label>
                 <input
+                  id="cg-cr"
                   type="number"
+                  inputMode="decimal"
                   step={0.1}
                   min={0.2}
-                  value={cgCr}
-                  onChange={(e) => setCgCr(Number(e.target.value))}
+                  max={30}
+                  value={cgCrInput}
+                  onChange={(e) => setCgCrInput(e.target.value)}
                   className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">النوع</label>
+                <span className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">النوع</span>
                 <button
                   type="button"
                   onClick={() => setCgSex((s) => (s === 'male' ? 'female' : 'male'))}
@@ -444,11 +538,17 @@ export const CalculatorsView: React.FC = () => {
 
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <span className="text-slate-600 dark:text-slate-300">
-                {crCl >= 60
-                  ? 'وظائف كلى مطمئنة غالباً.'
-                  : crCl >= 30
-                    ? 'قصور متوسط: تجنّب NSAIDs واضبط جرعات المضادات.'
-                    : 'قصور شديد (<30): أوقف Metformin واضبط كل الأدوية الكلوية!'}
+                {crCl === null ? (
+                  'أدخل السن (1–120)، الوزن (10–300 كجم)، والكرياتينين (≥ 0.2).'
+                ) : crCl >= 60 ? (
+                  'وظائف كلى مطمئنة غالباً.'
+                ) : crCl >= 30 ? (
+                  'قصور متوسط: تجنّب NSAIDs واضبط جرعات المضادات.'
+                ) : (
+                  <>
+                    قصور شديد (<Ltr>{'< 30'}</Ltr>): أوقف <Ltr>Metformin</Ltr> واضبط كل الأدوية الكلوية!
+                  </>
+                )}
               </span>
               <button
                 type="button"
@@ -468,34 +568,52 @@ export const CalculatorsView: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                   <Activity className="w-4 h-4 text-violet-500" />
-                  <span>الصوديوم المصحح في DKA (Corrected Na)</span>
+                  <span>الصوديوم المصحح في <Ltr>DKA (Corrected Na)</Ltr></span>
                 </div>
                 <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300">
-                  {correctedNa.val} mEq/L
+                  {correctedNa ? <Ltr>{correctedNa.val} mEq/L</Ltr> : 'أدخل القيم'}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">Na المقاس بالمعمل</label>
+                  <label htmlFor="cna-na" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                    <Ltr>Na</Ltr> المقاس بالمعمل
+                  </label>
                   <input
+                    id="cna-na"
                     type="number"
-                    value={measuredNa}
-                    onChange={(e) => setMeasuredNa(Number(e.target.value))}
+                    inputMode="decimal"
+                    min={80}
+                    max={200}
+                    value={measuredNaInput}
+                    onChange={(e) => setMeasuredNaInput(e.target.value)}
                     className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">السكر RBS (mg/dL)</label>
+                  <label htmlFor="cna-rbs" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                    السكر <Ltr>RBS (mg/dL)</Ltr>
+                  </label>
                   <input
+                    id="cna-rbs"
                     type="number"
-                    value={rbs}
-                    onChange={(e) => setRbs(Number(e.target.value))}
+                    inputMode="decimal"
+                    min={0}
+                    max={2500}
+                    value={rbsInput}
+                    onChange={(e) => setRbsInput(e.target.value)}
                     className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                   />
                 </div>
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                معامل التصحيح المستخدم: {correctedNa.factor} لكل 100 فوق 100 mg/dL.
+              <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                {correctedNa ? (
+                  <>
+                    معامل التصحيح: <Ltr>{correctedNa.factorLabel} mEq/L</Ltr> لكل <Ltr>100 mg/dL</Ltr> سكر فوق 100.
+                  </>
+                ) : (
+                  'أدخل صوديوم (80–200) وسكر عشوائي صالح للحساب.'
+                )}
               </div>
             </section>
 
@@ -503,49 +621,85 @@ export const CalculatorsView: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                   <ShieldAlert className="w-4 h-4 text-rose-500" />
-                  <span>الفجوة الأنيونية (Anion Gap)</span>
+                  <span>الفجوة الأنيونية (<Ltr>Anion Gap</Ltr>)</span>
                 </div>
                 <span
                   className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
-                    anionGap > 12
-                      ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    anionGap === null
+                      ? 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      : anionGap > 12
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                        : anionGap < 8
+                          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
-                  {anionGap} mEq/L {anionGap > 12 ? '(مرتفعة)' : '(طبيعي)'}
+                  {anionGap === null ? (
+                    'أدخل القيم'
+                  ) : (
+                    <>
+                      <Ltr>{anionGap} mEq/L</Ltr>{' '}
+                      {anionGap > 12 ? '(مرتفعة)' : anionGap < 8 ? '(منخفضة)' : '(طبيعي)'}
+                    </>
+                  )}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">Na</label>
+                  <label htmlFor="ag-na" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                    <Ltr>Na</Ltr>
+                  </label>
                   <input
+                    id="ag-na"
                     type="number"
-                    value={agNa}
-                    onChange={(e) => setAgNa(Number(e.target.value))}
+                    inputMode="decimal"
+                    min={80}
+                    max={200}
+                    value={agNaInput}
+                    onChange={(e) => setAgNaInput(e.target.value)}
                     className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">Cl</label>
+                  <label htmlFor="ag-cl" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                    <Ltr>Cl</Ltr>
+                  </label>
                   <input
+                    id="ag-cl"
                     type="number"
-                    value={agCl}
-                    onChange={(e) => setAgCl(Number(e.target.value))}
+                    inputMode="decimal"
+                    min={50}
+                    max={160}
+                    value={agClInput}
+                    onChange={(e) => setAgClInput(e.target.value)}
                     className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">HCO3</label>
+                  <label htmlFor="ag-hco3" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                    <Ltr>HCO3</Ltr>
+                  </label>
                   <input
+                    id="ag-hco3"
                     type="number"
-                    value={agHco3}
-                    onChange={(e) => setAgHco3(Number(e.target.value))}
+                    inputMode="decimal"
+                    min={0}
+                    max={60}
+                    value={agHco3Input}
+                    onChange={(e) => setAgHco3Input(e.target.value)}
                     className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                   />
                 </div>
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                الطبيعي 8–12 · إذا {'>'} 12 فكّر في DKA, Lactic Acidosis, Uremia, Toxins.
+              <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                {anionGap !== null && anionGap < 8 ? (
+                  'فجوة منخفضة (< 8): راجع نقص الألبومين (Hypoalbuminemia) أو دقة العينة.'
+                ) : (
+                  <>
+                    الطبيعي <Ltr>8–12</Ltr> · إذا <Ltr>AG &gt; 12</Ltr> فكّر في{' '}
+                    <Ltr>DKA, Lactic Acidosis, Uremia, Toxins</Ltr>.
+                  </>
+                )}
               </div>
             </section>
           </div>
@@ -554,7 +708,7 @@ export const CalculatorsView: React.FC = () => {
           <section className="ios-card-quiet p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                مقياس غلاسكو للوعي (GCS)
+                مقياس غلاسكو للوعي (<Ltr>GCS</Ltr>)
               </div>
               <span
                 className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
@@ -565,14 +719,16 @@ export const CalculatorsView: React.FC = () => {
                       : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                 }`}
               >
-                {gcsTotal} / 15 {gcsTotal <= 8 ? '· GCS ≤ 8 Intubate!' : ''}
+                <Ltr>
+                  {gcsTotal}/15{gcsTotal <= 8 ? ' · GCS ≤ 8 Intubate!' : ''}
+                </Ltr>
               </span>
             </div>
 
             <div className="space-y-2 text-[11px]">
               <div>
-                <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                  فتح العين (E: {gcsE}/4)
+                <div className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                  فتح العين <Ltr>(E: {gcsE}/4)</Ltr>
                 </div>
                 <div className="grid grid-cols-4 gap-1">
                   {[
@@ -598,8 +754,8 @@ export const CalculatorsView: React.FC = () => {
               </div>
 
               <div>
-                <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                  الكلام (V: {gcsV}/5)
+                <div className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                  الكلام <Ltr>(V: {gcsV}/5)</Ltr>
                 </div>
                 <div className="grid grid-cols-5 gap-1">
                   {[
@@ -626,8 +782,8 @@ export const CalculatorsView: React.FC = () => {
               </div>
 
               <div>
-                <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                  الحركة (M: {gcsM}/6)
+                <div className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                  الحركة <Ltr>(M: {gcsM}/6)</Ltr>
                 </div>
                 <div className="grid grid-cols-3 gap-1">
                   {[
@@ -661,54 +817,70 @@ export const CalculatorsView: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                 <Flame className="w-4 h-4 text-amber-500" />
-                <span>سوائل الحروق (Parkland: 4 × kg × TBSA%)</span>
+                <span>سوائل الحروق <Ltr>(Parkland: 4 × kg × TBSA%)</Ltr></span>
               </div>
               <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                {parkland.total24h} ml / 24h
+                {parkland ? <Ltr>{parkland.total24h} ml / 24h</Ltr> : 'أدخل القيم'}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">الوزن (kg)</label>
+                <label htmlFor="burn-wt" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                  الوزن (<Ltr>kg</Ltr>)
+                </label>
                 <input
+                  id="burn-wt"
                   type="number"
-                  value={burnWt}
-                  onChange={(e) => setBurnWt(Number(e.target.value))}
+                  inputMode="decimal"
+                  min={2}
+                  max={250}
+                  value={burnWtInput}
+                  onChange={(e) => setBurnWtInput(e.target.value)}
                   className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">مساحة الحرق (TBSA %)</label>
+                <label htmlFor="burn-tbsa" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                  مساحة الحرق (<Ltr>TBSA %</Ltr>)
+                </label>
                 <input
+                  id="burn-tbsa"
                   type="number"
+                  inputMode="decimal"
                   min={1}
                   max={100}
-                  value={burnTbsa}
-                  onChange={(e) => setBurnTbsa(Number(e.target.value))}
+                  value={burnTbsaInput}
+                  onChange={(e) => setBurnTbsaInput(e.target.value)}
                   className="w-full rounded-xl bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-bold"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className="rounded-xl bg-amber-500/10 border border-amber-400/25 p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  النصف الأول (أول 8 ساعات من الحرق)
+            {parkland ? (
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="rounded-xl bg-amber-500/10 border border-amber-400/25 p-2.5">
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                    النصف الأول (أول 8 ساعات من الحرق)
+                  </div>
+                  <div className="font-extrabold text-amber-800 dark:text-amber-200 mt-0.5">
+                    {parkland.first8h} مل ({parkland.first8Rate} مل/ساعة)
+                  </div>
                 </div>
-                <div className="font-extrabold text-amber-800 dark:text-amber-200 mt-0.5">
-                  {parkland.first8h} مل ({parkland.first8Rate} مل/ساعة)
+                <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
+                    النصف الثاني (الـ 16 ساعة التالية)
+                  </div>
+                  <div className="font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
+                    {parkland.second16h} مل ({parkland.next16Rate} مل/ساعة)
+                  </div>
                 </div>
               </div>
-              <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  النصف الثاني (الـ 16 ساعة التالية)
-                </div>
-                <div className="font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
-                  {parkland.first8h} مل ({parkland.next16Rate} مل/ساعة)
-                </div>
-              </div>
-            </div>
+            ) : (
+              <p className="text-[11px] text-rose-600 dark:text-rose-300 font-semibold">
+                أدخل وزناً (2–250 كجم) ونسبة حرق صالحة (1% – 100%).
+              </p>
+            )}
           </section>
         </div>
       )}

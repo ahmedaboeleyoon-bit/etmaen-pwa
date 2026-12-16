@@ -294,7 +294,7 @@ export const AskTab: React.FC = () => {
   const activeToolMeta = BENTO_TOOLS.find((t) => t.id === activeTool);
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className={`space-y-4 ${activeTool === 'gemini' ? '' : 'animate-fade-in'}`}>
       {activeTool === 'hub' ? (
         <>
           {/* Global Unified Offline Search Bar */}
@@ -610,7 +610,7 @@ export const AskTab: React.FC = () => {
       ) : (
         /* Focused Single-Tool View with Sticky Liquid Glass Back Capsule */
         <>
-          <div className="sticky top-[74px] z-20 lg-header-pill px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <div className="sticky top-[calc(max(env(safe-area-inset-top),0.65rem)+64px)] z-20 lg-header-pill px-2.5 py-1.5 flex items-center justify-between gap-2">
             {prefs.liquidGlass !== false ? (
               <GlassButton
                 material="clear"

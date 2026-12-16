@@ -29,8 +29,10 @@ import {
 } from '../lib/egyptianDrugsDb';
 import { soundEngine } from '../lib/soundEngine';
 import { alarmEngine } from '../lib/alarmEngine';
+import { clearLocalChatSessions } from '../lib/chatStore';
 import { createInitialSrsProgress, evaluateSrsReview, isReviewDue } from '../lib/srs';
 import {
+  DEFAULT_FAVORITES,
   downloadExportBundle,
   loadCachedDyk,
   loadCompletedDoses,
@@ -233,6 +235,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [alarmRinging, setAlarmRinging] = useState(false);
   const [alarmStatusMsg, setAlarmStatusMsg] = useState<string | null>(null);
   const [snoozeUntilMs, setSnoozeUntilMs] = useState<number | null>(null);
+  const [clockTick, setClockTick] = useState(() => Date.now());
+
+  const lastAlarmTriggeredKeyRef = useRef('');
+  const syncInFlightRef = useRef(false);
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+  const srsListRef = useRef(srsList);
+  srsListRef.current = srsList;
+  const mistakesRef = useRef(mistakes);
+  mistakesRef.current = mistakes;
+
+  // Lightweight 60s + visibility clock tick so midnight & SRS review windows unlock live
+  useEffect(() => {
+    const tick = () => setClockTick(Date.now());
+    const id = window.setInterval(tick, 60_000);
+    const onVis = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   const registerModalOpen = useCallback(() => {
     setOpenModalCount((c) => c + 1);
@@ -243,7 +271,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Initialize Web Audio capture listener once (Egyptian Drugs DB stays strictly lazy-loaded)
   useEffect(() => {
-    soundEngine.initCaptureListener();
+    return soundEngine.initCaptureListener();
   }, []);
 
   useEffect(() => {
@@ -316,7 +344,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (profile.isSubscribed) {
       return { isPremiumUnlocked: true, trialDaysLeft: 0 };
     }
-    const diffMs = new Date(profile.trialEndsAt).getTime() - Date.now();
+    const diffMs = new Date(profile.trialEndsAt).getTime() - clockTick;
     if (diffMs > 0) {
       return {
         isPremiumUnlocked: true,
@@ -324,12 +352,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
     }
     return { isPremiumUnlocked: false, trialDaysLeft: 0 };
-  }, [profile]);
+  }, [profile, clockTick]);
 
   // Partition SRS into Due, Upcoming (Locked), and Mastered (Day 21)
   const { dueReviews, upcomingReviews, masteredReviews } = useMemo(() => {
     const topicMap = new Map(topics.map((t) => [t.id, t]));
-    const now = new Date();
+    const now = new Date(clockTick);
     const due: Array<{ progress: SrsProgress; topic: Topic }> = [];
     const upcoming: Array<{ progress: SrsProgress; topic: Topic }> = [];
     const mastered: Array<{ progress: SrsProgress; topic: Topic }> = [];
@@ -352,7 +380,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
     return { dueReviews: due, upcomingReviews: upcoming, masteredReviews: mastered };
-  }, [srsList, topics]);
+  }, [srsList, topics, clockTick]);
 
   // Choose Today's Dose matching current rotation (preferring an uncompleted topic first)
   const todayDoseTopic = useMemo(() => {
@@ -360,10 +388,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const pool = inRotation.length > 0 ? inRotation : topics;
     const uncompleted = pool.find((t) => !completedDoseTopicIds.includes(t.id));
     if (uncompleted) return uncompleted;
-    // Rotate deterministically by calendar day if all completed
-    const dayIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % pool.length;
+    // Rotate deterministically by local calendar day if all completed
+    const nowLocal = new Date(clockTick);
+    const localDayNumber = Math.floor(
+      new Date(nowLocal.getFullYear(), nowLocal.getMonth(), nowLocal.getDate()).getTime() /
+        (24 * 60 * 60 * 1000)
+    );
+    const dayIndex = ((localDayNumber % pool.length) + pool.length) % pool.length;
     return pool[dayIndex];
-  }, [topics, prefs.currentRotation, completedDoseTopicIds]);
+  }, [topics, prefs.currentRotation, completedDoseTopicIds, clockTick]);
 
   const syncWithSupabaseNow = useCallback(async () => {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -374,6 +407,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSyncStatus('idle');
       return;
     }
+    if (syncInFlightRef.current) return;
+    syncInFlightRef.current = true;
     setSyncStatus('syncing');
     try {
       const [remoteTopicsData, remoteDykData] = await Promise.all([
@@ -410,17 +445,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (fetched.mistakes && fetched.mistakes.length > 0) {
             setMistakes((prev) => {
               const map = new Map(prev.map((m) => [m.id, m]));
-              for (const rm of fetched.mistakes!) map.set(rm.id, rm);
+              for (const rm of fetched.mistakes!) {
+                const existing = map.get(rm.id);
+                if (
+                  !existing ||
+                  Date.parse(rm.recordedAt || '') >= Date.parse(existing.recordedAt || '')
+                ) {
+                  map.set(rm.id, rm);
+                }
+              }
               return Array.from(map.values());
             });
           }
+        } else {
+          // Ensure authenticated user is never stuck in guest mode if profile row is missing
+          setProfile((prev) => ({
+            ...prev,
+            id: session.user.id,
+            email: session.user.email || prev.email,
+            fullName:
+              (session.user.user_metadata?.full_name as string | undefined) || prev.fullName,
+            isLocalGuest: false,
+          }));
         }
 
         const remoteSrs = await fetchRemoteSrs(session.user.id);
         if (remoteSrs.length > 0) {
           setSrsList((prev) => {
             const map = new Map(prev.map((s) => [s.topicId, s]));
-            for (const rs of remoteSrs) map.set(rs.topicId, rs);
+            for (const rs of remoteSrs) {
+              const existing = map.get(rs.topicId);
+              const remoteMs = Date.parse(rs.lastReviewedAt || '') || 0;
+              const localMs = Date.parse(existing?.lastReviewedAt || '') || 0;
+              if (!existing || remoteMs >= localMs) {
+                map.set(rs.topicId, rs);
+              }
+            }
             return Array.from(map.values());
           });
         }
@@ -429,15 +489,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSyncStatus('synced');
     } catch {
       setSyncStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'idle');
+    } finally {
+      syncInFlightRef.current = false;
     }
   }, []);
 
-  // Track genuine browser online/offline transitions so the top bar NEVER falsely reports offline
+  // Track genuine browser online/offline transitions and re-sync when back online
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handleOnline = () => {
       setIsOnline(true);
       setSyncStatus((prev) => (prev === 'offline' ? 'idle' : prev));
+      void syncWithSupabaseNow();
     };
     const handleOffline = () => {
       setIsOnline(false);
@@ -449,17 +512,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, []);
+  }, [syncWithSupabaseNow]);
 
-  // Listen to Supabase Auth state changes & run initial sync
+  // Listen to Supabase Auth state changes & run initial sync (deduped via syncInFlightRef)
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
 
-    syncWithSupabaseNow();
+    void syncWithSupabaseNow();
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION') return;
       if (session?.user) {
-        syncWithSupabaseNow();
+        void syncWithSupabaseNow();
       } else {
         setProfile(loadOrCreateGuestProfile());
       }
@@ -494,40 +558,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPrefs((p) => ({ ...p, fontScale }));
   }, []);
 
-  const setRotation = useCallback(
-    (rot: RotationId) => {
-      setPrefs((p) => ({ ...p, currentRotation: rot }));
-      setProfile((prev) => {
-        const updated = { ...prev, currentRotation: rot };
-        if (prev.isLocalGuest) saveGuestProfile(updated);
-        return updated;
-      });
-      if (!profile.isLocalGuest && isSupabaseConfigured) {
-        updateRemoteProfile(profile.id, { current_rotation: rot }).catch(() => {});
-      }
-    },
-    [profile.id, profile.isLocalGuest]
-  );
+  const setRotation = useCallback((rot: RotationId) => {
+    setPrefs((p) => ({ ...p, currentRotation: rot }));
+    const cur = profileRef.current;
+    const updated = { ...cur, currentRotation: rot };
+    setProfile(updated);
+    if (cur.isLocalGuest) {
+      saveGuestProfile(updated);
+    } else if (isSupabaseConfigured) {
+      updateRemoteProfile(cur.id, { current_rotation: rot }).catch(() => {});
+    }
+  }, []);
 
-  const setAlarmTime = useCallback(
-    (time: string) => {
-      setPrefs((p) => {
-        if (p.alarmEnabled) {
-          alarmEngine.scheduleDailyAlarm(time).then((res) => setAlarmStatusMsg(res.message));
-        }
-        return { ...p, alarmTime: time };
-      });
-      setProfile((prev) => {
-        const updated = { ...prev, alarmTime: time };
-        if (prev.isLocalGuest) saveGuestProfile(updated);
-        return updated;
-      });
-      if (!profile.isLocalGuest && isSupabaseConfigured) {
-        updateRemoteProfile(profile.id, { alarm_time: time }).catch(() => {});
-      }
-    },
-    [profile.id, profile.isLocalGuest]
-  );
+  const setAlarmTime = useCallback((time: string) => {
+    const wasEnabled = prefsRef.current.alarmEnabled;
+    setPrefs((p) => ({ ...p, alarmTime: time }));
+    if (wasEnabled) {
+      alarmEngine
+        .scheduleDailyAlarm(time)
+        .then((res) => setAlarmStatusMsg(res.message))
+        .catch(() => {});
+    }
+    const cur = profileRef.current;
+    const updated = { ...cur, alarmTime: time };
+    setProfile(updated);
+    if (cur.isLocalGuest) {
+      saveGuestProfile(updated);
+    } else if (isSupabaseConfigured) {
+      updateRemoteProfile(cur.id, { alarm_time: time }).catch(() => {});
+    }
+  }, []);
 
   const toggleAlarmEnabled = useCallback(async () => {
     const nextEnabled = !prefs.alarmEnabled;
@@ -565,14 +625,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // In-app active alarm clock watcher (fires loud alarm right on HH:MM or snooze expiry)
   useEffect(() => {
     if (!prefs.alarmEnabled && !snoozeUntilMs) return;
-    let lastTriggeredKey = '';
 
     const checkTick = () => {
       const now = new Date();
       if (snoozeUntilMs && now.getTime() >= snoozeUntilMs) {
         setSnoozeUntilMs(null);
         setAlarmRinging(true);
-        alarmEngine.startLoudAlarm(true);
+        void alarmEngine.startLoudAlarm(true);
         return;
       }
       if (!prefs.alarmEnabled) return;
@@ -580,10 +639,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const mm = String(now.getMinutes()).padStart(2, '0');
       const currentHHMM = `${hh}:${mm}`;
       const dayKey = `${now.toDateString()}-${currentHHMM}`;
-      if (currentHHMM === prefs.alarmTime && lastTriggeredKey !== dayKey) {
-        lastTriggeredKey = dayKey;
+      if (currentHHMM === prefs.alarmTime && lastAlarmTriggeredKeyRef.current !== dayKey) {
+        lastAlarmTriggeredKeyRef.current = dayKey;
         setAlarmRinging(true);
-        alarmEngine.startLoudAlarm(true);
+        void alarmEngine.startLoudAlarm(true);
       }
     };
 
@@ -591,46 +650,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.clearInterval(id);
   }, [prefs.alarmEnabled, prefs.alarmTime, snoozeUntilMs]);
 
-  const completeTopicFoundation = useCallback(
-    (topicId: string) => {
-      setCompletedDoseTopicIds((prev) => (prev.includes(topicId) ? prev : [...prev, topicId]));
-      setSrsList((prev) => {
-        const existing = prev.find((item) => item.topicId === topicId);
-        if (existing) return prev;
-        const fresh = createInitialSrsProgress(topicId);
-        if (!profile.isLocalGuest && isSupabaseConfigured) {
-          upsertRemoteSrs(profile.id, fresh).catch(() => {});
-        }
-        return [fresh, ...prev];
-      });
-    },
-    [profile.id, profile.isLocalGuest]
-  );
+  const completeTopicFoundation = useCallback((topicId: string) => {
+    setCompletedDoseTopicIds((prev) => (prev.includes(topicId) ? prev : [...prev, topicId]));
+    const existing = srsListRef.current.find((item) => item.topicId === topicId);
+    if (existing) return;
+    const fresh = createInitialSrsProgress(topicId);
+    setSrsList((prev) => (prev.some((item) => item.topicId === topicId) ? prev : [fresh, ...prev]));
+    const cur = profileRef.current;
+    if (!cur.isLocalGuest && isSupabaseConfigured) {
+      upsertRemoteSrs(cur.id, fresh).catch(() => {});
+    }
+  }, []);
 
-  const submitSrsEvaluation = useCallback(
-    (topicId: string, outcome: 'remembered' | 'forgot') => {
-      setSrsList((prev) =>
-        prev.map((item) => {
-          if (item.topicId !== topicId) return item;
-          const next = evaluateSrsReview(item, outcome);
-          if (!profile.isLocalGuest && isSupabaseConfigured) {
-            upsertRemoteSrs(profile.id, next).catch(() => {});
-          }
-          return next;
-        })
-      );
-    },
-    [profile.id, profile.isLocalGuest]
-  );
+  const submitSrsEvaluation = useCallback((topicId: string, outcome: 'remembered' | 'forgot') => {
+    const existing = srsListRef.current.find((item) => item.topicId === topicId);
+    if (!existing) return;
+    const next = evaluateSrsReview(existing, outcome);
+    setSrsList((prev) => prev.map((item) => (item.topicId === topicId ? next : item)));
+    const cur = profileRef.current;
+    if (!cur.isLocalGuest && isSupabaseConfigured) {
+      upsertRemoteSrs(cur.id, next).catch(() => {});
+    }
+  }, []);
 
   const recordMistake = useCallback(
     (topic: Topic, question: ClinicalQuestion, wrongChoiceIndex: number) => {
-      setMistakes((prev) => {
-        const id = `${topic.id}::${question.id}`;
-        const existing = prev.find((m) => m.id === id);
-        let updatedList: MistakeItem[];
-        if (existing) {
-          updatedList = prev.map((m) =>
+      const prev = mistakesRef.current;
+      const id = `${topic.id}::${question.id}`;
+      const existing = prev.find((m) => m.id === id);
+      const updatedList: MistakeItem[] = existing
+        ? prev.map((m) =>
             m.id === id
               ? {
                   ...m,
@@ -640,59 +689,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   recordedAt: new Date().toISOString(),
                 }
               : m
-          );
-        } else {
-          const item: MistakeItem = {
-            id,
-            topicId: topic.id,
-            topicTitle: topic.title,
-            question,
-            wrongChoiceIndex,
-            recordedAt: new Date().toISOString(),
-            resolved: false,
-            attempts: 1,
-          };
-          updatedList = [item, ...prev];
-        }
-        if (!profile.isLocalGuest && isSupabaseConfigured) {
-          updateRemoteProfile(profile.id, { mistakes_json: updatedList }).catch(() => {});
-        }
-        return updatedList;
-      });
-    },
-    [profile.id, profile.isLocalGuest]
-  );
-
-  const resolveMistake = useCallback(
-    (mistakeId: string) => {
-      setMistakes((prev) => {
-        const updatedList = prev.map((m) => (m.id === mistakeId ? { ...m, resolved: true } : m));
-        if (!profile.isLocalGuest && isSupabaseConfigured) {
-          updateRemoteProfile(profile.id, { mistakes_json: updatedList }).catch(() => {});
-        }
-        return updatedList;
-      });
-    },
-    [profile.id, profile.isLocalGuest]
-  );
-
-  const addOrUpdateTopic = useCallback(
-    (topic: Topic) => {
-      setCustomTopics((prev) => {
-        const idx = prev.findIndex((t) => t.id === topic.id || t.slug === topic.slug);
-        if (idx >= 0) {
-          const clone = [...prev];
-          clone[idx] = topic;
-          return clone;
-        }
-        return [topic, ...prev];
-      });
-      if (isSupabaseConfigured) {
-        upsertRemoteTopic(topic, profile.isLocalGuest ? undefined : profile.id).catch(() => {});
+          )
+        : [
+            {
+              id,
+              topicId: topic.id,
+              topicTitle: topic.title,
+              question,
+              wrongChoiceIndex,
+              recordedAt: new Date().toISOString(),
+              resolved: false,
+              attempts: 1,
+            },
+            ...prev,
+          ];
+      setMistakes(updatedList);
+      const cur = profileRef.current;
+      if (!cur.isLocalGuest && isSupabaseConfigured) {
+        updateRemoteProfile(cur.id, { mistakes_json: updatedList }).catch(() => {});
       }
     },
-    [profile.id, profile.isLocalGuest]
+    []
   );
+
+  const resolveMistake = useCallback((mistakeId: string) => {
+    const updatedList = mistakesRef.current.map((m) =>
+      m.id === mistakeId ? { ...m, resolved: true } : m
+    );
+    setMistakes(updatedList);
+    const cur = profileRef.current;
+    if (!cur.isLocalGuest && isSupabaseConfigured) {
+      updateRemoteProfile(cur.id, { mistakes_json: updatedList }).catch(() => {});
+    }
+  }, []);
+
+  const addOrUpdateTopic = useCallback((topic: Topic) => {
+    setCustomTopics((prev) => {
+      const idx = prev.findIndex((t) => t.id === topic.id || t.slug === topic.slug);
+      if (idx >= 0) {
+        const clone = [...prev];
+        clone[idx] = topic;
+        return clone;
+      }
+      return [topic, ...prev];
+    });
+    const cur = profileRef.current;
+    if (!cur.isLocalGuest && isSupabaseConfigured) {
+      upsertRemoteTopic(topic, cur.id).catch(() => {});
+    }
+  }, []);
 
   const handleSignUp = useCallback(
     async (email: string, password: string, fullName: string) => {
@@ -724,6 +769,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAuthLoading(true);
     try {
       await signOutUser();
+      // Clear user-scoped local caches so another account signing in never inherits prior account data
+      setSrsList([]);
+      setMistakes([]);
+      setCompletedDoseTopicIds([]);
+      setCompletedProcedureIds([]);
+      setCompletedOsceIds([]);
+      setFavorites(DEFAULT_FAVORITES);
+      setPersonalNotes({});
+      clearLocalChatSessions();
       setProfile(loadOrCreateGuestProfile());
     } finally {
       setAuthLoading(false);
@@ -734,39 +788,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (code: string) => {
       const res = await redeemActivationCodeRemote(code);
       if (res.success) {
-        setProfile((prev) => {
-          const updated: UserProfile = {
-            ...prev,
-            isSubscribed: true,
-            subscribedAt: new Date().toISOString(),
-            activatedCode: code.trim().toUpperCase(),
-          };
-          if (prev.isLocalGuest) saveGuestProfile(updated);
-          return updated;
-        });
-        if (!profile.isLocalGuest) {
+        const cur = profileRef.current;
+        const updated: UserProfile = {
+          ...cur,
+          isSubscribed: true,
+          subscribedAt: new Date().toISOString(),
+          activatedCode: code.trim().toUpperCase(),
+        };
+        setProfile(updated);
+        if (cur.isLocalGuest) {
+          saveGuestProfile(updated);
+        } else {
           await syncWithSupabaseNow();
         }
       }
       return res;
     },
-    [profile.isLocalGuest, syncWithSupabaseNow]
+    [syncWithSupabaseNow]
   );
 
   /** Helpful preview switch for guest mode so user can test expired trial & paywall screen cleanly */
   const simulateTrialToggleForPreview = useCallback(() => {
-    setProfile((prev) => {
-      const expired = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const freshSevenDays = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-      const currentlyExpired = !prev.isSubscribed && new Date(prev.trialEndsAt).getTime() <= Date.now();
-      const updated: UserProfile = {
-        ...prev,
-        isSubscribed: false,
-        trialEndsAt: currentlyExpired ? freshSevenDays : expired,
-      };
-      if (prev.isLocalGuest) saveGuestProfile(updated);
-      return updated;
-    });
+    const cur = profileRef.current;
+    const expired = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const freshSevenDays = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const currentlyExpired = !cur.isSubscribed && new Date(cur.trialEndsAt).getTime() <= Date.now();
+    const updated: UserProfile = {
+      ...cur,
+      isSubscribed: false,
+      trialEndsAt: currentlyExpired ? freshSevenDays : expired,
+    };
+    setProfile(updated);
+    if (cur.isLocalGuest) saveGuestProfile(updated);
   }, []);
 
   const exportAllData = useCallback(() => {
@@ -775,7 +828,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       version: 2,
       exportedAt: new Date().toISOString(),
       preferences: prefs,
-      topics,
+      // Export custom/imported topics only so built-in SEED_TOPICS aren't duplicated or shadowed on restore
+      topics: customTopics,
       srsProgress: srsList,
       mistakes,
       completedDoseTopicIds,
@@ -787,7 +841,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     downloadExportBundle(bundle);
   }, [
     prefs,
-    topics,
+    customTopics,
     srsList,
     mistakes,
     completedDoseTopicIds,
@@ -797,21 +851,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     completedOsceIds,
   ]);
 
-  const importDataFromText = useCallback(
-    (rawText: string) => {
-      const parsed = parseImportedJson(rawText);
-      if (parsed.topics.length > 0) {
+  const importDataFromText = useCallback((rawText: string) => {
+    const parsed = parseImportedJson(rawText);
+    if (parsed.topics.length > 0) {
+      const seedIds = new Set(SEED_TOPICS.map((t) => t.id));
+      const onlyCustom = parsed.topics.filter((t) => !seedIds.has(t.id));
+      if (onlyCustom.length > 0) {
         setCustomTopics((prev) => {
           const map = new Map(prev.map((t) => [t.id, t]));
-          for (const t of parsed.topics) {
-            map.set(t.id, t);
-            if (isSupabaseConfigured) {
-              upsertRemoteTopic(t, profile.isLocalGuest ? undefined : profile.id).catch(() => {});
-            }
-          }
+          for (const t of onlyCustom) map.set(t.id, t);
           return Array.from(map.values());
         });
+        const cur = profileRef.current;
+        if (!cur.isLocalGuest && isSupabaseConfigured) {
+          for (const t of onlyCustom) {
+            upsertRemoteTopic(t, cur.id).catch(() => {});
+          }
+        }
       }
+    }
       if (parsed.srsProgress) {
         setSrsList((prev) => {
           const map = new Map(prev.map((s) => [s.topicId, s]));
@@ -858,9 +916,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setPrefs((prev) => ({ ...prev, ...parsed.preferences }));
       }
       return { importedTopicsCount: parsed.topics.length };
-    },
-    [profile.id, profile.isLocalGuest]
-  );
+  }, []);
 
   const openDrugByName = useCallback((rawName: string) => {
     const token = ++drugRequestTokenRef.current;
@@ -1073,20 +1129,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
-  const updateDisplayName = useCallback(
-    (name: string) => {
-      const trimmed = name.trim() || 'دكتور امتياز';
-      setProfile((prev) => {
-        const updated = { ...prev, fullName: trimmed };
-        if (prev.isLocalGuest) saveGuestProfile(updated);
-        return updated;
-      });
-      if (!profile.isLocalGuest && isSupabaseConfigured) {
-        updateRemoteProfile(profile.id, { full_name: trimmed }).catch(() => {});
-      }
-    },
-    [profile.id, profile.isLocalGuest]
-  );
+  const updateDisplayName = useCallback((name: string) => {
+    const trimmed = name.trim() || 'دكتور امتياز';
+    const cur = profileRef.current;
+    const updated = { ...cur, fullName: trimmed };
+    setProfile(updated);
+    if (cur.isLocalGuest) {
+      saveGuestProfile(updated);
+    } else if (isSupabaseConfigured) {
+      updateRemoteProfile(cur.id, { full_name: trimmed }).catch(() => {});
+    }
+  }, []);
 
   const completeOnboarding = useCallback(
     (payload?: { fullName?: string; rotation?: RotationId; alarmTime?: string }) => {
@@ -1108,98 +1161,186 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPrefs((prev) => ({ ...prev, hasCompletedOnboarding: false }));
   }, []);
 
-  const value: AppContextValue = {
-    activeTab,
-    setActiveTab,
-    activeTool,
-    setActiveTool,
-    openTool,
-    selectedRxId,
-    setSelectedRxId,
-    selectedProcedureId,
-    setSelectedProcedureId,
-    prefs,
-    toggleTheme,
-    toggleLiquidGlass,
-    toggleSnow,
-    toggleSound,
-    toggleHaptics,
-    setFontScale,
-    setRotation,
-    setAlarmTime,
-    toggleAlarmEnabled,
-    testLoudAlarmNow,
-    stopAlarmAndOpenToday,
-    snoozeAlarmFiveMinutes,
-    alarmRinging,
-    alarmStatusMsg,
-    topics,
-    didYouKnowList,
-    srsList,
-    dueReviews,
-    upcomingReviews,
-    masteredReviews,
-    mistakes,
-    completedDoseTopicIds,
-    todayDoseTopic,
-    completeTopicFoundation,
-    submitSrsEvaluation,
-    recordMistake,
-    resolveMistake,
-    addOrUpdateTopic,
-    activeGlossaryTerm,
-    openGlossaryTerm: setActiveGlossaryTerm,
-    closeGlossaryTerm: () => setActiveGlossaryTerm(null),
-    activeDrug,
-    openDrugByName,
-    openMarketDrugById,
-    closeDrugSheet,
-    askGeminiDraft,
-    askGeminiWithPrompt,
-    clearAskGeminiDraft,
-    drugDirectorySearchPreset,
-    openDrugsDirectoryWithQuery,
-    clearDrugDirectorySearchPreset,
-    completedProcedureIds,
-    toggleProcedureDone,
-    completedOsceIds,
-    markOsceCompleted,
-    favorites,
-    toggleFavorite,
-    isFavorite,
-    totalFavoritesCount,
-    personalNotes,
-    setPersonalNote,
-    updateDisplayName,
-    completeOnboarding,
-    reopenOnboarding,
-    showWelcomeSplash,
-    openWelcomeSplash: () => setShowWelcomeSplash(true),
-    closeWelcomeSplash: () => setShowWelcomeSplash(false),
-    isAnyModalOpen: Boolean(
-      activeGlossaryTerm ||
-        activeDrug ||
-        showWelcomeSplash ||
-        !prefs.hasCompletedOnboarding ||
-        alarmRinging ||
-        openModalCount > 0
-    ),
-    registerModalOpen,
-    profile,
-    isPremiumUnlocked,
-    trialDaysLeft,
-    authLoading,
-    isOnline,
-    syncStatus,
-    handleSignUp,
-    handleSignIn,
-    handleSignOut,
-    handleRedeemCode,
-    simulateTrialToggleForPreview,
-    syncWithSupabaseNow,
-    exportAllData,
-    importDataFromText,
-  };
+  const closeGlossaryTerm = useCallback(() => setActiveGlossaryTerm(null), []);
+  const openWelcomeSplash = useCallback(() => setShowWelcomeSplash(true), []);
+  const closeWelcomeSplash = useCallback(() => setShowWelcomeSplash(false), []);
+
+  const isAnyModalOpen = Boolean(
+    activeGlossaryTerm ||
+      activeDrug ||
+      showWelcomeSplash ||
+      !prefs.hasCompletedOnboarding ||
+      alarmRinging ||
+      openModalCount > 0
+  );
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      activeTab,
+      setActiveTab,
+      activeTool,
+      setActiveTool,
+      openTool,
+      selectedRxId,
+      setSelectedRxId,
+      selectedProcedureId,
+      setSelectedProcedureId,
+      prefs,
+      toggleTheme,
+      toggleLiquidGlass,
+      toggleSnow,
+      toggleSound,
+      toggleHaptics,
+      setFontScale,
+      setRotation,
+      setAlarmTime,
+      toggleAlarmEnabled,
+      testLoudAlarmNow,
+      stopAlarmAndOpenToday,
+      snoozeAlarmFiveMinutes,
+      alarmRinging,
+      alarmStatusMsg,
+      topics,
+      didYouKnowList,
+      srsList,
+      dueReviews,
+      upcomingReviews,
+      masteredReviews,
+      mistakes,
+      completedDoseTopicIds,
+      todayDoseTopic,
+      completeTopicFoundation,
+      submitSrsEvaluation,
+      recordMistake,
+      resolveMistake,
+      addOrUpdateTopic,
+      activeGlossaryTerm,
+      openGlossaryTerm: setActiveGlossaryTerm,
+      closeGlossaryTerm,
+      activeDrug,
+      openDrugByName,
+      openMarketDrugById,
+      closeDrugSheet,
+      askGeminiDraft,
+      askGeminiWithPrompt,
+      clearAskGeminiDraft,
+      drugDirectorySearchPreset,
+      openDrugsDirectoryWithQuery,
+      clearDrugDirectorySearchPreset,
+      completedProcedureIds,
+      toggleProcedureDone,
+      completedOsceIds,
+      markOsceCompleted,
+      favorites,
+      toggleFavorite,
+      isFavorite,
+      totalFavoritesCount,
+      personalNotes,
+      setPersonalNote,
+      updateDisplayName,
+      completeOnboarding,
+      reopenOnboarding,
+      showWelcomeSplash,
+      openWelcomeSplash,
+      closeWelcomeSplash,
+      isAnyModalOpen,
+      registerModalOpen,
+      profile,
+      isPremiumUnlocked,
+      trialDaysLeft,
+      authLoading,
+      isOnline,
+      syncStatus,
+      handleSignUp,
+      handleSignIn,
+      handleSignOut,
+      handleRedeemCode,
+      simulateTrialToggleForPreview,
+      syncWithSupabaseNow,
+      exportAllData,
+      importDataFromText,
+    }),
+    [
+      activeTab,
+      activeTool,
+      openTool,
+      selectedRxId,
+      selectedProcedureId,
+      prefs,
+      toggleTheme,
+      toggleLiquidGlass,
+      toggleSnow,
+      toggleSound,
+      toggleHaptics,
+      setFontScale,
+      setRotation,
+      setAlarmTime,
+      toggleAlarmEnabled,
+      testLoudAlarmNow,
+      stopAlarmAndOpenToday,
+      snoozeAlarmFiveMinutes,
+      alarmRinging,
+      alarmStatusMsg,
+      topics,
+      didYouKnowList,
+      srsList,
+      dueReviews,
+      upcomingReviews,
+      masteredReviews,
+      mistakes,
+      completedDoseTopicIds,
+      todayDoseTopic,
+      completeTopicFoundation,
+      submitSrsEvaluation,
+      recordMistake,
+      resolveMistake,
+      addOrUpdateTopic,
+      activeGlossaryTerm,
+      closeGlossaryTerm,
+      activeDrug,
+      openDrugByName,
+      openMarketDrugById,
+      closeDrugSheet,
+      askGeminiDraft,
+      askGeminiWithPrompt,
+      clearAskGeminiDraft,
+      drugDirectorySearchPreset,
+      openDrugsDirectoryWithQuery,
+      clearDrugDirectorySearchPreset,
+      completedProcedureIds,
+      toggleProcedureDone,
+      completedOsceIds,
+      markOsceCompleted,
+      favorites,
+      toggleFavorite,
+      isFavorite,
+      totalFavoritesCount,
+      personalNotes,
+      setPersonalNote,
+      updateDisplayName,
+      completeOnboarding,
+      reopenOnboarding,
+      showWelcomeSplash,
+      openWelcomeSplash,
+      closeWelcomeSplash,
+      isAnyModalOpen,
+      registerModalOpen,
+      profile,
+      isPremiumUnlocked,
+      trialDaysLeft,
+      authLoading,
+      isOnline,
+      syncStatus,
+      handleSignUp,
+      handleSignIn,
+      handleSignOut,
+      handleRedeemCode,
+      simulateTrialToggleForPreview,
+      syncWithSupabaseNow,
+      exportAllData,
+      importDataFromText,
+    ]
+  );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };

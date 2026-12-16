@@ -104,7 +104,10 @@ export function formatEgpPrice(price: number): string {
 }
 
 function hydrateIndex(raw: RawIndexPayload): EgyptianDrugsIndex {
-  const { a, ak, c, d, i } = raw;
+  if (!raw || !Array.isArray(raw.i) || !Array.isArray(raw.a) || !Array.isArray(raw.ak)) {
+    throw new Error('INVALID_DRUGS_INDEX');
+  }
+  const { a, ak, c = [], d = [], i } = raw;
   const items: EgyptianMarketDrug[] = new Array(i.length);
   const byId = new Map<number, EgyptianMarketDrug>();
   const byActiveKey = new Map<number, EgyptianMarketDrug[]>();
@@ -182,14 +185,22 @@ export function getCachedEgyptianDrugsIndex(): EgyptianDrugsIndex | null {
   return cachedIndex;
 }
 
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 20_000): Promise<T> {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? window.setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  } finally {
+    if (timer !== null) window.clearTimeout(timer);
+  }
+}
+
 export async function loadEgyptianDrugsIndex(): Promise<EgyptianDrugsIndex> {
   if (cachedIndex) return cachedIndex;
   if (!indexPromise) {
-    indexPromise = fetch('/data/egyptian-drugs-index-v1.json')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<RawIndexPayload>;
-      })
+    indexPromise = fetchJsonWithTimeout<RawIndexPayload>('/data/egyptian-drugs-index-v1.json')
       .then((raw) => {
         cachedIndex = hydrateIndex(raw);
         return cachedIndex;
@@ -221,12 +232,11 @@ export function warmEgyptianDrugsIndex(): void {
 export async function loadDrugUsesById(drugId: number): Promise<string | null> {
   if (!cachedUses) {
     if (!usesPromise) {
-      usesPromise = fetch('/data/egyptian-drugs-uses-v1.json')
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json() as Promise<RawUsesPayload>;
-        })
+      usesPromise = fetchJsonWithTimeout<RawUsesPayload>('/data/egyptian-drugs-uses-v1.json')
         .then((raw) => {
+          if (!raw || !Array.isArray(raw.u) || !raw.m) {
+            throw new Error('INVALID_DRUG_USES');
+          }
           cachedUses = raw;
           return raw;
         })
@@ -291,11 +301,11 @@ export function searchEgyptianDrugs(
     }
 
     let score = 0;
-    if (item.nameLower.startsWith(qLower) || item.arabicNorm.startsWith(qAr)) {
+    if (item.nameLower.startsWith(qLower) || (qAr.length > 0 && item.arabicNorm.startsWith(qAr))) {
       score = 120;
     } else if (
       item.nameLower.includes(` ${qLower}`) ||
-      item.arabicNorm.includes(` ${qAr}`)
+      (qAr.length > 0 && item.arabicNorm.includes(` ${qAr}`))
     ) {
       score = 95;
     } else if (item.nameLower.includes(qLower) || (qAr.length >= 2 && item.arabicNorm.includes(qAr))) {
@@ -455,8 +465,9 @@ export function matchCuratedFormularyForMarketDrug(
     }
   }
 
-  // Secondary match: trade name prefix when drug has no conflicting extra decongestant
-  if (!drug.activeKey.includes('pseudoephedrine')) {
+  // Secondary match: trade name prefix ONLY for single-ingredient products (never inherit
+  // single-agent safety badges onto multi-ingredient combos like Aspirin/NSAID/Phenylephrine mixes)
+  if (drug.activeKey && !drug.activeKey.includes('+') && !drug.activeKey.includes('pseudoephedrine')) {
     const firstWord = drug.nameLower.split(/[\s(]/)[0] || '';
     if (firstWord.length >= 4) {
       for (const entry of EGYPTIAN_DRUG_FORMULARY) {

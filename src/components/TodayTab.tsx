@@ -52,12 +52,18 @@ export const TodayTab: React.FC = () => {
 
   const [readingMode, setReadingMode] = useState<'dyk' | 'break'>('dyk');
 
-  // Auto-rotate daily medical tip & non-medical break automatically each day (no manual swap button)
-  const [daySeed, setDaySeed] = useState(() => Math.floor(Date.now() / (24 * 60 * 60 * 1000)));
+  // Auto-rotate daily medical tip & non-medical break automatically at LOCAL midnight (Cairo time)
+  const getLocalDaySeed = () => {
+    const d = new Date();
+    return Math.floor(
+      new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / (24 * 60 * 60 * 1000)
+    );
+  };
+  const [daySeed, setDaySeed] = useState(getLocalDaySeed);
 
   useEffect(() => {
     const checkDayRollover = () => {
-      const nextSeed = Math.floor(Date.now() / (24 * 60 * 60 * 1000));
+      const nextSeed = getLocalDaySeed();
       setDaySeed((prev) => (prev === nextSeed ? prev : nextSeed));
     };
     const intervalId = window.setInterval(checkDayRollover, 60_000);
@@ -100,8 +106,8 @@ export const TodayTab: React.FC = () => {
   // Quietly pre-warm TopicStudyModal & ReviewSessionModal JS chunks on idle so opening feels 0ms instant
   useEffect(() => {
     const warm = () => {
-      void import('./TopicStudyModal');
-      void import('./ReviewSessionModal');
+      void import('./TopicStudyModal').catch(() => {});
+      void import('./ReviewSessionModal').catch(() => {});
     };
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -181,7 +187,7 @@ export const TodayTab: React.FC = () => {
 
       {/* 2. HERO CARD — Today's Dose (Apple Liquid Violet Prism Card) */}
       <section
-        className={`relative p-5 overflow-visible transition-transform transition-opacity duration-150 ease-out ${
+        className={`relative p-5 overflow-visible transition-[transform,opacity] duration-150 ease-out ${
           reviewGateActive ? 'lg-card-quiet opacity-90' : 'lg-hero-violet'
         } ${justUnlocked ? 'unlock-shimmer ring-2 ring-violet-300/80' : ''}`}
       >
@@ -287,7 +293,7 @@ export const TodayTab: React.FC = () => {
             type="button"
             data-sound="soft-tap"
             onClick={() => setCurriculumOpen(true)}
-            className={`mt-2.5 w-full py-2 px-3.5 rounded-full text-[11px] font-bold flex items-center justify-between gap-2 transition-transform transition-opacity duration-150 ease-out active:scale-[0.98] ${
+            className={`mt-2.5 w-full py-2 px-3.5 rounded-full text-[11px] font-bold flex items-center justify-between gap-2 transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] ${
               reviewGateActive
                 ? 'bg-slate-200/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200'
                 : 'bg-white/15 hover:bg-white/22 border border-white/20 text-white'

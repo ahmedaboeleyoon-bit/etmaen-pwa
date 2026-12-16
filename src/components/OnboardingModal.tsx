@@ -21,6 +21,15 @@ export const OnboardingModal: React.FC = () => {
     }
   }, [prefs.hasCompletedOnboarding, prefs.currentRotation, prefs.alarmTime]);
 
+  useEffect(() => {
+    if (showWelcomeSplash || prefs.hasCompletedOnboarding) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') completeOnboarding();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showWelcomeSplash, prefs.hasCompletedOnboarding, completeOnboarding]);
+
   // Never cover the 5-second Welcome Reassurance Splash on initial app open
   if (showWelcomeSplash || prefs.hasCompletedOnboarding) return null;
 
@@ -37,9 +46,9 @@ export const OnboardingModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="جولة الإعداد السريع"
-      className="fixed inset-0 z-[60] bg-[#040c18]/84 backdrop-blur-md lg-backdrop flex items-center justify-center p-5 animate-fade-in"
+      className="fixed inset-0 z-[60] bg-slate-900/28 dark:bg-[#040c18]/84 backdrop-blur-md lg-backdrop flex items-center justify-center p-5 animate-fade-in"
     >
-      <div className="w-full max-w-sm rounded-[34px] lg-sheet p-6 space-y-5 animate-glass-pop will-change-transform">
+      <div className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-[34px] lg-sheet p-6 space-y-5 animate-glass-pop">
         {/* Top Step Dots & Skip Button */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
@@ -60,7 +69,7 @@ export const OnboardingModal: React.FC = () => {
             type="button"
             data-sound="soft-tap"
             onClick={() => completeOnboarding()}
-            className="text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 px-2 py-1"
+            className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 px-2 py-1"
           >
             تخطي
           </button>
@@ -121,7 +130,7 @@ export const OnboardingModal: React.FC = () => {
                   >
                     <div>
                       <div className="text-xs font-bold">{rot.label}</div>
-                      <div className="text-[10px] text-slate-400" dir="ltr">
+                      <div className="text-[10.5px] text-slate-600 dark:text-slate-400" dir="ltr">
                         {rot.englishName}
                       </div>
                     </div>

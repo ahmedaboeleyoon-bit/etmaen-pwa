@@ -28,7 +28,6 @@ import {
   loadBookmarkedReplies,
   loadLocalChatSessions,
   persistMessageRemote,
-  persistNewSessionRemote,
   saveLocalChatSessions,
   syncChatSessions,
   toggleBookmarkedReply,
@@ -121,8 +120,20 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const threadBottomRef = useRef<HTMLDivElement | null>(null);
   const autoTriggeredRef = useRef<string | null>(null);
+  const activeRequestAbortRef = useRef<{ sessionId: string; controller: AbortController } | null>(
+    null
+  );
+  const focusTimerRef = useRef<number | null>(null);
   const sessionsRef = useRef<ChatSessionRecord[]>(sessions);
   sessionsRef.current = sessions;
+
+  useEffect(() => {
+    return () => {
+      activeRequestAbortRef.current?.controller.abort();
+      activeRequestAbortRef.current = null;
+      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    };
+  }, []);
 
   // Sync sessions from Supabase on mount (if configured & logged in)
   useEffect(() => {
@@ -150,10 +161,13 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
   const activePatientContext = useMemo<ClinicalPatientContext>(() => {
     const w = parseFloat(weightInput);
     const a = parseFloat(ageInput);
-    const ageMonths =
+    const safeWeight = Number.isFinite(w) && w >= 0.5 && w <= 300 ? w : null;
+    const rawAgeMonths =
       Number.isFinite(a) && a >= 0 ? (ageUnit === 'years' ? a * 12 : a) : null;
+    const ageMonths =
+      rawAgeMonths !== null && rawAgeMonths <= 1440 ? rawAgeMonths : null;
     return {
-      weightKg: Number.isFinite(w) && w > 0 ? w : null,
+      weightKg: safeWeight,
       ageMonths,
       isNeonate: ageMonths !== null && ageMonths < 1,
       isPregnant,
@@ -203,23 +217,41 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
     []
   );
 
+  const resetPatientContext = useCallback(() => {
+    setWeightInput('');
+    setAgeInput('');
+    setAgeUnit('years');
+    setIsPregnant(false);
+    setIsLactating(false);
+    setHasRenal(false);
+    setShowContextBar(false);
+  }, []);
+
   const handleNewChat = useCallback(() => {
     setActiveSessionId(null);
     setErrorMsg(null);
     setAttachment(null);
     setInputText('');
-    window.setTimeout(() => textareaRef.current?.focus(), 60);
-  }, []);
+    resetPatientContext();
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    focusTimerRef.current = window.setTimeout(() => textareaRef.current?.focus(), 60);
+  }, [resetPatientContext]);
 
   const handleDeleteSession = useCallback(
     (id: string) => {
+      if (activeRequestAbortRef.current?.sessionId === id) {
+        activeRequestAbortRef.current.controller.abort();
+        activeRequestAbortRef.current = null;
+        setLoading(false);
+      }
       updateSessions((prev) => prev.filter((s) => s.id !== id));
       if (activeSessionId === id) {
         setActiveSessionId(null);
+        resetPatientContext();
       }
       void deleteSessionRemote(id);
     },
-    [activeSessionId, updateSessions]
+    [activeSessionId, updateSessions, resetPatientContext]
   );
 
   const handleOpenBookmark = useCallback(
@@ -352,10 +384,11 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           : [sessionWithUser, ...prev];
       });
 
-      if (!existingSession) {
-        void persistNewSessionRemote(sessionWithUser);
-      }
+      // Persist message (internally upserts session first to prevent concurrent double-upsert)
       void persistMessageRemote(sessionWithUser, userMsg);
+
+      const reqAbort = new AbortController();
+      activeRequestAbortRef.current = { sessionId: targetSession.id, controller: reqAbort };
 
       try {
         const answer = await askClinicalQuestion({
@@ -367,7 +400,15 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           image: imgToSend
             ? { data: imgToSend.data, mimeType: imgToSend.mimeType }
             : null,
+          signal: reqAbort.signal,
         });
+
+        if (
+          reqAbort.signal.aborted ||
+          !sessionsRef.current.some((s) => s.id === targetSession.id)
+        ) {
+          return;
+        }
 
         const normalizedAnswer: GeneralMedicalAnswer =
           answer.response_type === 'clarification_card'
@@ -412,10 +453,16 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         );
         void persistMessageRemote(sessionWithReply, assistantMsg);
       } catch (err) {
+        if ((err as { name?: string } | null)?.name === 'AbortError' && reqAbort.signal.aborted) {
+          return;
+        }
         setErrorMsg(
           err instanceof Error ? err.message : 'تعذر إتمام البحث الطبي الموثّق حالياً.'
         );
       } finally {
+        if (activeRequestAbortRef.current?.controller === reqAbort) {
+          activeRequestAbortRef.current = null;
+        }
         setLoading(false);
       }
     },
@@ -481,6 +528,9 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       setErrorMsg(null);
       setLoading(true);
 
+      const reqAbort = new AbortController();
+      activeRequestAbortRef.current = { sessionId: currentSession.id, controller: reqAbort };
+
       try {
         const answer = await askClinicalQuestion({
           question: originalQuestion,
@@ -491,7 +541,15 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           patientContext: activePatientContext,
           skipClarification: true,
           clarificationAnswers: mode === 'submitted' ? selections : undefined,
+          signal: reqAbort.signal,
         });
+
+        if (
+          reqAbort.signal.aborted ||
+          !sessionsRef.current.some((s) => s.id === currentSession.id)
+        ) {
+          return;
+        }
 
         const assistantTime = new Date().toISOString();
         const assistantMsg: ChatMessageRecord = {
@@ -526,6 +584,9 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         );
         void persistMessageRemote(sessionWithReply, assistantMsg);
       } catch (err) {
+        if ((err as { name?: string } | null)?.name === 'AbortError' && reqAbort.signal.aborted) {
+          return;
+        }
         // Revert card back to pending (keeping user's selections intact) so they can retry in 1 tap
         updateSessions((prev) =>
           prev.map((s) =>
@@ -551,6 +612,9 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           err instanceof Error ? err.message : 'تعذر إتمام البحث الطبي الموثّق حالياً.'
         );
       } finally {
+        if (activeRequestAbortRef.current?.controller === reqAbort) {
+          activeRequestAbortRef.current = null;
+        }
         setLoading(false);
       }
     },
@@ -652,8 +716,8 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
   }, []);
 
   const handleTogglePublicShare = useCallback(
-    async (nextPublic: boolean) => {
-      if (!activeSession) return;
+    async (nextPublic: boolean): Promise<boolean> => {
+      if (!activeSession) return false;
       const updated: ChatSessionRecord = {
         ...activeSession,
         is_public: nextPublic,
@@ -663,6 +727,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       updateSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
       const { syncedToCloud } = await updateSessionShareRemote(updated);
       setShareSyncedToCloud(syncedToCloud);
+      return syncedToCloud;
     },
     [activeSession, updateSessions]
   );
@@ -686,6 +751,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         onSelectSession={(id) => {
           setActiveSessionId(id);
           setErrorMsg(null);
+          resetPatientContext();
         }}
         onNewChat={handleNewChat}
         onDeleteSession={handleDeleteSession}
@@ -696,7 +762,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       <div className="flex-1 min-w-0 flex flex-col min-h-[calc(100svh-104px)]">
         <div className="w-full max-w-[740px] mx-auto flex-1 flex flex-col">
         {/* Compact Sticky Chat Top Header */}
-        <div className="sticky top-[70px] z-20 rounded-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E2E8F0] dark:border-[#334155] px-2 py-1.5 flex items-center justify-between gap-1.5 mb-4 shadow-xs">
+        <div className="sticky top-[calc(max(env(safe-area-inset-top),0.65rem)+64px)] z-20 rounded-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E2E8F0] dark:border-[#334155] px-2 py-1.5 flex items-center justify-between gap-1.5 mb-4 shadow-xs">
           <div className="flex items-center gap-1 min-w-0">
             {/* Mobile Drawer Trigger */}
             <button
@@ -1077,10 +1143,10 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               <button
                 type="submit"
                 data-sound="soft-tap"
-                disabled={loading || (inputText.trim().length < 2 && !attachment)}
+                disabled={loading || (inputText.trim().length < 1 && !attachment)}
                 aria-label="إرسال السؤال الطبي"
                 className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform duration-150 ease-out active:scale-90 ${
-                  loading || (inputText.trim().length < 2 && !attachment)
+                  loading || (inputText.trim().length < 1 && !attachment)
                     ? 'bg-[#E2E8F0] dark:bg-[#334155] text-[#94A3B8] cursor-not-allowed'
                     : 'bg-[#0F172A] dark:bg-[#F1F5F9] text-white dark:text-[#0F172A]'
                 }`}

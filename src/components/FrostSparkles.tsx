@@ -5,14 +5,14 @@ interface FrostSparklesProps {
 }
 
 const SPARKLES = [
-  { left: '14%', bottom: '18%', delay: '0ms', size: 12, color: '#67e8f9' },
-  { left: '28%', bottom: '28%', delay: '120ms', size: 15, color: '#ffffff' },
-  { left: '44%', bottom: '12%', delay: '220ms', size: 11, color: '#bae6fd' },
-  { left: '58%', bottom: '32%', delay: '80ms', size: 14, color: '#fde68a' },
-  { left: '72%', bottom: '20%', delay: '180ms', size: 13, color: '#a5f3fc' },
-  { left: '84%', bottom: '26%', delay: '260ms', size: 11, color: '#ffffff' },
-  { left: '36%', bottom: '36%', delay: '320ms', size: 10, color: '#67e8f9' },
-  { left: '66%', bottom: '14%', delay: '360ms', size: 12, color: '#e0f2fe' },
+  { left: '14%', bottom: '18%', delay: '0ms', size: 12, color: '#06b6d4' },
+  { left: '28%', bottom: '28%', delay: '120ms', size: 15, color: '#0ea5e9' },
+  { left: '44%', bottom: '12%', delay: '220ms', size: 11, color: '#14b8a6' },
+  { left: '58%', bottom: '32%', delay: '80ms', size: 14, color: '#f59e0b' },
+  { left: '72%', bottom: '20%', delay: '180ms', size: 13, color: '#38bdf8' },
+  { left: '84%', bottom: '26%', delay: '260ms', size: 11, color: '#6366f1' },
+  { left: '36%', bottom: '36%', delay: '320ms', size: 10, color: '#22d3ee' },
+  { left: '66%', bottom: '14%', delay: '360ms', size: 12, color: '#10b981' },
 ];
 
 /**

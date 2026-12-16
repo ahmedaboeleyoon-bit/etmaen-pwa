@@ -24,24 +24,31 @@ export const Ltr: React.FC<{ children: React.ReactNode; className?: string }> = 
   </span>
 );
 
+/**
+ * Matches genuine LTR spans inside Arabic medical text WITHOUT hijacking standalone
+ * Arabic-context comparisons (`= 40`, `≥ 20 أسبوعاً`, `عمر > 50 سنة`), so Unicode Bidi
+ * mirrors Arabic inequalities naturally while keeping English doses/equations intact.
+ */
 const BIDI_SAFE_LTR_REGEX = new RegExp(
   [
-    // 1) Parenthesized Latin/numeric phrases with no Arabic inside e.g. (DKA), (pH < 7.0)
+    // 1) Parenthesized pure Latin/numeric phrases with no Arabic inside e.g. (DKA), (pH < 7.0), (1g / 10ml)
     '\\((?=[^()\\u0600-\\u06FF]*[A-Za-z0-9])[^()\\u0600-\\u06FF]+\\)',
-    // 2) Comparisons / equations including spaced ranges e.g. pH < 7.3, HCO3 < 15 - 18, = 2.9 mEq/L, >= 90/60 mmHg
-    '(?:[A-Za-z][A-Za-z0-9+\\-/.]*\\s*)?(?:<=|>=|<>|<|>|≤|≥|=)\\s*\\d+(?:[.,/]\\d+)?(?:\\s*[–-]\\s*\\d+(?:[.,/]\\d+)?)?(?:\\s*[A-Za-z/%°]+(?:\\/[A-Za-z0-9]+)*)?',
-    // 3) Numeric ranges with optional Latin units e.g. 70 - 140 mg/dL, 3.5 - 5.2 mEq/L, 15 mg/kg/dose, 0.9%, 18G
-    '\\d+(?:[.,/]\\d+)?\\s*[–-]\\s*\\d+(?:[.,/]\\d+)?(?:\\s*(?:%|°[CF]?|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*))?',
-    '\\d+(?:[.,/–-]\\d+)*(?:%|\\s*°[CF]?|\\s+[A-Za-z]+(?:\\/[A-Za-z0-9]+)*|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*)',
+    // 2) Equations/comparisons WITH an explicit Latin or numeric+unit LHS e.g. pH < 7.3, SpO2 < 92%, 4g = 40 mL, BP >= 160/110 mmHg
+    '(?:[A-Za-z][A-Za-z0-9+\\-/.]*|\\d+(?:[.,/]\\d+)?\\s*(?:%|°[CF]?|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*))\\s*(?:<=|>=|<>|<|>|≤|≥|=)\\s*\\d+(?:[.,/]\\d+)?(?:\\s*[–-]\\s*\\d+(?:[.,/]\\d+)?)?(?:\\s*(?:%|°[CF]?|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*))?(?:\\s+[A-Za-z][A-Za-z0-9+/\\-°\']*)*',
+    // 3) Numeric ranges (with optional Latin units & trailing schedule e.g. 10–20, 70–140 mg/dL, 1–2 g/hr)
+    '\\d+(?:[.,/]\\d+)?\\s*[–-]\\s*\\d+(?:[.,/]\\d+)?(?:\\s*(?:%|°[CF]?|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*))?(?:\\s*(?:\\/|per)\\s*\\d*(?:\\s*[A-Za-z]+))?(?:\\s+[A-Za-z][A-Za-z0-9+/\\-°\']*)*',
+    // 4) Number + unit / concentration / ratio + optional multi-word Latin continuation e.g. 500 mg q8h, 0.9% NaCl, 200 mg / 5 mL, 18G
+    '\\d+(?:[.,/]\\d+)?(?:%|\\s*°[CF]?|\\s*[A-Za-z]+(?:\\/[A-Za-z0-9]+)*)(?:\\s*\\/\\s*\\d+(?:[.,/]\\d+)?\\s*[A-Za-z]+)?(?:\\s+[A-Za-z][A-Za-z0-9+/\\-°\']*)*',
+    // 5) Blood pressure / fraction ratios e.g. 160/110, 90/60 mmHg
     '\\d+\\/\\d+(?:\\s*[A-Za-z/%]+)?',
-    // 4) Standalone Latin medical words/acronyms (multi-word sequences kept together cleanly)
-    '[A-Za-z][A-Za-z0-9+/\\-°\']*(?:\\s+[A-Za-z][A-Za-z0-9+/\\-°\']*)*',
+    // 6) Multi-word Latin medical phrases + embedded doses e.g. Augmentin 1g BID, Acyclovir 10 mg/kg IV q8h
+    '[A-Za-z][A-Za-z0-9+/\\-°\']*(?:(?:\\s+|\\s*[/\\-:+]\\s*)(?:[A-Za-z][A-Za-z0-9+/\\-°\']*|\\d+(?:[.,/]\\d+)?(?:\\s*[–-]\\s*\\d+(?:[.,/]\\d+)?)?(?:%|°[CF]?|[A-Za-z]+(?:\\/[A-Za-z0-9]+)*)?))*',
   ].join('|'),
   'g'
 );
 
 function renderBidiSafePlainText(chunk: string, keyPrefix: string): React.ReactNode {
-  if (!chunk || !/[A-Za-z<>=≤≥/]/.test(chunk)) {
+  if (!chunk || !/[A-Za-z/%°–-]/.test(chunk)) {
     return chunk;
   }
   const nodes: React.ReactNode[] = [];
@@ -60,7 +67,7 @@ function renderBidiSafePlainText(chunk: string, keyPrefix: string): React.ReactN
         key={`${keyPrefix}-b-${count++}`}
         dir="ltr"
         style={{ unicodeBidi: 'isolate' }}
-        className="inline-block align-baseline"
+        className="inline"
       >
         {token}
       </span>
@@ -78,14 +85,77 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+type TokenNode =
+  | { kind: 'term'; raw: string; entry: GlossaryTerm }
+  | { kind: 'drug'; raw: string };
+
 type Segment =
   | string
-  | { kind: 'term'; raw: string; entry: GlossaryTerm }
-  | { kind: 'drug'; raw: string }
-  | { kind: 'ltr_group'; token: { kind: 'term'; raw: string; entry: GlossaryTerm } | { kind: 'drug'; raw: string }; prefix: string; suffix: string };
+  | TokenNode
+  | { kind: 'ltr_run'; items: Array<string | TokenNode> };
 
-const LEADING_COMPARISON_RE =
-  /^\s*(?:<=|>=|<>|<|>|≤|≥|=)\s*\d+(?:[.,/]\d+)?(?:\s*[–-]\s*\d+(?:[.,/]\d+)?)?(?:\s*[A-Za-z/%°]+(?:\/[A-Za-z0-9]+)*)?/;
+interface CompiledMatcher {
+  lookupMap: Map<string, GlossaryTerm>;
+  drugSet: Set<string>;
+  regex: RegExp | null;
+}
+
+function compileMatcher(highlightDrugs: boolean, extraGlossary?: GlossaryTerm[]): CompiledMatcher {
+  const map = new Map<string, GlossaryTerm>();
+  for (const item of BUILTIN_MEDICAL_GLOSSARY) {
+    map.set(item.term.toLowerCase(), item);
+  }
+  if (extraGlossary) {
+    for (const item of extraGlossary) {
+      if (typeof item?.term === 'string' && item.term.trim()) {
+        const lower = item.term.trim().toLowerCase();
+        const existing = map.get(lower);
+        // Preserve rich built-in clinicalNote if an LLM extra item omitted it
+        map.set(lower, {
+          ...item,
+          term: item.term.trim(),
+          clinicalNote: item.clinicalNote?.trim() || existing?.clinicalNote || '',
+        });
+      }
+    }
+  }
+
+  const drugs = new Set<string>();
+  const allTokens = new Set<string>();
+
+  for (const item of map.values()) {
+    const clean = item.term.trim();
+    if (clean.length >= 2) allTokens.add(clean);
+  }
+
+  if (highlightDrugs) {
+    for (const d of EGYPTIAN_TRADE_DRUGS) {
+      const lower = d.toLowerCase();
+      if (!map.has(lower)) {
+        drugs.add(lower);
+        allTokens.add(d);
+      }
+    }
+  }
+
+  const sortedTokens = Array.from(allTokens).sort((a, b) => b.length - a.length);
+  if (sortedTokens.length === 0) {
+    return { lookupMap: map, drugSet: drugs, regex: null };
+  }
+
+  const pattern = sortedTokens.map(escapeRegExp).join('|');
+  const regex = new RegExp(`(?<![A-Za-z0-9])(${pattern})(?![A-Za-z0-9])`, 'gi');
+  return { lookupMap: map, drugSet: drugs, regex };
+}
+
+// Module-level cached base matchers so <MedicalText> never recompiles 670+ tokens per mount
+const BASE_MATCHER_WITH_DRUGS = compileMatcher(true);
+const BASE_MATCHER_NO_DRUGS = compileMatcher(false);
+
+const LEADING_LTR_TAIL_RE =
+  /^(?:\s*(?:<=|>=|<>|<|>|≤|≥|=)\s*\d+(?:[.,/]\d+)?(?:\s*[–-]\s*\d+(?:[.,/]\d+)?)?(?:\s*(?:%|°[CF]?|[A-Za-z]+(?:\/[A-Za-z0-9]+)*))?|\s*(?:[/:+\-–]\s*)?(?:\d+(?:[.,/]\d+)?(?:\s*[–-]\s*\d+(?:[.,/]\d+)?)?(?:\s*(?:%|°[CF]?|[A-Za-z]+(?:\/[A-Za-z0-9]+)*))|[A-Za-z][A-Za-z0-9+/\-°']*))+/;
+
+const PURE_NON_ARABIC_BRIDGE_RE = /^[\sA-Za-z0-9.,/:+\-–%°'=<>≤≥]+$/;
 
 /**
  * Automatically detects:
@@ -105,56 +175,25 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
   const { openDrugByName } = useApp();
   const handleDrugTap = onSelectDrug || openDrugByName;
 
+  const hasValidExtra = Boolean(
+    extraGlossary && extraGlossary.some((g) => typeof g?.term === 'string' && g.term.trim().length >= 2)
+  );
+
   const { lookupMap, drugSet, regex } = useMemo(() => {
-    const map = new Map<string, GlossaryTerm>();
-    for (const item of BUILTIN_MEDICAL_GLOSSARY) {
-      map.set(item.term.toLowerCase(), item);
+    if (!hasValidExtra) {
+      return highlightDrugs ? BASE_MATCHER_WITH_DRUGS : BASE_MATCHER_NO_DRUGS;
     }
-    if (extraGlossary) {
-      for (const item of extraGlossary) {
-        if (item?.term?.trim()) {
-          map.set(item.term.trim().toLowerCase(), item);
-        }
-      }
-    }
-
-    const drugs = new Set<string>();
-    const allTokens = new Set<string>();
-
-    for (const item of map.values()) {
-      const clean = item.term.trim();
-      if (clean.length >= 2) allTokens.add(clean);
-    }
-
-    if (highlightDrugs) {
-      for (const d of EGYPTIAN_TRADE_DRUGS) {
-        const lower = d.toLowerCase();
-        // Glossary terms take priority if identical
-        if (!map.has(lower)) {
-          drugs.add(lower);
-          allTokens.add(d);
-        }
-      }
-    }
-
-    const sortedTokens = Array.from(allTokens).sort((a, b) => b.length - a.length);
-    if (sortedTokens.length === 0) {
-      return { lookupMap: map, drugSet: drugs, regex: null };
-    }
-
-    const pattern = sortedTokens.map(escapeRegExp).join('|');
-    const builtRegex = new RegExp(`(?<![A-Za-z0-9])(${pattern})(?![A-Za-z0-9])`, 'gi');
-    return { lookupMap: map, drugSet: drugs, regex: builtRegex };
-  }, [extraGlossary, highlightDrugs]);
+    return compileMatcher(highlightDrugs, extraGlossary);
+  }, [hasValidExtra, extraGlossary, highlightDrugs]);
 
   const segments = useMemo<Segment[]>(() => {
     if (!regex || !text) return [text];
-    const parts: Segment[] = [];
+    const parts: Array<string | TokenNode> = [];
     let lastIndex = 0;
-    regex.lastIndex = 0;
+    const localRegex = new RegExp(regex.source, regex.flags);
     let match: RegExpExecArray | null;
 
-    while ((match = regex.exec(text)) !== null) {
+    while ((match = localRegex.exec(text)) !== null) {
       if (match.index > lastIndex) {
         parts.push(text.slice(lastIndex, match.index));
       }
@@ -168,58 +207,82 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
       } else {
         parts.push(matchedRaw);
       }
-      lastIndex = regex.lastIndex;
+      lastIndex = localRegex.lastIndex;
     }
 
     if (lastIndex < text.length) {
       parts.push(text.slice(lastIndex));
     }
 
-    // Group any Glossary/Drug token with an adjacent comparison (e.g. `pH < 7.0`, `K+ = 2.9 mEq/L`)
-    // and matching parentheses `(pH < 7.0)` / `(DKA)` into a single isolated LTR unit so RTL never reverses `<` or `>`.
+    // Coalesce contiguous LTR runs (glossary/drug tokens + adjacent English words, doses,
+    // comparisons, and matching parentheses with no Arabic inside) into ONE dir="ltr" isolate
+    // so expressions like `Augmentin 1g BID`, `pH < 7.0`, and `(DKA - Diabetic Ketoacidosis)` never reverse.
     const grouped: Segment[] = [];
-    for (let idx = 0; idx < parts.length; idx++) {
-      const cur = parts[idx];
-      if (typeof cur !== 'string' && (cur.kind === 'term' || cur.kind === 'drug')) {
-        let prefix = '';
-        let suffix = '';
-        const prev = grouped[grouped.length - 1];
-        const next = parts[idx + 1];
-        let nextStr = typeof next === 'string' ? next : null;
+    let i = 0;
+    while (i < parts.length) {
+      const cur = parts[i];
+      if (typeof cur === 'string') {
+        grouped.push(cur);
+        i++;
+        continue;
+      }
 
-        if (nextStr) {
-          const cmpMatch = LEADING_COMPARISON_RE.exec(nextStr);
-          if (cmpMatch) {
-            suffix += cmpMatch[0];
-            nextStr = nextStr.slice(cmpMatch[0].length);
-          }
-        }
+      const runItems: Array<string | TokenNode> = [cur];
+      let j = i + 1;
 
-        if (typeof prev === 'string' && prev.endsWith('(') && nextStr !== null && nextStr.startsWith(')')) {
-          prefix = '(';
-          suffix += ')';
-          grouped[grouped.length - 1] = prev.slice(0, -1);
-          nextStr = nextStr.slice(1);
-        }
-
-        if (suffix || prefix) {
-          if (nextStr !== null) {
-            parts[idx + 1] = nextStr;
-          }
-          grouped.push({ kind: 'ltr_group', token: cur, prefix, suffix });
+      while (j < parts.length) {
+        const next = parts[j];
+        if (typeof next !== 'string') {
+          runItems.push(next);
+          j++;
           continue;
         }
+        // If `next` bridges to another token with purely non-Arabic Latin/dose punctuation, absorb it
+        if (j + 1 < parts.length && typeof parts[j + 1] !== 'string' && PURE_NON_ARABIC_BRIDGE_RE.test(next)) {
+          runItems.push(next);
+          runItems.push(parts[j + 1]);
+          j += 2;
+          continue;
+        }
+        // Otherwise check if `next` begins with an English dose/comparison tail attached to the run
+        const tail = LEADING_LTR_TAIL_RE.exec(next);
+        if (tail && tail[0].trim().length > 0) {
+          runItems.push(tail[0]);
+          const remainder = next.slice(tail[0].length);
+          parts[j] = remainder;
+          if (!remainder) j++;
+        }
+        break;
       }
-      grouped.push(cur);
+
+      // Absorb matching outer parentheses if immediately surrounding the entire LTR run
+      const prevSeg = grouped[grouped.length - 1];
+      const nextSeg = j < parts.length ? parts[j] : null;
+      if (
+        typeof prevSeg === 'string' &&
+        prevSeg.endsWith('(') &&
+        typeof nextSeg === 'string' &&
+        nextSeg.startsWith(')')
+      ) {
+        grouped[grouped.length - 1] = prevSeg.slice(0, -1);
+        runItems.unshift('(');
+        runItems.push(')');
+        parts[j] = nextSeg.slice(1);
+        if (!parts[j]) j++;
+      }
+
+      if (runItems.length === 1 && typeof runItems[0] !== 'string') {
+        grouped.push(runItems[0]);
+      } else {
+        grouped.push({ kind: 'ltr_run', items: runItems });
+      }
+      i = j;
     }
 
     return grouped;
   }, [text, regex, lookupMap, drugSet]);
 
-  const renderTokenButton = (
-    tok: { kind: 'term'; raw: string; entry: GlossaryTerm } | { kind: 'drug'; raw: string },
-    key: React.Key
-  ) => {
+  const renderTokenButton = (tok: TokenNode, key: React.Key) => {
     if (tok.kind === 'drug') {
       if (plainInline) {
         return (
@@ -233,7 +296,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
             }}
             dir="ltr"
             style={{ unicodeBidi: 'isolate' }}
-            className="inline-block font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/45 underline-offset-4 transition-colors cursor-pointer"
+            className="inline font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/55 underline-offset-4 transition-colors cursor-pointer"
             title={`${tok.raw} — اضغط لفحص الأمان والبدائل`}
           >
             {tok.raw}
@@ -275,7 +338,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           }}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
-          className="inline-block font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/45 underline-offset-4 transition-colors cursor-pointer"
+          className="inline font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/55 underline-offset-4 transition-colors cursor-pointer"
           title={`${tok.entry.term} — اضغط للشرح`}
         >
           {tok.raw}
@@ -311,12 +374,16 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
         if (typeof seg === 'string') {
           return <React.Fragment key={i}>{renderBidiSafePlainText(seg, `s${i}`)}</React.Fragment>;
         }
-        if (seg.kind === 'ltr_group') {
+        if (seg.kind === 'ltr_run') {
           return (
             <span key={i} dir="ltr" style={{ unicodeBidi: 'isolate' }} className="inline">
-              {seg.prefix}
-              {renderTokenButton(seg.token, `g${i}`)}
-              {seg.suffix}
+              {seg.items.map((item, j) =>
+                typeof item === 'string' ? (
+                  <React.Fragment key={`t${j}`}>{item}</React.Fragment>
+                ) : (
+                  renderTokenButton(item, `b${j}`)
+                )
+              )}
             </span>
           );
         }

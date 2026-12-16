@@ -78,9 +78,9 @@ const EtmaenShell: React.FC = () => {
   // Idle-warm the 3 secondary tab JS chunks (never touches the 4.5MB drug JSON) so tab switching is 0ms instant
   useEffect(() => {
     const warmTabs = () => {
-      void import('./components/AskTab');
-      void import('./components/ReviewTab');
-      void import('./components/SettingsTab');
+      void import('./components/AskTab').catch(() => {});
+      void import('./components/ReviewTab').catch(() => {});
+      void import('./components/SettingsTab').catch(() => {});
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -96,7 +96,7 @@ const EtmaenShell: React.FC = () => {
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-hidden ${
+      className={`relative min-h-[100dvh] overflow-x-clip ${
         isFocusedClinicalChat || isFocusedRxReader || shareToken
           ? 'bg-[#F8FAFC] dark:bg-[#0F172A]'
           : ''
@@ -120,7 +120,7 @@ const EtmaenShell: React.FC = () => {
       ) : (
         <>
           {/* Layer z-10+: All readable UI content sits cleanly above snowfall */}
-          <div className="relative z-10 min-h-screen flex flex-col">
+          <div className="relative z-10 min-h-[100dvh] flex flex-col">
             <Header />
 
             <main

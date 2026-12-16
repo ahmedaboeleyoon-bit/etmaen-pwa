@@ -2,22 +2,11 @@
 // Role: STRICT PEER-REVIEWER ONLY — NEVER generates primary answers and NEVER replaces gemini-4-hydrogen.
 // Non-blocking: skips cleanly if MUSE_EMBER_API_KEY is unset, billing is inactive (HTTP 402), or request times out.
 
+import { safeParseJsonText } from './museEmberClient.js';
+
 const META_CHAT_COMPLETIONS_URL = 'https://api.meta.ai/v1/chat/completions';
 const MUSE_EMBER_MODEL = 'muse-ember-1.1';
 const REVIEW_TIMEOUT_MS = 5500;
-
-function safeParseReviewerJson(raw) {
-  if (!raw || typeof raw !== 'string') return null;
-  const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-  const s = cleaned.indexOf('{');
-  const e = cleaned.lastIndexOf('}');
-  const slice = s !== -1 && e > s ? cleaned.slice(s, e + 1) : cleaned;
-  try {
-    return JSON.parse(slice);
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Runs a fast clinical peer-review pass on gemini-4-hydrogen's structured draft answer.
@@ -29,14 +18,12 @@ export async function runMuseEmberPeerReview({
   params = {},
   verifiedCalculations = [],
   draft,
+  timeoutMs = REVIEW_TIMEOUT_MS,
 }) {
   const key = String(apiKey || '').trim();
   if (!key || !draft || !Array.isArray(draft.summary_points) || draft.summary_points.length === 0) {
     return { status: 'skipped', reason: 'not_configured', model: MUSE_EMBER_MODEL };
   }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REVIEW_TIMEOUT_MS);
 
   const calcText = verifiedCalculations.length
     ? verifiedCalculations.map((c) => `- ${c.title}: ${c.result}`).join('\n')
@@ -64,7 +51,7 @@ export async function runMuseEmberPeerReview({
     })),
   };
 
-  const systemPrompt = `You are a strict secondary clinical peer-reviewer auditing a draft medical response produced by the primary model (gemini-4-hydrogen) for doctors in Egypt.
+  const systemPrompt = `You are a strict secondary clinical peer-reviewer auditing a draft medical response produced for doctors in Egypt.
 Audit ONLY for real critical clinical errors:
 1. Wrong adult/pediatric dosing, frequency (e.g., Ceftriaxone q12h for non-meningitis/appendicitis instead of q24h or single pre-op dose), route, or unit.
 2. Missed fatal contraindications (Ceftriaxone in neonates <=28d, Ibuprofen <6m/dehydration/varicella, Aspirin in children, KCl IV push, teratogens in pregnancy, IV push of nebulized epinephrine).
@@ -88,7 +75,11 @@ ${calcText}
 Draft to review:
 ${JSON.stringify(draftCompact)}`;
 
+  const effectiveTimeout = Math.max(2500, Math.min(REVIEW_TIMEOUT_MS, Number(timeoutMs) || REVIEW_TIMEOUT_MS));
+  const controller = new AbortController();
+  let timer;
   try {
+    timer = setTimeout(() => controller.abort(), effectiveTimeout);
     const res = await fetch(META_CHAT_COMPLETIONS_URL, {
       method: 'POST',
       signal: controller.signal,
@@ -100,6 +91,7 @@ ${JSON.stringify(draftCompact)}`;
         model: MUSE_EMBER_MODEL,
         temperature: 0.0,
         max_tokens: 550,
+        reasoning_effort: 'minimal',
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: systemPrompt },
@@ -109,16 +101,24 @@ ${JSON.stringify(draftCompact)}`;
     });
 
     if (res.status === 402) {
+      await res.body?.cancel?.().catch(() => {});
       return { status: 'skipped', reason: 'billing_not_configured', model: MUSE_EMBER_MODEL };
     }
     if (!res.ok) {
+      await res.body?.cancel?.().catch(() => {});
       return { status: 'skipped', reason: `http_${res.status}`, model: MUSE_EMBER_MODEL };
     }
 
     const data = await res.json();
-    const content = data?.choices?.[0]?.message?.content || '';
-    const parsed = safeParseReviewerJson(content);
-    if (!parsed || typeof parsed !== 'object') {
+    const rawContent = data?.choices?.[0]?.message?.content;
+    const content =
+      typeof rawContent === 'string'
+        ? rawContent
+        : Array.isArray(rawContent)
+          ? rawContent.map((c) => (typeof c?.text === 'string' ? c.text : '')).join('')
+          : '';
+    const parsed = safeParseJsonText(content);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { status: 'skipped', reason: 'malformed_json', model: MUSE_EMBER_MODEL };
     }
 

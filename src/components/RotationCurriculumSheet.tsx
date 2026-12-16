@@ -98,7 +98,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md max-h-[88vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up will-change-transform"
+        className="relative w-full max-w-md max-h-[88dvh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
       >
         {/* Header */}
         <div className="px-5 pt-2.5 pb-3.5 border-b border-slate-200/70 dark:border-slate-800 bg-white/92 dark:bg-[#0b182e]/92 backdrop-blur-md shrink-0">
@@ -188,7 +188,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                             onSelectTopic(topic);
                           }
                         }}
-                        className={`w-full text-right rounded-2xl p-3 border transition-transform transition-opacity duration-150 ease-out active:scale-[0.985] flex items-center gap-3 ${
+                        className={`w-full text-right rounded-2xl p-3 border transition-[transform,opacity] duration-150 ease-out active:scale-[0.985] flex items-center gap-3 ${
                           isToday
                             ? 'bg-cyan-500/12 dark:bg-cyan-500/15 border-cyan-400/50'
                             : isDone
@@ -255,7 +255,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                   <BookOpen className="w-3.5 h-3.5 text-violet-500" aria-hidden="true" />
                   <span>مواضيع أساسية إضافية في الراوند</span>
                 </h3>
-                <span className="text-[10px] font-bold text-slate-400 tabular-nums">
+                <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 tabular-nums">
                   {extraTopics.length}
                 </span>
               </div>
@@ -276,7 +276,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                           onSelectTopic(topic);
                         }
                       }}
-                      className="w-full text-right rounded-2xl p-3 border bg-white/70 dark:bg-slate-900/60 border-slate-200/75 dark:border-slate-800 hover:border-violet-400/45 transition-transform transition-opacity duration-150 ease-out active:scale-[0.985] flex items-center gap-3"
+                      className="w-full text-right rounded-2xl p-3 border bg-white/70 dark:bg-slate-900/60 border-slate-200/75 dark:border-slate-800 hover:border-violet-400/45 transition-[transform,opacity] duration-150 ease-out active:scale-[0.985] flex items-center gap-3"
                     >
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
@@ -299,7 +299,11 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                           {topic.summary}
                         </p>
                       </div>
-                      <ChevronLeft className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                      {!isPremiumUnlocked ? (
+                        <Lock className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <ChevronLeft className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                      )}
                     </button>
                   );
                 })}

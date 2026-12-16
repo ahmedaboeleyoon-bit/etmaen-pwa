@@ -75,11 +75,24 @@ export function loadLocalChatSessions(): ChatSessionRecord[] {
 }
 
 export function saveLocalChatSessions(sessions: ChatSessionRecord[]) {
+  const limits = [MAX_LOCAL_SESSIONS, 12, 5, 2];
+  for (const cap of limits) {
+    try {
+      const slim = stripHeavyAttachmentsForStorage(sessions.slice(0, cap));
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(slim));
+      return;
+    } catch {
+      // Retry with fewer cached sessions on QuotaExceededError
+    }
+  }
+}
+
+export function clearLocalChatSessions() {
   try {
-    const slim = stripHeavyAttachmentsForStorage(sessions);
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(slim));
+    localStorage.removeItem(SESSIONS_KEY);
+    localStorage.removeItem(BOOKMARKS_KEY);
   } catch {
-    // Ignore quota limits safely
+    // Ignore storage errors
   }
 }
 
@@ -155,11 +168,14 @@ export async function syncChatSessions(): Promise<ChatSessionRecord[]> {
     if (sErr || !remoteSessions || remoteSessions.length === 0) return local;
 
     const sessionIds = remoteSessions.map((r) => r.id);
-    const { data: remoteMessages } = await supabase
+    const { data: remoteMessages, error: mErr } = await supabase
       .from('chat_messages')
       .select('id, session_id, role, content_json, created_at')
       .in('session_id', sessionIds)
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: true })
+      .limit(1500);
+
+    if (mErr) return local;
 
     const msgMap = new Map<string, ChatMessageRecord[]>();
     for (const m of remoteMessages || []) {
@@ -206,11 +222,11 @@ export async function syncChatSessions(): Promise<ChatSessionRecord[]> {
   }
 }
 
-export async function persistNewSessionRemote(session: ChatSessionRecord): Promise<void> {
+export async function persistNewSessionRemote(session: ChatSessionRecord): Promise<boolean> {
   const uid = await getAuthenticatedUserId();
-  if (!uid || !supabase) return;
+  if (!uid || !supabase) return false;
   try {
-    await supabase.from('chat_sessions').upsert(
+    const { error } = await supabase.from('chat_sessions').upsert(
       {
         id: session.id,
         user_id: uid,
@@ -222,54 +238,72 @@ export async function persistNewSessionRemote(session: ChatSessionRecord): Promi
       },
       { onConflict: 'id' }
     );
+    return !error;
   } catch {
-    // Non-blocking remote sync
+    return false;
   }
+}
+
+function sanitizeMessageContentForRemote(message: ChatMessageRecord) {
+  if (message.role === 'user' && (message.content_json as ChatUserContent)?.attachment?.previewUrl) {
+    const u = message.content_json as ChatUserContent;
+    return {
+      ...u,
+      attachment: {
+        name: u.attachment!.name,
+        mimeType: u.attachment!.mimeType,
+      },
+    };
+  }
+  return message.content_json;
 }
 
 export async function persistMessageRemote(
   session: ChatSessionRecord,
   message: ChatMessageRecord
-): Promise<void> {
+): Promise<boolean> {
   const uid = await getAuthenticatedUserId();
-  if (!uid || !supabase) return;
+  if (!uid || !supabase) return false;
   try {
-    await persistNewSessionRemote(session);
-    const safeContent =
-      message.role === 'user' && (message.content_json as ChatUserContent)?.attachment?.previewUrl
-        ? {
-            ...(message.content_json as ChatUserContent),
-            attachment: {
-              name: (message.content_json as ChatUserContent).attachment!.name,
-              mimeType: (message.content_json as ChatUserContent).attachment!.mimeType,
-            },
-          }
-        : message.content_json;
+    const okSession = await persistNewSessionRemote(session);
+    if (!okSession) return false;
+    const safeContent = sanitizeMessageContentForRemote(message);
 
-    await supabase.from('chat_messages').insert({
-      id: message.id,
-      session_id: message.session_id,
-      role: message.role,
-      content_json: safeContent,
-      created_at: message.created_at,
-    });
-    await supabase
+    const { error: msgErr } = await supabase.from('chat_messages').upsert(
+      {
+        id: message.id,
+        session_id: message.session_id,
+        role: message.role,
+        content_json: safeContent,
+        created_at: message.created_at,
+      },
+      { onConflict: 'id' }
+    );
+    if (msgErr) return false;
+
+    const { error: updErr } = await supabase
       .from('chat_sessions')
       .update({ title: session.title, updated_at: session.updated_at })
       .eq('id', session.id)
       .eq('user_id', uid);
+    return !updErr;
   } catch {
-    // Non-blocking remote sync
+    return false;
   }
 }
 
-export async function deleteSessionRemote(sessionId: string): Promise<void> {
+export async function deleteSessionRemote(sessionId: string): Promise<boolean> {
   const uid = await getAuthenticatedUserId();
-  if (!uid || !supabase) return;
+  if (!uid || !supabase) return false;
   try {
-    await supabase.from('chat_sessions').delete().eq('id', sessionId).eq('user_id', uid);
+    const { error } = await supabase
+      .from('chat_sessions')
+      .delete()
+      .eq('id', sessionId)
+      .eq('user_id', uid);
+    return !error;
   } catch {
-    // Non-blocking remote sync
+    return false;
   }
 }
 
@@ -279,7 +313,24 @@ export async function updateSessionShareRemote(
   const uid = await getAuthenticatedUserId();
   if (!uid || !supabase) return { syncedToCloud: false };
   try {
-    await persistNewSessionRemote(session);
+    const okSession = await persistNewSessionRemote(session);
+    if (!okSession) return { syncedToCloud: false };
+
+    // Ensure every message in the session is persisted remotely before publishing
+    if (session.is_public && session.messages.length > 0) {
+      const rows = session.messages.slice(-40).map((m) => ({
+        id: m.id,
+        session_id: session.id,
+        role: m.role,
+        content_json: sanitizeMessageContentForRemote(m),
+        created_at: m.created_at,
+      }));
+      const { error: msgsErr } = await supabase
+        .from('chat_messages')
+        .upsert(rows, { onConflict: 'id' });
+      if (msgsErr) return { syncedToCloud: false };
+    }
+
     const { error } = await supabase
       .from('chat_sessions')
       .update({
@@ -380,9 +431,17 @@ export function buildPublicShareUrl(session: ChatSessionRecord, syncedToCloud: b
   if (syncedToCloud) return base;
 
   try {
-    const encoded = toBase64Url(JSON.stringify(buildSanitizedSnapshot(session)));
-    if (encoded.length <= 12000) {
-      return `${base}#p=${encoded}`;
+    // Trim progressively if guest snapshot exceeds 12KB URL budget so link always stays valid
+    const counts = [10, 6, 4, 2];
+    for (const maxMsgs of counts) {
+      const trimmedSession =
+        session.messages.length > maxMsgs
+          ? { ...session, messages: session.messages.slice(-maxMsgs) }
+          : session;
+      const encoded = toBase64Url(JSON.stringify(buildSanitizedSnapshot(trimmedSession)));
+      if (encoded.length <= 12000) {
+        return `${base}#p=${encoded}`;
+      }
     }
   } catch {
     // Fallback to bare link
@@ -414,7 +473,7 @@ export async function loadSharedChatByToken(
             share_token: d.session.share_token || cleanToken,
             created_at: d.session.created_at || new Date().toISOString(),
             updated_at: d.session.updated_at || new Date().toISOString(),
-            messages: d.messages,
+            messages: d.messages.map((m) => ({ ...m, session_id: m.session_id || cleanToken })),
             source: 'supabase',
           };
         }

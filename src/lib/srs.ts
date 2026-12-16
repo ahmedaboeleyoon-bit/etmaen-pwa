@@ -84,7 +84,9 @@ export function getStageMeta(stage: 1 | 2 | 3 | 4 | 5): {
 
 export function isReviewDue(progress: SrsProgress, now = new Date()): boolean {
   if (progress.mastered || progress.stage >= 5) return false;
-  return new Date(progress.nextReviewAt).getTime() <= now.getTime();
+  const nextMs = new Date(progress.nextReviewAt).getTime();
+  if (!Number.isFinite(nextMs)) return true;
+  return nextMs <= now.getTime();
 }
 
 /**
@@ -99,8 +101,10 @@ export function evaluateSrsReview(
 ): SrsProgress {
   if (outcome === 'forgot') {
     const newEase = Math.max(1.3, Number((current.easeFactor - 0.2).toFixed(2)));
+    const nextStage = current.stage >= 5 ? 4 : current.stage;
     return {
       ...current,
+      stage: nextStage,
       easeFactor: newEase,
       intervalDays: 1,
       lapses: current.lapses + 1,
@@ -172,6 +176,7 @@ export function evaluateSrsReview(
 
 export function formatArabicNextReview(isoDate: string, now = new Date()): string {
   const target = new Date(isoDate);
+  if (!Number.isFinite(target.getTime())) return 'مستحقة الآن';
   const diffMs = target.getTime() - now.getTime();
   if (diffMs <= 0) return 'مستحقة الآن';
 

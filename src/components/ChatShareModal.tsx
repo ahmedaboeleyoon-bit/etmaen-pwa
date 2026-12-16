@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -24,7 +24,7 @@ interface ChatShareModalProps {
   session: ChatSessionRecord | null;
   focusedReply?: GeneralMedicalAnswer | null;
   syncedToCloud: boolean;
-  onTogglePublic: (nextPublic: boolean) => Promise<void>;
+  onTogglePublic: (nextPublic: boolean) => Promise<boolean>;
   onClose: () => void;
 }
 
@@ -55,6 +55,13 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
+  const copyTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   const shareUrl = useMemo(() => {
     if (!session) return '';
     return buildPublicShareUrl(session, syncedToCloud);
@@ -78,13 +85,15 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
   const handleEnableAndCopyLink = async () => {
     setToggling(true);
     try {
+      let isSynced = syncedToCloud;
       if (!session.is_public) {
-        await onTogglePublic(true);
+        isSynced = await onTogglePublic(true);
       }
-      const latestUrl = buildPublicShareUrl({ ...session, is_public: true }, syncedToCloud);
+      const latestUrl = buildPublicShareUrl({ ...session, is_public: true }, isSynced);
       await navigator.clipboard?.writeText(latestUrl);
       setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2200);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedLink(false), 2200);
     } catch {
       // ignore clipboard errors gracefully
     } finally {
@@ -123,7 +132,8 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
     try {
       await navigator.clipboard?.writeText(formatted);
       setCopiedSummary(true);
-      window.setTimeout(() => setCopiedSummary(false), 2200);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedSummary(false), 2200);
     } catch {
       // ignore
     }
@@ -147,7 +157,7 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-[34px] lg-sheet px-5 pt-3 pb-7 safe-bottom space-y-4 animate-sheet-up will-change-transform overscroll-contain"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-[34px] lg-sheet px-5 pt-3 pb-7 safe-bottom space-y-4 animate-sheet-up overscroll-contain"
       >
         <div className="w-12 h-1.5 rounded-full bg-slate-300/90 dark:bg-slate-600/80 mx-auto" />
 

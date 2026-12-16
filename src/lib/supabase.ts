@@ -51,7 +51,8 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function signOutUser() {
   if (!supabase) return;
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
 }
 
 export async function fetchUserProfile(user: User): Promise<{
@@ -94,10 +95,11 @@ export async function updateRemoteProfile(
   }
 ) {
   if (!supabase) return;
-  await supabase
+  const { error } = await supabase
     .from('profiles')
     .update({ ...patch, updated_at: new Date().toISOString() })
     .eq('id', userId);
+  if (error) throw error;
 }
 
 export async function fetchRemoteTopics(): Promise<Topic[]> {
@@ -132,10 +134,14 @@ export async function findRemoteTopicByQuery(query: string): Promise<Topic | nul
   const norm = normalizeQuery(query);
   if (!norm) return null;
 
+  const safeTitle = query.trim().replace(/[(),.%*\\]/g, ' ').replace(/\s+/g, ' ').trim();
+  const safeSlug = norm.replace(/\s+/g, '-').replace(/[(),.%*\\]/g, '');
+  if (!safeTitle && !safeSlug) return null;
+
   const { data, error } = await supabase
     .from('topics')
     .select('*')
-    .or(`title.ilike.%${query.trim()}%,slug.ilike.%${norm.replace(/\s+/g, '-')}%`)
+    .or(`title.ilike.%${safeTitle}%,slug.ilike.%${safeSlug}%`)
     .limit(5);
 
   if (error || !data || data.length === 0) return null;
@@ -159,7 +165,7 @@ export async function findRemoteTopicByQuery(query: string): Promise<Topic | nul
 
 export async function upsertRemoteTopic(topic: Topic, userId?: string) {
   if (!supabase) return;
-  await supabase.from('topics').upsert(
+  const { error } = await supabase.from('topics').upsert(
     {
       id: topic.id,
       slug: topic.slug,
@@ -175,6 +181,7 @@ export async function upsertRemoteTopic(topic: Topic, userId?: string) {
     },
     { onConflict: 'slug' }
   );
+  if (error) throw error;
 }
 
 export async function fetchRemoteDidYouKnow(): Promise<DidYouKnowItem[]> {
@@ -221,7 +228,7 @@ export async function fetchRemoteSrs(userId: string): Promise<SrsProgress[]> {
 
 export async function upsertRemoteSrs(userId: string, progress: SrsProgress) {
   if (!supabase) return;
-  await supabase.from('user_srs_progress').upsert(
+  const { error } = await supabase.from('user_srs_progress').upsert(
     {
       user_id: userId,
       topic_id: progress.topicId,
@@ -237,6 +244,7 @@ export async function upsertRemoteSrs(userId: string, progress: SrsProgress) {
     },
     { onConflict: 'user_id,topic_id' }
   );
+  if (error) throw error;
 }
 
 /**

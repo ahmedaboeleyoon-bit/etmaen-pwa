@@ -53,8 +53,8 @@ function buildCuratedClarificationCard(cleanQuestion, params) {
     Boolean(params.isPediatric || params.isNeonate) ||
     /(?:^|\s)(?:طفل|طفله|رضيع|وليد|ابني|بنتي|اطفال)(?:\s|$)/i.test(norm);
 
-  // 1) Pediatric Croup
-  if (/كروب|خناق|صوت\s*نباحي|croup/i.test(norm)) {
+  // 1) Pediatric Croup (exclude adult angina "خناق صدري")
+  if (!/خناق\s*صدري/i.test(norm) && /كروب|خناق(?!\s*صدري)|صوت\s*نباحي|croup/i.test(norm)) {
     if (!params.weightKg) {
       questions.push({
         id: 'q_weight',
@@ -145,12 +145,14 @@ function buildCuratedClarificationCard(cleanQuestion, params) {
         options: ['بدون جفاف / بسيط (يشرب طبيعي)', 'متوسط (عطشان / عين غائرة)', 'شديد (خمول / لا يشرب)'],
       });
     }
-    questions.push({
-      id: 'q_ge_rf',
-      label: 'هل توجد علامات خطرة حالياً؟',
-      type: 'multi_select',
-      options: ['لا توجد', 'قيء مستمر لكل سائل', 'دم في البراز', 'سخونية عالية مستمرة'],
-    });
+    if (!hasExplicitSeverityOrRedFlags(norm)) {
+      questions.push({
+        id: 'q_ge_rf',
+        label: 'هل توجد علامات خطرة حالياً؟',
+        type: 'multi_select',
+        options: ['لا توجد', 'قيء مستمر لكل سائل', 'دم في البراز', 'سخونية عالية مستمرة'],
+      });
+    }
     if (questions.length >= 1) {
       return {
         intro: 'لتحديد خطة الإماهة (WHO A/B/C) والجرعات الدقيقة بالوزن، حدد التالي:',

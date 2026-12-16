@@ -45,33 +45,65 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     weightKg = explicitContext.weightKg;
   }
 
-  // Prefer age explicitly written in the active clinical case text over optional UI sidebar context
+  // Prefer age explicitly written in the active clinical case text over optional UI sidebar context.
+  // Strip symptom durations ("من 3 أيام", "لمدة 5 أيام", "من شهرين"), gestational age ("حامل في 7 شهور"),
+  // and range chips ("2 – 5 سنوات") before scanning so durations never hijack patient age!
   let ageMonths = null;
   let ageDays = null;
 
-  // Days (neonates)
-  const daysMatch = raw.match(
+  const ageScanText = raw
+    .replace(
+      /(?:من|منذ|لمد[ةه]|بقال[هها]?|خلال|قبل|بعد|for|since)\s+(?:حوالي\s+)?(?:\d+(?:\.\d+)?\s*(?:يوم|أيام|ايام|أسبوع|اسبوع|أسابيع|اسابيع|شهر|شهور|أشهر|اشهر|ساعة|ساعات|days?|weeks?|months?|hours?)|يومين|يومان|شهرين|شهران|أسبوعين|اسبوعين)/gi,
+      ' '
+    )
+    .replace(
+      /حامل\s*(?:في|بـ?)?\s*(?:الشهر\s*)?\d+(?:\.\d+)?\s*(?:أسبوع|اسبوع|أسابيع|اسابيع|شهر|شهور|أشهر|اشهر|weeks?|months?)/gi,
+      'حامل'
+    )
+    .replace(/\d+\s*[–-]\s*\d+\s*(?:سنة|سنه|سنوات|سنين|شهر|شهور|أشهر|يوم|أيام|years?|months?|days?)/gi, ' ');
+
+  const yearsMatch = ageScanText.match(
+    /(\d+(?:\.\d+)?)\s*(?:سنة|سنه|سنين|سنوات|عام|أعوام|years?|yrs?|y\/?o\b)/i
+  );
+  const monthsMatch = ageScanText.match(
+    /(\d+(?:\.\d+)?)\s*(?:شهر|شهور|أشهر|اشهر|months?|mos?\b)/i
+  );
+  const weeksMatch = ageScanText.match(/(\d+(?:\.\d+)?)\s*(?:أسبوع|اسبوع|أسابيع|اسابيع|weeks?)/i);
+  const daysMatch = ageScanText.match(
     /(\d+(?:\.\d+)?)\s*(?:يوم|أيام|ايام|days?|d\b(?=\s|$))/i
   );
-  const weeksMatch = raw.match(/(\d+)\s*(?:أسبوع|اسبوع|أسابيع|اسابيع|weeks?)/i);
-  const monthsMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:شهر|شهور|أشهر|اشهر|months?|mos?\b)/i);
-  const yearsMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:سنة|سنه|سنين|سنوات|عام|أعوام|years?|yrs?|yo\b)/i);
 
-  if (daysMatch && /وليد|رضيع|حديث\s*الولادة|عمر|neonate|newborn|old/i.test(raw)) {
-    ageDays = parseFloat(daysMatch[1]);
-    ageMonths = roundClean(ageDays / 30, 2);
-  } else if (/شهرين|شهران/i.test(raw)) {
+  if (yearsMatch) {
+    const yrs = parseFloat(yearsMatch[1]);
+    if (Number.isFinite(yrs) && yrs > 0 && yrs <= 120) {
+      ageMonths = roundClean(yrs * 12, 1);
+    }
+  } else if (/سنتين|سنتان|عامين|عامان/i.test(ageScanText)) {
+    ageMonths = 24;
+  } else if (
+    daysMatch &&
+    /(?:وليد|رضيع|حديث\s*الولادة|عمر[هها]?\s*\d|سن[هها]?\s*\d|neonate|newborn|old)/i.test(
+      ageScanText
+    )
+  ) {
+    const d = parseFloat(daysMatch[1]);
+    if (Number.isFinite(d) && d >= 0 && d <= 365) {
+      ageDays = d;
+      ageMonths = roundClean(d / 30, 2);
+    }
+  } else if (/شهرين|شهران/i.test(ageScanText)) {
     ageMonths = 2;
   } else if (monthsMatch) {
-    ageMonths = parseFloat(monthsMatch[1]);
-  } else if (/سنتين|سنتان|عامين|عامان/i.test(raw)) {
-    ageMonths = 24;
-  } else if (weeksMatch && /رضيع|وليد|عمر|neonate|infant/i.test(raw)) {
-    const w = parseFloat(weeksMatch[1]);
-    ageDays = w * 7;
-    ageMonths = roundClean(ageDays / 30, 2);
-  } else if (yearsMatch) {
-    ageMonths = parseFloat(yearsMatch[1]) * 12;
+    const m = parseFloat(monthsMatch[1]);
+    if (Number.isFinite(m) && m >= 0 && m <= 240) {
+      ageMonths = m;
+    }
+  } else if (weeksMatch && /رضيع|وليد|عمر|neonate|infant/i.test(ageScanText)) {
+    const wVal = parseFloat(weeksMatch[1]);
+    if (Number.isFinite(wVal) && wVal >= 0 && wVal <= 104) {
+      ageDays = wVal * 7;
+      ageMonths = roundClean(ageDays / 30, 2);
+    }
   } else if (/وليد|حديث\s*الولادة|حديثي\s*الولادة|حضانة|neonate|newborn/i.test(lower)) {
     ageDays = 7;
     ageMonths = 0.25;
@@ -80,7 +112,9 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
   if (
     ageMonths === null &&
     typeof explicitContext?.ageMonths === 'number' &&
-    explicitContext.ageMonths >= 0
+    Number.isFinite(explicitContext.ageMonths) &&
+    explicitContext.ageMonths >= 0 &&
+    explicitContext.ageMonths <= 1440
   ) {
     ageMonths = explicitContext.ageMonths;
     ageDays = ageMonths <= 1 ? Math.round(ageMonths * 30) : null;
@@ -98,8 +132,10 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     isNeonate ||
     (ageMonths !== null
       ? ageMonths < 216
-      : !/(?:بالغ|شاب|راجل|رجل|مسن|مُسن|سيدة|امرأة|adult)/i.test(lower) &&
-        /طفل|طفلة|أطفال|رضيع|رضيعة|مولود|وليد|pediatric|child|infant|toddler/i.test(lower));
+      : !/(?:بالغ|شاب|راجل|رجل|مسن|مُسن|سيدة|سيده|امرأة|امراه|adult)/i.test(lower) &&
+        /طفل|طفلة|طفله|أطفال|اطفال|رضيع|رضيعة|رضيعه|مولود|وليد|pediatric|child|infant|toddler/i.test(
+          lower
+        ));
 
   const lowerNoNegPreg = lower.replace(
     /(?:غير\s*حامل|ليست\s*حامل|لا\s*حمل|لا\s*يوجد\s*حمل|بدون\s*حمل|احتمال\s*حمل|not\s*pregnant)/gi,
@@ -114,27 +150,59 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     Boolean(explicitContext?.isLactating) ||
     /ترضع|بترضع|مرضع|رضاعة|lactat|breastfeed/i.test(lowerNoNegLact);
 
+  const sex =
+    /مريضة|مريضه|بنت|ست|امرأة|امراه|سيدة|سيده|أنثى|انثى|شابة|شابه|فتاة|حامل|female|woman|she\b/i.test(
+      lower
+    )
+      ? 'female'
+      : 'male';
+
+  const naMatch = raw.match(/(?:\bna\+?|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?صوديوم)\s*[:=]?\s*(\d{3}(?:\.\d+)?)/i);
+  const kCleaned = raw.replace(/vit(?:amin)?\s*k\b/gi, ' ');
+  const kMatch = kCleaned.match(/(?:\bk\+?|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?بوتاسيوم)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i);
+  const clMatch = raw.match(/(?:\bcl-?|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?كلوريد)\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)/i);
+  const hco3Match = raw.match(/(?:\bhco3-?|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?بيكربونات)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i);
+  const rbsMatch = raw.match(
+    /(?:\brbs\b|\bglucose\b|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?سكر)\s*[:=]?\s*(\d{2,4})(?!\s*(?:سنة|سنه|سنوات|سنين|عام|أعوام|شهر|شهور|%|كجم|كيلو|kg|years?|yrs?))/i
+  );
+  const crMatch = raw.match(/(?:\bcr\b|\bcreatinine\b|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?كرياتينين)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+
+  const parsedNa = naMatch ? parseFloat(naMatch[1]) : null;
+  const parsedK = kMatch ? parseFloat(kMatch[1]) : null;
+  const parsedCr = crMatch ? parseFloat(crMatch[1]) : null;
+  const parsedRbs = rbsMatch ? parseFloat(rbsMatch[1]) : null;
+
+  const serumNa = parsedNa !== null && parsedNa >= 90 && parsedNa <= 200 ? parsedNa : null;
+  const serumK = parsedK !== null && parsedK >= 1.5 && parsedK <= 10.5 ? parsedK : null;
+  const serumCr = parsedCr !== null && parsedCr >= 0.2 && parsedCr <= 30 ? parsedCr : null;
+  const rbs = parsedRbs !== null && parsedRbs >= 15 && parsedRbs <= 2500 ? parsedRbs : null;
+
+  let burnTbsa = null;
+  if (/حرق|حروق|burn|tbsa/i.test(raw)) {
+    const cleanedBurn = raw.replace(
+      /(?:spo2|o2|d50|d25|d10|d5|nacl|saline|mgso4|kcl|glucose|جلوكوز|أكسجين|اكسجين)\s*[:=]?\s*\d+(?:\.\d+)?\s*%/gi,
+      ' '
+    );
+    const tbsaMatch =
+      cleanedBurn.match(/(?:tbsa|حرق|حروق|مساح[ةه]|سطح)\s*[:=]?\s*(\d{1,3})\s*%/i) ||
+      cleanedBurn.match(/(\d{1,3})\s*%\s*(?:tbsa|حرق|حروق|burn)/i) ||
+      cleanedBurn.match(/\b(\d{1,3})\s*%/);
+    if (tbsaMatch) {
+      const pct = parseFloat(tbsaMatch[1]);
+      if (Number.isFinite(pct) && pct >= 1 && pct <= 100) burnTbsa = pct;
+    }
+  }
+
   const lowerNoNegRenal = lower.replace(
     /(?:وظائف\s*الكلى\s*طبيعية|الكلى\s*طبيعية|كلى\s*طبيعية|بدون\s*قصور\s*كلوي|لا\s*يوجد\s*قصور\s*كلوي|لا\s*كلى|ولا\s*كلى|normal\s*renal)/gi,
     ' '
   );
   const hasRenalImpairment =
     Boolean(explicitContext?.hasRenalImpairment) ||
-    /قصور\s*كلوي|فشل\s*كلوي|غسيل\s*كلوي|اعتلال\s*كلوي|renal\s*impair|ckd\b|aki\b|creatinine|egfr|crcl/i.test(
+    (serumCr !== null && serumCr > 1.5) ||
+    /قصور\s*كلوي|فشل\s*كلوي|غسيل\s*كلوي|اعتلال\s*كلوي|renal\s*impair|renal\s*failure|ckd\b|aki\b/i.test(
       lowerNoNegRenal
     );
-
-  const sex = /مريضة|بنت|ست|امرأة|حامل|female|woman|she\b/i.test(lower)
-    ? 'female'
-    : 'male';
-
-  const naMatch = raw.match(/(?:na\+?|\bصوديوم)\s*[:=]?\s*(\d{3}(?:\.\d+)?)/i);
-  const kMatch = raw.match(/(?:\bk\+?|بوتاسيوم)\s*[:=]?\s*(\d(?:\.\d+)?)/i);
-  const clMatch = raw.match(/(?:\bcl-?|كلوريد)\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)/i);
-  const hco3Match = raw.match(/(?:hco3-?|بيكربونات)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i);
-  const rbsMatch = raw.match(/(?:rbs|glucose|سكر)\s*[:=]?\s*(\d{2,4})/i);
-  const crMatch = raw.match(/(?:cr|creatinine|كرياتينين)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
-  const tbsaMatch = /حرق|حروق|burn|tbsa/i.test(raw) ? raw.match(/(\d{1,2})\s*%/) : null;
 
   return {
     weightKg,
@@ -147,13 +215,13 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     isLactating,
     hasRenalImpairment,
     sex,
-    serumNa: naMatch ? parseFloat(naMatch[1]) : null,
-    serumK: kMatch ? parseFloat(kMatch[1]) : null,
+    serumNa,
+    serumK,
     serumCl: clMatch ? parseFloat(clMatch[1]) : null,
     serumHco3: hco3Match ? parseFloat(hco3Match[1]) : null,
-    rbs: rbsMatch ? parseFloat(rbsMatch[1]) : null,
-    serumCr: crMatch ? parseFloat(crMatch[1]) : null,
-    burnTbsa: tbsaMatch ? parseFloat(tbsaMatch[1]) : null,
+    rbs,
+    serumCr,
+    burnTbsa,
   };
 }
 
@@ -189,7 +257,7 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     const rawDose = w * 15;
     const poDose = Math.min(1000, rawDose);
     const poCapHit = rawDose > 1000;
-    const poMaxDay = ageM !== null && ageM < 24 ? w * 60 : Math.min(4000, w * 75);
+    const poMaxDay = Math.min(4000, ageM !== null && ageM < 24 ? w * 60 : w * 75);
     const syr250Ml = poDose / 50; // 250mg/5ml = 50 mg/ml
     const dropsMl = poDose / 100; // Cetal drops 100mg/ml
     const ivMgPerKg = w <= 10 ? 7.5 : 15;
@@ -276,7 +344,7 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     matchesDrug([/ceftriaxone|cefaxone|xoraxon|wintriaxone|rocephin|سيفاكسون|زوراكسون|سيفترياكسون/i])
   ) {
     if (params.isNeonate) {
-      const cefoDose = w * 50;
+      const cefoDose = Math.min(2000, w * 50);
       calcs.push({
         id: 'calc-ceftriaxone-neonate',
         title: `تعديل مضاد الجيل الثالث لحديث الولادة (${fmtNum(w)} كجم)`,
@@ -290,21 +358,24 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
       const std = Math.min(2000, w * 50);
       const stdHigh = Math.min(2000, w * 75);
       const men = Math.min(2000, w * 50); // 50 mg/kg q12h
+      const stdRange =
+        std === stdHigh ? `${fmtNum(std, 0)}` : `${fmtNum(std, 0)}–${fmtNum(stdHigh, 0)}`;
       calcs.push({
         id: 'calc-ceftriaxone',
         title: `سيفترياكسون (Cefaxone / Xoraxon) لوزن ${fmtNum(w)} كجم`,
         formula: 'قياسي: 50–75 mg/kg/day مرة يومياً | التهاب السحايا: 100 mg/kg/day مقسمة 50 mg/kg كل 12 ساعة',
-        result: `قياسي: ${fmtNum(std, 0)}–${fmtNum(stdHigh, 0)} مجم/يوم | سحايا: ${fmtNum(men, 0)} مجم كل 12 ساعة`,
+        result: `قياسي: ${stdRange} مجم/يوم | سحايا: ${fmtNum(men, 0)} مجم كل 12 ساعة`,
         egyptianPractical: 'حدّد فيال IV للوريد وفيال IM للعضل (فيال العضل به ليدوكايين وممنوع للوريد)',
         maxCap: 'الحد الأقصى: 2 جم/جرعة (وحتى 4 جم/يوم في التهاب السحايا)',
       });
     }
   }
 
-  // 6) Croup: Dexamethasone + Nebulized Epinephrine
+  // 6) Croup: Dexamethasone + Nebulized Epinephrine (strictly croup/stridor context — never OB PPROM or angina!)
   if (
     w &&
-    matchesDrug([/croup|كروب|خناق|خناق\s*حنجري|laryngotracheobronchitis|dexamethasone|ديكساميثازون|ديكسا|epidron/i])
+    !/خناق\s*صدري|pprom|تسمم\s*حمل/i.test(combined) &&
+    hasAny(combined, [/croup|كروب|خناق(?!\s*صدري)|خناق\s*حنجري|laryngotracheobronchitis|stridor|صرير|نباحي/i])
   ) {
     const dexaMg = Math.min(16, w * 0.6);
     const dexaMl = dexaMg / 4; // 8mg/2ml = 4 mg/ml
@@ -350,16 +421,21 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     });
   }
 
-  // 8) Acute Asthma: Farcolin + Atrovent + Predsol + MgSO4
+  // 8) Acute Asthma: Farcolin + Atrovent + Predsol + MgSO4 (pediatric weight-based bundle)
   if (
     w &&
-    matchesDrug([/asthma|ربو|حساسية\s*صدر|نوبة\s*ربو|farcolin|فاركولين|salbutamol|atrovent|أتروفنت|predsol|بريدسول|mgso4|ماغنيسيوم/i])
+    params.isPediatric &&
+    matchesDrug([/asthma|ربو|حساسية\s*صدر|نوبة\s*ربو|farcolin|فاركولين|salbutamol|atrovent|أتروفنت|predsol|بريدسول/i])
   ) {
     const salbMg = Math.min(5, Math.max(2.5, w * 0.15));
     const salbMl = salbMg / 5; // Farcolin 0.5% = 5 mg/ml
     const atroventMcg = w < 20 ? 250 : 500;
-    const predMg = Math.min(40, w * 1.5);
-    const predRangeMax = Math.min(40, w * 2);
+    const predLow = Math.min(40, w * 1);
+    const predHigh = Math.min(40, w * 2);
+    const predMlText =
+      predLow === predHigh
+        ? `${fmtNum(predHigh / 3, 1)} سم`
+        : `${fmtNum(predLow / 3, 1)}–${fmtNum(predHigh / 3, 1)} سم`;
     const mgMg = Math.min(2000, w * 50);
 
     calcs.push({
@@ -367,7 +443,7 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
       title: `حزمة نوبة الربو الحادة لوزن ${fmtNum(w)} كجم`,
       formula: 'Farcolin 0.15 mg/kg (أدنى 2.5، أقصى 5 مجم) + Atrovent (250/500 mcg أول ساعة) + Prednisolone 1–2 mg/kg',
       result: `Farcolin: ${fmtNum(salbMg, 1)} مجم (${fmtNum(salbMl, 2)} سم) + Atrovent: ${atroventMcg} mcg كل 20 د × 3 جلسات`,
-      egyptianPractical: `Predsol Forte (15mg/5ml): ${fmtNum(predMg / 3, 1)}–${fmtNum(predRangeMax / 3, 1)} سم فموياً لمدة 3–5 أيام | وفي المقاومة: MgSO4 10% (${fmtNum(mgMg, 0)} مجم = ${fmtNum(mgMg / 100, 1)} سم وريدي ببطء خلال 20 د)`,
+      egyptianPractical: `Predsol Forte (15mg/5ml): ${predMlText} فموياً لمدة 3–5 أيام | وفي المقاومة: MgSO4 10% (${fmtNum(mgMg, 0)} مجم = ${fmtNum(mgMg / 100, 1)} سم وريدي ببطء خلال 20 د)`,
       maxCap: 'Prednisolone Max: 40 مجم (<12 سنة) · MgSO4 Max: 2 جم (20 سم)',
     });
   }
@@ -378,7 +454,6 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     matchesDrug([/status\s*epilepticus|صرع|تشنج\s*مستمر|tiratam|تيراتام|levetiracetam|phenytoin|phenytin|فينيتوين|فينيتين|midazolam|ميدازولام|dormicum/i])
   ) {
     const midIm = Math.min(10, w * 0.2);
-    const midBuc = Math.min(10, w * 0.3);
     const tirMg = Math.min(4500, w * 60);
     const phenMg = Math.min(1500, w * 20);
     const rate = Math.min(50, w * 1);
@@ -504,10 +579,12 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     });
   }
 
-  // 15) Cefixime (Suprax / Ximacef 100mg/5ml) Pediatric Calculator
+  // 15) Cefixime (Suprax / Ximacef 100mg/5ml) Pediatric Calculator (approved >= 6 months ONLY)
   if (
     w &&
     params.isPediatric &&
+    !params.isNeonate &&
+    !params.isInfantUnder6m &&
     matchesDrug([/cefixime|suprax|ximacef|magnacef|سيفيكسيم|سوبراكس|زيماسيف|ماجناسيف/i])
   ) {
     const daily = Math.min(400, w * 8);
@@ -522,10 +599,12 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     });
   }
 
-  // 16) Ondansetron (Danset / Zofran) Anti-emetic Pediatric Calculator
+  // 16) Ondansetron (Danset / Zofran) Anti-emetic Pediatric Calculator (approved >= 6 months ONLY)
   if (
     w &&
     params.isPediatric &&
+    !params.isNeonate &&
+    !params.isInfantUnder6m &&
     matchesDrug([/ondansetron|danset|zofran|emeset|أوندانسيترون|دانسيت|زوفران|قيء|ترجيع/i])
   ) {
     const cap = w >= 40 ? 8 : 4;
@@ -557,9 +636,9 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     });
   }
 
-  // 18) Adult DKA Protocol (when NOT pediatric, or weight >= 35 kg / age >= 16)
+  // 18) Adult DKA Protocol (strictly adult: NOT pediatric, OR explicit age >= 16, never triggered by obese child weight alone)
   if (
-    (!params.isPediatric || (w && w >= 40) || (ageY !== null && ageY >= 16)) &&
+    (!params.isPediatric || (ageY !== null && ageY >= 16)) &&
     hasAny(combined, [/\bdka\b|حماض\s*كيتوني|غيبوبة\s*كيتونية/i])
   ) {
     const wt = w || 70;

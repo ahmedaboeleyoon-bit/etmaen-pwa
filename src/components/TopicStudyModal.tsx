@@ -105,8 +105,14 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
   // Station 5 quiz cases
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [answeredCorrectMap, setAnsweredCorrectMap] = useState<Record<number, boolean>>({});
   const [showDeepExplain, setShowDeepExplain] = useState(false);
+  const bodyScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const correctCount = useMemo(
+    () => Object.values(answeredCorrectMap).filter(Boolean).length,
+    [answeredCorrectMap]
+  );
 
   // Horizontal tactile swipe state across Stations 1-4
   const touchStartX = useRef<number | null>(null);
@@ -128,12 +134,19 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
       setCheckedRxKeys({});
       setQuestionIndex(0);
       setSelectedOption(null);
-      setCorrectCount(0);
+      setAnsweredCorrectMap({});
       setShowDeepExplain(false);
       setCardDragX(0);
       setSheetDragY(0);
     }
   }, [topic]);
+
+  // Reset vertical scroll position cleanly when switching stations or quiz questions
+  useEffect(() => {
+    if (bodyScrollRef.current) {
+      bodyScrollRef.current.scrollTop = 0;
+    }
+  }, [stationIndex, questionIndex, completedDone]);
 
   useEffect(() => {
     if (!topic) return;
@@ -203,12 +216,17 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
   };
 
   const handleCardTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || completedDone || stationIndex === 4) return;
+    if (touchStartX.current === null || touchStartY.current === null || completedDone || stationIndex === 4) {
+      return;
+    }
     const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+    const wasHorizontalSwipe = isSwipingCard && Math.abs(dx) > Math.abs(dy) * 1.35;
     touchStartX.current = null;
     touchStartY.current = null;
     setCardDragX(0);
     setIsSwipingCard(false);
+    if (!wasHorizontalSwipe) return;
     if (dx > 62) {
       soundEngine.play('card-nav');
       goNextStation();
@@ -256,9 +274,9 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     if (selectedOption !== null || !currentQuestion) return;
     setSelectedOption(idx);
     const isCorrect = idx === currentQuestion.correctIndex;
+    setAnsweredCorrectMap((prev) => ({ ...prev, [questionIndex]: isCorrect }));
     if (isCorrect) {
       soundEngine.play('correct');
-      setCorrectCount((c) => c + 1);
     } else {
       soundEngine.play('wrong');
       recordMistake(topic, currentQuestion, idx);
@@ -283,16 +301,19 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
   return createPortal(
     <div
+      onClick={onClose}
       className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
+      aria-label={`دراسة موضوع ${topic.title}`}
     >
       <div
+        onClick={(e) => e.stopPropagation()}
         style={{
           transform: sheetDragY > 0 ? `translate3d(0, ${sheetDragY}px, 0)` : undefined,
           transition: isDraggingSheet ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="relative w-full max-w-md max-h-[92vh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up will-change-transform"
+        className="relative w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
       >
         {/* Top Modal Header + Drag-to-Dismiss Handle */}
         <div
@@ -363,6 +384,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
         {/* Scrollable Station Body */}
         <div
+          ref={bodyScrollRef}
           className="flex-1 overflow-y-auto px-5 py-4 space-y-4"
           onTouchStart={handleCardTouchStart}
           onTouchMove={handleCardTouchMove}
@@ -469,12 +491,23 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                         }
 
                         return (
-                          <button
+                          <div
                             key={idx}
-                            type="button"
-                            disabled={picked}
-                            onClick={() => handlePickStation1(idx as 0 | 1)}
-                            className={`w-full text-right rounded-xl border p-3 text-xs font-semibold leading-6 flex items-start gap-2.5 transition ${cls}`}
+                            role="button"
+                            tabIndex={picked ? -1 : 0}
+                            aria-disabled={picked}
+                            onClick={() => {
+                              if (!picked) handlePickStation1(idx as 0 | 1);
+                            }}
+                            onKeyDown={(e) => {
+                              if (!picked && (e.key === 'Enter' || e.key === ' ')) {
+                                e.preventDefault();
+                                handlePickStation1(idx as 0 | 1);
+                              }
+                            }}
+                            className={`w-full text-right rounded-xl border p-3 text-xs font-semibold leading-6 flex items-start gap-2.5 transition ${
+                              picked ? 'cursor-default' : 'cursor-pointer'
+                            } ${cls}`}
                           >
                             <span className="w-5 h-5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                               {picked && isRight ? (
@@ -492,7 +525,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                                 onSelectTerm={openGlossaryTerm}
                               />
                             </span>
-                          </button>
+                          </div>
                         );
                       })}
                     </div>

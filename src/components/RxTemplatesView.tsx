@@ -217,18 +217,28 @@ const RX_SEARCH_SYNONYMS: Record<string, string[]> = {
 const PAGE_SIZE = 36;
 
 function stripBoldMarkers(text: string): string {
-  return text.replace(/\*\*/g, '');
+  return text.replace(/\*\*/g, '').replace(/`/g, '');
 }
 
 function stripLeadingOrderNumber(text: string): string {
   return text.replace(/^\s*\d+\)\s*/, '');
 }
 
+const RX_SEARCH_HAYSTACKS = new Map<string, string>(
+  RX_TEMPLATES.map((item) => [
+    item.id,
+    `${item.title} ${normalizeQuery(item.title)} ${item.complaint} ${normalizeQuery(item.complaint)} ${item.category} ${item.prescription
+      .map((p) => `${p.drug} ${normalizeQuery(p.drug)} ${p.dose} ${p.egpNote || ''}`)
+      .join(' ')} ${(item.alternatives || []).join(' ')} ${(item.neverDo || []).join(' ')}`.toLowerCase(),
+  ])
+);
+
 const FormattedRxText: React.FC<{
   text: string;
   onSelectTerm: (term: GlossaryTerm) => void;
 }> = ({ text, onSelectTerm }) => {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const cleaned = text.replace(/`([^`]+)`/g, '$1');
+  const parts = cleaned.split(/(\*\*[^*]+\*\*)/g);
   return (
     <>
       {parts.map((part, i) => {
@@ -320,6 +330,13 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
   });
 
   const savedScrollYRef = useRef(0);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Handle deep-linking from Global Search or Shift Bag directly into the full-focus Reader View
   useEffect(() => {
@@ -402,7 +419,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
     return settingFilteredBase.filter((item) => {
       if (selectedCat !== 'الكل' && item.category !== selectedCat) return false;
       if (!rawQ) return true;
-      const haystack = `${item.title} ${normalizeQuery(item.title)} ${item.complaint} ${normalizeQuery(item.complaint)} ${item.category} ${item.prescription.map((p) => `${p.drug} ${normalizeQuery(p.drug)} ${p.dose} ${p.egpNote || ''}`).join(' ')} ${(item.alternatives || []).join(' ')} ${(item.neverDo || []).join(' ')}`.toLowerCase();
+      const haystack = RX_SEARCH_HAYSTACKS.get(item.id) || '';
       return uniqueTerms.some((term) => haystack.includes(term));
     });
   }, [settingFilteredBase, selectedCat, debouncedSearch]);
@@ -419,8 +436,10 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
   const handleCopyRx = (rx: RxTemplate) => {
     void navigator.clipboard?.writeText(formatRxForClipboard(rx));
     setCopiedId(rx.id);
-    window.setTimeout(() => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
       setCopiedId((prev) => (prev === rx.id ? null : prev));
+      copyTimerRef.current = null;
     }, 1800);
   };
 
@@ -437,7 +456,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
     return (
       <div className="space-y-4 animate-fade-in">
         {/* Clean Single Sticky Reader Toolbar */}
-        <div className="sticky top-[74px] z-20 flex items-center justify-between gap-2 rounded-full bg-white/92 dark:bg-[#1E293B]/92 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] px-2.5 py-1.5">
+        <div className="sticky top-[calc(max(env(safe-area-inset-top),0.65rem)+64px)] z-20 flex items-center justify-between gap-2 rounded-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] px-2.5 py-1.5">
           <button
             type="button"
             data-sound="soft-tap"
@@ -496,14 +515,14 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                 {activeRx.category}
               </span>
               {activeRx.evidenceSource && (
-                <span className="text-[#94A3B8] dark:text-[#64748B]">
+                <span className="text-[#64748B] dark:text-[#94A3B8]">
                   · {activeRx.evidenceSource}
                 </span>
               )}
             </div>
 
             <h2 className="text-[19px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-[1.45]">
-              {activeRx.title}
+              <MedicalText text={activeRx.title} onSelectTerm={openGlossaryTerm} plainInline highlightDrugs={false} />
             </h2>
 
             <p className="text-[14px] text-[#475569] dark:text-[#94A3B8] leading-[1.85]">
@@ -517,7 +536,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
               <h3 className="text-[13px] font-bold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
                 ℞ الأوامر والروشتة المعتمدة
               </h3>
-              <span className="text-[11.5px] text-[#94A3B8] dark:text-[#64748B]">
+              <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
                 اضغط أي دواء للأمان والأسعار
               </span>
             </div>
@@ -602,7 +621,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                 <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] ml-1.5">
                   القرار (حجز vs خروج):
                 </span>
-                <span>{activeRx.disposition}</span>
+                <FormattedRxText text={activeRx.disposition} onSelectTerm={openGlossaryTerm} />
               </div>
             </section>
           )}
@@ -937,19 +956,14 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
               return (
                 <div
                   key={rx.id}
-                  role="button"
-                  tabIndex={0}
-                  data-sound="card-nav"
-                  onClick={() => openRxDetail(rx.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openRxDetail(rx.id);
-                    }
-                  }}
-                  className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/90 dark:hover:bg-slate-800/40 active:bg-slate-100/80 dark:active:bg-slate-800/70 transition-colors cursor-pointer"
+                  className="flex items-center justify-between gap-2 px-4 py-3.5 hover:bg-slate-50/90 dark:hover:bg-slate-800/40 active:bg-slate-100/80 dark:active:bg-slate-800/70 transition-colors"
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <button
+                    type="button"
+                    data-sound="card-nav"
+                    onClick={() => openRxDetail(rx.id)}
+                    className="min-w-0 flex-1 text-right space-y-1 cursor-pointer"
+                  >
                     <h3 className="text-[14.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.45]">
                       {rx.title}
                     </h3>
@@ -964,11 +978,11 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                           <span>{settingMeta.shortLabel}</span>
                         </span>
                       )}
-                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                      <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
                         ·
                       </span>
                       <span className="truncate">{rx.category}</span>
-                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                      <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
                         ·
                       </span>
                       <span className="tabular-nums">{rx.prescription.length} أدوية</span>
@@ -979,21 +993,18 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                         />
                       )}
                     </div>
-                  </div>
+                  </button>
 
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       data-sound="soft-tap"
                       aria-label={starred ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleFavorite('rx', rx.id);
-                      }}
+                      onClick={() => toggleFavorite('rx', rx.id)}
                       className={`w-8 h-8 rounded-full flex items-center justify-center transition active:scale-90 cursor-pointer ${
                         starred
                           ? 'text-amber-500 bg-amber-400/12'
-                          : 'text-slate-300 dark:text-slate-600 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          : 'text-slate-400 dark:text-slate-500 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
                       <Star
@@ -1001,10 +1012,15 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                         aria-hidden="true"
                       />
                     </button>
-                    <ChevronLeft
-                      className="w-4 h-4 text-slate-300 dark:text-slate-600 shrink-0"
-                      aria-hidden="true"
-                    />
+                    <button
+                      type="button"
+                      data-sound="card-nav"
+                      aria-label={`فتح روشتة ${rx.title}`}
+                      onClick={() => openRxDetail(rx.id)}
+                      className="w-6 h-8 flex items-center justify-center text-slate-400 dark:text-slate-500 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
               );

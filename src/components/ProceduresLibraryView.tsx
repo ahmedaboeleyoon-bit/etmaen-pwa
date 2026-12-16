@@ -219,6 +219,7 @@ export const ProceduresLibraryView: React.FC = () => {
             <div
               role="button"
               tabIndex={0}
+              aria-expanded={isOpen}
               data-sound="card-nav"
               onClick={() => setOpenId(isOpen ? null : proc.id)}
               onKeyDown={(e) => {
@@ -291,9 +292,15 @@ export const ProceduresLibraryView: React.FC = () => {
                         key={idx}
                         className="grid grid-cols-3 gap-2 px-3 py-2 bg-white/80 dark:bg-slate-900/60 odd:bg-slate-50/90 odd:dark:bg-slate-800/60 border-b last:border-b-0 border-slate-200/60 dark:border-slate-800"
                       >
-                        <span className="font-bold text-slate-900 dark:text-white">{row.col1}</span>
-                        <span className="text-cyan-700 dark:text-cyan-300 font-medium">{row.col2}</span>
-                        <span className="text-slate-600 dark:text-slate-300">{row.col3}</span>
+                        <span className="font-bold text-slate-900 dark:text-white">
+                          <MedicalText text={row.col1} onSelectTerm={openGlossaryTerm} plainInline highlightDrugs={false} />
+                        </span>
+                        <span className="text-cyan-700 dark:text-cyan-300 font-medium">
+                          <MedicalText text={row.col2} onSelectTerm={openGlossaryTerm} plainInline highlightDrugs={false} />
+                        </span>
+                        <span className="text-slate-600 dark:text-slate-300">
+                          <MedicalText text={row.col3} onSelectTerm={openGlossaryTerm} plainInline highlightDrugs={false} />
+                        </span>
                       </div>
                     ))}
                   </div>
