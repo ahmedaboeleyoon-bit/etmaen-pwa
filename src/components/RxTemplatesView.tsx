@@ -220,6 +220,10 @@ function stripBoldMarkers(text: string): string {
   return text.replace(/\*\*/g, '');
 }
 
+function stripLeadingOrderNumber(text: string): string {
+  return text.replace(/^\s*\d+\)\s*/, '');
+}
+
 const FormattedRxText: React.FC<{
   text: string;
   onSelectTerm: (term: GlossaryTerm) => void;
@@ -250,7 +254,7 @@ function formatRxForClipboard(rx: RxTemplate): string {
   lines.push('الأدوية والجرعات:');
   rx.prescription.forEach((p, idx) => {
     const roleTxt = p.role ? ` [${ROLE_META[p.role].label}]` : '';
-    lines.push(`${idx + 1}. ${stripBoldMarkers(p.drug)}${roleTxt}`);
+    lines.push(`${idx + 1}. ${stripLeadingOrderNumber(stripBoldMarkers(p.drug))}${roleTxt}`);
     lines.push(`   • الجرعة: ${stripBoldMarkers(p.dose)} | المدة: ${p.duration}`);
   });
   if (rx.alternatives && rx.alternatives.length > 0) {
@@ -544,7 +548,10 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
 
                     {/* Drug name */}
                     <div className="text-[15px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-[1.65] pr-1">
-                      <FormattedRxText text={p.drug} onSelectTerm={openGlossaryTerm} />
+                      <FormattedRxText
+                        text={stripLeadingOrderNumber(p.drug)}
+                        onSelectTerm={openGlossaryTerm}
+                      />
                     </div>
 
                     {/* Dose & administration */}
