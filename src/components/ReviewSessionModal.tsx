@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ArrowRight,
   CheckCircle2,
   ChevronLeft,
   HelpCircle,
@@ -8,7 +9,6 @@ import {
   RotateCcw,
   Sparkles,
   Trophy,
-  X,
   XCircle,
 } from 'lucide-react';
 import type { SrsProgress, Topic } from '../types';
@@ -17,6 +17,7 @@ import { getStageMeta, getUpcomingStageNumber } from '../lib/srs';
 import { MedicalText } from './MedicalText';
 import { FrostSparkles } from './FrostSparkles';
 import { soundEngine } from '../lib/soundEngine';
+import { GlassButton } from '@/components/liquid-glass';
 
 interface ReviewSessionModalProps {
   session: { progress: SrsProgress; topic: Topic } | null;
@@ -24,22 +25,17 @@ interface ReviewSessionModalProps {
 }
 
 export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session, onClose }) => {
-  const { openGlossaryTerm, recordMistake, submitSrsEvaluation, registerModalOpen } = useApp();
+  const { prefs, openGlossaryTerm, recordMistake, submitSrsEvaluation, registerModalOpen } = useApp();
+  const liquidEnabled = prefs.liquidGlass !== false;
   const [step, setStep] = useState<'content' | 'question' | 'rate'>('content');
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [showDeep, setShowDeep] = useState(false);
-
-  // Drag-to-Dismiss on header/handle
-  const sheetStartY = useRef<number | null>(null);
-  const [sheetDragY, setSheetDragY] = useState(0);
-  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
   useEffect(() => {
     if (session) {
       setStep('content');
       setSelectedOption(null);
       setShowDeep(false);
-      setSheetDragY(0);
     }
   }, [session]);
 
@@ -73,28 +69,6 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
   const isFinalMasteryCheck = upcomingStage === 5;
   const activeQuestion = stageContent.question;
 
-  const onSheetTouchStart = (e: React.TouchEvent) => {
-    sheetStartY.current = e.touches[0].clientY;
-    setIsDraggingSheet(true);
-  };
-
-  const onSheetTouchMove = (e: React.TouchEvent) => {
-    if (sheetStartY.current === null) return;
-    const dy = e.touches[0].clientY - sheetStartY.current;
-    if (dy > 0) setSheetDragY(dy);
-  };
-
-  const onSheetTouchEnd = () => {
-    if (sheetDragY > 95) {
-      soundEngine.play('soft-tap');
-      onClose();
-    } else {
-      setSheetDragY(0);
-    }
-    sheetStartY.current = null;
-    setIsDraggingSheet(false);
-  };
-
   const handleAnswer = (idx: number) => {
     if (selectedOption !== null) return;
     setSelectedOption(idx);
@@ -113,59 +87,46 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
 
   return createPortal(
     <div
-      onClick={onClose}
-      className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-40 bg-[#F8FAFC] dark:bg-[#0B1220] flex flex-col overflow-hidden animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={`مراجعة موضوع ${topic.title}`}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          transform: sheetDragY > 0 ? `translate3d(0, ${sheetDragY}px, 0)` : undefined,
-          transition: isDraggingSheet ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className="w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
-      >
-        {/* Header + Drag Handle */}
-        <div
-          onTouchStart={onSheetTouchStart}
-          onTouchMove={onSheetTouchMove}
-          onTouchEnd={onSheetTouchEnd}
-          className="px-5 pt-2.5 pb-3 border-b border-slate-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-900/65 cursor-grab active:cursor-grabbing"
-        >
-          <div className="w-11 h-1.5 rounded-full bg-slate-300/90 dark:bg-slate-600/80 mx-auto mb-2.5" />
+      {/* Full-Page Top Navigation Header */}
+      <header className="shrink-0 bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/80 dark:border-slate-800/80 safe-top">
+        <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 pt-2.5 pb-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                <Layers className="w-3.5 h-3.5" />
-                <span>
-                  {stageMeta.dayBadge} • {stageMeta.title}
-                </span>
-              </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white truncate mt-0.5">
-                {topic.title}
-              </h2>
-            </div>
-
             <button
               type="button"
               data-sound="soft-tap"
               onClick={onClose}
-              aria-label="إغلاق"
-              className="w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/85 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-bold transition active:scale-95"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>رجوع</span>
             </button>
-          </div>
-        </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/50 text-[11.5px] font-bold text-indigo-700 dark:text-indigo-300">
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {stageMeta.dayBadge} · {stageMeta.title}
+              </span>
+            </div>
+          </div>
+
+          <h1 className="text-[18px] sm:text-[20px] font-extrabold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+            {topic.title}
+          </h1>
+        </div>
+      </header>
+
+      {/* Scrollable Body */}
+      <main className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 pb-10 space-y-5">
           {step === 'content' && (
-            <div className="space-y-4 animate-fade-in">
+            <div className="space-y-5 animate-fade-in">
               {isFinalMasteryCheck && (
-                <div className="rounded-2xl bg-gradient-to-l from-amber-500/15 to-emerald-500/15 border border-amber-400/35 p-3.5 flex items-center gap-3 text-xs text-amber-950 dark:text-amber-200">
+                <div className="rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 p-4 flex items-center gap-3 text-[13.5px] text-amber-950 dark:text-amber-100 leading-7">
                   <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
                   <span>
                     مراجعة <strong>اليوم 21 (التثبيت النهائي)</strong>! بعد هذه المراجعة ينتقل الموضوع إلى قائمة{' '}
@@ -174,26 +135,26 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                 </div>
               )}
 
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2.5">
+                <h2 className="text-[17px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   {isFinalMasteryCheck ? 'مراجعة التثبيت الشاملة (يوم 21)' : stageContent.title}
-                </h3>
-                <p className="text-sm text-slate-700 dark:text-slate-200 leading-7 mt-2">
+                </h2>
+                <p className="text-[15px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85]">
                   <MedicalText
                     text={stageContent.clinicalBody}
                     extraGlossary={topic.glossary}
                     onSelectTerm={openGlossaryTerm}
                   />
                 </p>
-              </div>
+              </section>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {stageContent.highlights.map((h, i) => (
                   <div
                     key={i}
-                    className="rounded-2xl bg-white/90 dark:bg-slate-800/65 border border-slate-200/70 dark:border-slate-700/60 p-3.5 text-sm text-slate-700 dark:text-slate-200 leading-7 flex items-start gap-2.5"
+                    className="rounded-2xl bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-4 text-[14.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8] flex items-start gap-3"
                   >
-                    <span className="w-5 h-5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {i + 1}
                     </span>
                     <div className="flex-1">
@@ -211,11 +172,11 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
 
           {step === 'question' && (
             <div className="space-y-4 animate-fade-in">
-              <div className="rounded-2xl bg-white/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/60 p-4">
-                <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 mb-1.5">
+              <div className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
+                <div className="text-[12px] font-bold text-indigo-700 dark:text-indigo-300">
                   سؤال المرحلة المتقدم
                 </div>
-                <p className="text-sm font-semibold text-slate-900 dark:text-white leading-7">
+                <p className="text-[15.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
                   <MedicalText
                     text={activeQuestion.stem}
                     extraGlossary={topic.glossary}
@@ -231,16 +192,16 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                   const isChosen = idx === selectedOption;
 
                   let style =
-                    'bg-white/85 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/60 text-slate-800 dark:text-slate-100';
+                    'bg-white dark:bg-[#131D31] border-slate-200/90 dark:border-slate-800 text-[#1E293B] dark:text-[#E2E8F0] hover:border-indigo-400/80';
                   if (answered) {
                     if (isCorrect) {
                       style =
-                        'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200';
+                        'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-500 text-emerald-950 dark:text-emerald-100';
                     } else if (isChosen) {
-                      style = 'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-200';
+                      style = 'bg-rose-50/85 dark:bg-rose-950/30 border-rose-500 text-rose-950 dark:text-rose-100';
                     } else {
                       style =
-                        'bg-slate-100/60 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800 text-slate-400';
+                        'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-400';
                     }
                   }
 
@@ -257,11 +218,11 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                           handleAnswer(idx);
                         }
                       }}
-                      className={`w-full text-right rounded-2xl border p-3.5 text-sm leading-6 flex items-start gap-3 transition ${
-                        answered ? 'cursor-default' : 'cursor-pointer'
+                      className={`w-full text-right rounded-2xl border p-4 text-[14.5px] leading-[1.8] flex items-start gap-3 transition ${
+                        answered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
                       } ${style}`}
                     >
-                      <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700/80 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                         {answered && isCorrect ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         ) : answered && isChosen ? (
@@ -284,7 +245,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
 
               {selectedOption !== null && (
                 <div className="space-y-3 animate-fade-in">
-                  <div className="rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-4 text-sm text-slate-800 dark:text-slate-200 leading-7">
+                  <div className="rounded-2xl bg-white dark:bg-[#131D31] border border-slate-200/90 dark:border-slate-700 p-4 sm:p-5 text-[14.5px] text-[#1E293B] dark:text-[#E2E8F0] leading-[1.85]">
                     <MedicalText
                       text={activeQuestion.explanation}
                       extraGlossary={topic.glossary}
@@ -297,13 +258,13 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                       type="button"
                       data-sound="soft-tap"
                       onClick={() => setShowDeep(true)}
-                      className="w-full py-2.5 rounded-2xl bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 border border-cyan-400/30 text-xs font-bold flex items-center justify-center gap-1.5"
+                      className="w-full py-3 rounded-full bg-white dark:bg-[#131D31] hover:bg-slate-100 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-300 border border-slate-200/90 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition"
                     >
                       <HelpCircle className="w-4 h-4" />
                       <span>فهمني أكتر</span>
                     </button>
                   ) : (
-                    <div className="rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 p-4 text-xs text-slate-700 dark:text-slate-200 leading-7">
+                    <div className="rounded-2xl bg-white dark:bg-[#131D31] border border-sky-200 dark:border-sky-800/60 p-4 sm:p-5 text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85]">
                       <MedicalText
                         text={activeQuestion.deepExplanation}
                         extraGlossary={topic.glossary}
@@ -317,17 +278,17 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
           )}
 
           {step === 'rate' && (
-            <div className="relative py-6 text-center space-y-5 animate-fade-in">
+            <div className="relative py-8 text-center space-y-5 animate-fade-in">
               <FrostSparkles active={true} />
-              <div className="relative z-10 w-14 h-14 rounded-3xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-700 dark:text-cyan-300 mx-auto">
+              <div className="relative z-10 w-16 h-16 rounded-3xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800/50 flex items-center justify-center text-sky-700 dark:text-sky-300 mx-auto">
                 <Sparkles className="w-7 h-7" />
               </div>
 
-              <div className="relative z-10">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <div className="relative z-10 space-y-1.5">
+                <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9]">
                   قيّم ثبات المعلومة في ذهنك الآن
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-6">
+                </h2>
+                <p className="text-[14px] text-[#64748B] dark:text-[#94A3B8] leading-7">
                   خوارزمية المراجعة المتباعدة (SM-2) ستحدد موعد المرحلة التالية بناءً على اختيارك الصادق.
                 </p>
               </div>
@@ -337,7 +298,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                   type="button"
                   data-sound="correct"
                   onClick={() => handleRate('remembered')}
-                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2 active:scale-[0.98] transition"
+                  className="w-full py-4 px-5 rounded-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2 active:scale-[0.98] transition"
                 >
                   <CheckCircle2 className="w-5 h-5" />
                   <span>
@@ -351,7 +312,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                   type="button"
                   data-sound="soft-tap"
                   onClick={() => handleRate('forgot')}
-                  className="w-full py-4 px-5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-400/40 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition"
+                  className="w-full py-4 px-5 rounded-full bg-amber-50 hover:bg-amber-100/80 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-300/70 dark:border-amber-400/40 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>نسيتها (عيدها بكرة)</span>
@@ -360,20 +321,49 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
             </div>
           )}
         </div>
+      </main>
 
-        {/* Footer */}
-        {step !== 'rate' && (
-          <div className="px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 safe-bottom">
+      {/* Footer */}
+      {step !== 'rate' && (
+        <footer className="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#0F172A]/95 safe-bottom">
+          <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-3.5">
             {step === 'content' ? (
-              <button
-                type="button"
+              liquidEnabled ? (
+                <GlassButton
+                  material="tinted"
+                  size="lg"
+                  icon={<ChevronLeft aria-hidden="true" />}
+                  iconPosition="end"
+                  data-sound="card-nav"
+                  onClick={() => setStep('question')}
+                  className="w-full rounded-full bg-sky-600 text-white text-sm font-bold"
+                >
+                  انتقل للسؤال المتقدم
+                </GlassButton>
+              ) : (
+                <button
+                  type="button"
+                  data-sound="card-nav"
+                  onClick={() => setStep('question')}
+                  className="ios-btn-primary w-full py-3.5 text-sm"
+                >
+                  <span>انتقل للسؤال المتقدم</span>
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              )
+            ) : liquidEnabled ? (
+              <GlassButton
+                material="tinted"
+                size="lg"
+                icon={<ChevronLeft aria-hidden="true" />}
+                iconPosition="end"
                 data-sound="card-nav"
-                onClick={() => setStep('question')}
-                className="ios-btn-primary w-full py-3.5 text-sm"
+                disabled={selectedOption === null}
+                onClick={() => setStep('rate')}
+                className="w-full rounded-full bg-sky-600 text-white text-sm font-bold disabled:opacity-45"
               >
-                <span>انتقل للسؤال المتقدم</span>
-                <ChevronLeft className="w-4 h-4" />
-              </button>
+                تقييم الحفظ والانتقال للمرحلة
+              </GlassButton>
             ) : (
               <button
                 type="button"
@@ -387,8 +377,8 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
               </button>
             )}
           </div>
-        )}
-      </div>
+        </footer>
+      )}
     </div>,
     document.body
   );

@@ -279,7 +279,7 @@ function formatRxForClipboard(rx: RxTemplate): string {
   }
   if (rx.disposition) {
     lines.push('');
-    lines.push(`القرار (حجز vs خروج): ${stripBoldMarkers(rx.disposition)}`);
+    lines.push(`القرار: ${stripBoldMarkers(rx.disposition)}`);
   }
   if (rx.patientAdvice.length > 0) {
     lines.push('');
@@ -619,7 +619,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
               />
               <div>
                 <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] ml-1.5">
-                  القرار (حجز vs خروج):
+                  القرار:
                 </span>
                 <FormattedRxText text={activeRx.disposition} onSelectTerm={openGlossaryTerm} />
               </div>

@@ -316,8 +316,8 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           style={{ unicodeBidi: 'isolate' }}
           className={
             onDarkHero
-              ? 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-white/20 text-white font-semibold text-[0.93em] hover:bg-white/30 active:scale-95 transition cursor-pointer'
-              : 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em] hover:bg-emerald-500/20 active:scale-95 transition cursor-pointer'
+              ? 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-white/20 text-white font-semibold text-[0.93em] hover:bg-white/30 active:scale-95 transition cursor-pointer'
+              : 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em] hover:bg-emerald-500/20 active:scale-95 transition cursor-pointer'
           }
           title={`${tok.raw} — اضغط لفحص الأمان والبدائل الاقتصادية`}
         >
@@ -358,8 +358,8 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
         style={{ unicodeBidi: 'isolate' }}
         className={
           onDarkHero
-            ? 'inline mx-0.5 px-1.5 py-[0.5px] rounded bg-white/20 text-white font-semibold underline decoration-dotted decoration-white/75 underline-offset-4 hover:bg-white/30 active:opacity-80 transition cursor-pointer'
-            : 'inline mx-0.5 px-1 rounded bg-cyan-500/10 dark:bg-cyan-400/10 text-cyan-700 dark:text-cyan-300 font-medium underline decoration-dotted decoration-cyan-500/60 underline-offset-4 hover:bg-cyan-500/20 active:opacity-80 transition cursor-pointer'
+            ? 'inline mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-white/20 text-white font-semibold underline decoration-dotted decoration-white/75 underline-offset-4 hover:bg-white/30 active:opacity-80 transition cursor-pointer'
+            : 'inline mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-sky-500/10 dark:bg-sky-400/10 text-sky-700 dark:text-sky-300 font-medium underline decoration-dotted decoration-sky-500/50 underline-offset-4 hover:bg-sky-500/20 active:opacity-80 transition cursor-pointer'
         }
         title={`${tok.entry.term} — اضغط للشرح`}
       >

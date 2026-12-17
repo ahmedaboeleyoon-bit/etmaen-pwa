@@ -102,6 +102,11 @@ const EtmaenShell: React.FC = () => {
           : ''
       }`}
     >
+      {/* Hoist cascade layer order ahead of React 19 precedence="default" Liquid Glass styles */}
+      <style href="etmaen-layer-order" precedence="reset">
+        {'@layer properties, theme, base, components, app-components, utilities;'}
+      </style>
+
       {/* Shared hidden SVG optical definitions for Apple Liquid Glass */}
       <LiquidGlassDefs />
 
@@ -146,7 +151,7 @@ const EtmaenShell: React.FC = () => {
           {/* Floating Frosted-Glass Pill Dock (Hidden inside focused full-height Ask Me chat so fixed composer has full bottom room) */}
           {!isFocusedClinicalChat && <FloatingDock />}
 
-          {/* 5-Second Welcome Reassurance Splash */}
+          {/* Daily Welcome Reassurance Splash (manual close, 1 message/day) */}
           <WelcomeReassuranceSplash />
 
           {/* First-Time 3-Step Onboarding Modal (Only after Welcome Splash finishes) */}

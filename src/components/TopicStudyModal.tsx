@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   Award,
   CheckCircle2,
   ChevronDown,
@@ -15,7 +16,6 @@ import {
   ShieldAlert,
   Sparkles,
   Stethoscope,
-  X,
   XCircle,
 } from 'lucide-react';
 import type { Topic } from '../types';
@@ -35,8 +35,8 @@ const STATION_META = [
   { label: 'حالة حقيقية جايالك دلوقتي', Icon: Activity },
   { label: 'شرح عام للموضوع', Icon: Stethoscope },
   { label: 'التحاليل والفحوصات', Icon: FlaskConical },
-  { label: 'بطاقة الروشتة + أسعار مصر', Icon: Pill },
-  { label: 'اختبار الحالات + القاعدة الذهبية', Icon: CheckCircle2 },
+  { label: 'بطاقة الروشتة وأسعار مصر', Icon: Pill },
+  { label: 'اختبار الحالات والقاعدة الذهبية', Icon: CheckCircle2 },
 ];
 
 interface WhyDisclosureProps {
@@ -56,25 +56,27 @@ const WhyDisclosure: React.FC<WhyDisclosureProps> = ({
   if (!note || !note.trim()) return null;
 
   return (
-    <div className="mt-1.5">
+    <div className="mt-2">
       <button
         type="button"
         data-sound="soft-tap"
+        aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[11px] font-bold transition active:scale-95"
+        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/85 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-[12px] font-semibold transition active:scale-95"
       >
-        <HelpCircle className="w-3 h-3" />
+        <HelpCircle className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
         <span>{label}</span>
         <ChevronDown
-          className={`w-3 h-3 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+          className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
       {open && (
-        <div className="mt-2 rounded-xl bg-sky-50/85 dark:bg-sky-950/35 border border-sky-200/70 dark:border-sky-800/50 px-3 py-2 text-xs text-slate-700 dark:text-slate-200 leading-6 animate-fade-in">
+        <div className="mt-2.5 rounded-2xl bg-[#F1F5F9]/90 dark:bg-slate-800/65 border border-slate-200/80 dark:border-slate-700/70 px-3.5 py-2.5 text-[13.5px] text-slate-700 dark:text-slate-200 leading-[1.8] animate-fade-in">
           <MedicalText
             text={note}
             extraGlossary={extraGlossary}
@@ -120,11 +122,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
   const [cardDragX, setCardDragX] = useState(0);
   const [isSwipingCard, setIsSwipingCard] = useState(false);
 
-  // Vertical Drag-to-Dismiss on modal header
-  const sheetStartY = useRef<number | null>(null);
-  const [sheetDragY, setSheetDragY] = useState(0);
-  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
-
   useEffect(() => {
     if (topic) {
       setStationIndex(0);
@@ -137,7 +134,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
       setAnsweredCorrectMap({});
       setShowDeepExplain(false);
       setCardDragX(0);
-      setSheetDragY(0);
     }
   }, [topic]);
 
@@ -236,29 +232,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     }
   };
 
-  // Vertical Drag-to-Dismiss on Header Handle
-  const onSheetTouchStart = (e: React.TouchEvent) => {
-    sheetStartY.current = e.touches[0].clientY;
-    setIsDraggingSheet(true);
-  };
-
-  const onSheetTouchMove = (e: React.TouchEvent) => {
-    if (sheetStartY.current === null) return;
-    const dy = e.touches[0].clientY - sheetStartY.current;
-    if (dy > 0) setSheetDragY(dy);
-  };
-
-  const onSheetTouchEnd = () => {
-    if (sheetDragY > 95) {
-      soundEngine.play('soft-tap');
-      onClose();
-    } else {
-      setSheetDragY(0);
-    }
-    sheetStartY.current = null;
-    setIsDraggingSheet(false);
-  };
-
   const handlePickStation1 = (idx: 0 | 1) => {
     if (s1Choice !== null) return;
     setS1Choice(idx);
@@ -301,101 +274,100 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
   return createPortal(
     <div
-      onClick={onClose}
-      className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-40 bg-[#F8FAFC] dark:bg-[#0B1220] flex flex-col overflow-hidden animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={`دراسة موضوع ${topic.title}`}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          transform: sheetDragY > 0 ? `translate3d(0, ${sheetDragY}px, 0)` : undefined,
-          transition: isDraggingSheet ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className="relative w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-[34px] sm:rounded-[34px] lg-sheet overflow-hidden animate-sheet-up"
-      >
-        {/* Top Modal Header + Drag-to-Dismiss Handle */}
-        <div
-          onTouchStart={onSheetTouchStart}
-          onTouchMove={onSheetTouchMove}
-          onTouchEnd={onSheetTouchEnd}
-          className="px-5 pt-2.5 pb-3 border-b border-slate-200/70 dark:border-slate-800 bg-white/92 dark:bg-[#0b182e]/92 backdrop-blur-md cursor-grab active:cursor-grabbing shrink-0"
-        >
-          <div className="w-11 h-1.5 rounded-full bg-slate-300/90 dark:bg-slate-600/80 mx-auto mb-2.5" />
-
+      {/* Full-Page Native Top Navigation Header */}
+      <header className="shrink-0 bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/80 dark:border-slate-800/80 safe-top">
+        <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 pt-2.5 pb-3.5 space-y-3">
+          {/* Top bar: Back pill + Station pill */}
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[11px] font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5">
-                {!completedDone ? (
-                  <>
-                    <StationIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      {topic.dayNumber ? `اليوم ${topic.dayNumber} · ` : ''}المحطة {stationIndex + 1} / 5 — {activeMeta.label}
-                    </span>
-                  </>
-                ) : (
-                  <span>أتممت الـ 5 محطات يا دكتور!</span>
-                )}
-              </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white truncate mt-0.5">
-                <MedicalText
-                  text={topic.title}
-                  extraGlossary={topic.glossary}
-                  onSelectTerm={openGlossaryTerm}
-                />
-              </h2>
-            </div>
-
             <button
               type="button"
               data-sound="soft-tap"
               onClick={onClose}
-              aria-label="إغلاق"
-              className="w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/85 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-bold transition active:scale-95"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>رجوع</span>
             </button>
+
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/50 border border-sky-200/70 dark:border-sky-800/50 text-[11.5px] font-bold text-sky-800 dark:text-sky-300">
+              {!completedDone ? (
+                <>
+                  <StationIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {topic.dayNumber ? `اليوم ${topic.dayNumber} · ` : ''}المحطة {stationIndex + 1} من 5
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Award className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <span className="text-emerald-700 dark:text-emerald-300">تم إتمام الـ 5 محطات</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Full Un-truncated Topic Title + Current Station Label */}
+          <div className="space-y-1">
+            <h1 className="text-[18px] sm:text-[20px] font-extrabold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+              <MedicalText
+                text={topic.title}
+                extraGlossary={topic.glossary}
+                onSelectTerm={openGlossaryTerm}
+              />
+            </h1>
+            {!completedDone && (
+              <p className="text-[12.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                {activeMeta.label}
+              </p>
+            )}
+          </div>
+
+          {/* Clean 5-Station Segmented Progress Track */}
+          <div className="flex gap-1.5 pt-0.5">
+            {STATION_META.map((m, idx) => (
+              <button
+                key={m.label}
+                type="button"
+                aria-label={m.label}
+                title={m.label}
+                onClick={() => {
+                  if (!completedDone) {
+                    setStationIndex(idx as 0 | 1 | 2 | 3 | 4);
+                  }
+                }}
+                className={`h-1.5 flex-1 rounded-full transition-colors duration-150 ease-out ${
+                  completedDone || idx < stationIndex
+                    ? 'bg-emerald-500'
+                    : idx === stationIndex
+                      ? 'bg-sky-600 dark:bg-sky-400'
+                      : 'bg-slate-200 dark:bg-slate-800'
+                }`}
+              />
+            ))}
           </div>
         </div>
+      </header>
 
-        {/* 5-Station Progress Bar */}
-        <div className="px-5 pt-3 flex gap-1.5 shrink-0">
-          {STATION_META.map((m, idx) => (
-            <button
-              key={m.label}
-              type="button"
-              aria-label={m.label}
-              onClick={() => {
-                if (!completedDone) {
-                  setStationIndex(idx as 0 | 1 | 2 | 3 | 4);
-                }
-              }}
-              className={`h-1.5 flex-1 rounded-full transition-colors duration-150 ease-out ${
-                completedDone || idx < stationIndex
-                  ? 'bg-emerald-500'
-                  : idx === stationIndex
-                    ? 'bg-cyan-500'
-                    : 'bg-slate-200 dark:bg-slate-800'
-              }`}
-            />
-          ))}
-        </div>
-
-        {/* Scrollable Station Body */}
-        <div
-          ref={bodyScrollRef}
-          className="flex-1 overflow-y-auto px-5 py-4 space-y-4"
-          onTouchStart={handleCardTouchStart}
-          onTouchMove={handleCardTouchMove}
-          onTouchEnd={handleCardTouchEnd}
-        >
+      {/* Full-Page Scrollable Reading Body */}
+      <main
+        ref={bodyScrollRef}
+        className="flex-1 overflow-y-auto overscroll-contain"
+        onTouchStart={handleCardTouchStart}
+        onTouchMove={handleCardTouchMove}
+        onTouchEnd={handleCardTouchEnd}
+      >
+        <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 pb-10">
           {!completedDone && (
             <div
               style={{
                 transform:
                   cardDragX !== 0
-                    ? `translate3d(${cardDragX}px, 0, 0) rotate(${cardDragX * 0.015}deg)`
+                    ? `translate3d(${cardDragX}px, 0, 0)`
                     : undefined,
                 transition: isSwipingCard
                   ? 'none'
@@ -405,38 +377,55 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
             >
               {/* ==================== STATION 1 / 5 ==================== */}
               {stationIndex === 0 && (
-                <div className="space-y-3.5 animate-fade-in">
-                  {/* Dark Eye-Calm ER Vitals Monitor */}
+                <div className="space-y-5 animate-fade-in">
+                  {/* Eye-Comfort Clinical Vitals Strip (Calm Soft Slate in Light, Deep Slate in Dark) */}
                   <section
                     aria-label="شاشة العلامات الحيوية"
-                    className="rounded-2xl bg-[#071526] border border-slate-700/70 p-3.5 text-white shadow-md space-y-2.5"
+                    className="rounded-[24px] bg-[#EEF3F8] dark:bg-[#111C30] border border-slate-200/90 dark:border-slate-700/70 p-4 sm:p-5 space-y-3"
                   >
-                    <div className="flex items-center justify-between text-[10px] font-bold text-cyan-300">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span>ER VITALS MONITOR</span>
+                    <div className="flex items-center justify-between text-[11.5px] font-bold text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <Ltr className="tracking-wide text-slate-700 dark:text-sky-300">ER VITALS</Ltr>
                       </span>
-                      <span className="text-slate-400">الوصول الفوري</span>
+                      <span className="text-slate-500 dark:text-slate-400 font-semibold">عند الوصول للاستقبال</span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2.5">
                       {stations.station1.vitals.map((v, i) => {
-                        const toneCls =
+                        const statusStyles =
                           v.status === 'critical'
-                            ? 'border-rose-500/40 text-rose-300'
+                            ? {
+                                dot: 'bg-rose-500',
+                                border: 'border-rose-200/90 dark:border-rose-500/35',
+                                val: 'text-rose-700 dark:text-rose-300',
+                              }
                             : v.status === 'warning'
-                              ? 'border-amber-400/35 text-amber-300'
-                              : 'border-emerald-400/30 text-emerald-300';
+                              ? {
+                                  dot: 'bg-amber-500',
+                                  border: 'border-amber-200/90 dark:border-amber-400/35',
+                                  val: 'text-amber-700 dark:text-amber-300',
+                                }
+                              : {
+                                  dot: 'bg-emerald-500',
+                                  border: 'border-slate-200/90 dark:border-emerald-400/30',
+                                  val: 'text-emerald-700 dark:text-emerald-300',
+                                };
                         return (
                           <div
                             key={`${v.label}-${i}`}
-                            className={`rounded-xl bg-slate-900/75 border px-3 py-2 flex items-center justify-between gap-2 ${toneCls}`}
+                            className={`rounded-2xl bg-white dark:bg-[#17243A] border px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${statusStyles.border}`}
                           >
-                            <Ltr className="text-[11px] font-bold text-slate-300">{v.label}</Ltr>
+                            <div className="inline-flex items-center gap-1.5">
+                              <span className={`w-2 h-2 rounded-full shrink-0 ${statusStyles.dot}`} />
+                              <Ltr className="text-[12px] font-bold text-slate-600 dark:text-slate-300">{v.label}</Ltr>
+                            </div>
                             <div className="text-left">
-                              <Ltr className="text-sm font-extrabold">{v.value}</Ltr>
+                              <Ltr className={`text-[15px] font-extrabold tabular-nums ${statusStyles.val}`}>
+                                {v.value}
+                              </Ltr>
                               {v.unit && (
-                                <Ltr className="text-[10px] text-slate-400 mr-1">{v.unit}</Ltr>
+                                <Ltr className="text-[11px] text-slate-500 dark:text-slate-400 mr-1">{v.unit}</Ltr>
                               )}
                             </div>
                           </div>
@@ -446,47 +435,47 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   </section>
 
                   {/* Colloquial Patient/Family Quote */}
-                  <div className="rounded-2xl bg-white/95 dark:bg-[#0e1f38]/95 border border-slate-200/80 dark:border-slate-700/70 p-4 space-y-1.5 shadow-sm">
-                    <div className="text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                      الكلمة الأولى على باب الاستقبال:
+                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 border-r-[3.5px] border-r-sky-600 dark:border-r-sky-400 p-5 space-y-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)]">
+                    <div className="text-[12px] font-bold text-sky-700 dark:text-sky-300">
+                      الكلمة الأولى على باب الاستقبال
                     </div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white leading-7">
+                    <p className="text-[15.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
                       «<MedicalText
                         text={stations.station1.patientQuote}
                         extraGlossary={topic.glossary}
                         onSelectTerm={openGlossaryTerm}
                       />»
                     </p>
-                  </div>
+                  </section>
 
                   {/* Decision-Before-Teaching 2-Option Question */}
-                  <div className="rounded-2xl bg-white/95 dark:bg-[#0e1f38]/95 border border-cyan-500/25 p-4 space-y-3">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white leading-6">
+                  <section className="space-y-3.5 pt-1">
+                    <h2 className="text-[15px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-7 px-1">
                       <MedicalText
                         text={stations.station1.decisionQuestion}
                         extraGlossary={topic.glossary}
                         onSelectTerm={openGlossaryTerm}
                       />
-                    </div>
+                    </h2>
 
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {stations.station1.options.map((opt, idx) => {
                         const picked = s1Choice !== null;
                         const isRight = idx === stations.station1.correctIndex;
                         const isChosen = idx === s1Choice;
 
                         let cls =
-                          'bg-slate-50/90 dark:bg-slate-800/65 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-cyan-400';
+                          'bg-white dark:bg-[#131D31] border-slate-200/90 dark:border-slate-800 text-[#1E293B] dark:text-[#E2E8F0] hover:border-sky-400/80 dark:hover:border-sky-500/60';
                         if (picked) {
                           if (isRight) {
                             cls =
-                              'bg-emerald-500/10 border-emerald-500/60 text-emerald-900 dark:text-emerald-200';
+                              'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-500/70 text-emerald-950 dark:text-emerald-100';
                           } else if (isChosen) {
                             cls =
-                              'bg-rose-500/10 border-rose-500/60 text-rose-900 dark:text-rose-200';
+                              'bg-rose-50/85 dark:bg-rose-950/30 border-rose-500/70 text-rose-950 dark:text-rose-100';
                           } else {
                             cls =
-                              'opacity-50 border-slate-200 dark:border-slate-800 text-slate-400';
+                              'bg-slate-50/70 dark:bg-slate-900/40 opacity-55 border-slate-200/70 dark:border-slate-800 text-slate-500';
                           }
                         }
 
@@ -505,11 +494,11 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                                 handlePickStation1(idx as 0 | 1);
                               }
                             }}
-                            className={`w-full text-right rounded-xl border p-3 text-xs font-semibold leading-6 flex items-start gap-2.5 transition ${
-                              picked ? 'cursor-default' : 'cursor-pointer'
+                            className={`w-full text-right rounded-2xl border p-4 text-[14.5px] font-medium leading-[1.8] flex items-start gap-3 transition ${
+                              picked ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
                             } ${cls}`}
                           >
-                            <span className="w-5 h-5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                            <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
                               {picked && isRight ? (
                                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                               ) : picked && isChosen ? (
@@ -531,8 +520,8 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     </div>
 
                     {s1Choice !== null && (
-                      <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/75 p-3 space-y-1.5 animate-fade-in">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white leading-6">
+                      <div className="rounded-2xl bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-2 animate-fade-in">
+                        <div className="text-[14.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.8]">
                           <MedicalText
                             text={stations.station1.instantFeedback}
                             extraGlossary={topic.glossary}
@@ -546,18 +535,18 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                         />
                       </div>
                     )}
-                  </div>
+                  </section>
                 </div>
               )}
 
               {/* ==================== STATION 2 / 5 ==================== */}
               {stationIndex === 1 && (
-                <div className="space-y-3 animate-fade-in">
-                  <section className="rounded-2xl bg-white/95 dark:bg-[#0e1f38]/95 border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5">
-                    <div className="text-xs font-bold text-cyan-700 dark:text-cyan-300">
+                <div className="space-y-5 animate-fade-in">
+                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
+                    <h2 className="text-[14px] font-bold text-sky-700 dark:text-sky-300">
                       1. إيه اللي بيحصل في الجسم؟
-                    </div>
-                    <p className="text-xs text-slate-700 dark:text-slate-200 leading-6">
+                    </h2>
+                    <p className="text-[15px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85]">
                       <MedicalText
                         text={stations.station2.whatHappens}
                         extraGlossary={topic.glossary}
@@ -566,15 +555,15 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     </p>
                   </section>
 
-                  <section className="rounded-2xl bg-white/95 dark:bg-[#0e1f38]/95 border border-slate-200/80 dark:border-slate-800 p-4 space-y-2">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
+                    <h2 className="text-[14px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                       2. أشهر الأسباب في الاستقبال
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-200 leading-6">
+                    </h2>
+                    <ul className="space-y-2.5 text-[14.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8]">
                       {stations.station2.commonCauses.map((cause, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="text-cyan-600 dark:text-cyan-400 font-bold">•</span>
-                          <span>
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-sky-600 dark:bg-sky-400 shrink-0 mt-2.5" />
+                          <span className="flex-1">
                             <MedicalText
                               text={cause}
                               extraGlossary={topic.glossary}
@@ -586,16 +575,16 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     </ul>
                   </section>
 
-                  <section className="rounded-2xl bg-rose-50/75 dark:bg-rose-950/25 border border-rose-200/70 dark:border-rose-800/45 p-4 space-y-2.5">
-                    <div className="text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 border-r-[3.5px] border-r-rose-600 p-5 space-y-3">
+                    <h2 className="text-[14px] font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>3. أهم Red Flags تخلي عينك عليها</span>
-                    </div>
-                    <div className="space-y-2.5">
+                    </h2>
+                    <div className="space-y-3">
                       {stations.station2.redFlags.map((rf, idx) => (
-                        <div key={idx} className="text-xs text-slate-800 dark:text-slate-100 leading-6">
-                          <div className="flex items-start gap-2 font-medium">
-                            <span className="text-rose-500 font-bold">!</span>
+                        <div key={idx} className="text-[14.5px] text-[#1E293B] dark:text-[#E2E8F0] leading-[1.8]">
+                          <div className="flex items-start gap-2.5 font-medium">
+                            <span className="text-rose-600 dark:text-rose-400 font-bold mt-0.5">•</span>
                             <div className="flex-1">
                               <MedicalText
                                 text={rf.text}
@@ -618,14 +607,14 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
               {/* ==================== STATION 3 / 5 (Apple Health Calm List) ==================== */}
               {stationIndex === 2 && (
-                <div className="space-y-3 animate-fade-in">
+                <div className="space-y-3.5 animate-fade-in">
                   {stations.station3.subtitle && (
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 px-1">
+                    <p className="text-[13px] font-medium text-[#64748B] dark:text-[#94A3B8] px-1">
                       {stations.station3.subtitle}
                     </p>
                   )}
 
-                  <div className="rounded-[24px] bg-white/95 dark:bg-[#0e1f38]/95 border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80 overflow-hidden shadow-sm">
+                  <div className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/90 overflow-hidden shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)]">
                     {stations.station3.labs.map((lab) => {
                       const isCritical = Boolean(lab.isCritical);
                       const isRevealed = Boolean(revealedLabIds[lab.id]);
@@ -659,14 +648,14 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                                 }
                               : undefined
                           }
-                          className={`p-4 transition ${
+                          className={`p-4 sm:p-5 transition ${
                             isCritical
-                              ? 'bg-rose-500/[0.06] dark:bg-rose-500/[0.09] cursor-pointer hover:bg-rose-500/[0.09]'
+                              ? 'bg-rose-50/45 dark:bg-rose-950/20 cursor-pointer hover:bg-rose-50/75 dark:hover:bg-rose-950/30'
                               : ''
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <h3 className="text-xs font-bold text-slate-900 dark:text-white leading-5">
+                          <div className="flex items-start justify-between gap-2.5 mb-2.5">
+                            <h3 className="text-[14.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-6">
                               <MedicalText
                                 text={lab.name}
                                 extraGlossary={topic.glossary}
@@ -674,18 +663,18 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                               />
                             </h3>
                             {isCritical && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 shrink-0">
                                 {isRevealed ? 'تم الكشف ✓' : 'اضغط للاكتشاف · Red Flag'}
                               </span>
                             )}
                           </div>
 
-                          <div className="grid grid-cols-2 gap-3 text-[11px] leading-5">
+                          <div className="grid grid-cols-2 gap-4 text-[13.5px] leading-6">
                             <div>
-                              <div className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                              <div className="text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                                 الطبيعي (النورمال)
                               </div>
-                              <div className="text-slate-500 dark:text-slate-400 mt-0.5">
+                              <div className="text-[#475569] dark:text-slate-300 mt-0.5">
                                 <MedicalText
                                   text={lab.normalRange}
                                   extraGlossary={topic.glossary}
@@ -695,7 +684,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                             </div>
 
                             <div>
-                              <div className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                              <div className="text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                                 المتوقع هنا
                               </div>
                               <div
@@ -717,10 +706,10 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           {isCritical && isRevealed && lab.redFlagReveal && (
                             <div
                               onClick={(e) => e.stopPropagation()}
-                              className="mt-3 rounded-xl bg-rose-50/90 dark:bg-rose-950/35 border border-rose-200/80 dark:border-rose-800/50 p-3 text-xs text-rose-950 dark:text-rose-100 leading-6 animate-fade-in"
+                              className="mt-3.5 rounded-2xl bg-white dark:bg-[#192338] border border-rose-200/90 dark:border-rose-800/50 border-r-[3px] border-r-rose-600 p-3.5 text-[13.5px] text-[#1E293B] dark:text-[#E2E8F0] leading-[1.8] animate-fade-in"
                             >
-                              <div className="font-bold text-[11px] text-rose-700 dark:text-rose-300 mb-1 flex items-center gap-1">
-                                <ShieldAlert className="w-3.5 h-3.5" />
+                              <div className="font-bold text-[12px] text-rose-700 dark:text-rose-300 mb-1 flex items-center gap-1.5">
+                                <ShieldAlert className="w-4 h-4 shrink-0" />
                                 <span>ليه القيمة دي أخطر نقطة؟</span>
                               </div>
                               <MedicalText
@@ -753,14 +742,14 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
               {/* ==================== STATION 4 / 5 (Interactive Rx + Prices + Never Do) ==================== */}
               {stationIndex === 3 && (
-                <div className="space-y-3.5 animate-fade-in">
+                <div className="space-y-5 animate-fade-in">
                   {/* ER Rx Card */}
-                  <section className="rounded-[22px] bg-white/95 dark:bg-[#0e1f38]/95 border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80 overflow-hidden shadow-sm">
-                    <div className="px-4 py-2.5 bg-cyan-500/[0.08] flex items-center justify-between">
-                      <span className="text-xs font-bold text-cyan-800 dark:text-cyan-200">
+                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/90 overflow-hidden shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)]">
+                    <div className="px-5 py-3.5 bg-[#F1F5F9]/80 dark:bg-slate-800/55 flex items-center justify-between gap-2">
+                      <span className="text-[13.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         ℞ روشتة الاستقبال (ER Rx)
                       </span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
                         علّم على الدواء اللي جهزته
                       </span>
                     </div>
@@ -769,27 +758,27 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                       const key = `er-${idx}`;
                       const checked = Boolean(checkedRxKeys[key]);
                       return (
-                        <div key={key} className="p-3.5 space-y-1.5">
-                          <div className="flex items-start gap-2.5">
+                        <div key={key} className="p-4 sm:p-5 space-y-1.5">
+                          <div className="flex items-start gap-3">
                             <button
                               type="button"
                               aria-label="تحديد خطوة العلاج"
                               onClick={() => toggleRxItem(key)}
-                              className="mt-0.5 shrink-0"
+                              className="mt-0.5 shrink-0 rounded-full"
                             >
                               {checked ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                               ) : (
-                                <Circle className="w-4 h-4 text-slate-400" />
+                                <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600" />
                               )}
                             </button>
                             <div className="flex-1 min-w-0 space-y-1">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <span
-                                  className={`text-xs font-bold ${
+                                  className={`text-[14.5px] font-bold ${
                                     checked
                                       ? 'line-through text-slate-400'
-                                      : 'text-slate-900 dark:text-white'
+                                      : 'text-[#0F172A] dark:text-[#F1F5F9]'
                                   }`}
                                 >
                                   <MedicalText
@@ -798,11 +787,11 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                                     onSelectTerm={openGlossaryTerm}
                                   />
                                 </span>
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                                <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
                                   {item.egpPrice}
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-600 dark:text-slate-300 leading-6">
+                              <p className="text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8]">
                                 <MedicalText
                                   text={item.dose}
                                   extraGlossary={topic.glossary}
@@ -822,12 +811,12 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   </section>
 
                   {/* Home / Discharge Rx Card */}
-                  <section className="rounded-[22px] bg-white/95 dark:bg-[#0e1f38]/95 border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80 overflow-hidden shadow-sm">
-                    <div className="px-4 py-2.5 bg-sky-500/[0.08] flex items-center justify-between">
-                      <span className="text-xs font-bold text-sky-800 dark:text-sky-200">
+                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/90 overflow-hidden shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)]">
+                    <div className="px-5 py-3.5 bg-[#F1F5F9]/80 dark:bg-slate-800/55 flex items-center justify-between gap-2">
+                      <span className="text-[13.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         ℞ روشتة البيت / الخروج (Home Rx)
                       </span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
                         أسعار تقريبية بمصر
                       </span>
                     </div>
@@ -836,27 +825,27 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                       const key = `home-${idx}`;
                       const checked = Boolean(checkedRxKeys[key]);
                       return (
-                        <div key={key} className="p-3.5 space-y-1.5">
-                          <div className="flex items-start gap-2.5">
+                        <div key={key} className="p-4 sm:p-5 space-y-1.5">
+                          <div className="flex items-start gap-3">
                             <button
                               type="button"
                               aria-label="تحديد دواء الخروج"
                               onClick={() => toggleRxItem(key)}
-                              className="mt-0.5 shrink-0"
+                              className="mt-0.5 shrink-0 rounded-full"
                             >
                               {checked ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                               ) : (
-                                <Circle className="w-4 h-4 text-slate-400" />
+                                <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600" />
                               )}
                             </button>
                             <div className="flex-1 min-w-0 space-y-1">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <span
-                                  className={`text-xs font-bold ${
+                                  className={`text-[14.5px] font-bold ${
                                     checked
                                       ? 'line-through text-slate-400'
-                                      : 'text-slate-900 dark:text-white'
+                                      : 'text-[#0F172A] dark:text-[#F1F5F9]'
                                   }`}
                                 >
                                   <MedicalText
@@ -865,11 +854,11 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                                     onSelectTerm={openGlossaryTerm}
                                   />
                                 </span>
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                                <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
                                   {item.egpPrice}
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-600 dark:text-slate-300 leading-6">
+                              <p className="text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8]">
                                 <MedicalText
                                   text={item.dose}
                                   extraGlossary={topic.glossary}
@@ -889,15 +878,15 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   </section>
 
                   {/* Calm Red Forbidden Box: إوعى تعمل كده */}
-                  <section className="rounded-2xl bg-rose-50/75 dark:bg-rose-950/25 border border-rose-200/70 dark:border-rose-800/45 p-4 space-y-2">
-                    <div className="text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
-                      <ShieldAlert className="w-4 h-4 shrink-0" />
+                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 border-r-[3.5px] border-r-rose-600 p-5 space-y-3">
+                    <div className="text-[14px] font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
+                      <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>إوعى تعمل كده (ممنوعات قاتلة)</span>
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {stations.station4.neverDo.map((nd, idx) => (
-                        <div key={idx} className="text-xs text-rose-950 dark:text-rose-100 leading-6">
-                          <div className="flex items-start gap-2 font-medium">
+                        <div key={idx} className="text-[14px] text-[#1E293B] dark:text-[#E2E8F0] leading-[1.8]">
+                          <div className="flex items-start gap-2.5 font-medium">
                             <span className="text-rose-600 dark:text-rose-400 font-bold">✕</span>
                             <div className="flex-1">
                               <MedicalText
@@ -921,15 +910,15 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
               {/* ==================== STATION 5 / 5 (4 Clinical Cases) ==================== */}
               {stationIndex === 4 && currentQuestion && (
-                <div key={currentQuestion.id} className="space-y-3.5 animate-fade-in">
-                  <div className="rounded-2xl bg-white/95 dark:bg-[#0e1f38]/95 border border-slate-200/80 dark:border-slate-700/60 p-4">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-cyan-700 dark:text-cyan-300 mb-1.5">
+                <div key={currentQuestion.id} className="space-y-4 animate-fade-in">
+                  <div className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
+                    <div className="flex items-center justify-between text-[12px] font-bold text-sky-700 dark:text-sky-300">
                       <span>
                         حالة إكلينيكية {questionIndex + 1} من {topic.questions.length}
                       </span>
-                      <span className="text-slate-400">تُحفظ الأخطاء في «خلي بالك»</span>
+                      <span className="text-[#64748B] dark:text-[#94A3B8] font-medium">تُحفظ الأخطاء في «خلي بالك»</span>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white leading-7">
+                    <p className="text-[15.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
                       <MedicalText
                         text={currentQuestion.stem}
                         extraGlossary={topic.glossary}
@@ -945,17 +934,17 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                       const isChosen = idx === selectedOption;
 
                       let style =
-                        'bg-white/90 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/60 text-slate-800 dark:text-slate-100 hover:border-cyan-400/70';
+                        'bg-white dark:bg-[#131D31] border-slate-200/90 dark:border-slate-800 text-[#1E293B] dark:text-[#E2E8F0] hover:border-sky-400/80';
                       if (answered) {
                         if (isCorrect) {
                           style =
-                            'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200';
+                            'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-500 text-emerald-950 dark:text-emerald-100';
                         } else if (isChosen && !isCorrect) {
                           style =
-                            'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-200';
+                            'bg-rose-50/85 dark:bg-rose-950/30 border-rose-500 text-rose-950 dark:text-rose-100';
                         } else {
                           style =
-                            'bg-slate-100/60 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800 text-slate-400';
+                            'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-400';
                         }
                       }
 
@@ -972,11 +961,11 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                               handleSelectOption(idx);
                             }
                           }}
-                          className={`w-full text-right rounded-2xl border p-3.5 text-sm leading-6 flex items-start gap-3 transition ${
+                          className={`w-full text-right rounded-2xl border p-4 text-[14.5px] leading-[1.8] flex items-start gap-3 transition ${
                             answered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
                           } ${style}`}
                         >
-                          <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700/80 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                             {answered && isCorrect ? (
                               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                             ) : answered && isChosen ? (
@@ -1000,13 +989,13 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   {selectedOption !== null && (
                     <div className="space-y-3 animate-fade-in">
                       <div
-                        className={`rounded-2xl p-4 border text-sm leading-7 ${
+                        className={`rounded-2xl p-4 sm:p-5 border text-[14.5px] leading-[1.85] ${
                           selectedOption === currentQuestion.correctIndex
-                            ? 'bg-emerald-50/90 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-100'
-                            : 'bg-rose-50/90 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 text-rose-950 dark:text-rose-100'
+                            ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-100'
+                            : 'bg-rose-50/80 dark:bg-rose-950/25 border-rose-200 dark:border-rose-800/50 text-rose-950 dark:text-rose-100'
                         }`}
                       >
-                        <div className="font-bold text-xs mb-1">
+                        <div className="font-bold text-[13px] mb-1.5">
                           {selectedOption === currentQuestion.correctIndex
                             ? 'إجابة ممتازة يا دكتور!'
                             : 'ولا يهمك — تم حفظ السؤال تلقائياً في قائمة «خلي بالك»'}
@@ -1023,14 +1012,14 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           type="button"
                           data-sound="soft-tap"
                           onClick={handleExplainMore}
-                          className="w-full py-2.5 px-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/20 text-cyan-800 dark:text-cyan-200 border border-cyan-400/30 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]"
+                          className="w-full py-3 px-4 rounded-full bg-white dark:bg-[#131D31] hover:bg-slate-100 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-300 border border-slate-200/90 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]"
                         >
                           <HelpCircle className="w-4 h-4" />
                           <span>فهمني أكتر</span>
                         </button>
                       ) : (
-                        <div className="rounded-2xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/60 p-4 text-xs text-slate-700 dark:text-slate-200 leading-7 space-y-2 animate-fade-in">
-                          <div className="flex items-center gap-1.5 font-bold text-sky-800 dark:text-sky-300">
+                        <div className="rounded-2xl bg-white dark:bg-[#131D31] border border-sky-200/80 dark:border-sky-800/50 p-4 sm:p-5 text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85] space-y-2 animate-fade-in">
+                          <div className="flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-300 text-xs">
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>شرح أعمق (فهمني أكتر)</span>
                           </div>
@@ -1052,17 +1041,17 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
           {/* ==================== DONE + GOLDEN RULE SCREEN ==================== */}
           {completedDone && (
-            <div className="relative py-6 text-center space-y-4 animate-fade-in">
+            <div className="relative py-8 text-center space-y-5 animate-fade-in">
               <FrostSparkles active={true} />
-              <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/25 border border-emerald-400/35 flex items-center justify-center text-emerald-600 dark:text-emerald-300 mx-auto relative z-10 shadow-md shadow-cyan-900/15">
+              <div className="w-16 h-16 rounded-3xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-center text-emerald-600 dark:text-emerald-300 mx-auto relative z-10">
                 <Award className="w-8 h-8" />
               </div>
 
-              <div className="relative z-10">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <div className="relative z-10 space-y-1">
+                <h2 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9]">
                   أتممت الـ 5 محطات بنجاح!
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-7">
+                </h2>
+                <p className="text-[15px] text-[#475569] dark:text-[#94A3B8] leading-7">
                   أجبت بشكل صحيح على{' '}
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">
                     {correctCount} من {topic.questions.length}
@@ -1072,12 +1061,12 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
               </div>
 
               {/* Golden Rule in One Line */}
-              <div className="relative z-10 rounded-2xl bg-gradient-to-br from-amber-500/15 via-violet-500/10 to-cyan-500/15 border border-amber-400/40 p-4 text-right space-y-1.5">
-                <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <div className="relative z-10 rounded-[24px] bg-white dark:bg-[#131D31] border border-amber-300/60 dark:border-amber-700/50 border-r-[3.5px] border-r-amber-500 p-5 text-right space-y-2">
+                <div className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 shrink-0" />
                   <span>القاعدة الذهبية في سطر واحد</span>
                 </div>
-                <p className="text-sm font-extrabold text-slate-900 dark:text-white leading-7">
+                <p className="text-[15.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
                   <MedicalText
                     text={stations.goldenRule}
                     extraGlossary={topic.glossary}
@@ -1086,15 +1075,17 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                 </p>
               </div>
 
-              <div className="relative z-10 rounded-2xl bg-cyan-50/90 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/50 p-3.5 text-xs text-cyan-900 dark:text-cyan-200 leading-6">
+              <div className="relative z-10 rounded-2xl bg-[#EFF4F9] dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 p-4 text-[13px] text-[#334155] dark:text-[#CBD5E1] leading-7">
                 تمت إضافة <strong>«{topic.title}»</strong> تلقائياً لجدول المراجعة المتباعدة (يوم 1 ← 3 ← 7 ← 21).
               </div>
             </div>
           )}
         </div>
+      </main>
 
-        {/* Bottom Navigation Bar */}
-        <div className="px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-800 bg-white/92 dark:bg-[#0b182e]/92 backdrop-blur-md safe-bottom shrink-0">
+      {/* Full-Width Bottom Navigation Bar */}
+      <footer className="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#0F172A]/95 safe-bottom">
+        <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-3.5">
           {!completedDone && stationIndex < 4 && (
             <div className="flex items-center gap-3">
               {liquidEnabled ? (
@@ -1107,7 +1098,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     data-sound="card-nav"
                     disabled={stationIndex === 0}
                     onClick={goPrevStation}
-                    className="!px-4 text-sm font-bold shrink-0 disabled:opacity-40"
+                    className="!px-4 rounded-full text-sm font-bold shrink-0 disabled:opacity-40"
                   >
                     السابق
                   </GlassButton>
@@ -1119,7 +1110,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     iconPosition="end"
                     data-sound="card-nav"
                     onClick={goNextStation}
-                    className="flex-1 bg-cyan-600 text-white text-sm font-bold"
+                    className="flex-1 rounded-full bg-sky-600 text-white text-sm font-bold"
                   >
                     {stationIndex < 3
                       ? `المحطة التالية (${stationIndex + 2}/5)`
@@ -1133,7 +1124,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     data-sound="card-nav"
                     disabled={stationIndex === 0}
                     onClick={goPrevStation}
-                    className="ios-btn-subtle px-4 py-3 text-sm disabled:opacity-40 shrink-0"
+                    className="ios-btn-subtle px-5 py-3 text-sm disabled:opacity-40 shrink-0"
                   >
                     <ChevronRight className="w-4 h-4" />
                     <span>السابق</span>
@@ -1168,7 +1159,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     iconPosition="start"
                     data-sound="card-nav"
                     onClick={goPrevStation}
-                    className="!px-4 text-sm font-bold shrink-0"
+                    className="!px-4 rounded-full text-sm font-bold shrink-0"
                   >
                     الروشتة
                   </GlassButton>
@@ -1181,7 +1172,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     data-sound="card-nav"
                     disabled={selectedOption === null}
                     onClick={handleNextQuestion}
-                    className="flex-1 bg-cyan-600 text-white text-sm font-bold disabled:opacity-45"
+                    className="flex-1 rounded-full bg-sky-600 text-white text-sm font-bold disabled:opacity-45"
                   >
                     {questionIndex < topic.questions.length - 1
                       ? 'الحالة التالية'
@@ -1194,7 +1185,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     type="button"
                     data-sound="card-nav"
                     onClick={goPrevStation}
-                    className="ios-btn-subtle px-4 py-3 text-sm shrink-0"
+                    className="ios-btn-subtle px-5 py-3 text-sm shrink-0"
                   >
                     <ChevronRight className="w-4 h-4" />
                     <span>الروشتة</span>
@@ -1226,7 +1217,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                 size="lg"
                 data-sound="soft-tap"
                 onClick={onClose}
-                className="w-full bg-cyan-600 text-white text-sm font-bold"
+                className="w-full rounded-full bg-sky-600 text-white text-sm font-bold"
               >
                 العودة للشاشة الرئيسية
               </GlassButton>
@@ -1241,7 +1232,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
               </button>
             ))}
         </div>
-      </div>
+      </footer>
     </div>,
     document.body
   );
