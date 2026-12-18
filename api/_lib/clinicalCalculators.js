@@ -623,7 +623,8 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
 
   // 17) Egyptian MgSO4 10% Protocol for Severe Preeclampsia / Eclampsia
   if (
-    hasAny(combined, [/preeclamp|eclamps|تسمم\s*حمل|تشنج.*حامل|mgso4.*حمل|مغنيسيوم.*حمل|كبريتات\s*الماغنيسيوم/i])
+    hasAny(combined, [/preeclamp|eclamps|تسمم\s*حمل|تشنج.*حامل|mgso4.*حمل|مغنيسيوم.*حمل|كبريتات\s*الماغنيسيوم/i]) ||
+    (params.isPregnant && matchesDrug([/mgso4|magnesium\s*sul(?:f|ph)ate|مغنيسيوم|ماغنيسيوم/i]))
   ) {
     calcs.push({
       id: 'calc-mgso4-egypt',

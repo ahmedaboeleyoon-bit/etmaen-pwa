@@ -1,13 +1,14 @@
 // Vercel Serverless Function: /api/ask
-// Gemini-style Multi-Turn Evidence-First Clinical RAG + Anti-Hallucination API.
+// 4-Stage Verified Medical RAG Pipeline (Muse Ember / muse-ember-1.1) + Anti-Hallucination Guardrails.
 // Pipeline:
-//   Stage 0: PHI Scrubber (stripPHI) + multi-turn clinical context & patient parameter extraction
-//   Stage 1: Fast Clinical Query Planner (gemini-3.5-flash-lite, temp 0.0, regex fallback) with history context
-//   Stage 2: Parallel Multi-Source Retrieval (Etmaen KB + 27,617 Egyptian DB + Europe PMC + PubMed + OpenFDA)
-//            + Deterministic JS Clinical Calculators (mg/kg, ml volumes, Holliday-Segar, CrCl, Corrected Na)
-//   Stage 3: Concise-First Anti-Hallucination Clinical Synthesis (multimodal Lab/ECG image support,
-//            strict responseSchema, 3-model fallback chain, deterministic evidence fallback)
-//   Stage 4: Citation Sanitizer + 15-Rule Fatal Clinical Trap Guardrails + Missing-Info Chip Enrichment
+//   Stage 0: PHI Scrubber (stripPHI) + CONVERSATIONAL Early-Return + Case-Boundary + Clarification Card
+//   Stage 1: Clinical Query Rewriter (muse-ember-1.1, reasoning_effort="medium", temp=1.0, top_p=1.0)
+//            -> 2-3 targeted search queries -> untouched multi-source RAG retriever + deduplicated XML context
+//            + Deterministic JS Clinical Calculators (<doc id="CALC-*">) + Egyptian Drugs DB (<doc id="EGY-*">)
+//   Stage 2: Strict Grounded Generator (muse-ember-1.1, reasoning_effort="high", temp=1.0, top_p=1.0)
+//   Stage 3: Independent Adversarial Auditor (muse-ember-1.1, reasoning_effort="xhigh", temp=1.0, top_p=1.0)
+//   Stage 4: Conditional Refiner (muse-ember-1.1, reasoning_effort="high", max 2 loops, 50s Vercel budget guard)
+//            + 42-Rule Fatal Clinical Trap Guardrails + Observability Telemetry
 
 import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
 import {
@@ -15,17 +16,21 @@ import {
   formatClarificationAnswersForClinicalText,
 } from './_lib/clinicalClarification.js';
 import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
-import { retrieveAllEvidence, searchEgyptianMarket } from './_lib/evidenceRetriever.js';
+import { searchEgyptianMarket } from './_lib/evidenceRetriever.js';
+import {
+  DEFAULT_BUDGET_MS,
+  DEFAULT_MAX_REFINEMENT_LOOPS,
+  retrieveAndMergeMultiQueryEvidence,
+  rewriteClinicalQueries,
+  runVerifiedGenerationAuditRefine,
+} from './_lib/medicalRagPipeline.js';
 import { callMuseEmberJson, callMuseEmberText, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
 import { runMuseEmberPeerReview } from './_lib/museReviewer.js';
 
-// Primary engine: Meta Muse Ember (muse-ember-1.1) #1 across the entire app,
-// with automatic fallback to Gemini (gemini-4-hydrogen -> gemini-3.6-flash -> gemini-3.5-flash) only if Muse Ember is unavailable.
+// Fallback engine chain (used ONLY if Meta Muse Ember 4-stage pipeline is unavailable)
 const PRIMARY_HYDROGEN_MODEL = 'gemini-4-hydrogen';
 const PLANNER_MODEL = 'gemini-3.6-flash';
-const SYNTH_CHAIN = [
-  { provider: 'meta', model: PRIMARY_MUSE_MODEL, timeoutMs: 22000, reasoningEffort: 'low', maxTokens: 4096 },
-  { provider: 'meta', model: PRIMARY_MUSE_MODEL, timeoutMs: 14000, reasoningEffort: 'minimal', maxTokens: 3200 },
+const GEMINI_FALLBACK_CHAIN = [
   { provider: 'gemini', model: PRIMARY_HYDROGEN_MODEL, timeoutMs: 18000, thinkingConfig: { thinkingLevel: 'low' } },
   { provider: 'gemini', model: 'gemini-3.6-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
   { provider: 'gemini', model: 'gemini-3.5-flash', timeoutMs: 12000, thinkingConfig: { thinkingBudget: 0 } },
@@ -1395,11 +1400,17 @@ ${marketBlock}
 
 function sanitizeInlineCitations(text, maxSourceId) {
   if (!text) return '';
-  if (maxSourceId <= 0) return String(text).replace(/\[\d+\]/g, '');
-  return String(text).replace(/\[(\d+)\]/g, (_full, numStr) => {
-    const n = parseInt(numStr, 10);
-    return n >= 1 && n <= maxSourceId ? `[${n}]` : '';
-  });
+  // Strip internal ground-truth grounding tags ([CALC-1], [EGY-1], [SAFETY-1]) after Stage 3/4 auditing completes
+  const withoutInternalTags = String(text)
+    .replace(/\s*\[(?:CALC|EGY|SAFETY)-\d+\]/gi, '')
+    .replace(/\s{2,}/g, ' ');
+  if (maxSourceId <= 0) return withoutInternalTags.replace(/\[\d+\]/g, '').trim();
+  return withoutInternalTags
+    .replace(/\[(\d+)\]/g, (_full, numStr) => {
+      const n = parseInt(numStr, 10);
+      return n >= 1 && n <= maxSourceId ? `[${n}]` : '';
+    })
+    .trim();
 }
 
 function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent }) {
@@ -1643,13 +1654,14 @@ export default async function handler(req, res) {
   const corsAllowed = applyCorsHeaders(
     req,
     res,
-    'X-Clinical-Model-Used, X-Clinical-Reviewer, X-Clinical-Router-Mode'
+    'X-Clinical-Model-Used, X-Clinical-Reviewer, X-Clinical-Router-Mode, X-Clinical-Audit-Status, X-Clinical-Refine-Loops, X-Clinical-Budget-Guard'
   );
 
   if (req.method === 'OPTIONS') return res.status(corsAllowed ? 204 : 403).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const requestDeadline = Date.now() + 50_000;
+  const requestStartedAt = Date.now();
+  const requestDeadline = requestStartedAt + DEFAULT_BUDGET_MS;
   const museApiKey = process.env.MUSE_EMBER_API_KEY;
   const geminiApiKey = process.env.GEMINI_API_KEY;
   if (!museApiKey && !geminiApiKey) {
@@ -1805,8 +1817,80 @@ export default async function handler(req, res) {
         ? []
         : routeDecision.active_case_messages.slice(0, -1);
 
-    // Stage 1: Clinical Query Planner (scoped ONLY to active_case_messages — never full session history or rotation bias)
-    const plan = await runQueryPlanner(museApiKey, geminiApiKey, cleanQuestion, priorActiveCaseMessages, requestDeadline);
+    // Stage 1: Clinical Query Rewriter (Muse Ember reasoning_effort="medium", temp=1.0, top_p=1.0)
+    // Generates 2-3 precision search queries (generic drug names, English clinical terms, synonyms)
+    // while strictly honoring active_case_messages isolation.
+    const currentFallbackPlan = regexFallbackPlan(cleanQuestion);
+    const episodeUserTextsPrelim = priorActiveCaseMessages
+      .filter((h) => h.role === 'user')
+      .map((h) => h.text)
+      .join(' ');
+    const episodeFallbackPlan =
+      priorActiveCaseMessages.length > 0
+        ? regexFallbackPlan(`${episodeUserTextsPrelim} ${cleanQuestion}`.trim())
+        : currentFallbackPlan;
+
+    let stage1Telemetry = null;
+    let plan;
+    if (museApiKey) {
+      const rewritten = await rewriteClinicalQueries({
+        apiKey: museApiKey,
+        model: PRIMARY_MUSE_MODEL,
+        cleanQuestion,
+        episodeHistory: priorActiveCaseMessages,
+        fallbackPlan:
+          priorActiveCaseMessages.length > 0 && isExplicitFollowUpPhrase(cleanQuestion)
+            ? episodeFallbackPlan
+            : currentFallbackPlan,
+        remainingMs: remainingBudgetMs(requestDeadline, 12_000),
+      });
+      stage1Telemetry = { usage: rewritten.usage, latencyMs: rewritten.latencyMs };
+
+      const rewriterMarkedNew =
+        priorActiveCaseMessages.length === 0 ||
+        (rewritten.caseRelation === 'new_case' && !isExplicitFollowUpPhrase(cleanQuestion));
+      const activeFb = rewriterMarkedNew ? currentFallbackPlan : episodeFallbackPlan;
+      const mergedGenerics = Array.from(
+        new Set([
+          ...(rewritten.drugGenerics || []),
+          ...(rewriterMarkedNew
+            ? currentFallbackPlan.drugGenerics
+            : rewritten.drugGenerics?.length
+              ? []
+              : activeFb.drugGenerics),
+        ])
+      ).slice(0, 6);
+      const mergedQueries = Array.from(
+        new Set([
+          ...(rewritten.searchQueries || []),
+          ...(activeFb.matched && activeFb.englishQuery ? [activeFb.englishQuery] : []),
+        ])
+      ).slice(0, 3);
+
+      plan = {
+        caseRelation: rewriterMarkedNew ? 'new_case' : 'same_case_followup',
+        searchQueries: mergedQueries.length ? mergedQueries : [activeFb.englishQuery],
+        englishQuery: mergedQueries[0] || activeFb.englishQuery,
+        drugGenerics: mergedGenerics,
+        conditionKeywords:
+          rewritten.conditionKeywords?.length > 0 ? rewritten.conditionKeywords : activeFb.conditionKeywords,
+        clinicalIntent: rewritten.clinicalIntent || activeFb.clinicalIntent,
+        patientOverrides: rewritten.patientOverrides || {},
+      };
+    } else {
+      const legacyPlan = await runQueryPlanner(
+        '',
+        geminiApiKey,
+        cleanQuestion,
+        priorActiveCaseMessages,
+        requestDeadline
+      );
+      plan = {
+        ...legacyPlan,
+        searchQueries: [legacyPlan.englishQuery].filter(Boolean),
+      };
+    }
+
     if (
       !validImage &&
       String(plan.clinicalIntent || '').toLowerCase() === 'chitchat_greeting' &&
@@ -1856,11 +1940,11 @@ export default async function handler(req, res) {
       cleanQuestion
     );
 
-    // Stage 2: Parallel Multi-Source Evidence Retrieval + Deterministic Math (strictly scoped to active case)
-    const [evidence, verifiedCalculations] = await Promise.all([
-      retrieveAllEvidence({
+    // Parallel Multi-Query Evidence Retrieval (using untouched retrieveAllEvidence) + Deterministic Math + Pre-Synthesis Safety Guardrails
+    const [evidence, verifiedCalculations, prelimSafetyAlerts] = await Promise.all([
+      retrieveAndMergeMultiQueryEvidence({
         question: activeClinicalText,
-        englishQuery: plan.englishQuery,
+        searchQueries: plan.searchQueries || [plan.englishQuery],
         conditionKeywords: plan.conditionKeywords,
         drugGenerics: plan.drugGenerics,
         rotation,
@@ -1873,6 +1957,14 @@ export default async function handler(req, res) {
           params,
         })
       ),
+      Promise.resolve(
+        runClinicalSafetyGuardrails({
+          question: activeClinicalText,
+          params,
+          drugGenerics: plan.drugGenerics,
+          answerText: '',
+        })
+      ),
     ]);
 
     const { sources, egyptianMarketMatches, retrievalMs } = evidence;
@@ -1883,51 +1975,94 @@ export default async function handler(req, res) {
         ? 'مستند على مراجع عالمية محكّمة (بدون بروتوكول محلي مطابق في قاعدة اطمئن) — يُنصح بمراجعة النايب.'
         : 'معلومة طبية عامة بدون مرجع محلي مطابق — تأكد مع النايب أو الجايدلاين الرسمي قبل التطبيق.';
 
-    // Stage 3: Evidence-Bounded Concise-First Clinical Synthesis
-    const synthPrompt = buildSynthesisPrompt({
-      cleanQuestion,
-      history: activeHistory,
-      hasImage: Boolean(validImage),
-      rotation,
-      plan,
-      params,
-      sources,
-      verifiedCalculations,
-      egyptianMarketMatches,
-    });
+    // Build known patient tags & active history summary for shared cacheable prefix
+    const knownPatientTags = [];
+    if (params.weightKg) knownPatientTags.push(`الوزن: ${params.weightKg} كجم`);
+    if (params.ageMonths !== null) {
+      knownPatientTags.push(
+        params.ageMonths < 1
+          ? `حديث ولادة (${Math.round(params.ageMonths * 30)} يوم)`
+          : params.ageMonths < 24
+            ? `العمر: ${params.ageMonths} شهر`
+            : `العمر: ${(params.ageMonths / 12).toFixed(1).replace(/\.0$/, '')} سنة`
+      );
+    }
+    if (params.isPregnant) knownPatientTags.push('حامل');
+    if (params.isLactating) knownPatientTags.push('مرضعة');
+    if (params.hasRenalImpairment) knownPatientTags.push('قصور كلوي');
 
+    const activeHistoryBlock = activeHistory.length
+      ? `- Active Case History:\n${activeHistory
+          .slice(-6)
+          .map((h) => `  - ${h.role === 'user' ? 'الطبيب' : 'اطمئن'}: ${h.text.slice(0, 220)}`)
+          .join('\n')}`
+      : '';
+
+    // ==================== STAGES 2, 3, & 4: VERIFIED 4-STAGE MUSE EMBER RAG ====================
     let synthRes = { ok: false, status: 502, details: '' };
-    let fallbackQualityRes = null;
+    let fourStageResult = null;
     let museFailedInPrimary = false;
-    let geminiAuthFailed = false;
-    for (const candidate of SYNTH_CHAIN) {
-      const budgetMs = remainingBudgetMs(requestDeadline, candidate.timeoutMs);
-      if (budgetMs < 4000) break;
 
-      let attempt;
-      if (candidate.provider === 'meta') {
-        if (!museApiKey) continue;
-        attempt = await callMuseEmberJson({
-          apiKey: museApiKey,
-          model: candidate.model,
-          userPrompt: synthPrompt,
-          temperature: 0.1,
-          maxTokens: candidate.maxTokens || 4096,
-          reasoningEffort: candidate.reasoningEffort || 'low',
-          timeoutMs: budgetMs,
-          imagePart: validImage,
-        });
-        if (!attempt.ok) {
-          museFailedInPrimary = true;
-          if (attempt.status === 401 || attempt.status === 403) {
-            // Skip duplicate Meta candidate on auth failure
-            synthRes = attempt;
-            continue;
-          }
-        }
+    if (museApiKey) {
+      fourStageResult = await runVerifiedGenerationAuditRefine({
+        apiKey: museApiKey,
+        model: PRIMARY_MUSE_MODEL,
+        cleanQuestion,
+        hasImage: Boolean(validImage),
+        validImage,
+        rotationLabel: ROTATION_NAMES[rotation] || ROTATION_NAMES.emergency,
+        knownPatientTags,
+        activeHistoryBlock,
+        sources,
+        verifiedCalculations,
+        egyptianMarketMatches,
+        safetyAlerts: prelimSafetyAlerts,
+        clinicalIntent: plan.clinicalIntent,
+        stage1Telemetry,
+        retrievalMs,
+        rewrittenQueries: evidence.queriesExecuted || plan.searchQueries || [],
+        startTimeMs: requestStartedAt,
+        budgetMs: DEFAULT_BUDGET_MS,
+        maxRefinementLoops: DEFAULT_MAX_REFINEMENT_LOOPS,
+      });
+
+      if (fourStageResult.ok && fourStageResult.parsed) {
+        synthRes = {
+          ok: true,
+          modelUsed: fourStageResult.modelUsed || PRIMARY_MUSE_MODEL,
+          parsed: fourStageResult.parsed,
+        };
       } else {
-        if (!geminiApiKey || geminiAuthFailed) continue;
-        attempt = await callGeminiJson(
+        museFailedInPrimary = true;
+        synthRes = {
+          ok: false,
+          status: fourStageResult.status || 502,
+          details: fourStageResult.details || '4-stage Muse Ember pipeline failed',
+        };
+      }
+    }
+
+    // Fallback to Gemini chain ONLY when Muse Ember is unconfigured or unavailable
+    if ((!synthRes.ok || !synthRes.parsed) && geminiApiKey) {
+      const synthPrompt = buildSynthesisPrompt({
+        cleanQuestion,
+        history: activeHistory,
+        hasImage: Boolean(validImage),
+        rotation,
+        plan,
+        params,
+        sources,
+        verifiedCalculations,
+        egyptianMarketMatches,
+      });
+
+      let fallbackQualityRes = null;
+      let geminiAuthFailed = false;
+      for (const candidate of GEMINI_FALLBACK_CHAIN) {
+        const budgetMs = remainingBudgetMs(requestDeadline, candidate.timeoutMs);
+        if (budgetMs < 4000 || geminiAuthFailed) break;
+
+        let attempt = await callGeminiJson(
           candidate.model,
           geminiApiKey,
           synthPrompt,
@@ -1940,7 +2075,7 @@ export default async function handler(req, res) {
         if (!attempt.ok && (attempt.status === 401 || attempt.status === 403)) {
           geminiAuthFailed = true;
           synthRes = attempt;
-          continue;
+          break;
         }
         if (!attempt.ok && attempt.status === 400 && candidate.thinkingConfig) {
           const retryBudget = remainingBudgetMs(requestDeadline, candidate.timeoutMs);
@@ -1972,27 +2107,24 @@ export default async function handler(req, res) {
             );
           }
         }
-      }
-      if (attempt.ok && attempt.parsed) {
-        const hasValidPoints =
-          Array.isArray(attempt.parsed.summary_points) &&
-          attempt.parsed.summary_points.some(
-            (pt) => pt && typeof (pt.text || pt.detail) === 'string' && String(pt.text || pt.detail).trim().length > 0
-          );
-        if (!hasValidPoints || hasGarbledArabicLatinGlue(attempt.parsed)) {
-          if (!fallbackQualityRes) fallbackQualityRes = attempt;
-          continue;
+        if (attempt.ok && attempt.parsed) {
+          const hasValidPoints =
+            Array.isArray(attempt.parsed.summary_points) &&
+            attempt.parsed.summary_points.some(
+              (pt) => pt && typeof (pt.text || pt.detail) === 'string' && String(pt.text || pt.detail).trim().length > 0
+            );
+          if (!hasValidPoints || hasGarbledArabicLatinGlue(attempt.parsed)) {
+            if (!fallbackQualityRes) fallbackQualityRes = attempt;
+            continue;
+          }
+          synthRes = attempt;
+          break;
         }
         synthRes = attempt;
-        break;
       }
-      synthRes = attempt;
-      if (attempt.status === 429 || attempt.status === 402 || attempt.status === 504) {
-        continue;
+      if ((!synthRes.ok || !synthRes.parsed) && fallbackQualityRes) {
+        synthRes = fallbackQualityRes;
       }
-    }
-    if ((!synthRes.ok || !synthRes.parsed) && fallbackQualityRes) {
-      synthRes = fallbackQualityRes;
     }
 
     if ((!synthRes.ok || !synthRes.parsed) && (sources.length > 0 || verifiedCalculations.length > 0)) {
@@ -2116,18 +2248,28 @@ export default async function handler(req, res) {
       return false;
     });
 
-    const usedMuseAsPrimary = synthRes.modelUsed === PRIMARY_MUSE_MODEL;
+    const usedFourStageMuse = Boolean(fourStageResult?.ok && fourStageResult?.parsed);
     const reviewBudgetMs = remainingBudgetMs(requestDeadline, 10_000);
     let museReview;
-    if (usedMuseAsPrimary && !detectedFatalContradiction) {
-      museReview = { status: 'primary', model: PRIMARY_MUSE_MODEL };
+    if (usedFourStageMuse) {
+      const obs = fourStageResult.observability;
+      museReview = {
+        status:
+          obs.auditorStatus === 'PASS'
+            ? obs.refinementLoops > 0
+              ? 'refined_verified'
+              : 'audited_pass'
+            : obs.auditorStatus.toLowerCase(),
+        model: PRIMARY_MUSE_MODEL,
+        reason: obs.budgetGuardNote || `loops_${obs.refinementLoops}`,
+      };
     } else if (museFailedInPrimary || reviewBudgetMs < 4000) {
       museReview = {
         status: 'skipped',
         model: PRIMARY_MUSE_MODEL,
         reason: museFailedInPrimary ? 'primary_muse_unavailable' : 'deadline_budget',
       };
-    } else {
+    } else if (detectedFatalContradiction || synthRes.modelUsed !== PRIMARY_MUSE_MODEL) {
       museReview = await runMuseEmberPeerReview({
         apiKey: museApiKey,
         cleanQuestion,
@@ -2141,6 +2283,8 @@ export default async function handler(req, res) {
         },
         timeoutMs: reviewBudgetMs,
       });
+    } else {
+      museReview = { status: 'primary', model: PRIMARY_MUSE_MODEL };
     }
 
     if (museReview.status === 'refined') {
@@ -2164,7 +2308,7 @@ export default async function handler(req, res) {
       Array.isArray(parsed.thinking_steps) && parsed.thinking_steps.length > 0
         ? parsed.thinking_steps.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 5)
         : [
-            'تحليل السؤال واستخراج معطيات المريض وسياق المحادثة',
+            'تحليل السؤال وإعادة صياغة استعلامات البحث الطبي',
             `مراجعة ${sources.length} مراجع موثّقة (بروتوكول اطمئن وPubMed وFDA)`,
             verifiedCalculations.length > 0
               ? 'حساب الجرعات الدوائية رياضياً بالكود ومطابقتها بقاعدة أدوية مصر'
@@ -2172,14 +2316,21 @@ export default async function handler(req, res) {
           ];
 
     const thinking_steps =
-      museReview.status === 'approved' || museReview.status === 'refined'
+      usedFourStageMuse && fourStageResult?.observability?.auditorStatus === 'PASS'
         ? [
             ...baseThinkingSteps,
-            museReview.status === 'refined'
-              ? `مراجعة سريرية ثانية (Peer Review): ${museReview.reviewSummary}`
-              : 'مراجعة سريرية ثانية للجرعات والأمان الدوائي — معتمد',
+            fourStageResult.observability.refinementLoops > 0
+              ? `تدقيق سريري مستقل (xhigh) وتنقيح موثّق (${fourStageResult.observability.refinementLoops} جولة) — معتمد`
+              : 'تدقيق سريري مستقل ضد المصادر والحسابات الدوائية — معتمد',
           ].slice(0, 6)
-        : baseThinkingSteps;
+        : museReview.status === 'approved' || museReview.status === 'refined'
+          ? [
+              ...baseThinkingSteps,
+              museReview.status === 'refined'
+                ? `مراجعة سريرية ثانية (Peer Review): ${museReview.reviewSummary}`
+                : 'مراجعة سريرية ثانية للجرعات والأمان الدوائي — معتمد',
+            ].slice(0, 6)
+          : baseThinkingSteps;
 
     const missing_info_chips = enrichMissingInfoChips({
       chips: parsed.missing_info_chips,
@@ -2231,6 +2382,13 @@ export default async function handler(req, res) {
       'X-Clinical-Reviewer',
       `${museReview.model}:${museReview.status}${museReview.reason ? `:${museReview.reason}` : ''}`
     );
+    if (fourStageResult?.observability) {
+      res.setHeader('X-Clinical-Audit-Status', String(fourStageResult.observability.auditorStatus || 'UNKNOWN'));
+      res.setHeader('X-Clinical-Refine-Loops', String(fourStageResult.observability.refinementLoops ?? 0));
+      if (fourStageResult.observability.budgetGuardNote) {
+        res.setHeader('X-Clinical-Budget-Guard', String(fourStageResult.observability.budgetGuardNote));
+      }
+    }
     return res.status(200).json({
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       response_type: 'clinical_case',

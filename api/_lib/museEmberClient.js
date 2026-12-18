@@ -81,8 +81,34 @@ export function safeParseJsonText(rawText) {
 }
 
 /**
- * Calls Meta's Muse Ember (muse-ember-1.1) and returns parsed JSON.
- * Supports text prompts, optional systemPrompt, multimodal base64 imagePart, and reasoning_effort ('minimal' | 'low').
+ * Normalizes token usage telemetry returned by Meta's OpenAI-compatible Chat Completions API,
+ * including prompt prefix cache hits (`cached_tokens`) when present.
+ */
+function extractUsageTelemetry(data) {
+  const raw = data?.usage || {};
+  const inputTokens = Number(raw.prompt_tokens ?? raw.input_tokens ?? 0) || 0;
+  const cachedTokens =
+    Number(
+      raw.prompt_tokens_details?.cached_tokens ??
+        raw.input_tokens_details?.cached_tokens ??
+        raw.cached_tokens ??
+        0
+    ) || 0;
+  const outputTokens = Number(raw.completion_tokens ?? raw.output_tokens ?? 0) || 0;
+  const reasoningTokens =
+    Number(
+      raw.completion_tokens_details?.reasoning_tokens ??
+        raw.output_tokens_details?.reasoning_tokens ??
+        0
+    ) || 0;
+  const totalTokens = Number(raw.total_tokens ?? inputTokens + outputTokens) || 0;
+  return { inputTokens, cachedTokens, outputTokens, reasoningTokens, totalTokens };
+}
+
+/**
+ * Calls Meta's Muse Ember (muse-ember-1.1) and returns parsed JSON + usage telemetry.
+ * Supports text prompts, optional systemPrompt, multimodal base64 imagePart, top_p,
+ * and reasoning_effort ('minimal' | 'low' | 'medium' | 'high' | 'xhigh').
  */
 export async function callMuseEmberJson({
   apiKey,
@@ -90,6 +116,7 @@ export async function callMuseEmberJson({
   systemPrompt = '',
   userPrompt,
   temperature = 0.1,
+  topP = undefined,
   maxTokens = 4096,
   reasoningEffort = 'low',
   timeoutMs = 22000,
@@ -129,6 +156,9 @@ export async function callMuseEmberJson({
     response_format: { type: 'json_object' },
     messages,
   };
+  if (typeof topP === 'number' && Number.isFinite(topP)) {
+    body.top_p = topP;
+  }
   if (reasoningEffort) {
     body.reasoning_effort = reasoningEffort;
   }
@@ -153,6 +183,7 @@ export async function callMuseEmberJson({
     }
 
     const data = await res.json();
+    const usage = extractUsageTelemetry(data);
     const content = data?.choices?.[0]?.message?.content;
     const rawText =
       typeof content === 'string'
@@ -165,16 +196,17 @@ export async function callMuseEmberJson({
       return {
         ok: false,
         status: 502,
+        usage,
         details: `Empty Muse Ember content (finish_reason=${data?.choices?.[0]?.finish_reason || 'unknown'})`,
       };
     }
 
     const parsed = safeParseJsonText(rawText);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return { ok: false, status: 502, details: 'Malformed JSON from Muse Ember' };
+      return { ok: false, status: 502, usage, details: 'Malformed JSON from Muse Ember' };
     }
 
-    return { ok: true, modelUsed: model, parsed };
+    return { ok: true, modelUsed: model, parsed, usage };
   } catch (err) {
     if (err && err.name === 'AbortError') {
       return { ok: false, status: 504, details: `Muse Ember timed out after ${timeoutMs}ms` };

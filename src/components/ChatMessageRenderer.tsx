@@ -558,7 +558,27 @@ export const CitationInspectorSheet: React.FC<{
 // Live Monochrome Neutral Thinking Shimmer Pill (While Loading)
 // ============================================================================
 
+const THINKING_PHASES = [
+  'مازلنا نفكر... إعادة صياغة السؤال واسترجاع المصادر',
+  'مازلنا نفكر... حساب الجرعات ومطابقة أدوية مصر',
+  'مازلنا نفكر... صياغة الخطة السريرية الموثّقة',
+  'مازلنا نفكر... التدقيق السريري المستقل ضد المصادر',
+];
+
 export const ThinkingLoadingBar: React.FC = () => {
+  const [phaseIdx, setPhaseIdx] = useState(0);
+
+  useEffect(() => {
+    const t1 = window.setTimeout(() => setPhaseIdx(1), 3500);
+    const t2 = window.setTimeout(() => setPhaseIdx(2), 8000);
+    const t3 = window.setTimeout(() => setPhaseIdx(3), 14000);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
+  }, []);
+
   return (
     <div role="status" aria-live="polite" className="space-y-3 py-2 animate-fade-in">
       <div className="thinking-shimmer rounded-full px-3.5 py-1.5 border border-[#E2E8F0] dark:border-[#334155] inline-flex items-center gap-2 max-w-full">
@@ -567,7 +587,7 @@ export const ThinkingLoadingBar: React.FC = () => {
           aria-hidden="true"
         />
         <span className="text-xs font-semibold text-[#334155] dark:text-[#F1F5F9] truncate">
-          مازلنا نفكر...
+          {THINKING_PHASES[phaseIdx]}
         </span>
       </div>
 
