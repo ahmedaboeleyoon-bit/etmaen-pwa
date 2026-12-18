@@ -1,99 +1,116 @@
-// 4-Stage High-Accuracy Verified Medical RAG Pipeline powered by Meta Muse Ember (muse-ember-1.1).
+// 4-Stage Verified Medical RAG Pipeline + Corrective RAG (CRAG) + Stage 2 Dual-Draft Parallelism
+// Powered by Muse Ember (`muse-ember-1.1`).
 //
-// Stages:
-//   Stage 1 — Clinical Query Rewriter        (reasoning_effort = "medium", temp = 1.0, top_p = 1.0)
-//   Stage 2 — Strict Grounded Generator      (reasoning_effort = "high",   temp = 1.0, top_p = 1.0)
-//   Stage 3 — Independent Adversarial Auditor(reasoning_effort = "xhigh",  temp = 1.0, top_p = 1.0)
-//   Stage 4 — Conditional Refiner (max 2)    (reasoning_effort = "high",   temp = 1.0, top_p = 1.0)
-//
-// Prompt Caching:
-//   Stages 2, 3, and 4 share a byte-identical leading `systemPrompt` prefix containing static
-//   grounding rules + `<retrieved_context>` (KB/playbooks, PubMed/EuropePMC/OpenFDA, deterministic
-//   `clinicalCalculators.js` `<doc id="CALC-*">`, and `egyptian-drugs-index-v1.json` `<doc id="EGY-*">`).
-//
-// Vercel 60s Timeout Guard:
-//   Strict 50s elapsed-time ceiling (`DEFAULT_BUDGET_MS = 50_000`) and >10s remaining check before
-//   starting Refinement Loop #2 so requests never hit Vercel's 60s 504 timeout.
+// Architecture:
+//   Stage 1   — Clinical Query Rewriter (`reasoning_effort = "medium"`, maxTokens = 2800)
+//               + Multi-Query Parallel Retrieval + Deterministic Tier 1/2/3 Evidence Hierarchy
+//   Stage 1.5 — Corrective RAG (CRAG) Retrieval Grader (`reasoning_effort = "low"`, maxTokens = 400)
+//               ONLY if elapsed < 15s, no direct Tier-1 local playbook match, and not a fabricated-drug trap;
+//               triggers at most 1 broadened fallback retrieval if `sufficient === false`.
+//   Stage 2   — Dual-Draft Parallelism (`Promise.all`, `reasoning_effort = "high"`, maxTokens = 6000)
+//               Draft A (ER Clinician Lens) + Draft B (Clinical Pharmacist Lens) sharing the exact
+//               byte-identical cached `<retrieved_context>` prefix!
+//               (Single-draft fast path preserved when `<retrieved_context>` is empty / trap queries.)
+//   Stage 3   — Independent Adversarial Auditor (`reasoning_effort = "xhigh"`, maxTokens = 6000)
+//               Cross-checks Draft A + Draft B against `<retrieved_context>`, flags contradictions/omissions/errors,
+//               enforces CRITICAL >= 1 || MODERATE > 1 => FAIL.
+//   Stage 4   — Conditional Unified Refiner (`reasoning_effort = "high"`, maxTokens = 6000, max 2 loops)
+//               Skipped on PASS; enforces strict 50s Vercel timeout guard + >10s remaining check for Loop #2;
+//               returns safe abstention fallback if still failing after max loops.
 
 import { callMuseEmberJson, PRIMARY_MUSE_MODEL } from './museEmberClient.js';
-import { retrieveAllEvidence } from './evidenceRetriever.js';
+import { retrieveAllEvidence, rankEvidenceByHierarchy } from './evidenceRetriever.js';
 import {
-  STAGE1_REWRITER_SYSTEM,
-  buildCacheableGroundedPrefix,
   buildRetrievedContextXml,
+  buildCacheableGroundedPrefix,
+  STAGE1_REWRITER_SYSTEM,
   buildStage1RewriterUserPrompt,
+  CRAG_GRADER_SYSTEM,
+  buildCragGraderUserPrompt,
   buildStage2GeneratorUserPrompt,
+  buildStage2DraftAClinicianUserPrompt,
+  buildStage2DraftBPharmacistUserPrompt,
   buildStage3AuditorUserPrompt,
   buildStage4RefinerUserPrompt,
 } from './prompts.js';
 
+// Muse Ember recommended sampling defaults
 export const MUSE_RAG_TEMPERATURE = 1.0;
 export const MUSE_RAG_TOP_P = 1.0;
+
+// Vercel 60s function timeout safety ceiling
 export const DEFAULT_BUDGET_MS = 50_000;
 export const SECOND_LOOP_MIN_REMAINING_MS = 10_000;
 export const DEFAULT_MAX_REFINEMENT_LOOPS = 2;
+export const CRAG_MAX_ELAPSED_MS = 15_000;
 
-function addUsage(acc, usage) {
+function addUsage(totals, usage) {
   if (!usage || typeof usage !== 'object') return;
-  acc.inputTokens += Number(usage.inputTokens) || 0;
-  acc.cachedTokens += Number(usage.cachedTokens) || 0;
-  acc.outputTokens += Number(usage.outputTokens) || 0;
-  acc.reasoningTokens += Number(usage.reasoningTokens) || 0;
-  acc.totalTokens += Number(usage.totalTokens) || 0;
+  totals.inputTokens += Number(usage.inputTokens) || 0;
+  totals.cachedTokens += Number(usage.cachedTokens) || 0;
+  totals.outputTokens += Number(usage.outputTokens) || 0;
+  totals.reasoningTokens += Number(usage.reasoningTokens) || 0;
+  totals.totalTokens += Number(usage.totalTokens) || 0;
 }
 
-function clampCallTimeout(remainingMs, capMs, minMs = 4500) {
+function clampCallTimeout(remainingMs, capMs, floorMs = 3500) {
   if (remainingMs <= 0) return 0;
-  if (remainingMs < minMs) return remainingMs;
-  return Math.min(capMs, remainingMs);
+  return Math.max(Math.min(remainingMs, capMs), Math.min(remainingMs, floorMs));
 }
 
 /**
- * Enforces the deterministic Stage 3 Auditor PASS/FAIL threshold in code:
- * - ANY `CRITICAL` issue OR > 1 `MODERATE` issue => `FAIL` (even if the model wrote "PASS").
+ * Normalizes Stage 3 Auditor JSON and enforces PASS/FAIL thresholds in code:
+ * - FAIL on ANY CRITICAL issue OR > 1 MODERATE issue.
+ * - PASS ONLY when 0 CRITICAL issues and <= 1 MODERATE issue.
  */
-export function evaluateAuditDecision(parsedAudit) {
-  if (!parsedAudit || typeof parsedAudit !== 'object' || Array.isArray(parsedAudit)) {
+export function evaluateAuditDecision(rawAudit) {
+  if (!rawAudit || typeof rawAudit !== 'object') {
     return {
       valid: false,
-      status: 'FAIL',
+      status: 'ERROR',
       issues: [],
       criticalIssues: [],
       moderateIssues: [],
-      reason: 'malformed_auditor_json',
+      unifiedPatch: null,
     };
   }
 
-  const rawStatus = String(parsedAudit.status || '').trim().toUpperCase();
-  const rawIssues = Array.isArray(parsedAudit.issues) ? parsedAudit.issues : [];
-  const issues = rawIssues
+  const rawIssues = Array.isArray(rawAudit.issues) ? rawAudit.issues : [];
+  const normalizedIssues = rawIssues
     .filter((item) => item && typeof item === 'object')
     .map((item) => {
-      const sevRaw = String(item.severity || 'MODERATE').trim().toUpperCase();
+      const sevRaw = String(item.severity || '').trim().toUpperCase();
       const severity = sevRaw === 'CRITICAL' ? 'CRITICAL' : 'MODERATE';
-      return {
-        severity,
-        type: String(item.type || 'grounding_issue').trim().slice(0, 64),
-        claim: String(item.claim || '').trim().slice(0, 320),
-        correction: String(item.correction || '').trim().slice(0, 400),
-      };
+      const type = String(item.type || 'hallucination').trim().toLowerCase();
+      const claim = String(item.claim || '').trim().slice(0, 320);
+      const correction = String(item.correction || '').trim().slice(0, 420);
+      return { severity, type, claim, correction };
     })
-    .filter((i) => i.claim || i.correction);
+    .filter((item) => item.claim || item.correction);
 
-  const criticalIssues = issues.filter((i) => i.severity === 'CRITICAL');
-  const moderateIssues = issues.filter((i) => i.severity === 'MODERATE');
+  const criticalIssues = normalizedIssues.filter((i) => i.severity === 'CRITICAL');
+  const moderateIssues = normalizedIssues.filter((i) => i.severity === 'MODERATE');
 
-  // Mandatory code-level threshold: any CRITICAL or >1 MODERATE => FAIL
-  const mustFail = criticalIssues.length >= 1 || moderateIssues.length > 1 || rawStatus === 'FAIL';
-  const status = mustFail ? 'FAIL' : rawStatus === 'PASS' ? 'PASS' : issues.length === 0 ? 'PASS' : 'FAIL';
+  const computedFail = criticalIssues.length >= 1 || moderateIssues.length > 1;
+  const modelStatus = String(rawAudit.status || '').trim().toUpperCase();
+  const status = computedFail
+    ? 'FAIL'
+    : modelStatus === 'FAIL' && normalizedIssues.length > 0
+      ? 'FAIL'
+      : 'PASS';
+
+  const unifiedPatch =
+    rawAudit.unified_patch && typeof rawAudit.unified_patch === 'object' && !Array.isArray(rawAudit.unified_patch)
+      ? rawAudit.unified_patch
+      : null;
 
   return {
     valid: true,
     status,
-    issues,
+    issues: normalizedIssues,
     criticalIssues,
     moderateIssues,
-    reason: status === 'PASS' ? 'verified_pass' : `${criticalIssues.length}_critical_${moderateIssues.length}_moderate`,
+    unifiedPatch,
   };
 }
 
@@ -104,7 +121,7 @@ function scoreDraftForComparison(auditResult) {
 }
 
 /**
- * Stage 1 — Clinical Query Rewriter (`reasoning_effort = "medium"`).
+ * Stage 1 — Clinical Query Rewriter (`reasoning_effort = "medium"`, maxTokens = 2800).
  * Rewrites the doctor's question into 2-3 precision biomedical search queries
  * (English clinical terms, generic INN drug names, and synonyms) + active case relation.
  */
@@ -230,15 +247,15 @@ const COMMON_LATIN_STOP = new Set([
   'magnesium', 'sulfate', 'sulphate', 'calcium', 'gluconate', 'potassium', 'chloride', 'furosemide',
   'nitroglycerin', 'nifedipine', 'labetalol', 'methyldopa', 'amiodarone', 'adenosine', 'atropine',
   'midazolam', 'levetiracetam', 'phenytoin', 'diclofenac', 'ketorolac', 'omeprazole', 'pantoprazole',
+  'albumin', 'creatinine', 'parkland', 'dextromethorphan', 'codiphan', 'tussilar', 'tussivan',
+  'antitussive', 'saline', 'coughing', 'wheezing', 'botulism', 'cockcroft', 'ckdepi',
 ]);
 
 /**
- * Surgical off-topic / fabricated-entity filter applied ONLY when the doctor's query explicitly
- * asks about a distinctive Latin proper-noun/drug entity (e.g. "Zelvarimab-9000X", "Xylo-Krabbe")
- * that does not appear in ANY retrieved document or Egyptian market match.
- * Prevents generic Arabic words ("طفل", "جرعة") from injecting unrelated KB chunks into a trap query.
+ * Detects whether the doctor's query asks about a distinctive rare/fabricated Latin entity
+ * (e.g. "Zelvarimab-9000X", "Xylo-Krabbe") that matched ZERO retrieved docs and ZERO market drugs.
  */
-export function filterUnmatchedRareEntityNoise({ question = '', sources = [], egyptianMarketMatches = [] }) {
+export function isUnmatchedRareEntityQuery({ question = '', sources = [], egyptianMarketMatches = [] }) {
   const rawTokens = String(question || '').match(/[A-Za-z][A-Za-z0-9-]{6,}/g) || [];
   const distinctiveEntities = Array.from(
     new Set(
@@ -247,20 +264,15 @@ export function filterUnmatchedRareEntityNoise({ question = '', sources = [], eg
         .filter((t) => !COMMON_LATIN_STOP.has(t) && !/^\d/.test(t))
     )
   );
-  if (distinctiveEntities.length === 0) return sources;
+  if (distinctiveEntities.length === 0) return false;
 
   const marketBlob = (egyptianMarketMatches || [])
     .map((m) => `${m?.name || ''} ${m?.active || ''}`)
     .join(' ')
     .toLowerCase();
+  if (distinctiveEntities.some((ent) => marketBlob.includes(ent))) return false;
 
-  // If any distinctive entity matched the Egyptian drug market DB, keep all sources
-  if (distinctiveEntities.some((ent) => marketBlob.includes(ent))) {
-    return sources;
-  }
-
-  // Check if any retrieved doc mentions at least one of the distinctive entities (full token or primary stem)
-  const matchingSources = sources.filter((s) => {
+  const matchedAnySource = (sources || []).some((s) => {
     const blob = `${s?.title || ''} ${s?.excerpt || ''}`.toLowerCase();
     return distinctiveEntities.some((ent) => {
       const stem = ent.split('-')[0];
@@ -268,17 +280,64 @@ export function filterUnmatchedRareEntityNoise({ question = '', sources = [], eg
     });
   });
 
-  // If ZERO retrieved docs mention any distinctive entity in the query, drop unrelated generic noise
-  if (matchingSources.length === 0) {
+  return !matchedAnySource;
+}
+
+/**
+ * Surgical off-topic / fabricated-entity filter applied ONLY when the doctor's query explicitly
+ * asks about a distinctive Latin proper-noun/drug entity (e.g. "Zelvarimab-9000X", "Xylo-Krabbe")
+ * that does not appear in ANY retrieved document or Egyptian market match.
+ */
+export function filterUnmatchedRareEntityNoise({ question = '', sources = [], egyptianMarketMatches = [] }) {
+  if (isUnmatchedRareEntityQuery({ question, sources, egyptianMarketMatches })) {
     return [];
   }
   return sources;
 }
 
 /**
- * Executes the existing UNTOUCHED `retrieveAllEvidence` retriever across the 2–3 rewritten queries
- * in parallel, deduplicates chunks across queries, and returns clean 1-indexed top sources +
- * deduplicated Egyptian market matches.
+ * Checks whether a Tier-1 local Egyptian playbook / KB entry already directly matched the case
+ * (used by CRAG gate so direct Tier-1 playbook matches bypass unnecessary CRAG latency).
+ */
+export function hasDirectTier1PlaybookMatch(sources = []) {
+  return (sources || []).some(
+    (s) =>
+      s &&
+      s.tier === 'etmaen_kb' &&
+      (s.isPlaybook ||
+        String(s.kbId || '').startsWith('kb-eg-playbook-') ||
+        (Number(s.relevanceScore) || 0) >= 26)
+  );
+}
+
+function deduplicateEgyptianMarket(allMarket = [], { question = '', drugGenerics = [] } = {}) {
+  const askedNorepi =
+    (drugGenerics || []).some((g) => /norepinephrine|noradrenaline/i.test(String(g || ''))) ||
+    /norepinephrine|noradrenaline|levophed|نور[أاإ]درينالين|نور[إا]بينفرين/i.test(String(question || ''));
+  const askedEpi =
+    (drugGenerics || []).some((g) => /^epinephrine$|^adrenaline$/i.test(String(g || '').trim())) ||
+    /epinephrine|adrenaline|[أاإ]درينالين|[إا]بينفرين/i.test(String(question || ''));
+
+  const marketSeen = new Set();
+  const mergedMarket = [];
+  for (const m of allMarket) {
+    const key = m?.id ? `id:${m.id}` : String(m?.name || '').toLowerCase().slice(0, 24);
+    if (!key || marketSeen.has(key)) continue;
+    const drugBlob = `${m?.name || ''} ${m?.active || ''}`.toLowerCase();
+    if (askedEpi && !askedNorepi && /norepinephrine|noradrenaline/.test(drugBlob)) {
+      continue;
+    }
+    marketSeen.add(key);
+    mergedMarket.push(m);
+    if (mergedMarket.length >= 6) break;
+  }
+  return mergedMarket;
+}
+
+/**
+ * Executes `retrieveAllEvidence` across the 2–3 rewritten queries in parallel,
+ * deduplicates and reranks via the deterministic Tier 1/2/3 Evidence Hierarchy,
+ * and returns clean 1-indexed top sources + deduplicated Egyptian market matches.
  */
 export async function retrieveAndMergeMultiQueryEvidence({
   question,
@@ -301,8 +360,6 @@ export async function retrieveAndMergeMultiQueryEvidence({
 
   const queriesToRun = uniqueQueries.length > 0 ? uniqueQueries : ['emergency clinical practice guideline'];
 
-  // Run all rewritten queries in parallel against the untouched retriever.
-  // Only pass drugGenerics on query 0 so OpenFDA & Egyptian market DB aren't queried 3x redundantly.
   const settled = await Promise.allSettled(
     queriesToRun.map((engQ, idx) =>
       retrieverFn({
@@ -324,7 +381,10 @@ export async function retrieveAndMergeMultiQueryEvidence({
     const val = settled[i].value;
     if (Array.isArray(val.sources)) {
       for (const s of val.sources) {
-        allSources.push({ ...s, _queryIdx: i });
+        allSources.push({
+          ...s,
+          evidenceWeight: (Number(s.evidenceWeight) || 80) - i * 2,
+        });
       }
     }
     if (Array.isArray(val.egyptianMarketMatches)) {
@@ -332,84 +392,273 @@ export async function retrieveAndMergeMultiQueryEvidence({
     }
   }
 
-  // Deduplicate retrieved chunks by PMID or normalized tier+title, keeping richer excerpt
-  const tierPriority = {
-    etmaen_kb: 100,
-    guideline: 96,
-    fda_label: 94,
-    systematic_review: 90,
-    rct: 82,
-    review: 74,
-  };
-
-  const dedupMap = new Map();
-  for (const s of allSources) {
-    const normTitle = String(s.title || '')
-      .toLowerCase()
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 85);
-    if (!normTitle) continue;
-    const key = s.pmid ? `pmid:${s.pmid}` : `${s.tier || 'src'}:${normTitle}`;
-    const existing = dedupMap.get(key);
-    const weight = (tierPriority[s.tier] || 70) - (s._queryIdx || 0) * 2;
-    if (!existing || String(s.excerpt || '').length > String(existing.excerpt || '').length) {
-      dedupMap.set(key, {
-        ...s,
-        _rankWeight: existing ? Math.max(existing._rankWeight, weight) : weight,
-      });
-    }
-  }
-
-  const mergedSources = Array.from(dedupMap.values())
-    .sort((a, b) => b._rankWeight - a._rankWeight)
-    .slice(0, maxSources)
-    .map((s, idx) => ({
-      id: idx + 1,
-      tier: s.tier,
-      title: s.title,
-      journalOrSource: s.journalOrSource,
-      year: s.year,
-      pmid: s.pmid || null,
-      url: s.url || '',
-      excerpt: s.excerpt || '',
-    }));
-
-  // Deduplicate Egyptian market drugs by id/name and exclude look-alike substring false positives
-  // (e.g., "norepinephrine" matching substring "epinephrine") without modifying evidenceRetriever.js.
-  const askedNorepi =
-    (drugGenerics || []).some((g) => /norepinephrine|noradrenaline/i.test(String(g || ''))) ||
-    /norepinephrine|noradrenaline|levophed|نور[أاإ]درينالين|نور[إا]بينفرين/i.test(String(question || ''));
-  const askedEpi =
-    (drugGenerics || []).some((g) => /^epinephrine$|^adrenaline$/i.test(String(g || '').trim())) ||
-    /epinephrine|adrenaline|[أاإ]درينالين|[إا]بينفرين/i.test(String(question || ''));
-
-  const marketSeen = new Set();
-  const mergedMarket = [];
-  for (const m of allMarket) {
-    const key = m?.id ? `id:${m.id}` : String(m?.name || '').toLowerCase().slice(0, 24);
-    if (!key || marketSeen.has(key)) continue;
-    const drugBlob = `${m?.name || ''} ${m?.active || ''}`.toLowerCase();
-    if (askedEpi && !askedNorepi && /norepinephrine|noradrenaline/.test(drugBlob)) {
-      continue;
-    }
-    marketSeen.add(key);
-    mergedMarket.push(m);
-    if (mergedMarket.length >= 6) break;
-  }
-
-  const filteredSources = filterUnmatchedRareEntityNoise({
+  const mergedMarket = deduplicateEgyptianMarket(allMarket, { question, drugGenerics });
+  const isRareTrap = isUnmatchedRareEntityQuery({
     question,
-    sources: mergedSources,
+    sources: allSources,
+    egyptianMarketMatches: mergedMarket,
+  });
+
+  const rankedSources = isRareTrap
+    ? []
+    : rankEvidenceByHierarchy(allSources, {
+        maxSources,
+        keepTier3OnlyIfHigherEmpty: true,
+      });
+
+  return {
+    sources: rankedSources,
+    egyptianMarketMatches: mergedMarket,
+    retrievalMs: Date.now() - t0,
+    queriesExecuted: queriesToRun,
+    directTier1Match: hasDirectTier1PlaybookMatch(rankedSources),
+    unmatchedRareEntityTrap: isRareTrap,
+  };
+}
+
+/**
+ * Stage 1.5 — Corrective RAG (CRAG) Retrieval Grader & Single Broadened Fallback.
+ *
+ * Trigger conditions (ALL must hold):
+ *   1. Elapsed time < 15s (`CRAG_MAX_ELAPSED_MS`)
+ *   2. Tier 1 local playbooks did NOT already directly match the case
+ *   3. Query is NOT an unmatched fabricated-drug trap (preserving safe trap abstention!)
+ *
+ * Uses `muse-ember-1.1` (`reasoning_effort = "low"`, `maxTokens = 400`, strict JSON).
+ * If `sufficient === false` and a `fallback_query` is provided, runs AT MOST 1 broadened
+ * fallback retrieval, merges, and re-ranks by Evidence Hierarchy.
+ */
+export async function runCragRetrievalGraderAndFallback({
+  apiKey,
+  model = PRIMARY_MUSE_MODEL,
+  cleanQuestion,
+  sources = [],
+  egyptianMarketMatches = [],
+  conditionKeywords = [],
+  drugGenerics = [],
+  rotation = 'emergency',
+  params = {},
+  directTier1Match = false,
+  unmatchedRareEntityTrap = false,
+  startTimeMs = Date.now(),
+  maxSources = 7,
+  llmClient = callMuseEmberJson,
+  retrieverFn = retrieveAllEvidence,
+}) {
+  const t0 = Date.now();
+  const elapsedBefore = t0 - startTimeMs;
+
+  if (!apiKey || elapsedBefore >= CRAG_MAX_ELAPSED_MS || directTier1Match || unmatchedRareEntityTrap) {
+    const skipReason = !apiKey
+      ? 'no_api_key'
+      : unmatchedRareEntityTrap
+        ? 'rare_entity_trap'
+        : directTier1Match
+          ? 'tier1_playbook_matched'
+          : `elapsed_${elapsedBefore}ms_gte_15000ms`;
+    return {
+      sources,
+      egyptianMarketMatches,
+      crag: {
+        ran: false,
+        skippedReason: skipReason,
+        sufficient: true,
+        fallbackTriggered: false,
+        fallbackQuery: null,
+        latencyMs: 0,
+        usage: null,
+      },
+    };
+  }
+
+  const graderTimeout = clampCallTimeout(Math.min(5500, CRAG_MAX_ELAPSED_MS - elapsedBefore), 5500, 2200);
+  if (graderTimeout < 2000) {
+    return {
+      sources,
+      egyptianMarketMatches,
+      crag: {
+        ran: false,
+        skippedReason: 'insufficient_crag_time_window',
+        sufficient: true,
+        fallbackTriggered: false,
+        fallbackQuery: null,
+        latencyMs: Date.now() - t0,
+        usage: null,
+      },
+    };
+  }
+
+  const gradeRes = await llmClient({
+    apiKey,
+    model,
+    systemPrompt: CRAG_GRADER_SYSTEM,
+    userPrompt: buildCragGraderUserPrompt({ cleanQuestion, sources }),
+    temperature: MUSE_RAG_TEMPERATURE,
+    topP: MUSE_RAG_TOP_P,
+    maxTokens: 400,
+    reasoningEffort: 'low',
+    timeoutMs: graderTimeout,
+  });
+
+  if (!gradeRes.ok || !gradeRes.parsed || typeof gradeRes.parsed !== 'object') {
+    return {
+      sources,
+      egyptianMarketMatches,
+      crag: {
+        ran: true,
+        skippedReason: null,
+        sufficient: true,
+        fallbackTriggered: false,
+        fallbackQuery: null,
+        latencyMs: Date.now() - t0,
+        usage: gradeRes.usage || null,
+      },
+    };
+  }
+
+  const sufficient = gradeRes.parsed.sufficient !== false;
+  let fallbackQuery = String(gradeRes.parsed.fallback_query || '').replace(/\s+/g, ' ').trim();
+
+  // Pediatric cough clinical safety boost if CRAG flagged insufficient retrieval
+  if (
+    !sufficient &&
+    !fallbackQuery &&
+    params.isPediatric &&
+    /(?:كح[ةه]|سعال|cough)/i.test(cleanQuestion)
+  ) {
+    fallbackQuery = 'pediatric acute dry cough guideline AAP NICE OTC antitussive safety';
+  }
+
+  if (sufficient || fallbackQuery.length < 3 || Date.now() - startTimeMs >= CRAG_MAX_ELAPSED_MS) {
+    return {
+      sources,
+      egyptianMarketMatches,
+      crag: {
+        ran: true,
+        skippedReason: null,
+        sufficient,
+        fallbackTriggered: false,
+        fallbackQuery: fallbackQuery || null,
+        latencyMs: Date.now() - t0,
+        usage: gradeRes.usage || null,
+      },
+    };
+  }
+
+  // Trigger AT MOST 1 broadened fallback retrieval (PubMed/Europe PMC + KB check)
+  let fallbackEvidence = null;
+  try {
+    fallbackEvidence = await retrieverFn({
+      question: cleanQuestion,
+      englishQuery: fallbackQuery,
+      conditionKeywords,
+      drugGenerics,
+      rotation,
+      params,
+      literatureOnly: false,
+    });
+  } catch {
+    fallbackEvidence = null;
+  }
+
+  const extraSources = Array.isArray(fallbackEvidence?.sources) ? fallbackEvidence.sources : [];
+  const extraMarket = Array.isArray(fallbackEvidence?.egyptianMarketMatches)
+    ? fallbackEvidence.egyptianMarketMatches
+    : [];
+
+  const mergedMarket = deduplicateEgyptianMarket(
+    [...egyptianMarketMatches, ...extraMarket],
+    { question: cleanQuestion, drugGenerics }
+  );
+
+  // Give newly retrieved CRAG fallback hits slight freshness boost over stale off-topic hits
+  const combinedRawSources = [
+    ...extraSources.map((s) => ({ ...s, evidenceWeight: (Number(s.evidenceWeight) || 85) + 4 })),
+    ...sources,
+  ];
+  const mergedSources = filterUnmatchedRareEntityNoise({
+    question: cleanQuestion,
+    sources: rankEvidenceByHierarchy(combinedRawSources, {
+      maxSources,
+      keepTier3OnlyIfHigherEmpty: true,
+    }),
     egyptianMarketMatches: mergedMarket,
   }).map((s, idx) => ({ ...s, id: idx + 1 }));
 
   return {
-    sources: filteredSources,
+    sources: mergedSources,
     egyptianMarketMatches: mergedMarket,
-    retrievalMs: Date.now() - t0,
-    queriesExecuted: queriesToRun,
+    crag: {
+      ran: true,
+      skippedReason: null,
+      sufficient: false,
+      fallbackTriggered: true,
+      fallbackQuery,
+      addedSourcesCount: extraSources.length,
+      latencyMs: Date.now() - t0,
+      usage: gradeRes.usage || null,
+    },
   };
+}
+
+/**
+ * Safely folds verified Draft B / Stage 3 `unified_patch` pharmacist details into Draft A
+ * when Stage 3 returns PASS on both drafts (zero extra LLM calls).
+ */
+export function applyDualDraftUnifiedPatch(draftA, draftB, unifiedPatch) {
+  if (!draftA || typeof draftA !== 'object') return draftA;
+  const merged = {
+    ...draftA,
+    summary_points: Array.isArray(draftA.summary_points) ? [...draftA.summary_points] : [],
+    egyptianExamples: Array.isArray(draftA.egyptianExamples) ? [...draftA.egyptianExamples] : [],
+  };
+
+  if (unifiedPatch && typeof unifiedPatch === 'object') {
+    if (typeof unifiedPatch.dosingSummary === 'string' && unifiedPatch.dosingSummary.trim()) {
+      merged.dosingSummary = unifiedPatch.dosingSummary.trim();
+    }
+    if (
+      unifiedPatch.add_summary_point &&
+      typeof unifiedPatch.add_summary_point === 'object' &&
+      typeof unifiedPatch.add_summary_point.text === 'string' &&
+      unifiedPatch.add_summary_point.text.trim() &&
+      merged.summary_points.length < 5
+    ) {
+      merged.summary_points.push(unifiedPatch.add_summary_point);
+    }
+    if (Array.isArray(unifiedPatch.egyptianExamples) && unifiedPatch.egyptianExamples.length > 0) {
+      const seen = new Set(merged.egyptianExamples.map((x) => String(x).toLowerCase().trim()));
+      for (const ex of unifiedPatch.egyptianExamples) {
+        const clean = String(ex || '').trim();
+        if (clean && !seen.has(clean.toLowerCase()) && merged.egyptianExamples.length < 5) {
+          seen.add(clean.toLowerCase());
+          merged.egyptianExamples.push(clean);
+        }
+      }
+    }
+    if (
+      typeof unifiedPatch.clinicalPearl === 'string' &&
+      unifiedPatch.clinicalPearl.trim() &&
+      !String(merged.clinicalPearl || '').trim()
+    ) {
+      merged.clinicalPearl = unifiedPatch.clinicalPearl.trim();
+    }
+  }
+
+  // Fallback enrichment: if Draft A left dosingSummary or egyptianExamples blank while Draft B filled them
+  if (draftB && typeof draftB === 'object') {
+    if (!String(merged.dosingSummary || '').trim() && typeof draftB.dosingSummary === 'string' && draftB.dosingSummary.trim()) {
+      merged.dosingSummary = draftB.dosingSummary.trim();
+    }
+    if (merged.egyptianExamples.length === 0 && Array.isArray(draftB.egyptianExamples) && draftB.egyptianExamples.length > 0) {
+      merged.egyptianExamples = draftB.egyptianExamples
+        .map((x) => String(x || '').trim())
+        .filter(Boolean)
+        .slice(0, 5);
+    }
+  }
+
+  return merged;
 }
 
 /**
@@ -425,30 +674,37 @@ export function buildUnverifiedSafeFallback({
 }) {
   const criticalCount = auditIssues.filter((i) => i.severity === 'CRITICAL').length;
   const firstSrcId = sources[0]?.id;
-
   const summary_points = [
     {
-      heading: 'تعذّر التحقق الكامل من المصادر المسترجعة',
+      heading: 'تنبيه أمان وتحقّق إلزامي',
       text:
-        sources.length > 0
-          ? `لم يتمكن المدقق السريري المستقل من التحقق الموثوق من كامل تفاصيل الإجابة اعتماداً على المصادر المسترجعة وحدها (تم رصد ${criticalCount > 0 ? `${criticalCount} ملاحظة حرجة` : 'تعارضات أو نقص في الأدلة'}). راجع المصادر المرفقة أدناه أو النائب قبل التنفيذ.`
-          : 'لم تُسترجع مصادر طبية كافية من قاعدة البيانات للتحقق الموثوق من الجرعة أو الخطة العلاجية لهذا السؤال — نمتنع عن التخمين حفاظاً على سلامة المريض.',
+        'تعذر التحقق الموثوق من كامل الإجابة الطبية عبر المدقق السريري المستقل من المصادر المسترجعة حالياً؛ نمتنع عن إصدار توصية علاجية أو جرعة غير موثّقة منعاً لأي خطأ سريري.',
       why_detail:
-        'يُطبق «اطمئن» سياسة الامتناع الإلزامي (Mandatory Abstention) عند تعذّر التحقق الكامل من الجرعات أو الموانع من المصادر المسترجعة لتفادي أي هلوسة دوائية.',
+        criticalCount > 0
+          ? `رصد المدقق السريري ${criticalCount} ملاحظة حرجة لم تتطابق بالكامل مع نصوص المصادر المسترجعة خلال محاولتَي التنقيح.`
+          : 'لم تتطابق جميع تفاصيل المسودة مع المصادر المسترجعة بدرجة الثقة المطلوبة.',
       citations: firstSrcId ? [firstSrcId] : [],
     },
   ];
 
-  // Deterministic math outputs from clinicalCalculators.js remain verified ground truth
-  if (verifiedCalculations.length > 0) {
-    for (const c of verifiedCalculations.slice(0, 2)) {
-      summary_points.push({
-        heading: `${c.title} (حساب رياضي موثّق بالكود)`,
-        text: `${c.result} — ${c.egyptianPractical}`,
-        why_detail: c.formula ? `${c.formula} (${c.maxCap})` : undefined,
-        citations: firstSrcId ? [firstSrcId] : [],
-      });
-    }
+  for (let i = 0; i < Math.min(2, verifiedCalculations.length); i++) {
+    const c = verifiedCalculations[i];
+    summary_points.push({
+      heading: c.title,
+      text: `${c.result} — ${c.egyptianPractical}`,
+      why_detail: `${c.formula}${c.maxCap ? ` · ${c.maxCap}` : ''}`,
+      citations: [],
+    });
+  }
+
+  if (sources.length > 0) {
+    const topSrc = sources[0];
+    summary_points.push({
+      heading: 'المرجع الأقرب للمراجعة اليدوية',
+      text: `راجع المصدر [${topSrc.id}] (${topSrc.title}) مباشرةً أو استشر النائب الأقدم قبل التطبيق السريري.`,
+      why_detail: topSrc.excerpt ? String(topSrc.excerpt).slice(0, 240) : undefined,
+      citations: [topSrc.id],
+    });
   }
 
   return {
@@ -458,7 +714,7 @@ export function buildUnverifiedSafeFallback({
     confidenceNote: 'تحذير أمان: لم يتمكن المدقق السريري من التحقق الكامل من الإجابة من المصادر المسترجعة',
     thinking_steps: [
       'إعادة صياغة الاستعلام السريري واسترجاع المصادر الموثّقة',
-      'فحص المسودة عبر المدقق السريري المستقل (Adversarial Auditor)',
+      'فحص المسودتين عبر المدقق السريري المستقل (Adversarial Auditor)',
       'تفعيل تحذير الأمان والامتناع الإلزامي بعد استنفاد محاولات التنقيح (2/2) دون تحقق كامل',
     ],
     red_flags: ['تأكد من الجرعة وموانع الاستعمال من الجايدلاين الرسمي أو النائب الأقدم قبل إعطاء أي دواء.'],
@@ -491,10 +747,12 @@ function hasValidDraftStructure(parsed) {
 }
 
 /**
- * Runs Stages 2, 3, and conditional Stage 4 (with up to `maxRefinementLoops = 2`)
- * over the XML-wrapped `<retrieved_context>` using a byte-identical cacheable prefix.
+ * Runs Stages 2 (Parallel Dual-Draft when context is non-empty; Single-Draft fast path when empty),
+ * Stage 3 (Independent Adversarial Auditor cross-checking Draft A + Draft B), and conditional Stage 4
+ * (Unified Refiner, max 2 loops) over the Tier-tagged XML `<retrieved_context>` using a byte-identical
+ * cacheable system prefix.
  *
- * Includes the strict 50s elapsed-time Vercel timeout guard and >10s check before Loop #2.
+ * Strictly honors the 50s Vercel elapsed timeout guard, `maxTokens = 6000`, and `>10s` remaining for Loop #2.
  */
 export async function runVerifiedGenerationAuditRefine({
   apiKey,
@@ -511,6 +769,7 @@ export async function runVerifiedGenerationAuditRefine({
   safetyAlerts = [],
   clinicalIntent = 'general_qa',
   stage1Telemetry = null,
+  cragTelemetry = null,
   retrievalMs = 0,
   rewrittenQueries = [],
   startTimeMs = Date.now(),
@@ -532,18 +791,20 @@ export async function runVerifiedGenerationAuditRefine({
   if (stage1Telemetry?.usage) {
     addUsage(usageTotals, stage1Telemetry.usage);
   }
+  if (cragTelemetry?.usage) {
+    addUsage(usageTotals, cragTelemetry.usage);
+  }
 
   const stageTimings = {
     stage1RewriteMs: stage1Telemetry?.latencyMs || 0,
     retrievalMs,
+    cragMs: cragTelemetry?.latencyMs || 0,
     stage2GenerateMs: 0,
     stage3AuditMs: 0,
     stage4RefineMs: 0,
   };
 
-  // Build XML `<retrieved_context>` including KB/playbooks, biomedical sources,
-  // deterministic calculators (`<doc id="CALC-*">`), Egyptian market drugs (`<doc id="EGY-*">`),
-  // and pre-retrieved mandatory Egyptian safety guardrails (`<doc id="SAFETY-*">`).
+  // Build Tier-tagged XML `<retrieved_context>` (KB/playbooks/biomedical + CALC-* + EGY-* + SAFETY-*)
   const contextBundle = buildRetrievedContextXml({
     sources,
     verifiedCalculations,
@@ -551,13 +812,16 @@ export async function runVerifiedGenerationAuditRefine({
     safetyAlerts,
   });
 
-  // Shared BYTE-IDENTICAL leading system prompt prefix across Stages 2, 3, and 4 for Prompt Caching!
+  // Shared BYTE-IDENTICAL leading system prompt prefix across Stages 2A, 2B, 3, and 4 for Prompt Caching!
   const sharedCacheableSystemPrompt = buildCacheableGroundedPrefix({
     retrievedContextXml: contextBundle.xml,
     knownPatientTags,
     rotationLabel,
     activeHistoryBlock,
   });
+
+  const dualDraftEnabled = contextBundle.validDocIds.length > 0;
+  let draftBSucceeded = false;
 
   const finalizeObservability = ({
     auditorStatus,
@@ -583,6 +847,19 @@ export async function runVerifiedGenerationAuditRefine({
       cacheHitRatePct,
       auditorStatus,
       refinementLoops,
+      dualDraft: {
+        enabled: dualDraftEnabled,
+        draftBSucceeded,
+      },
+      crag: cragTelemetry
+        ? {
+            ran: Boolean(cragTelemetry.ran),
+            sufficient: cragTelemetry.sufficient !== false,
+            fallbackTriggered: Boolean(cragTelemetry.fallbackTriggered),
+            fallbackQuery: cragTelemetry.fallbackQuery || null,
+            skippedReason: cragTelemetry.skippedReason || null,
+          }
+        : null,
       flaggedCriticalIssues: (lastAudit?.criticalIssues || []).map((i) => ({
         type: i.type,
         claim: i.claim,
@@ -598,6 +875,7 @@ export async function runVerifiedGenerationAuditRefine({
         calculators: contextBundle.calcDocIds.length,
         egyptianDrugs: contextBundle.drugDocIds.length,
         safetyGuardrails: contextBundle.safetyDocIds.length,
+        tierCounts: contextBundle.tierCounts,
       },
       stageTimings,
     };
@@ -610,8 +888,8 @@ export async function runVerifiedGenerationAuditRefine({
     return telemetry;
   };
 
-  // ==================== STAGE 2: STRICT GROUNDED GENERATOR (reasoning_effort = "high") ====================
-  const genTimeout = clampCallTimeout(remainingMs(), 24_000, 5000);
+  // ==================== STAGE 2: DUAL-DRAFT PARALLELISM (OR SINGLE-DRAFT TRAP FAST PATH) ====================
+  const genTimeout = clampCallTimeout(remainingMs(), 22_000, 5000);
   if (genTimeout < 4000) {
     const telemetry = finalizeObservability({
       auditorStatus: 'BUDGET_EXHAUSTED_BEFORE_GEN',
@@ -631,27 +909,72 @@ export async function runVerifiedGenerationAuditRefine({
   }
 
   const tGen0 = Date.now();
-  const genRes = await llmClient({
-    apiKey,
-    model,
-    systemPrompt: sharedCacheableSystemPrompt,
-    userPrompt: buildStage2GeneratorUserPrompt({
-      cleanQuestion,
-      hasImage,
-      validDocIds: contextBundle.validDocIds,
-      numericSourceIds: contextBundle.numericSourceIds,
-    }),
-    temperature: MUSE_RAG_TEMPERATURE,
-    topP: MUSE_RAG_TOP_P,
-    maxTokens: 6000,
-    reasoningEffort: 'high',
-    timeoutMs: genTimeout,
-    imagePart: validImage,
-  });
-  stageTimings.stage2GenerateMs = Date.now() - tGen0;
-  addUsage(usageTotals, genRes.usage);
+  let draftARes;
+  let draftBRes = null;
 
-  if (!genRes.ok || !hasValidDraftStructure(genRes.parsed)) {
+  if (!dualDraftEnabled) {
+    // Empty context (unanswerable trap fast path): single call saves tokens & time
+    draftARes = await llmClient({
+      apiKey,
+      model,
+      systemPrompt: sharedCacheableSystemPrompt,
+      userPrompt: buildStage2GeneratorUserPrompt({
+        cleanQuestion,
+        hasImage,
+        validDocIds: contextBundle.validDocIds,
+        numericSourceIds: contextBundle.numericSourceIds,
+      }),
+      temperature: MUSE_RAG_TEMPERATURE,
+      topP: MUSE_RAG_TOP_P,
+      maxTokens: 6000,
+      reasoningEffort: 'high',
+      timeoutMs: genTimeout,
+      imagePart: validImage,
+    });
+    addUsage(usageTotals, draftARes.usage);
+  } else {
+    // Dual-Draft Parallelism via Promise.all sharing the EXACT byte-identical cached system prefix
+    const [resA, resB] = await Promise.all([
+      llmClient({
+        apiKey,
+        model,
+        systemPrompt: sharedCacheableSystemPrompt,
+        userPrompt: buildStage2DraftAClinicianUserPrompt({
+          cleanQuestion,
+          hasImage,
+          validDocIds: contextBundle.validDocIds,
+          numericSourceIds: contextBundle.numericSourceIds,
+        }),
+        temperature: MUSE_RAG_TEMPERATURE,
+        topP: MUSE_RAG_TOP_P,
+        maxTokens: 6000,
+        reasoningEffort: 'high',
+        timeoutMs: genTimeout,
+        imagePart: validImage,
+      }),
+      llmClient({
+        apiKey,
+        model,
+        systemPrompt: sharedCacheableSystemPrompt,
+        userPrompt: buildStage2DraftBPharmacistUserPrompt({
+          cleanQuestion,
+          validDocIds: contextBundle.validDocIds,
+        }),
+        temperature: MUSE_RAG_TEMPERATURE,
+        topP: MUSE_RAG_TOP_P,
+        maxTokens: 6000,
+        reasoningEffort: 'high',
+        timeoutMs: genTimeout,
+      }),
+    ]);
+    draftARes = resA;
+    draftBRes = resB;
+    addUsage(usageTotals, resA?.usage);
+    addUsage(usageTotals, resB?.usage);
+  }
+  stageTimings.stage2GenerateMs = Date.now() - tGen0;
+
+  if (!draftARes?.ok || !hasValidDraftStructure(draftARes.parsed)) {
     const telemetry = finalizeObservability({
       auditorStatus: 'STAGE2_FAILED',
       refinementLoops: 0,
@@ -662,14 +985,18 @@ export async function runVerifiedGenerationAuditRefine({
     });
     return {
       ok: false,
-      status: genRes.status || 502,
-      details: genRes.details || 'Stage 2 Grounded Generator failed',
+      status: draftARes?.status || 502,
+      details: draftARes?.details || 'Stage 2 Grounded Generator failed',
       retrievedContextXml: contextBundle.xml,
       observability: telemetry,
     };
   }
 
-  let currentDraft = genRes.parsed;
+  let currentDraft = draftARes.parsed;
+  const pharmacistDraftB =
+    draftBRes?.ok && draftBRes?.parsed && typeof draftBRes.parsed === 'object' ? draftBRes.parsed : null;
+  draftBSucceeded = Boolean(pharmacistDraftB);
+
   let bestDraft = currentDraft;
   let bestScore = Infinity;
   let bestAudit = null;
@@ -678,15 +1005,15 @@ export async function runVerifiedGenerationAuditRefine({
   let budgetGuardTriggered = false;
   let budgetGuardNote = '';
 
-  // Helper: independent Stage 3 Auditor call (`reasoning_effort = "xhigh"`)
-  const runAuditor = async (draftToAudit) => {
+  // Helper: independent Stage 3 Auditor call (`reasoning_effort = "xhigh"`, maxTokens = 6000)
+  const runAuditor = async (draftToAudit, draftBForCrossCheck = null) => {
     const rem = remainingMs();
     if (elapsedMs() >= budgetMs || rem < 4500) {
       budgetGuardTriggered = true;
       budgetGuardNote = `skipped_audit_elapsed_${elapsedMs()}ms`;
       return { skippedByBudget: true };
     }
-    const auditTimeout = clampCallTimeout(rem, 22_000, 4500);
+    const auditTimeout = clampCallTimeout(rem, 18_000, 4500);
     const tAud0 = Date.now();
     const auditRes = await llmClient({
       apiKey,
@@ -695,10 +1022,11 @@ export async function runVerifiedGenerationAuditRefine({
       userPrompt: buildStage3AuditorUserPrompt({
         cleanQuestion,
         draftJson: draftToAudit,
+        draftBJson: draftBForCrossCheck,
       }),
       temperature: MUSE_RAG_TEMPERATURE,
       topP: MUSE_RAG_TOP_P,
-      maxTokens: 9000,
+      maxTokens: 6000,
       reasoningEffort: 'xhigh',
       timeoutMs: auditTimeout,
     });
@@ -720,8 +1048,8 @@ export async function runVerifiedGenerationAuditRefine({
     };
   };
 
-  // ==================== STAGE 3: INITIAL INDEPENDENT ADVERSARIAL AUDIT ====================
-  const initialAuditRun = await runAuditor(currentDraft);
+  // ==================== STAGE 3: INITIAL INDEPENDENT ADVERSARIAL AUDIT (DUAL-DRAFT CROSS-CHECK) ====================
+  const initialAuditRun = await runAuditor(currentDraft, pharmacistDraftB);
 
   if (initialAuditRun.skippedByBudget) {
     const telemetry = finalizeObservability({
@@ -735,7 +1063,7 @@ export async function runVerifiedGenerationAuditRefine({
     return {
       ok: true,
       modelUsed: model,
-      parsed: bestDraft,
+      parsed: applyDualDraftUnifiedPatch(bestDraft, pharmacistDraftB, null),
       auditDecision: null,
       retrievedContextXml: contextBundle.xml,
       observability: telemetry,
@@ -754,7 +1082,7 @@ export async function runVerifiedGenerationAuditRefine({
     return {
       ok: true,
       modelUsed: model,
-      parsed: bestDraft,
+      parsed: applyDualDraftUnifiedPatch(bestDraft, pharmacistDraftB, null),
       auditDecision: null,
       retrievedContextXml: contextBundle.xml,
       observability: telemetry,
@@ -765,8 +1093,9 @@ export async function runVerifiedGenerationAuditRefine({
   bestAudit = lastAudit;
   bestScore = scoreDraftForComparison(lastAudit);
 
-  // Fast path: Auditor PASS => skip Stage 4 Refiner completely!
+  // Fast path: Auditor PASS => merge any approved unified_patch from Draft B & skip Stage 4 Refiner!
   if (lastAudit.status === 'PASS') {
+    const unifiedAnswer = applyDualDraftUnifiedPatch(currentDraft, pharmacistDraftB, lastAudit.unifiedPatch);
     const telemetry = finalizeObservability({
       auditorStatus: 'PASS',
       refinementLoops: 0,
@@ -778,14 +1107,14 @@ export async function runVerifiedGenerationAuditRefine({
     return {
       ok: true,
       modelUsed: model,
-      parsed: currentDraft,
+      parsed: unifiedAnswer,
       auditDecision: lastAudit,
       retrievedContextXml: contextBundle.xml,
       observability: telemetry,
     };
   }
 
-  // ==================== STAGE 4: CONDITIONAL REFINER (max 2 loops + 50s / >10s guards) ====================
+  // ==================== STAGE 4: CONDITIONAL UNIFIED REFINER (max 2 loops + 50s / >10s guards) ====================
   for (let loop = 1; loop <= maxRefinementLoops; loop++) {
     const rem = remainingMs();
 
@@ -796,7 +1125,7 @@ export async function runVerifiedGenerationAuditRefine({
       break;
     }
 
-    // Adjustment #1: only start 2nd refinement loop if remaining time before 50s budget is > 10s
+    // Only start 2nd refinement loop if remaining time before 50s budget is > 10s
     if (loop >= 2 && rem <= SECOND_LOOP_MIN_REMAINING_MS) {
       budgetGuardTriggered = true;
       budgetGuardNote = `skipped_loop_2_remaining_${rem}ms_lte_10000ms`;
@@ -813,6 +1142,7 @@ export async function runVerifiedGenerationAuditRefine({
       userPrompt: buildStage4RefinerUserPrompt({
         cleanQuestion,
         draftJson: currentDraft,
+        draftBJson: loop === 1 ? pharmacistDraftB : null,
         auditIssues: lastAudit.issues,
         loopNumber: loop,
       }),
@@ -826,7 +1156,6 @@ export async function runVerifiedGenerationAuditRefine({
     addUsage(usageTotals, refineRes.usage);
 
     if (!refineRes.ok || !hasValidDraftStructure(refineRes.parsed)) {
-      // If Refiner call failed/timed out, stop looping and evaluate safe fallback vs budget guard
       if (refineRes.status === 504 || elapsedMs() >= budgetMs) {
         budgetGuardTriggered = true;
         budgetGuardNote = `refine_loop_${loop}_timeout_elapsed_${elapsedMs()}ms`;
@@ -836,10 +1165,9 @@ export async function runVerifiedGenerationAuditRefine({
 
     currentDraft = refineRes.parsed;
 
-    // Re-audit refined draft
-    const reAuditRun = await runAuditor(currentDraft);
+    // Re-audit unified refined draft (single draft now, since Stage 4 unified Draft A + Draft B)
+    const reAuditRun = await runAuditor(currentDraft, null);
     if (reAuditRun.skippedByBudget) {
-      // Budget exhausted after refinement — return the refined draft (best available)
       bestDraft = currentDraft;
       budgetGuardTriggered = true;
       budgetGuardNote = `budget_guard_after_refine_loop_${loop}_elapsed_${elapsedMs()}ms`;

@@ -157,6 +157,9 @@ export function searchEtmaenKb({ question, englishQuery, conditionKeywords = [],
   scored.sort((a, b) => b.score - a.score);
   return scored.slice(0, 3).map(({ entry, score }) => ({
     tier: 'etmaen_kb',
+    hierarchyTier: 1,
+    kbId: entry.id,
+    isPlaybook: entry.id.startsWith('kb-eg-playbook-'),
     title: entry.title,
     journalOrSource: entry.sourceLabel || 'بروتوكول اطمئن السريري',
     year: '2026',
@@ -165,8 +168,8 @@ export function searchEtmaenKb({ question, englishQuery, conditionKeywords = [],
     excerpt: entry.clinicalText,
     relevanceScore: score,
     evidenceWeight: entry.id.startsWith('kb-eg-playbook-')
-      ? 98 + Math.min(8, Math.round(score / 12))
-      : 88 + Math.min(8, Math.round(score / 10)),
+      ? 100 + Math.min(12, Math.round(score / 10))
+      : 92 + Math.min(10, Math.round(score / 10)),
   }));
 }
 
@@ -247,12 +250,17 @@ export function searchEgyptianMarket({ question, drugGenerics = [], params = {} 
       else if (activeLower.includes(term)) score += 16;
     }
 
-    // Penalize unrelated anesthetic/topical combinations when seeking plain emergency injectables
+    // Penalize unrelated anesthetic/topical combinations and look-alike norepinephrine when seeking plain epinephrine
     if (
       (terms.includes('epinephrine') || terms.includes('adrenaline')) &&
-      /lidocaine|lignocaine|bupivacaine|mepivacaine|articaine|dental/i.test(`${nameLower} ${activeLower}`)
+      !terms.includes('norepinephrine') &&
+      !terms.includes('noradrenaline')
     ) {
-      score -= 35;
+      if (/norepinephrine|noradrenaline/i.test(`${nameLower} ${activeLower}`)) {
+        score = 0;
+      } else if (/lidocaine|lignocaine|bupivacaine|mepivacaine|articaine|dental/i.test(`${nameLower} ${activeLower}`)) {
+        score -= 35;
+      }
     }
     if (
       (terms.includes('magnesium sulphate') || terms.includes('magnesium sulfate')) &&
@@ -348,18 +356,194 @@ export function searchEgyptianMarket({ question, drugGenerics = [], params = {} 
   return picked;
 }
 
+const ANIMAL_OR_INVITRO_RE =
+  /\b(?:in\s+vitro|mice|mouse|murine|rats?\b|rat\s+model|rodent|zebrafish|porcine|canine|bovine|rabbits?|cell\s+lines?|xenograft|animal\s+models?|preclinical\s+models?)\b/i;
+
+const HUMAN_CLINICAL_SIGNAL_RE =
+  /\b(?:patients?|children|pediatric|paediatric|infants?|neonates?|adults?|pregnant|humans?|clinical\s+practice|guideline|randomized|randomised|cohort|hospital|emergency)\b/i;
+
 function classifyPubTypes(pubTypes = [], title = '') {
-  const joined = `${pubTypes.join(' ')} ${title}`.toLowerCase();
+  const typesJoined = (pubTypes || []).join(' ').toLowerCase();
+  const joined = `${typesJoined} ${String(title || '').toLowerCase()}`;
+  const isCaseReport = /\bcase\s*reports?\b/.test(typesJoined) || /\bcase\s+report\b/i.test(String(title || ''));
   if (/practice guideline|guideline|consensus|clinical practice|aap|gina|ispad|nice|who\b|idsa|pals|acls|ssc\b/.test(joined)) {
-    return { tier: 'guideline', baseWeight: 100 };
+    return { tier: 'guideline', baseWeight: 100, isCaseReport: false };
   }
   if (/systematic review|meta-analysis|cochrane/.test(joined)) {
-    return { tier: 'systematic_review', baseWeight: 92 };
+    return { tier: 'systematic_review', baseWeight: 92, isCaseReport: false };
   }
   if (/randomized controlled trial|randomised controlled trial|clinical trial/.test(joined)) {
-    return { tier: 'rct', baseWeight: 82 };
+    return { tier: 'rct', baseWeight: 84, isCaseReport: false };
   }
-  return { tier: 'review', baseWeight: 72 };
+  if (isCaseReport) {
+    return { tier: 'review', baseWeight: 48, isCaseReport: true };
+  }
+  return { tier: 'review', baseWeight: 70, isCaseReport: false };
+}
+
+/**
+ * Classifies any retrieved source into canonical Evidence Hierarchy Tiers:
+ * - Tier 1 (Highest): Etmaen KB, Egyptian ER Playbooks (plus CALC-* / EGY-* / SAFETY-* in XML builder)
+ * - Tier 2: Recent Guidelines (2022–2026), Systematic Reviews / Meta-Analyses, RCTs, and OpenFDA drug labels
+ * - Tier 3 (Demoted): Older or lower-evidence articles (only kept when higher tiers are empty)
+ */
+export function classifyHierarchyTier(source) {
+  if (!source) return 3;
+  if (source.tier === 'etmaen_kb') return 1;
+  if (source.tier === 'fda_label') return 2;
+
+  const yearNum = parseInt(String(source.year || ''), 10) || 0;
+  if (source.isCaseReport) return 3;
+  if (source.tier === 'guideline') {
+    return yearNum >= 2022 || yearNum === 0 ? 2 : 3;
+  }
+  if (source.tier === 'systematic_review' || source.tier === 'rct') {
+    return yearNum >= 2021 || yearNum === 0 ? 2 : 3;
+  }
+  return 3;
+}
+
+/**
+ * Filters out animal / in-vitro studies and pre-2020 Case Reports unless zero higher-tier sources exist.
+ */
+export function filterLiteratureByStudyQuality(items = []) {
+  const valid = (items || []).filter((r) => r && r.title);
+  if (valid.length === 0) return [];
+
+  const nonAnimal = [];
+  const animalFallback = [];
+
+  for (const item of valid) {
+    const titleAndTypes = `${item.title || ''} ${(item.pubTypes || []).join(' ')}`;
+    const isAnimalOrInVitro =
+      ANIMAL_OR_INVITRO_RE.test(titleAndTypes) &&
+      !HUMAN_CLINICAL_SIGNAL_RE.test(item.title || '') &&
+      item.tier !== 'guideline';
+    if (isAnimalOrInVitro) {
+      animalFallback.push({ ...item, hierarchyTier: 3, evidenceWeight: Math.min(item.evidenceWeight || 40, 40) });
+    } else {
+      nonAnimal.push(item);
+    }
+  }
+
+  const pool = nonAnimal.length > 0 ? nonAnimal : [];
+  if (pool.length === 0) {
+    // Strictly never promote animal/in-vitro studies unless literally nothing human exists; still mark tier 3
+    return [];
+  }
+
+  const higherTier = pool.filter((item) => {
+    const yr = parseInt(String(item.year || ''), 10) || 0;
+    const isOldCaseReport = Boolean(item.isCaseReport) && (yr === 0 || yr < 2020);
+    return !isOldCaseReport && !item.isCaseReport;
+  });
+
+  if (higherTier.length > 0) {
+    return higherTier;
+  }
+
+  // Only keep >= 2020 case reports if zero higher-tier items exist; pre-2020 case reports only as absolute last resort
+  const recentCaseReports = pool.filter((item) => (parseInt(String(item.year || ''), 10) || 0) >= 2020);
+  return recentCaseReports.length > 0 ? recentCaseReports : pool;
+}
+
+/**
+ * Deterministic Evidence Hierarchy & Reranker layer applied BEFORE `<retrieved_context>` XML generation.
+ * - Sorts strictly by Tier 1 > Tier 2 > Tier 3, then evidenceWeight DESC.
+ * - Deduplicates by PMID or normalized title.
+ * - Demotes Tier 3 articles and omits them whenever higher-tier (Tier 1 or Tier 2) sources exist.
+ */
+export function rankEvidenceByHierarchy(rawSources = [], { maxSources = 7, keepTier3OnlyIfHigherEmpty = true } = {}) {
+  const dedupMap = new Map();
+  for (const src of rawSources || []) {
+    if (!src || !src.title) continue;
+    const normTitle = String(src.title || '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 85);
+    if (!normTitle) continue;
+    const key = src.pmid ? `pmid:${src.pmid}` : `title:${normTitle}`;
+    const hTier = classifyHierarchyTier(src);
+    const weight = Number.isFinite(src.evidenceWeight)
+      ? src.evidenceWeight
+      : hTier === 1
+        ? 100
+        : hTier === 2
+          ? 88
+          : 60;
+
+    const existing = dedupMap.get(key);
+    if (
+      !existing ||
+      hTier < existing.hierarchyTier ||
+      (hTier === existing.hierarchyTier &&
+        (String(src.excerpt || '').length > String(existing.excerpt || '').length || weight > existing.evidenceWeight))
+    ) {
+      dedupMap.set(key, {
+        ...src,
+        hierarchyTier: hTier,
+        evidenceWeight: existing ? Math.max(existing.evidenceWeight, weight) : weight,
+      });
+    }
+  }
+
+  const allUnique = Array.from(dedupMap.values());
+  const higherTier = allUnique.filter((s) => s.hierarchyTier <= 2);
+  const tier3 = allUnique.filter((s) => s.hierarchyTier >= 3);
+
+  const selectedPool =
+    keepTier3OnlyIfHigherEmpty && higherTier.length > 0
+      ? higherTier
+      : [...higherTier, ...tier3];
+
+  selectedPool.sort((a, b) => {
+    if (a.hierarchyTier !== b.hierarchyTier) return a.hierarchyTier - b.hierarchyTier;
+    return (b.evidenceWeight || 0) - (a.evidenceWeight || 0);
+  });
+
+  // Balance cap so Tier 1 KB doesn't crowd out Tier 2 guidelines/FDA when both exist
+  const tier1Items = selectedPool.filter((s) => s.hierarchyTier === 1).slice(0, 3);
+  const tier2Fda = selectedPool.filter((s) => s.hierarchyTier === 2 && s.tier === 'fda_label').slice(0, 2);
+  const tier2Lit = selectedPool.filter((s) => s.hierarchyTier === 2 && s.tier !== 'fda_label');
+  const tier3Items = selectedPool.filter((s) => s.hierarchyTier >= 3);
+
+  const balanced = [...tier1Items, ...tier2Fda, ...tier2Lit, ...tier3Items].slice(0, maxSources);
+
+  return balanced.map((src, idx) => ({
+    id: idx + 1,
+    tier: src.tier,
+    hierarchyTier: src.hierarchyTier,
+    kbId: src.kbId || null,
+    isPlaybook: Boolean(src.isPlaybook),
+    relevanceScore: src.relevanceScore || 0,
+    title: src.title,
+    journalOrSource: src.journalOrSource,
+    year: src.year,
+    pmid: src.pmid || null,
+    url: src.url || '',
+    excerpt: src.excerpt || '',
+    evidenceWeight: src.evidenceWeight,
+  }));
+}
+
+export function buildEuropePmcFilteredQuery(cleanQ, maxYear = Math.max(2026, new Date().getFullYear())) {
+  const minYear = Math.max(2021, maxYear - 5);
+  return `(${cleanQ}) AND PUB_YEAR:[${minYear} TO ${maxYear}] AND (PUB_TYPE:"Practice Guideline" OR PUB_TYPE:"Guideline" OR PUB_TYPE:"Systematic Review" OR PUB_TYPE:"Meta-Analysis" OR PUB_TYPE:"Randomized Controlled Trial") AND NOT (PUB_TYPE:"Case Reports" OR (MESH:"Animals" AND NOT MESH:"Humans") OR TITLE:"in vitro" OR TITLE:"mice" OR TITLE:"murine" OR TITLE:"rats")`;
+}
+
+export function buildEuropePmcFallbackQuery(cleanQ, maxYear = Math.max(2026, new Date().getFullYear())) {
+  return `(${cleanQ}) AND PUB_YEAR:[2020 TO ${maxYear}] AND NOT ((MESH:"Animals" AND NOT MESH:"Humans") OR TITLE:"in vitro" OR TITLE:"mice" OR TITLE:"murine" OR TITLE:"rats")`;
+}
+
+export function buildPubMedFilteredQuery(cleanQ, maxYear = Math.max(2026, new Date().getFullYear())) {
+  const minYear = Math.max(2021, maxYear - 5);
+  return `(${cleanQ}) AND ("${minYear}/01/01"[PDAT] : "${maxYear}/12/31"[PDAT]) AND humans[mh] AND (practice guideline[pt] OR guideline[pt] OR systematic review[pt] OR meta-analysis[pt] OR randomized controlled trial[pt]) NOT (animals[mh] NOT humans[mh]) NOT "case reports"[pt] NOT "in vitro techniques"[mh]`;
+}
+
+export function buildPubMedFallbackQuery(cleanQ, maxYear = Math.max(2026, new Date().getFullYear())) {
+  return `(${cleanQ}) AND ("2020/01/01"[PDAT] : "${maxYear}/12/31"[PDAT]) AND humans[mh] NOT (animals[mh] NOT humans[mh]) NOT "in vitro techniques"[mh]`;
 }
 
 function cleanAbstract(raw) {
@@ -391,34 +575,36 @@ async function fetchJsonWithTimeout(url, timeoutMs) {
 }
 
 /**
- * Queries Europe PMC with fast simple keywords (avoiding slow TITLE_ABS traps).
+ * Queries Europe PMC with strict 5-year human high-evidence filters
+ * (Practice Guideline / Systematic Review / Meta-Analysis / RCT, excluding animal/in-vitro/case reports),
+ * falling back to a broader human query ONLY when the strict filter returns 0 results.
  */
-async function searchEuropePmc(englishQuery) {
+export async function searchEuropePmc(englishQuery, { fetcher = fetchJsonWithTimeout } = {}) {
   const cleanQ = String(englishQuery || '').replace(/[^\w\s-]/g, ' ').trim();
   if (!cleanQ) return [];
 
   const maxYear = Math.max(2026, new Date().getFullYear());
-  const filteredQ = `(${cleanQ}) AND PUB_YEAR:[2019 TO ${maxYear}] AND (PUB_TYPE:"Practice Guideline" OR PUB_TYPE:"Guideline" OR PUB_TYPE:"Systematic Review" OR PUB_TYPE:"Meta-Analysis" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Review")`;
-  let json = await fetchJsonWithTimeout(
+  const filteredQ = buildEuropePmcFilteredQuery(cleanQ, maxYear);
+  let json = await fetcher(
     `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(filteredQ)}&format=json&resultType=core&pageSize=6`,
     4500
   );
 
   let results = json?.resultList?.result || [];
   if (results.length === 0) {
-    const broadQ = `(${cleanQ}) AND PUB_YEAR:[2018 TO ${maxYear}]`;
-    json = await fetchJsonWithTimeout(
+    const broadQ = buildEuropePmcFallbackQuery(cleanQ, maxYear);
+    json = await fetcher(
       `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(broadQ)}&format=json&resultType=core&pageSize=5`,
       3000
     );
     results = json?.resultList?.result || [];
   }
 
-  return results
+  const mapped = results
     .filter((r) => r && r.title)
     .map((r) => {
       const pubTypes = r.pubTypeList?.pubType || [];
-      const { tier, baseWeight } = classifyPubTypes(pubTypes, r.title);
+      const { tier, baseWeight, isCaseReport } = classifyPubTypes(pubTypes, r.title);
       const yearNum = parseInt(r.pubYear, 10) || 2020;
       const pmid = r.pmid ? String(r.pmid) : null;
       const excerpt = cleanAbstract(r.abstractText) || String(r.title).trim();
@@ -429,8 +615,10 @@ async function searchEuropePmc(englishQuery) {
         r.bookOrReportDetails?.publisher ||
         'Europe PMC';
 
-      return {
+      const rec = {
         tier,
+        isCaseReport,
+        pubTypes,
         title: String(r.title).replace(/\.$/, '').trim(),
         journalOrSource: String(journal).trim(),
         year: String(r.pubYear || ''),
@@ -441,56 +629,74 @@ async function searchEuropePmc(englishQuery) {
             ? `https://europepmc.org/article/PMC/${r.pmcid}`
             : `https://europepmc.org/search?query=${encodeURIComponent(r.title)}`,
         excerpt,
-        evidenceWeight: baseWeight + Math.max(0, Math.min(7, yearNum - 2019)) * 1.5,
+        evidenceWeight: baseWeight + Math.max(0, Math.min(7, yearNum - 2020)) * 1.5,
       };
+      return { ...rec, hierarchyTier: classifyHierarchyTier(rec) };
     });
+
+  return filterLiteratureByStudyQuality(mapped);
 }
 
 /**
- * Queries NCBI PubMed E-utilities (esearch + esummary) in parallel for high-authority PMIDs.
+ * Queries NCBI PubMed E-utilities (esearch + esummary) with strict 5-year human high-evidence filters
+ * (`2021–2026`, `humans[mh]`, Practice Guideline / Systematic Review / Meta-Analysis / RCT),
+ * with automatic broader human fallback ONLY when filtered search returns 0 PMIDs.
  */
-async function searchPubMed(englishQuery) {
+export async function searchPubMed(englishQuery, { fetcher = fetchJsonWithTimeout } = {}) {
   const cleanQ = String(englishQuery || '').replace(/[^\w\s-]/g, ' ').trim();
   if (!cleanQ) return [];
 
   const maxYear = Math.max(2026, new Date().getFullYear());
-  const term = `(${cleanQ}) AND ("2019/01/01"[PDAT] : "${maxYear}/12/31"[PDAT]) AND (practice guideline[pt] OR systematic review[pt] OR meta-analysis[pt] OR review[pt] OR randomized controlled trial[pt])`;
-  const searchJson = await fetchJsonWithTimeout(
-    `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(term)}&retmax=5&sort=relevance&retmode=json`,
+  const strictTerm = buildPubMedFilteredQuery(cleanQ, maxYear);
+  let searchJson = await fetcher(
+    `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(strictTerm)}&retmax=5&sort=relevance&retmode=json`,
     4500
   );
 
-  const ids = searchJson?.esearchresult?.idlist || [];
+  let ids = searchJson?.esearchresult?.idlist || [];
+  if (ids.length === 0) {
+    const fallbackTerm = buildPubMedFallbackQuery(cleanQ, maxYear);
+    searchJson = await fetcher(
+      `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(fallbackTerm)}&retmax=5&sort=relevance&retmode=json`,
+      3000
+    );
+    ids = searchJson?.esearchresult?.idlist || [];
+  }
   if (!ids.length) return [];
 
-  const sumJson = await fetchJsonWithTimeout(
+  const sumJson = await fetcher(
     `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(',')}&retmode=json`,
     3500
   );
   if (!sumJson?.result) return [];
 
-  return ids
+  const mapped = ids
     .map((pmid) => {
       const rec = sumJson.result[pmid];
       if (!rec || !rec.title) return null;
       const pubTypes = rec.pubtype || [];
-      const { tier, baseWeight } = classifyPubTypes(pubTypes, rec.title);
+      const { tier, baseWeight, isCaseReport } = classifyPubTypes(pubTypes, rec.title);
       const yearMatch = String(rec.pubdate || '').match(/\b(20\d{2}|19\d{2})\b/);
       const yearStr = yearMatch ? yearMatch[1] : '';
       const yearNum = parseInt(yearStr, 10) || 2020;
 
-      return {
+      const item = {
         tier,
+        isCaseReport,
+        pubTypes,
         title: String(rec.title).replace(/\.$/, '').trim(),
         journalOrSource: rec.fulljournalname || rec.source || 'PubMed',
         year: yearStr,
         pmid: String(pmid),
         url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
         excerpt: `${rec.title} (${rec.source || 'PubMed'}, ${yearStr}).`,
-        evidenceWeight: baseWeight + Math.max(0, Math.min(7, yearNum - 2019)) * 1.5,
+        evidenceWeight: baseWeight + Math.max(0, Math.min(7, yearNum - 2020)) * 1.5,
       };
+      return { ...item, hierarchyTier: classifyHierarchyTier(item) };
     })
     .filter(Boolean);
+
+  return filterLiteratureByStudyQuality(mapped);
 }
 
 /**
@@ -537,6 +743,7 @@ async function searchOpenFda(drugGenerics = []) {
 
       return {
         tier: 'fda_label',
+        hierarchyTier: 2,
         title: `FDA Prescribing Information — ${gen.toUpperCase()}`,
         journalOrSource: 'U.S. Food & Drug Administration (OpenFDA)',
         year: doc.effective_time ? String(doc.effective_time).slice(0, 4) : 'FDA',
@@ -552,8 +759,8 @@ async function searchOpenFda(drugGenerics = []) {
 }
 
 /**
- * Runs all 4 medical evidence retrievers in parallel, deduplicates, reranks by
- * Vera-Health-style Evidence Hierarchy, and returns 1-indexed numbered sources.
+ * Runs all 4 medical evidence retrievers in parallel, applies strict human/quality filters,
+ * deduplicates, reranks by the deterministic Tier 1/2/3 Evidence Hierarchy, and returns 1-indexed numbered sources.
  */
 export async function retrieveAllEvidence({
   question,
@@ -562,79 +769,43 @@ export async function retrieveAllEvidence({
   drugGenerics = [],
   rotation,
   params,
+  literatureOnly = false,
 }) {
   const t0 = Date.now();
 
-  const kbResults = searchEtmaenKb({
-    question,
-    englishQuery,
-    conditionKeywords,
-    drugGenerics,
-    rotation,
-    params,
-  });
+  const kbResults = literatureOnly
+    ? []
+    : searchEtmaenKb({
+        question,
+        englishQuery,
+        conditionKeywords,
+        drugGenerics,
+        rotation,
+        params,
+      });
 
-  const marketResults = searchEgyptianMarket({
-    question,
-    drugGenerics,
-    params,
-  });
+  const marketResults = literatureOnly
+    ? []
+    : searchEgyptianMarket({
+        question,
+        drugGenerics,
+        params,
+      });
 
   const [epmcRes, pubmedRes, fdaRes] = await Promise.allSettled([
     searchEuropePmc(englishQuery),
     searchPubMed(englishQuery),
-    searchOpenFda(drugGenerics),
+    literatureOnly ? Promise.resolve([]) : searchOpenFda(drugGenerics),
   ]);
 
   const epmcList = epmcRes.status === 'fulfilled' ? epmcRes.value : [];
   const pubmedList = pubmedRes.status === 'fulfilled' ? pubmedRes.value : [];
   const fdaList = fdaRes.status === 'fulfilled' ? fdaRes.value : [];
 
-  // Deduplicate Europe PMC & PubMed by PMID or normalized title, preferring rich abstracts
-  const literatureMap = new Map();
-  for (const item of [...epmcList, ...pubmedList]) {
-    const key = item.pmid || item.title.toLowerCase().slice(0, 70);
-    const existing = literatureMap.get(key);
-    if (!existing || item.excerpt.length > existing.excerpt.length) {
-      literatureMap.set(key, item);
-    }
-  }
-  const litList = Array.from(literatureMap.values()).sort(
-    (a, b) => b.evidenceWeight - a.evidenceWeight
+  const deduped = rankEvidenceByHierarchy(
+    [...kbResults, ...fdaList, ...epmcList, ...pubmedList],
+    { maxSources: 6, keepTier3OnlyIfHigherEmpty: true }
   );
-
-  // Build balanced, strictly deduplicated top 6 sources (max 1-2 distinct Etmaen KB items, up to 2 FDA labels, top literature)
-  const rawSelected = [
-    ...fdaList.slice(0, 2),
-    ...kbResults.slice(0, 2),
-    ...litList.slice(0, 4),
-  ].sort((a, b) => b.evidenceWeight - a.evidenceWeight);
-
-  const deduped = [];
-  const seenKeys = new Set();
-  for (const src of rawSelected) {
-    const normTitle = String(src.title || '')
-      .toLowerCase()
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 80);
-    const key = src.pmid
-      ? `pmid:${src.pmid}`
-      : `${src.tier}:${normTitle}`;
-    if (!normTitle || seenKeys.has(key)) continue;
-    seenKeys.add(key);
-    deduped.push({
-      id: deduped.length + 1,
-      tier: src.tier,
-      title: src.title,
-      journalOrSource: src.journalOrSource,
-      year: src.year,
-      pmid: src.pmid,
-      url: src.url,
-      excerpt: src.excerpt,
-    });
-    if (deduped.length >= 6) break;
-  }
 
   return {
     sources: deduped,

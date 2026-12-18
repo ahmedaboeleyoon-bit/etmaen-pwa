@@ -22,6 +22,7 @@ import {
   DEFAULT_MAX_REFINEMENT_LOOPS,
   retrieveAndMergeMultiQueryEvidence,
   rewriteClinicalQueries,
+  runCragRetrievalGraderAndFallback,
   runVerifiedGenerationAuditRefine,
 } from './_lib/medicalRagPipeline.js';
 import { callMuseEmberJson, callMuseEmberText, PRIMARY_MUSE_MODEL } from './_lib/museEmberClient.js';
@@ -120,7 +121,8 @@ const ARABIC_TO_ENG_MAP = [
   [/حماض\s*كيتوني|dka|كيتوني/i, 'pediatric diabetic ketoacidosis ISPAD', ['insulin', 'potassium chloride']],
   [/صدمة\s*إنتانية|تسمم\s*دم|محاليل\s*صيانة|جفاف|نزلة\s*معوية/i, 'pediatric sepsis fluid resuscitation maintenance', ['ceftriaxone', 'ringer']],
   [/تسمم\s*وليد|حديث\s*الولادة|حضانة/i, 'neonatal sepsis antibiotic cefotaxime', ['cefotaxime', 'ampicillin', 'gentamicin']],
-  [/التهاب\s*رئوي|سعال|نيمونيا/i, 'community acquired pneumonia antibiotic', ['amoxicillin', 'azithromycin']],
+  [/التهاب\s*رئوي|نيمونيا|pneumonia/i, 'community acquired pneumonia antibiotic', ['amoxicillin', 'azithromycin']],
+  [/(?:كح[ةه]|سعال|cough|antitussive|dextromethorphan|codiphan|tussilar|tussivan|كوديفان|توسيلار)/i, 'pediatric acute dry cough guideline AAP NICE OTC antitussive safety', []],
   [/أذن\s*وسطى|أذن/i, 'acute otitis media amoxicillin pediatric', ['amoxicillin']],
   [/لوز|حلق/i, 'acute streptococcal pharyngitis tonsillitis', ['amoxicillin', 'azithromycin']],
   [/مسالك\s*بولية|التهاب\s*بول|uti/i, 'urinary tract infection pregnancy pediatric antibiotic', ['nitrofurantoin', 'cefixime', 'cephalexin']],
@@ -1426,6 +1428,139 @@ function sanitizeInlineCitations(text, maxSourceId) {
     .trim();
 }
 
+/**
+ * Cited-Only & Deduplicated Sources Footer Compactor:
+ * Keeps ONLY sources actually cited (`[1]`, `[2]`, ...) in the clinical answer body,
+ * deduplicates by PMID / normalized title, and contiguously re-indexes `[1..K]` across
+ * both the returned `sources` array and all inline/structured citations.
+ */
+export function compactAndRemapCitedSources({
+  sources = [],
+  directAnswer = '',
+  dosingSummary = undefined,
+  summary_points = [],
+  red_flags = [],
+  clinicalPearl = '',
+  limitations = undefined,
+  thinking_steps = [],
+}) {
+  const sourceById = new Map();
+  for (const s of sources || []) {
+    if (s && Number.isFinite(Number(s.id))) {
+      sourceById.set(Number(s.id), s);
+    }
+  }
+
+  const orderedCitedOldIds = [];
+  const seenOldIds = new Set();
+  const recordOldId = (id) => {
+    const n = Number(id);
+    if (!Number.isFinite(n) || !sourceById.has(n) || seenOldIds.has(n)) return;
+    seenOldIds.add(n);
+    orderedCitedOldIds.push(n);
+  };
+  const scanTextForIds = (txt) => {
+    if (!txt) return;
+    for (const m of String(txt).matchAll(/\[(\d+)\]/g)) {
+      recordOldId(parseInt(m[1], 10));
+    }
+  };
+
+  scanTextForIds(directAnswer);
+  scanTextForIds(dosingSummary);
+  for (const rf of red_flags || []) scanTextForIds(rf);
+  for (const sp of summary_points || []) {
+    scanTextForIds(sp?.text);
+    scanTextForIds(sp?.why_detail);
+    for (const cid of sp?.citations || []) recordOldId(cid);
+  }
+  scanTextForIds(clinicalPearl);
+  scanTextForIds(limitations);
+
+  // Deduplicate cited sources by PMID or normalized title and assign contiguous IDs [1..K]
+  const canonicalKeyToNewId = new Map();
+  const oldIdToNewId = new Map();
+  const finalSources = [];
+
+  for (const oldId of orderedCitedOldIds) {
+    const src = sourceById.get(oldId);
+    if (!src) continue;
+    const normTitle = String(src.title || '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const dedupKey = src.pmid
+      ? `pmid:${String(src.pmid).trim()}`
+      : normTitle
+        ? `title:${normTitle}`
+        : `id:${oldId}`;
+
+    if (canonicalKeyToNewId.has(dedupKey)) {
+      oldIdToNewId.set(oldId, canonicalKeyToNewId.get(dedupKey));
+      continue;
+    }
+
+    const newId = finalSources.length + 1;
+    canonicalKeyToNewId.set(dedupKey, newId);
+    oldIdToNewId.set(oldId, newId);
+    finalSources.push({
+      ...src,
+      id: newId,
+    });
+  }
+
+  const remapText = (txt) => {
+    if (!txt) return '';
+    return String(txt)
+      .replace(/\[(\d+)\]/g, (_full, numStr) => {
+        const mapped = oldIdToNewId.get(parseInt(numStr, 10));
+        return mapped ? `[${mapped}]` : '';
+      })
+      .replace(/(\[\d+\])(?:\s*\1)+/g, '$1')
+      .replace(/\s+([،.,؛:!؟?])/g, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  };
+
+  const remappedSummaryPoints = (summary_points || []).map((sp) => {
+    const newText = remapText(sp.text);
+    const newWhy = sp.why_detail ? remapText(sp.why_detail) : undefined;
+    const newCits = Array.from(
+      new Set(
+        (sp.citations || [])
+          .map((cid) => oldIdToNewId.get(Number(cid)))
+          .filter((n) => Number.isFinite(n))
+      )
+    );
+    return {
+      ...sp,
+      text: newText,
+      why_detail: newWhy,
+      citations: newCits,
+    };
+  });
+
+  const remappedKeyPoints = remappedSummaryPoints.map((sp) => ({
+    heading: sp.heading || 'نقطة عملية',
+    detail: sp.text,
+    whyNote: sp.why_detail,
+    citations: sp.citations,
+  }));
+
+  return {
+    sources: finalSources,
+    directAnswer: remapText(directAnswer),
+    dosingSummary: dosingSummary ? remapText(dosingSummary) || undefined : undefined,
+    summary_points: remappedSummaryPoints,
+    keyPoints: remappedKeyPoints,
+    red_flags: (red_flags || []).map((r) => remapText(r)).filter(Boolean),
+    clinicalPearl: remapText(clinicalPearl),
+    limitations: limitations ? remapText(limitations) || undefined : undefined,
+    thinking_steps: (thinking_steps || []).map((s) => remapText(s)).filter(Boolean),
+  };
+}
+
 function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent }) {
   const out = [];
   const seen = new Set();
@@ -1667,7 +1802,7 @@ export default async function handler(req, res) {
   const corsAllowed = applyCorsHeaders(
     req,
     res,
-    'X-Clinical-Model-Used, X-Clinical-Reviewer, X-Clinical-Router-Mode, X-Clinical-Audit-Status, X-Clinical-Refine-Loops, X-Clinical-Budget-Guard'
+    'X-Clinical-Model-Used, X-Clinical-Reviewer, X-Clinical-Router-Mode, X-Clinical-Audit-Status, X-Clinical-Refine-Loops, X-Clinical-Budget-Guard, X-Clinical-Crag, X-Clinical-Dual-Draft'
   );
 
   if (req.method === 'OPTIONS') return res.status(corsAllowed ? 204 : 403).end();
@@ -1953,8 +2088,8 @@ export default async function handler(req, res) {
       cleanQuestion
     );
 
-    // Parallel Multi-Query Evidence Retrieval (using untouched retrieveAllEvidence) + Deterministic Math + Pre-Synthesis Safety Guardrails
-    const [evidence, verifiedCalculations, prelimSafetyAlerts] = await Promise.all([
+    // Parallel Multi-Query Evidence Retrieval + Deterministic Math + Pre-Synthesis Safety Guardrails
+    const [initialEvidence, verifiedCalculations, prelimSafetyAlerts] = await Promise.all([
       retrieveAndMergeMultiQueryEvidence({
         question: activeClinicalText,
         searchQueries: plan.searchQueries || [plan.englishQuery],
@@ -1980,7 +2115,27 @@ export default async function handler(req, res) {
       ),
     ]);
 
-    const { sources, egyptianMarketMatches, retrievalMs } = evidence;
+    // Stage 1.5 — Corrective RAG (CRAG) Retrieval Grader (Muse Ember reasoning_effort="low", maxTokens=400)
+    // Runs ONLY if elapsed < 15s, no direct Tier-1 local playbook match, and not a fabricated-drug trap.
+    const cragOutcome = await runCragRetrievalGraderAndFallback({
+      apiKey: museApiKey,
+      model: PRIMARY_MUSE_MODEL,
+      cleanQuestion: activeClinicalText,
+      sources: initialEvidence.sources,
+      egyptianMarketMatches: initialEvidence.egyptianMarketMatches,
+      conditionKeywords: plan.conditionKeywords,
+      drugGenerics: plan.drugGenerics,
+      rotation,
+      params,
+      directTier1Match: initialEvidence.directTier1Match,
+      unmatchedRareEntityTrap: initialEvidence.unmatchedRareEntityTrap,
+      startTimeMs: requestStartedAt,
+    });
+
+    const sources = cragOutcome.sources;
+    const egyptianMarketMatches = cragOutcome.egyptianMarketMatches;
+    const retrievalMs = initialEvidence.retrievalMs + (cragOutcome.crag?.latencyMs || 0);
+    const cragTelemetry = cragOutcome.crag;
     const hasLocalRagMatch = sources.some((s) => s.tier === 'etmaen_kb');
     const generalKnowledgeWarning = hasLocalRagMatch
       ? undefined
@@ -2032,8 +2187,9 @@ export default async function handler(req, res) {
         safetyAlerts: prelimSafetyAlerts,
         clinicalIntent: plan.clinicalIntent,
         stage1Telemetry,
+        cragTelemetry,
         retrievalMs,
-        rewrittenQueries: evidence.queriesExecuted || plan.searchQueries || [],
+        rewrittenQueries: initialEvidence.queriesExecuted || plan.searchQueries || [],
         startTimeMs: requestStartedAt,
         budgetMs: DEFAULT_BUDGET_MS,
         maxRefinementLoops: DEFAULT_MAX_REFINEMENT_LOOPS,
@@ -2401,6 +2557,34 @@ export default async function handler(req, res) {
       'X-Clinical-Reviewer',
       `${museReview.model}:${museReview.status}${museReview.reason ? `:${museReview.reason}` : ''}`
     );
+    // Cited-Only & Deduplicated Sources Footer: keep ONLY sources actually cited in the final answer,
+    // deduplicate titles/PMIDs, and contiguously re-index [1..K] across text and sources array.
+    const compacted = compactAndRemapCitedSources({
+      sources,
+      directAnswer,
+      dosingSummary:
+        typeof parsed.dosingSummary === 'string' && parsed.dosingSummary.trim()
+          ? sanitizeInlineCitations(parsed.dosingSummary, maxSrc)
+          : undefined,
+      summary_points,
+      red_flags,
+      clinicalPearl: sanitizeInlineCitations(parsed.clinicalPearl || '', maxSrc),
+      limitations: parsed.limitations
+        ? sanitizeInlineCitations(String(parsed.limitations), maxSrc) || undefined
+        : undefined,
+      thinking_steps,
+    });
+
+    const finalSources = compacted.sources;
+    const finalHasLocalRagMatch = finalSources.some((s) => s.tier === 'etmaen_kb');
+    const finalGeneralKnowledgeWarning = finalHasLocalRagMatch
+      ? undefined
+      : finalSources.length > 0
+        ? 'مستند على مراجع عالمية محكّمة (بدون بروتوكول محلي مطابق في قاعدة اطمئن) — يُنصح بمراجعة النايب.'
+        : sources.length > 0 && verifiedCalculations.length > 0
+          ? undefined
+          : 'معلومة طبية عامة بدون مرجع محلي مطابق — تأكد مع النايب أو الجايدلاين الرسمي قبل التطبيق.';
+
     if (fourStageResult?.observability) {
       res.setHeader('X-Clinical-Audit-Status', String(fourStageResult.observability.auditorStatus || 'UNKNOWN'));
       res.setHeader('X-Clinical-Refine-Loops', String(fourStageResult.observability.refinementLoops ?? 0));
@@ -2408,6 +2592,21 @@ export default async function handler(req, res) {
         'X-Clinical-Budget-Guard',
         String(fourStageResult.observability.budgetGuardNote || 'ok')
       );
+      res.setHeader(
+        'X-Clinical-Dual-Draft',
+        fourStageResult.observability.dualDraft?.enabled
+          ? fourStageResult.observability.dualDraft.draftBSucceeded
+            ? 'dual:ab'
+            : 'dual:a_only'
+          : 'single:empty_ctx'
+      );
+      if (fourStageResult.observability.crag) {
+        const c = fourStageResult.observability.crag;
+        res.setHeader(
+          'X-Clinical-Crag',
+          c.ran ? (c.fallbackTriggered ? 'ran:fallback' : 'ran:sufficient') : `skipped:${c.skippedReason || 'gate'}`
+        );
+      }
     }
     const totalElapsedMs = Math.max(retrievalMs, Date.now() - requestStartedAt);
     return res.status(200).json({
@@ -2422,35 +2621,30 @@ export default async function handler(req, res) {
       confidenceNote: sanitizeInlineCitations(
         String(
           parsed.confidenceNote ||
-            (sources.length
-              ? `موثّق بـ ${sources.length} مراجع طبية`
+            (finalSources.length
+              ? `موثّق بـ ${finalSources.length} مراجع طبية`
               : 'إجابة عامة — يُرجى مراجعة النايب أو المصادر الرسمية')
         ),
         0
       ),
-      thinking_steps,
-      red_flags,
-      redFlags: red_flags,
-      directAnswer,
-      dosingSummary:
-        typeof parsed.dosingSummary === 'string' && parsed.dosingSummary.trim()
-          ? sanitizeInlineCitations(parsed.dosingSummary, maxSrc)
-          : undefined,
-      summary_points,
-      keyPoints,
+      thinking_steps: compacted.thinking_steps,
+      red_flags: compacted.red_flags,
+      redFlags: compacted.red_flags,
+      directAnswer: compacted.directAnswer,
+      dosingSummary: compacted.dosingSummary,
+      summary_points: compacted.summary_points,
+      keyPoints: compacted.keyPoints,
       missing_info_chips,
-      has_local_rag_match: hasLocalRagMatch,
-      general_knowledge_warning: generalKnowledgeWarning,
+      has_local_rag_match: finalHasLocalRagMatch,
+      general_knowledge_warning: finalGeneralKnowledgeWarning,
       egyptianExamples: Array.isArray(parsed.egyptianExamples)
         ? parsed.egyptianExamples
             .map((x) => sanitizeInlineCitations(String(x || ''), 0))
             .filter(Boolean)
             .slice(0, 5)
         : [],
-      clinicalPearl: sanitizeInlineCitations(parsed.clinicalPearl || '', maxSrc),
-      limitations: parsed.limitations
-        ? sanitizeInlineCitations(String(parsed.limitations), maxSrc) || undefined
-        : undefined,
+      clinicalPearl: compacted.clinicalPearl,
+      limitations: compacted.limitations,
       relatedQuestions: Array.isArray(parsed.relatedQuestions)
         ? parsed.relatedQuestions.map(String).slice(0, 3)
         : [],
@@ -2474,7 +2668,7 @@ export default async function handler(req, res) {
             }))
         : [],
       canConvertToStudyDeck: parsed.canConvertToStudyDeck !== false,
-      sources,
+      sources: finalSources,
       verifiedCalculations,
       egyptianMarketMatches: finalEgyptianMarketMatches,
       safetyAlerts,

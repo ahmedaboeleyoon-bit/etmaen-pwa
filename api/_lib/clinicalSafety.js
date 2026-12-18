@@ -575,6 +575,24 @@ const GUARDRAIL_RULES = [
       'في التسمم بجرعة حادة من الباراسيتامول (> 150 mg/kg أو > 7.5–10 جم للبالغ): يُقاس مستوى الباراسيتامول بعد 4 ساعات من البلع (Rumack-Matthew) وفعالية N-Acetylcysteine (NAC) قصوى خلال أول 8 ساعات!',
     matches: ({ combined }) => /تسمم.*(?:باراسيتامول|سيتال|paracetamol|acetaminophen)|(?:باراسيتامول|paracetamol).*(?:تسمم|overdose|جرعة\s*زائدة)/i.test(combined),
   },
+  {
+    id: 'trap-peds-otc-cough-antitussives',
+    severity: 'critical',
+    title: 'ممنوع كاتمات السعال وأدوية الكحة OTC للأطفال الصغار (< 4–6 سنوات)!',
+    detail:
+      'تُمنع أدوية السعال والبرد التي تُصرف بدون وصفة (خاصة Dextromethorphan مثل Codiphan / Tussilar / Tussivan و Codeine و Selgon ومضادات الهيستامين من الجيل الأول ومزيلات الاحتقان) في الأطفال أقل من 4–6 سنوات وفق إرشادات AAP/FDA/NICE لعدم فعاليتها وخطر تثبيط التنفس والتسمم! العلاج الآمن داعم: سوائل دافئة، نقط/بخاخ محلول ملح للأنف (Saline)، وملعقة عسل أبيض فقط لعمر أكبر من سنة (ممنوع العسل نهائياً تحت عمر سنة لخطر التسمم الوشيقي Infant Botulism!).',
+    matches: ({ params, combined }) => {
+      const hasCoughOrAntitussive =
+        /(?:كح[ةه]|سعال|cough|antitussive|dextromethorphan|codiphan|tussilar|tussivan|selgon|notussil|كوديفان|توسيلار|توسيفان|سيلجون|نوتوسيل)/i.test(
+          combined
+        );
+      const isYoungOrPeds =
+        params.isPediatric ||
+        (params.ageMonths !== null && params.ageMonths < 72) ||
+        /طفل|رضيع|أطفال|اطفال|pediatric|child|infant|toddler/i.test(combined);
+      return hasCoughOrAntitussive && isYoungOrPeds;
+    },
+  },
 ];
 
 function normalizeArabicForSafety(text) {

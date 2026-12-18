@@ -165,17 +165,51 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
   const rbsMatch = raw.match(
     /(?:\brbs\b|\bglucose\b|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?سكر)\s*[:=]?\s*(\d{2,4})(?!\s*(?:سنة|سنه|سنوات|سنين|عام|أعوام|شهر|شهور|%|كجم|كيلو|kg|years?|yrs?))/i
   );
-  const crMatch = raw.match(/(?:\bcr\b|\bcreatinine\b|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?كرياتينين)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+  const crMatch = raw.match(/(?:\bs?cr\b|\bcreatinine\b|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?كرياتينين)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+  const caMatch = raw.match(
+    /(?:\bca2?\+?\b|\bcalcium\b|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?كالسيوم)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)(?!\s*%)/i
+  );
+  const albMatch = raw.match(
+    /(?:\balb(?:umin)?\b|(?<![\u0600-\u06FF])(?:و|ف|ب)?(?:ال)?[أاإ]لبومين)\s*[:=]?\s*(\d(?:\.\d+)?)/i
+  );
+
+  // Optional explicit pediatric mg/kg request & suspension concentration (e.g. "15 mg/kg" + "250 mg/5ml")
+  const explicitMgKgMatch = raw.match(
+    /(\d+(?:\.\d+)?)\s*(?:mg\/kg|مجم\/كجم)(?:\/(day|dose|يوم|جرعة))?/i
+  );
+  const concMatch = raw.match(
+    /(\d+(?:\.\d+)?)\s*(?:mg|مجم)\s*\/\s*(\d+(?:\.\d+)?)\s*(?:ml|مل|سم)/i
+  );
 
   const parsedNa = naMatch ? parseFloat(naMatch[1]) : null;
   const parsedK = kMatch ? parseFloat(kMatch[1]) : null;
   const parsedCr = crMatch ? parseFloat(crMatch[1]) : null;
   const parsedRbs = rbsMatch ? parseFloat(rbsMatch[1]) : null;
+  const parsedCa = caMatch ? parseFloat(caMatch[1]) : null;
+  const parsedAlb = albMatch ? parseFloat(albMatch[1]) : null;
 
   const serumNa = parsedNa !== null && parsedNa >= 90 && parsedNa <= 200 ? parsedNa : null;
   const serumK = parsedK !== null && parsedK >= 1.5 && parsedK <= 10.5 ? parsedK : null;
   const serumCr = parsedCr !== null && parsedCr >= 0.2 && parsedCr <= 30 ? parsedCr : null;
   const rbs = parsedRbs !== null && parsedRbs >= 15 && parsedRbs <= 2500 ? parsedRbs : null;
+  const serumCa = parsedCa !== null && parsedCa >= 4 && parsedCa <= 18 ? parsedCa : null;
+  const serumAlbumin = parsedAlb !== null && parsedAlb >= 0.5 && parsedAlb <= 6.5 ? parsedAlb : null;
+
+  const explicitMgPerKg =
+    explicitMgKgMatch && Number.isFinite(parseFloat(explicitMgKgMatch[1]))
+      ? {
+          value: parseFloat(explicitMgKgMatch[1]),
+          perDay: Boolean(explicitMgKgMatch[2] && /day|يوم/i.test(explicitMgKgMatch[2])),
+        }
+      : null;
+  const explicitConcMgPerMl =
+    concMatch && parseFloat(concMatch[2]) > 0
+      ? {
+          mg: parseFloat(concMatch[1]),
+          ml: parseFloat(concMatch[2]),
+          mgPerMl: parseFloat(concMatch[1]) / parseFloat(concMatch[2]),
+        }
+      : null;
 
   let burnTbsa = null;
   if (/حرق|حروق|burn|tbsa/i.test(raw)) {
@@ -221,7 +255,11 @@ export function extractPatientParamsFromText(text, explicitContext = {}) {
     serumHco3: hco3Match ? parseFloat(hco3Match[1]) : null,
     rbs,
     serumCr,
+    serumCa,
+    serumAlbumin,
     burnTbsa,
+    explicitMgPerKg,
+    explicitConcMgPerMl,
   };
 }
 
@@ -518,20 +556,30 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     });
   }
 
-  // 12) Metabolic / DKA: Corrected Na+
+  // 12) Metabolic / DKA: Corrected Na+ (Katz 1.6 + Hillier 2.4 when RBS > 400)
   if (params.serumNa !== null && params.rbs !== null && params.rbs > 100) {
-    const corrNa = params.serumNa + 1.6 * ((params.rbs - 100) / 100);
+    const corrNa16 = params.serumNa + 1.6 * ((params.rbs - 100) / 100);
+    const corrNa24 =
+      params.rbs > 400 ? params.serumNa + 2.4 * ((params.rbs - 100) / 100) : null;
     calcs.push({
       id: 'calc-corrected-na',
       title: 'الصوديوم المصحّح للسكر (Corrected Na+)',
-      formula: 'Na المقاس + 1.6 × ((RBS − 100) ÷ 100)',
-      result: `${fmtNum(corrNa, 1)} mEq/L (بدلاً من المقاس ظاهرياً ${fmtNum(params.serumNa, 1)} mEq/L)`,
-      egyptianPractical: 'راقب الصوديوم المصحّح أثناء علاج الـ DKA؛ هبوطه المفاجئ ينذر بتورم المخ.',
+      formula:
+        params.rbs > 400
+          ? 'Katz: Na + 1.6 × ((RBS − 100) ÷ 100) | Hillier (RBS > 400): Na + 2.4 × ((RBS − 100) ÷ 100)'
+          : 'Na المقاس + 1.6 × ((RBS − 100) ÷ 100)',
+      result: corrNa24 !== null
+        ? `${fmtNum(corrNa16, 1)} mEq/L (معامل 1.6) أو ${fmtNum(corrNa24, 1)} mEq/L (معامل 2.4 لـ RBS > 400) — بدلاً من المقاس ${fmtNum(params.serumNa, 1)} mEq/L`
+        : `${fmtNum(corrNa16, 1)} mEq/L (بدلاً من المقاس ظاهرياً ${fmtNum(params.serumNa, 1)} mEq/L)`,
+      egyptianPractical:
+        corrNa16 >= 135
+          ? 'الصوديوم المصحّح طبيعي أو مرتفع (≥ 135): بعد الإنعاش الأولي يمكن التبديل إلى 0.45% NaCl في DKA للبالغين مع مراقبة كل ساعتين.'
+          : 'الصوديوم المصحّح منخفض (< 135): استمر على 0.9% NaCl وراقبه كل ساعتين؛ هبوطه المفاجئ أثناء DKA ينذر بتورم المخ.',
       maxCap: 'الطبيعي: 135–145 mEq/L',
     });
   }
 
-  // 13) Renal: Cockcroft-Gault CrCl if adult Cr + weight + age given
+  // 13) Renal: Cockcroft-Gault CrCl (adult Cr + weight + age >= 16)
   if (
     params.serumCr !== null &&
     params.serumCr > 0 &&
@@ -553,6 +601,52 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
             ? 'قصور كلوي متوسط (CrCl 30–50): راجع تعديل جرعات المضادات الكلوية (Ciprofloxacin، Levofloxacin، Augmentin، Meropenem) وتجنّب NSAIDs.'
             : 'تصفية كلوية مقبولة (> 50 ml/min).',
       maxCap: 'في الأطفال < 16 سنة يُستخدم Bedside Schwartz وليس Cockcroft-Gault.',
+    });
+  }
+
+  // 13b) Renal: CKD-EPI 2021 (Race-Free) eGFR for adults (age >= 18 + serumCr — works with or without weight!)
+  if (
+    params.serumCr !== null &&
+    params.serumCr > 0 &&
+    ageY !== null &&
+    ageY >= 18
+  ) {
+    const isFem = params.sex === 'female';
+    const kappa = isFem ? 0.7 : 0.9;
+    const alpha = isFem ? -0.241 : -0.302;
+    const ratio = params.serumCr / kappa;
+    const egfr =
+      142 *
+      Math.pow(Math.min(ratio, 1), alpha) *
+      Math.pow(Math.max(ratio, 1), -1.2) *
+      Math.pow(0.9938, ageY) *
+      (isFem ? 1.012 : 1.0);
+    const stage =
+      egfr >= 90
+        ? 'G1 (طبيعي ≥ 90)'
+        : egfr >= 60
+          ? 'G2 (انخفاض خفيف 60–89)'
+          : egfr >= 45
+            ? 'G3a (انخفاض خفيف–متوسط 45–59)'
+            : egfr >= 30
+              ? 'G3b (انخفاض متوسط–شديد 30–44)'
+              : egfr >= 15
+                ? 'G4 (قصور كلوي شديد 15–29)'
+                : 'G5 (فشل كلوي < 15)';
+    calcs.push({
+      id: 'calc-egfr-ckdepi-2021',
+      title: `معدل الترشيح الكبيبي (CKD-EPI 2021 eGFR — ${isFem ? 'أنثى' : 'ذكر'}، ${fmtNum(ageY, 0)} سنة)`,
+      formula: `142 × min(SCr/${kappa}, 1)^(${alpha}) × max(SCr/${kappa}, 1)^(-1.200) × 0.9938^Age${isFem ? ' × 1.012' : ''}`,
+      result: `eGFR = ${fmtNum(egfr, 1)} mL/min/1.73m² — تصنيف KDIGO: ${stage}`,
+      egyptianPractical:
+        egfr < 30
+          ? 'eGFR < 30: ممنوع Metformin و NSAIDs و Nitrofurantoin؛ خفّض Clexane (1 mg/kg q24h) وعدّل جرعات المضادات الكلوية وراجع صبغة الأشعة.'
+          : egfr < 45
+            ? 'eGFR 30–44: راجع جرعة Metformin (الحد الأقصى 1000 مجم/يوم ولا تبدأه جديداً)، تجنّب NSAIDs وعدّل جرعة الكينولونات والميروبينيم.'
+            : egfr < 60
+              ? 'eGFR 45–59: تجنّب NSAIDs والصبغة غير الضرورية وراجع تعديل الأدوية الكلوية.'
+              : 'وظيفة كلوية ضمن المدى المقبول (≥ 60 mL/min/1.73m²).',
+      maxCap: 'معادلة CKD-EPI 2021 غير معتمدة في AKI الحاد غير المستقر أو الأطفال < 18 سنة.',
     });
   }
 
@@ -643,15 +737,48 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     hasAny(combined, [/\bdka\b|حماض\s*كيتوني|غيبوبة\s*كيتونية/i])
   ) {
     const wt = w || 70;
+    const firstHrFluid = Math.min(1500, Math.max(1000, roundClean(wt * 15, 0)));
     const insulinRate = roundClean(wt * 0.1, 1);
+    const kAction =
+      params.serumK !== null
+        ? params.serumK < 3.3
+          ? `K+ = ${params.serumK} (< 3.3): أجّل الإنسولين فوراً وأعطِ 20–40 mEq/L KCl (10–20 سم KCl 15% في لتر ملح/ساعة) حتى يرتفع K+ ≥ 3.3!`
+          : params.serumK <= 5.2
+            ? `K+ = ${params.serumK} (3.3–5.2): ابدأ الإنسولين وأضف 20–30 mEq KCl (10–15 سم KCl 15%) لكل لتر محلول.`
+            : `K+ = ${params.serumK} (> 5.2): ابدأ الإنسولين بدون إضافة KCl حالياً وأعد قياس البوتاسيوم خلال ساعتين.`
+        : 'لو K+ < 3.3 أجّل الإنسولين وأعطِ 10–20 سم KCl 15%/لتر | لو K+ 3.3–5.2 أضف 10–15 سم KCl 15%/لتر | لو K+ > 5.2 أجّل KCl وراقب كل ساعتين.';
     calcs.push({
       id: 'calc-adult-dka-egypt',
       title: `بروتوكول DKA للبالغين في الاستقبال المصري${w ? ` (${fmtNum(w)} كجم)` : ' (مرجع 70 كجم)'}`,
-      formula: 'محاليل 0.9% NaCl أولاً ← فحص K+ قبل الإنسولين ← Actrapid 0.1 unit/kg/hr تسريب مستمر (50 وحدة في 50 سم = 1 وحدة/سم)',
-      result: `الساعة 1: 1 لتر Saline 0.9% | تسريب Actrapid: ${fmtNum(insulinRate, 1)} وحدة/ساعة (= ${fmtNum(insulinRate, 1)} سم/ساعة على سرنجة بمب 50u/50ml)`,
-      egyptianPractical: 'تحضير KCl 15% (2 mEq/ml) في مصر: لو K+ < 3.3 أجّل الإنسولين وأعطِ 10–20 سم KCl 15% في لتر ملح/ساعة | لو K+ 3.3–5.2 أضف 10–15 سم KCl 15% لكل لتر | عند هبوط السكر < 250 أضف D5%',
+      formula: 'محاليل 0.9% NaCl أولاً (15–20 ml/kg أول ساعة ثم 250–500 ml/hr) ← فحص K+ قبل الإنسولين ← Actrapid 0.1 U/kg/hr تسريب مستمر',
+      result: `الساعة 1: ${fmtNum(firstHrFluid, 0)} مل Saline 0.9% (ثم 250–500 مل/س) | تسريب Actrapid: ${fmtNum(insulinRate, 1)} وحدة/ساعة (= ${fmtNum(insulinRate, 1)} سم/ساعة على بمب 50u/50ml)`,
+      egyptianPractical: `البوتاسيوم (KCl 15% = 2 mEq/ml): ${kAction} وعند هبوط RBS < 250 أضف D5% وخفّض الإنسولين لـ 0.05 U/kg/hr.`,
       maxCap: 'ممنوع حقن KCl وريدي مباشر (IV Push) وممنوع بدء الإنسولين قبل التأكد من K+ ≥ 3.3 mEq/L!',
       warning: 'راقب البوتاسيوم والسكر كل 1–2 ساعة، وتابع حتى انغلاق الفجوة الأنيونية (AG < 12 و HCO3 ≥ 15–18) قبل وقف تسريب الإنسولين.',
+    });
+  }
+
+  // 18b) Pediatric DKA Protocol (ISPAD: fluids first for 1h, delayed insulin 0.05–0.1 U/kg/hr, NO insulin bolus, Cerebral Edema guard)
+  if (
+    w &&
+    params.isPediatric &&
+    (ageY === null || ageY < 16) &&
+    hasAny(combined, [/\bdka\b|حماض\s*كيتوني|غيبوبة\s*كيتونية/i])
+  ) {
+    const initialBolusMl = Math.min(1000, roundClean(w * 10, 0));
+    const maintHr = w <= 10 ? w * 4 : w <= 20 ? 40 + (w - 10) * 2 : 60 + (w - 20) * 1;
+    const deficitModMl = w * 70; // ~7% moderate dehydration over 48h
+    const totalHrRate = roundClean(maintHr + deficitModMl / 48, 0);
+    const insLow = roundClean(w * 0.05, 2);
+    const insStd = roundClean(w * 0.1, 2);
+    calcs.push({
+      id: 'calc-peds-dka-egypt',
+      title: `بروتوكول DKA للأطفال (ISPAD) لوزن ${fmtNum(w)} كجم`,
+      formula: 'الساعة 1: 10 ml/kg 0.9% NaCl ببطء خلال 30–60 د ← ثم صيانة + تعويض العجز على 48 ساعة | الإنسولين: 0.05–0.1 U/kg/hr بعد مرور ساعة من المحاليل (بدون Bolus!)',
+      result: `الساعة 1: ${fmtNum(initialBolusMl, 0)} مل Saline 0.9% | المعدل التقديري بعد الساعة 1 (جفاف ~7%): ~${fmtNum(totalHrRate, 0)} مل/س | تسريب Actrapid (بعد ساعة 1): ${fmtNum(insLow, 2)}–${fmtNum(insStd, 2)} وحدة/ساعة`,
+      egyptianPractical: 'البوتاسيوم (KCl 15% = 2 mEq/ml): بعد التأكد من إدرار البول و K+ < 5.5 أضف 40 mEq/L (= 20 سم KCl 15% لكل لتر، أو 10 سم لكل 500 مل) — ولو K+ < 3.3 صحّح البوتاسيوم أولاً قبل بدء الإنسولين! عند RBS < 250–300 أضف Dextrose 5%.',
+      maxCap: 'تجنّب هبوط السكر أسرع من 75–100 mg/dL/hr وممنوع إعطاء Sodium Bicarbonate روتينياً أو IV Insulin Bolus!',
+      warning: 'خطر تورم المخ القاتل (Cerebral Edema): راقب الوعي والصداع والنبض (Cushing triad) كل ساعة وجهّز Mannitol 0.5–1 g/kg أو 3% NaCl بجانب السرير.',
     });
   }
 
@@ -671,20 +798,26 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     });
   }
 
-  // 20) Acute Burn Resuscitation (ATLS 10th Ed / Parkland Formula)
+  // 20) Acute Burn Resuscitation (Parkland 4 ml × kg × %TBSA with explicit First 8h vs Next 16h split + ATLS 10th Ed reference)
   if (w && params.burnTbsa !== null && params.burnTbsa >= 10) {
     const mult = params.isPediatric ? 3 : 2; // ATLS 10th ed: 2 ml adults, 3 ml children; Parkland classic = 4 ml
-    const atls24 = mult * w * params.burnTbsa;
     const parkland24 = 4 * w * params.burnTbsa;
-    const first8Atls = atls24 / 2;
     const first8Parkland = parkland24 / 2;
+    const next16Parkland = parkland24 / 2;
+    const first8ParklandHr = first8Parkland / 8;
+    const next16ParklandHr = next16Parkland / 16;
+
+    const atls24 = mult * w * params.burnTbsa;
+    const first8Atls = atls24 / 2;
+    const next16Atls = atls24 / 2;
+
     calcs.push({
       id: 'calc-burn-fluids',
-      title: `محاليل الحروق (${params.burnTbsa}% TBSA · وزن ${fmtNum(w)} كجم)`,
-      formula: `ATLS (${mult} ml × الوزن × %TBSA) أو Parkland (4 ml × الوزن × %TBSA) من Ringer Lactate: النصف أول 8 ساعات من وقت الحرق`,
-      result: `ATLS: ${fmtNum(atls24, 0)} مل/24س (أول 8س: ${fmtNum(first8Atls, 0)} مل = ${fmtNum(first8Atls / 8, 0)} مل/س) | Parkland: ${fmtNum(parkland24, 0)} مل/24س (${fmtNum(first8Parkland / 8, 0)} مل/س)`,
-      egyptianPractical: 'استخدم Ringer Lactate وعدّل المعدل كل ساعة حسب إدرار البول (هدف البالغين 0.5 ml/kg/hr = ~35–50 سم/س · الأطفال 1 ml/kg/hr)',
-      maxCap: 'تُحسب الـ 8 ساعات الأولى من لحظة الحرق وليس من لحظة الوصول للاستقبال!',
+      title: `محاليل الحروق — Parkland & ATLS (${params.burnTbsa}% TBSA · وزن ${fmtNum(w)} كجم)`,
+      formula: `Parkland (4 mL × الوزن × %TBSA): 50% أول 8 ساعات من وقت الحرق + 50% خلال الـ 16 ساعة التالية | مرجع ATLS (${mult} mL × الوزن × %TBSA)`,
+      result: `Parkland: ${fmtNum(parkland24, 0)} مل/24س — أول 8س: ${fmtNum(first8Parkland, 0)} مل (${fmtNum(first8ParklandHr, 0)} مل/س) · الـ 16س التالية: ${fmtNum(next16Parkland, 0)} مل (${fmtNum(next16ParklandHr, 0)} مل/س) | ATLS: ${fmtNum(atls24, 0)} مل/24س (أول 8س: ${fmtNum(first8Atls / 8, 0)} مل/س · الـ 16س التالية: ${fmtNum(next16Atls / 16, 0)} مل/س)`,
+      egyptianPractical: 'استخدم Ringer Lactate وعدّل المعدل كل ساعة حسب إدرار البول (هدف البالغين 0.5 ml/kg/hr = ~35–50 سم/س · الأطفال 1 ml/kg/hr + محلول صيانة يحتوي جلوكوز للأطفال < 30 كجم).',
+      maxCap: 'تُحسب الـ 8 ساعات الأولى من لحظة وقوع الحرق وليس من لحظة الوصول للاستقبال!',
     });
   }
 
@@ -715,23 +848,92 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     }
   }
 
-  // 22) Metabolic Acidosis: Anion Gap & Winter's Formula (when Na+, Cl-, HCO3- given)
+  // 22) Metabolic Acidosis: Anion Gap (with automatic Albumin-Corrected AG) & Winter's Formula
   if (params.serumNa !== null && params.serumCl !== null && params.serumHco3 !== null) {
     const ag = params.serumNa - (params.serumCl + params.serumHco3);
+    const corrAg =
+      params.serumAlbumin !== null
+        ? ag + 2.5 * (4.0 - params.serumAlbumin)
+        : null;
+    const effectiveAg = corrAg !== null ? corrAg : ag;
     const winterMin = roundClean(1.5 * params.serumHco3 + 8 - 2, 1);
     const winterMax = roundClean(1.5 * params.serumHco3 + 8 + 2, 1);
     calcs.push({
       id: 'calc-ag-winters',
-      title: 'الفجوة الأنيونية (Anion Gap) ومعادلة Winter للحماض الأيضي',
-      formula: 'AG = Na − (Cl + HCO3) | Expected PaCO2 = (1.5 × HCO3) + 8 ± 2',
-      result: `Anion Gap = ${fmtNum(ag, 1)} mEq/L (${ag > 12 ? 'مرتفع HAGMA' : 'طبيعي NAGMA'}) | PaCO2 المتوقع: ${winterMin}–${winterMax} mmHg`,
+      title: 'الفجوة الأنيونية (Anion Gap + المصحّحة للألبومين) ومعادلة Winter',
+      formula:
+        corrAg !== null
+          ? 'AG = Na − (Cl + HCO3) | Corrected AG = AG + 2.5 × (4.0 − Albumin) | Expected PaCO2 = (1.5 × HCO3) + 8 ± 2'
+          : 'AG = Na − (Cl + HCO3) | Expected PaCO2 = (1.5 × HCO3) + 8 ± 2',
+      result:
+        corrAg !== null
+          ? `AG المقاس = ${fmtNum(ag, 1)} | Corrected AG (لألبومين ${fmtNum(params.serumAlbumin, 1)}) = ${fmtNum(corrAg, 1)} mEq/L (${effectiveAg > 12 ? 'مرتفع HAGMA' : 'طبيعي NAGMA'}) | PaCO2 المتوقع: ${winterMin}–${winterMax} mmHg`
+          : `Anion Gap = ${fmtNum(ag, 1)} mEq/L (${ag > 12 ? 'مرتفع HAGMA' : 'طبيعي NAGMA'}) | PaCO2 المتوقع: ${winterMin}–${winterMax} mmHg`,
       egyptianPractical:
-        ag > 12
+        effectiveAg > 12
           ? 'HAGMA (فكر في DKA، Lactic acidosis، فشل كلوي، أو تسمم) — قارن PaCO2 الفعلي في ABG بالمدى المتوقع لاكتشاف اضطراب تنفسي مصاحب.'
           : 'NAGMA (فكر في إسهال شديد أو حُماض أنبوبي كلوي RTA أو محاليل Saline زائدة).',
-      maxCap: 'صحّح الفجوة الأنيونية للألبومين المنخفض: أضف 2.5 لكل نقص 1 g/dL في الألبومين عن 4.',
+      maxCap: 'الطبيعي للفجوة الأنيونية: 8–12 mEq/L (أضف 2.5 لكل نقص 1 g/dL في الألبومين عن 4.0).',
     });
   }
 
-  return calcs.slice(0, 4);
+  // 23) Corrected Calcium for Albumin (when measured Ca + Albumin are given)
+  if (params.serumCa !== null && params.serumAlbumin !== null) {
+    const corrCa = params.serumCa + 0.8 * (4.0 - params.serumAlbumin);
+    const status =
+      corrCa < 8.5
+        ? 'نقص كالسيوم حقيقي (Hypocalcemia)'
+        : corrCa > 10.5
+          ? 'ارتفاع كالسيوم (Hypercalcemia)'
+          : 'كالسيوم مصحّح طبيعي (8.5–10.5 mg/dL)';
+    calcs.push({
+      id: 'calc-corrected-ca',
+      title: 'الكالسيوم المصحّح للألبومين (Corrected Calcium)',
+      formula: 'Corrected Ca = Measured Ca + 0.8 × (4.0 − Albumin)',
+      result: `${fmtNum(corrCa, 2)} mg/dL — ${status} (المقاس ${fmtNum(params.serumCa, 1)} مع ألبومين ${fmtNum(params.serumAlbumin, 1)} g/dL)`,
+      egyptianPractical:
+        corrCa < 8.5
+          ? 'لو يوجد أعراض تكزّز أو تشنج أو استطالة QT: أعطِ 1–2 أمبول Calcium Gluconate 10% (10–20 سم) ببطء خلال 10–20 دقيقة تحت ECG وافحص المغنيسيوم (Mg2+).'
+          : corrCa > 10.5
+            ? 'لو > 12–14 أو أعراض شديدة: ابدأ 0.9% NaCl بجرعات جيدة (200–300 مل/س) وقيّم السبب (PTH / أورام).'
+            : 'انخفاض الكالسيوم الكلي كان ظاهرياً فقط بسبب نقص الألبومين؛ تأكد بـ Ionized Calcium في حالات الـ ICU أو اضطراب الـ pH.',
+      maxCap: 'الطبيعي: 8.5–10.5 mg/dL (القياس الأدق في ICU واضطراب الحموضة هو Ionized Ca: 1.15–1.30 mmol/L).',
+    });
+  }
+
+  // 24) Generic Pediatric Weight-Based Dosing Helper (when explicit mg/kg + weight given and not already covered by a dedicated drug calc)
+  if (
+    w &&
+    params.explicitMgPerKg &&
+    params.explicitMgPerKg.value > 0 &&
+    params.explicitMgPerKg.value <= 300 &&
+    !calcs.some((c) =>
+      /^calc-(paracetamol|ibuprofen|augmentin|azithro|ceftriaxone|croup|anaphylaxis|asthma|se|amoxicillin|cefixime|ondansetron)/.test(
+        c.id
+      )
+    )
+  ) {
+    const rawTotalMg = w * params.explicitMgPerKg.value;
+    const perDay = params.explicitMgPerKg.perDay;
+    const conc = params.explicitConcMgPerMl;
+    const volMl = conc ? rawTotalMg / conc.mgPerMl : null;
+    calcs.push({
+      id: 'calc-peds-generic-mgkg',
+      title: `حساب الجرعة بالوزن (${fmtNum(params.explicitMgPerKg.value, 2)} mg/kg${perDay ? '/day' : '/dose'} لوزن ${fmtNum(w)} كجم)`,
+      formula: conc
+        ? `الوزن (${fmtNum(w)} كجم) × ${fmtNum(params.explicitMgPerKg.value, 2)} mg/kg${perDay ? '/day' : ''} | الحجم = الجرعة ÷ (${fmtNum(conc.mg, 0)} mg / ${fmtNum(conc.ml, 0)} mL)`
+        : `الوزن (${fmtNum(w)} كجم) × ${fmtNum(params.explicitMgPerKg.value, 2)} mg/kg${perDay ? '/day' : '/dose'}`,
+      result:
+        volMl !== null
+          ? `${fmtNum(rawTotalMg, 1)} مجم${perDay ? '/يوم' : '/جرعة'} = ${fmtNum(volMl, 1)} مل (من تركيز ${fmtNum(conc.mg, 0)}mg/${fmtNum(conc.ml, 0)}ml)`
+          : `${fmtNum(rawTotalMg, 1)} مجم${perDay ? '/يوم' : '/جرعة'}`,
+      egyptianPractical:
+        volMl !== null
+          ? `اسحب ${fmtNum(volMl, 1)} سم بالسرنجة المدرّجة${perDay ? ' (تُقسم على عدد الجرعات اليومية حسب الدواء)' : ''} — تأكد دائماً من عدم تجاوز الحد الأقصى لجرعة البالغين.`
+          : 'للتحويل إلى مل (سم): اقسم الجرعة بالمجم على تركيز الدواء (مجم/مل) وتأكد من الحد الأقصى اليومي للدواء.',
+      maxCap: 'القاعدة الذهبية في الأطفال: لا تتجاوز أبداً الحد الأقصى للجرعة المفردة أو اليومية للبالغين.',
+    });
+  }
+
+  return calcs.slice(0, 6);
 }
