@@ -134,7 +134,15 @@ async function runCalculatorTests() {
     assert.ok(corrNa && corrNa.result.includes('136.4') && corrNa.result.includes('139.6'), `Expected Katz 136.4 & Hillier 139.6: ${corrNa?.result}`);
     // Raw AG = 130 - (96 + 23) = 11 (appears normal!), Corrected AG = 11 + 2.5*(4-2) = 16 (masked HAGMA!)
     assert.ok(ag && ag.result.includes('AG المقاس = 11') && ag.result.includes('16') && ag.result.includes('HAGMA'), `Expected masked HAGMA AG=11 -> Corrected AG=16: ${ag?.result}`);
-    pass('calc-lab-corrections', 'CorrCa=9.2 | CorrNa=136.4/139.6 | AG=11 -> Alb-Corr AG=16 HAGMA');
+
+    // Regression guard: partial params with `undefined` labs must NEVER trigger NaN calculators!
+    const partialCalcs = runDeterministicCalculations({
+      question: 'طفل 3 سنوات عنده كحة جافة',
+      drugGenerics: [],
+      params: { isPediatric: true, ageMonths: 36 },
+    });
+    assert.equal(partialCalcs.length, 0, `Partial params with undefined labs must emit 0 calcs, got: ${JSON.stringify(partialCalcs)}`);
+    pass('calc-lab-corrections', 'CorrCa=9.2 | CorrNa=136.4/139.6 | AG=11 -> Alb-Corr AG=16 HAGMA | 0 NaN on undefined params');
   }
 }
 

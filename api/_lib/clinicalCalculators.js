@@ -274,9 +274,18 @@ function hasAny(text, patterns) {
 export function runDeterministicCalculations({ question, drugGenerics = [], params = {} }) {
   const combined = `${question || ''} ${(drugGenerics || []).join(' ')}`.toLowerCase();
   const calcs = [];
-  const w = params.weightKg;
-  const ageM = params.ageMonths;
+  const w = Number.isFinite(params.weightKg) && params.weightKg > 0 ? params.weightKg : null;
+  const ageM = Number.isFinite(params.ageMonths) ? params.ageMonths : null;
   const ageY = ageM !== null ? ageM / 12 : null;
+  const serumNa = Number.isFinite(params.serumNa) ? params.serumNa : null;
+  const serumK = Number.isFinite(params.serumK) ? params.serumK : null;
+  const serumCl = Number.isFinite(params.serumCl) ? params.serumCl : null;
+  const serumHco3 = Number.isFinite(params.serumHco3) ? params.serumHco3 : null;
+  const rbs = Number.isFinite(params.rbs) ? params.rbs : null;
+  const serumCr = Number.isFinite(params.serumCr) && params.serumCr > 0 ? params.serumCr : null;
+  const serumCa = Number.isFinite(params.serumCa) ? params.serumCa : null;
+  const serumAlbumin = Number.isFinite(params.serumAlbumin) ? params.serumAlbumin : null;
+  const burnTbsa = Number.isFinite(params.burnTbsa) ? params.burnTbsa : null;
 
   const matchesDrug = (pats) =>
     pats.some(
@@ -557,20 +566,20 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
   }
 
   // 12) Metabolic / DKA: Corrected Na+ (Katz 1.6 + Hillier 2.4 when RBS > 400)
-  if (params.serumNa !== null && params.rbs !== null && params.rbs > 100) {
-    const corrNa16 = params.serumNa + 1.6 * ((params.rbs - 100) / 100);
+  if (serumNa !== null && rbs !== null && rbs > 100) {
+    const corrNa16 = serumNa + 1.6 * ((rbs - 100) / 100);
     const corrNa24 =
-      params.rbs > 400 ? params.serumNa + 2.4 * ((params.rbs - 100) / 100) : null;
+      rbs > 400 ? serumNa + 2.4 * ((rbs - 100) / 100) : null;
     calcs.push({
       id: 'calc-corrected-na',
       title: 'الصوديوم المصحّح للسكر (Corrected Na+)',
       formula:
-        params.rbs > 400
+        rbs > 400
           ? 'Katz: Na + 1.6 × ((RBS − 100) ÷ 100) | Hillier (RBS > 400): Na + 2.4 × ((RBS − 100) ÷ 100)'
           : 'Na المقاس + 1.6 × ((RBS − 100) ÷ 100)',
       result: corrNa24 !== null
-        ? `${fmtNum(corrNa16, 1)} mEq/L (معامل 1.6) أو ${fmtNum(corrNa24, 1)} mEq/L (معامل 2.4 لـ RBS > 400) — بدلاً من المقاس ${fmtNum(params.serumNa, 1)} mEq/L`
-        : `${fmtNum(corrNa16, 1)} mEq/L (بدلاً من المقاس ظاهرياً ${fmtNum(params.serumNa, 1)} mEq/L)`,
+        ? `${fmtNum(corrNa16, 1)} mEq/L (معامل 1.6) أو ${fmtNum(corrNa24, 1)} mEq/L (معامل 2.4 لـ RBS > 400) — بدلاً من المقاس ${fmtNum(serumNa, 1)} mEq/L`
+        : `${fmtNum(corrNa16, 1)} mEq/L (بدلاً من المقاس ظاهرياً ${fmtNum(serumNa, 1)} mEq/L)`,
       egyptianPractical:
         corrNa16 >= 135
           ? 'الصوديوم المصحّح طبيعي أو مرتفع (≥ 135): بعد الإنعاش الأولي يمكن التبديل إلى 0.45% NaCl في DKA للبالغين مع مراقبة كل ساعتين.'
@@ -581,14 +590,13 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
 
   // 13) Renal: Cockcroft-Gault CrCl (adult Cr + weight + age >= 16)
   if (
-    params.serumCr !== null &&
-    params.serumCr > 0 &&
+    serumCr !== null &&
     w &&
     ageY !== null &&
     ageY >= 16
   ) {
     const factor = params.sex === 'female' ? 0.85 : 1;
-    const crCl = (((140 - ageY) * w) / (72 * params.serumCr)) * factor;
+    const crCl = (((140 - ageY) * w) / (72 * serumCr)) * factor;
     calcs.push({
       id: 'calc-crcl',
       title: 'تصفية الكرياتينين (Cockcroft-Gault CrCl)',
@@ -606,15 +614,14 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
 
   // 13b) Renal: CKD-EPI 2021 (Race-Free) eGFR for adults (age >= 18 + serumCr — works with or without weight!)
   if (
-    params.serumCr !== null &&
-    params.serumCr > 0 &&
+    serumCr !== null &&
     ageY !== null &&
     ageY >= 18
   ) {
     const isFem = params.sex === 'female';
     const kappa = isFem ? 0.7 : 0.9;
     const alpha = isFem ? -0.241 : -0.302;
-    const ratio = params.serumCr / kappa;
+    const ratio = serumCr / kappa;
     const egfr =
       142 *
       Math.pow(Math.min(ratio, 1), alpha) *
@@ -740,12 +747,12 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
     const firstHrFluid = Math.min(1500, Math.max(1000, roundClean(wt * 15, 0)));
     const insulinRate = roundClean(wt * 0.1, 1);
     const kAction =
-      params.serumK !== null
-        ? params.serumK < 3.3
-          ? `K+ = ${params.serumK} (< 3.3): أجّل الإنسولين فوراً وأعطِ 20–40 mEq/L KCl (10–20 سم KCl 15% في لتر ملح/ساعة) حتى يرتفع K+ ≥ 3.3!`
-          : params.serumK <= 5.2
-            ? `K+ = ${params.serumK} (3.3–5.2): ابدأ الإنسولين وأضف 20–30 mEq KCl (10–15 سم KCl 15%) لكل لتر محلول.`
-            : `K+ = ${params.serumK} (> 5.2): ابدأ الإنسولين بدون إضافة KCl حالياً وأعد قياس البوتاسيوم خلال ساعتين.`
+      serumK !== null
+        ? serumK < 3.3
+          ? `K+ = ${serumK} (< 3.3): أجّل الإنسولين فوراً وأعطِ 20–40 mEq/L KCl (10–20 سم KCl 15% في لتر ملح/ساعة) حتى يرتفع K+ ≥ 3.3!`
+          : serumK <= 5.2
+            ? `K+ = ${serumK} (3.3–5.2): ابدأ الإنسولين وأضف 20–30 mEq KCl (10–15 سم KCl 15%) لكل لتر محلول.`
+            : `K+ = ${serumK} (> 5.2): ابدأ الإنسولين بدون إضافة KCl حالياً وأعد قياس البوتاسيوم خلال ساعتين.`
         : 'لو K+ < 3.3 أجّل الإنسولين وأعطِ 10–20 سم KCl 15%/لتر | لو K+ 3.3–5.2 أضف 10–15 سم KCl 15%/لتر | لو K+ > 5.2 أجّل KCl وراقب كل ساعتين.';
     calcs.push({
       id: 'calc-adult-dka-egypt',
@@ -784,12 +791,12 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
 
   // 19) Acute Hyperkalemia Egyptian ER Bundle
   if (
-    (params.serumK !== null && params.serumK >= 5.5) ||
+    (serumK !== null && serumK >= 5.5) ||
     hasAny(combined, [/hyperkalemia|فرط\s*بوتاسيوم|ارتفاع\s*بوتاسيوم|بوتاسيوم\s*عالي|peaked\s*t/i])
   ) {
     calcs.push({
       id: 'calc-hyperkalemia-egypt',
-      title: `حزمة طوارئ فرط البوتاسيوم (Hyperkalemia)${params.serumK ? ` — K+ = ${params.serumK}` : ''}`,
+      title: `حزمة طوارئ فرط البوتاسيوم (Hyperkalemia)${serumK !== null ? ` — K+ = ${serumK}` : ''}`,
       formula: '1) حماية القلب Ca Gluconate 10% ← 2) إدخال K+ للخلايا (Actrapid + جلوكوز + Farcolin) ← 3) التخلص من K+ (Lasix / غسيل)',
       result: '1 أمبول Calcium Gluconate 10% (10 سم) IV بطيء 3–5 د تحت ECG ← ثم 10 وحدات Actrapid IV + 50 سم D50% (أو 250 سم D10%)',
       egyptianPractical: 'أضف جلسة Farcolin 10–20 مجم نيبولايزر + Lasix 40–80 مجم IV لو في إدرار بول (أو تجهيز غسيل كلوي طارئ لو انقطاع بول / فشل كلوي نهائي)',
@@ -799,21 +806,21 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
   }
 
   // 20) Acute Burn Resuscitation (Parkland 4 ml × kg × %TBSA with explicit First 8h vs Next 16h split + ATLS 10th Ed reference)
-  if (w && params.burnTbsa !== null && params.burnTbsa >= 10) {
+  if (w && burnTbsa !== null && burnTbsa >= 10) {
     const mult = params.isPediatric ? 3 : 2; // ATLS 10th ed: 2 ml adults, 3 ml children; Parkland classic = 4 ml
-    const parkland24 = 4 * w * params.burnTbsa;
+    const parkland24 = 4 * w * burnTbsa;
     const first8Parkland = parkland24 / 2;
     const next16Parkland = parkland24 / 2;
     const first8ParklandHr = first8Parkland / 8;
     const next16ParklandHr = next16Parkland / 16;
 
-    const atls24 = mult * w * params.burnTbsa;
+    const atls24 = mult * w * burnTbsa;
     const first8Atls = atls24 / 2;
     const next16Atls = atls24 / 2;
 
     calcs.push({
       id: 'calc-burn-fluids',
-      title: `محاليل الحروق — Parkland & ATLS (${params.burnTbsa}% TBSA · وزن ${fmtNum(w)} كجم)`,
+      title: `محاليل الحروق — Parkland & ATLS (${burnTbsa}% TBSA · وزن ${fmtNum(w)} كجم)`,
       formula: `Parkland (4 mL × الوزن × %TBSA): 50% أول 8 ساعات من وقت الحرق + 50% خلال الـ 16 ساعة التالية | مرجع ATLS (${mult} mL × الوزن × %TBSA)`,
       result: `Parkland: ${fmtNum(parkland24, 0)} مل/24س — أول 8س: ${fmtNum(first8Parkland, 0)} مل (${fmtNum(first8ParklandHr, 0)} مل/س) · الـ 16س التالية: ${fmtNum(next16Parkland, 0)} مل (${fmtNum(next16ParklandHr, 0)} مل/س) | ATLS: ${fmtNum(atls24, 0)} مل/24س (أول 8س: ${fmtNum(first8Atls / 8, 0)} مل/س · الـ 16س التالية: ${fmtNum(next16Atls / 16, 0)} مل/س)`,
       egyptianPractical: 'استخدم Ringer Lactate وعدّل المعدل كل ساعة حسب إدرار البول (هدف البالغين 0.5 ml/kg/hr = ~35–50 سم/س · الأطفال 1 ml/kg/hr + محلول صيانة يحتوي جلوكوز للأطفال < 30 كجم).',
@@ -823,7 +830,7 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
 
   // 21) Acute Hypoglycemia (Pediatric D10% vs Adult D25%/D10%)
   if (
-    (params.rbs !== null && params.rbs < 70) ||
+    (rbs !== null && rbs < 70) ||
     hasAny(combined, [/hypoglycemia|هبوط\s*سكر|نقص\s*سكر|غيبوبة\s*نقص\s*سكر/i])
   ) {
     if (params.isPediatric && w) {
@@ -849,15 +856,15 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
   }
 
   // 22) Metabolic Acidosis: Anion Gap (with automatic Albumin-Corrected AG) & Winter's Formula
-  if (params.serumNa !== null && params.serumCl !== null && params.serumHco3 !== null) {
-    const ag = params.serumNa - (params.serumCl + params.serumHco3);
+  if (serumNa !== null && serumCl !== null && serumHco3 !== null) {
+    const ag = serumNa - (serumCl + serumHco3);
     const corrAg =
-      params.serumAlbumin !== null
-        ? ag + 2.5 * (4.0 - params.serumAlbumin)
+      serumAlbumin !== null
+        ? ag + 2.5 * (4.0 - serumAlbumin)
         : null;
     const effectiveAg = corrAg !== null ? corrAg : ag;
-    const winterMin = roundClean(1.5 * params.serumHco3 + 8 - 2, 1);
-    const winterMax = roundClean(1.5 * params.serumHco3 + 8 + 2, 1);
+    const winterMin = roundClean(1.5 * serumHco3 + 8 - 2, 1);
+    const winterMax = roundClean(1.5 * serumHco3 + 8 + 2, 1);
     calcs.push({
       id: 'calc-ag-winters',
       title: 'الفجوة الأنيونية (Anion Gap + المصحّحة للألبومين) ومعادلة Winter',
@@ -867,7 +874,7 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
           : 'AG = Na − (Cl + HCO3) | Expected PaCO2 = (1.5 × HCO3) + 8 ± 2',
       result:
         corrAg !== null
-          ? `AG المقاس = ${fmtNum(ag, 1)} | Corrected AG (لألبومين ${fmtNum(params.serumAlbumin, 1)}) = ${fmtNum(corrAg, 1)} mEq/L (${effectiveAg > 12 ? 'مرتفع HAGMA' : 'طبيعي NAGMA'}) | PaCO2 المتوقع: ${winterMin}–${winterMax} mmHg`
+          ? `AG المقاس = ${fmtNum(ag, 1)} | Corrected AG (لألبومين ${fmtNum(serumAlbumin, 1)}) = ${fmtNum(corrAg, 1)} mEq/L (${effectiveAg > 12 ? 'مرتفع HAGMA' : 'طبيعي NAGMA'}) | PaCO2 المتوقع: ${winterMin}–${winterMax} mmHg`
           : `Anion Gap = ${fmtNum(ag, 1)} mEq/L (${ag > 12 ? 'مرتفع HAGMA' : 'طبيعي NAGMA'}) | PaCO2 المتوقع: ${winterMin}–${winterMax} mmHg`,
       egyptianPractical:
         effectiveAg > 12
@@ -878,8 +885,8 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
   }
 
   // 23) Corrected Calcium for Albumin (when measured Ca + Albumin are given)
-  if (params.serumCa !== null && params.serumAlbumin !== null) {
-    const corrCa = params.serumCa + 0.8 * (4.0 - params.serumAlbumin);
+  if (serumCa !== null && serumAlbumin !== null) {
+    const corrCa = serumCa + 0.8 * (4.0 - serumAlbumin);
     const status =
       corrCa < 8.5
         ? 'نقص كالسيوم حقيقي (Hypocalcemia)'
@@ -890,7 +897,7 @@ export function runDeterministicCalculations({ question, drugGenerics = [], para
       id: 'calc-corrected-ca',
       title: 'الكالسيوم المصحّح للألبومين (Corrected Calcium)',
       formula: 'Corrected Ca = Measured Ca + 0.8 × (4.0 − Albumin)',
-      result: `${fmtNum(corrCa, 2)} mg/dL — ${status} (المقاس ${fmtNum(params.serumCa, 1)} مع ألبومين ${fmtNum(params.serumAlbumin, 1)} g/dL)`,
+      result: `${fmtNum(corrCa, 2)} mg/dL — ${status} (المقاس ${fmtNum(serumCa, 1)} مع ألبومين ${fmtNum(serumAlbumin, 1)} g/dL)`,
       egyptianPractical:
         corrCa < 8.5
           ? 'لو يوجد أعراض تكزّز أو تشنج أو استطالة QT: أعطِ 1–2 أمبول Calcium Gluconate 10% (10–20 سم) ببطء خلال 10–20 دقيقة تحت ECG وافحص المغنيسيوم (Mg2+).'

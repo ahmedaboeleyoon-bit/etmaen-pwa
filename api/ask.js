@@ -710,7 +710,11 @@ function mergeEpisodePatientParams(currentParams, episodeBackfillParams, planner
     serumHco3: currentParams.serumHco3 ?? episodeBackfillParams?.serumHco3 ?? null,
     rbs: currentParams.rbs ?? episodeBackfillParams?.rbs ?? null,
     serumCr: currentParams.serumCr ?? episodeBackfillParams?.serumCr ?? null,
+    serumCa: currentParams.serumCa ?? episodeBackfillParams?.serumCa ?? null,
+    serumAlbumin: currentParams.serumAlbumin ?? episodeBackfillParams?.serumAlbumin ?? null,
     burnTbsa: currentParams.burnTbsa ?? episodeBackfillParams?.burnTbsa ?? null,
+    explicitMgPerKg: currentParams.explicitMgPerKg ?? episodeBackfillParams?.explicitMgPerKg ?? null,
+    explicitConcMgPerMl: currentParams.explicitConcMgPerMl ?? episodeBackfillParams?.explicitConcMgPerMl ?? null,
   };
 }
 
