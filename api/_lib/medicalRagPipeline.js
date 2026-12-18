@@ -375,12 +375,24 @@ export async function retrieveAndMergeMultiQueryEvidence({
       excerpt: s.excerpt || '',
     }));
 
-  // Deduplicate Egyptian market drugs by id/name
+  // Deduplicate Egyptian market drugs by id/name and exclude look-alike substring false positives
+  // (e.g., "norepinephrine" matching substring "epinephrine") without modifying evidenceRetriever.js.
+  const askedNorepi =
+    (drugGenerics || []).some((g) => /norepinephrine|noradrenaline/i.test(String(g || ''))) ||
+    /norepinephrine|noradrenaline|levophed|نور[أاإ]درينالين|نور[إا]بينفرين/i.test(String(question || ''));
+  const askedEpi =
+    (drugGenerics || []).some((g) => /^epinephrine$|^adrenaline$/i.test(String(g || '').trim())) ||
+    /epinephrine|adrenaline|[أاإ]درينالين|[إا]بينفرين/i.test(String(question || ''));
+
   const marketSeen = new Set();
   const mergedMarket = [];
   for (const m of allMarket) {
     const key = m?.id ? `id:${m.id}` : String(m?.name || '').toLowerCase().slice(0, 24);
     if (!key || marketSeen.has(key)) continue;
+    const drugBlob = `${m?.name || ''} ${m?.active || ''}`.toLowerCase();
+    if (askedEpi && !askedNorepi && /norepinephrine|noradrenaline/.test(drugBlob)) {
+      continue;
+    }
     marketSeen.add(key);
     mergedMarket.push(m);
     if (mergedMarket.length >= 6) break;
@@ -674,7 +686,7 @@ export async function runVerifiedGenerationAuditRefine({
       budgetGuardNote = `skipped_audit_elapsed_${elapsedMs()}ms`;
       return { skippedByBudget: true };
     }
-    const auditTimeout = clampCallTimeout(rem, 18_000, 4500);
+    const auditTimeout = clampCallTimeout(rem, 22_000, 4500);
     const tAud0 = Date.now();
     const auditRes = await llmClient({
       apiKey,
@@ -686,7 +698,7 @@ export async function runVerifiedGenerationAuditRefine({
       }),
       temperature: MUSE_RAG_TEMPERATURE,
       topP: MUSE_RAG_TOP_P,
-      maxTokens: 6000,
+      maxTokens: 9000,
       reasoningEffort: 'xhigh',
       timeoutMs: auditTimeout,
     });

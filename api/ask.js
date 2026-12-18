@@ -1400,16 +1400,29 @@ ${marketBlock}
 
 function sanitizeInlineCitations(text, maxSourceId) {
   if (!text) return '';
-  // Strip internal ground-truth grounding tags ([CALC-1], [EGY-1], [SAFETY-1]) after Stage 3/4 auditing completes
-  const withoutInternalTags = String(text)
-    .replace(/\s*\[(?:CALC|EGY|SAFETY)-\d+\]/gi, '')
+  // Strip internal ground-truth grounding tags ([CALC-1], [EGY-1], [SAFETY-1], or mixed brackets like [1, CALC-2])
+  // after Stage 3/4 auditing completes so doctors never see internal XML IDs in the UI.
+  let cleaned = String(text)
+    .replace(/\[([^\]]+)\]/g, (full, inner) => {
+      if (!/(?:CALC|EGY|SAFETY)-\d+/i.test(inner)) return full;
+      const keptNumeric = inner
+        .split(/[\s,،;]+/)
+        .map((tok) => tok.trim())
+        .filter((tok) => /^\d+$/.test(tok))
+        .map((tok) => parseInt(tok, 10))
+        .filter((n) => Number.isFinite(n) && n >= 1 && n <= maxSourceId);
+      return keptNumeric.length > 0 ? keptNumeric.map((n) => `[${n}]`).join('') : '';
+    })
+    .replace(/\s+([،.,؛:!؟?])/g, '$1')
     .replace(/\s{2,}/g, ' ');
-  if (maxSourceId <= 0) return withoutInternalTags.replace(/\[\d+\]/g, '').trim();
-  return withoutInternalTags
+  if (maxSourceId <= 0) return cleaned.replace(/\[\d+\]/g, '').replace(/\s{2,}/g, ' ').trim();
+  return cleaned
     .replace(/\[(\d+)\]/g, (_full, numStr) => {
       const n = parseInt(numStr, 10);
       return n >= 1 && n <= maxSourceId ? `[${n}]` : '';
     })
+    .replace(/\s+([،.,؛:!؟?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
     .trim();
 }
 
@@ -2180,7 +2193,10 @@ export default async function handler(req, res) {
           )
         : [];
       const cleanHeading = pt?.heading
-        ? String(pt.heading).replace(/^\s*\d+\s*[.)\-–:]\s+/, '').trim()
+        ? sanitizeInlineCitations(
+            String(pt.heading).replace(/^\s*\d+\s*[.)\-–:]\s+/, '').trim(),
+            0
+          )
         : undefined;
       const textVal = sanitizeInlineCitations(
         String(pt?.text || pt?.detail || '').replace(/^\s*\d+\s*[.)\-–:]\s+/, ''),
@@ -2306,7 +2322,10 @@ export default async function handler(req, res) {
 
     const baseThinkingSteps =
       Array.isArray(parsed.thinking_steps) && parsed.thinking_steps.length > 0
-        ? parsed.thinking_steps.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 5)
+        ? parsed.thinking_steps
+            .map((s) => sanitizeInlineCitations(String(s || '').trim(), maxSrc))
+            .filter(Boolean)
+            .slice(0, 5)
         : [
             'تحليل السؤال وإعادة صياغة استعلامات البحث الطبي',
             `مراجعة ${sources.length} مراجع موثّقة (بروتوكول اطمئن وPubMed وFDA)`,
@@ -2385,24 +2404,29 @@ export default async function handler(req, res) {
     if (fourStageResult?.observability) {
       res.setHeader('X-Clinical-Audit-Status', String(fourStageResult.observability.auditorStatus || 'UNKNOWN'));
       res.setHeader('X-Clinical-Refine-Loops', String(fourStageResult.observability.refinementLoops ?? 0));
-      if (fourStageResult.observability.budgetGuardNote) {
-        res.setHeader('X-Clinical-Budget-Guard', String(fourStageResult.observability.budgetGuardNote));
-      }
+      res.setHeader(
+        'X-Clinical-Budget-Guard',
+        String(fourStageResult.observability.budgetGuardNote || 'ok')
+      );
     }
+    const totalElapsedMs = Math.max(retrievalMs, Date.now() - requestStartedAt);
     return res.status(200).json({
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       response_type: 'clinical_case',
       router_mode: finalRouterMode,
       responseMode: 'clinical',
       question: cleanQuestion,
-      title: String(parsed.title || cleanQuestion).slice(0, 140),
+      title: sanitizeInlineCitations(String(parsed.title || cleanQuestion), 0).slice(0, 140),
       clinicalIntent: String(parsed.clinicalIntent || plan.clinicalIntent),
       evidenceConfidence,
-      confidenceNote: String(
-        parsed.confidenceNote ||
-          (sources.length
-            ? `موثّق بـ ${sources.length} مراجع طبية`
-            : 'إجابة عامة — يُرجى مراجعة النايب أو المصادر الرسمية')
+      confidenceNote: sanitizeInlineCitations(
+        String(
+          parsed.confidenceNote ||
+            (sources.length
+              ? `موثّق بـ ${sources.length} مراجع طبية`
+              : 'إجابة عامة — يُرجى مراجعة النايب أو المصادر الرسمية')
+        ),
+        0
       ),
       thinking_steps,
       red_flags,
@@ -2418,10 +2442,15 @@ export default async function handler(req, res) {
       has_local_rag_match: hasLocalRagMatch,
       general_knowledge_warning: generalKnowledgeWarning,
       egyptianExamples: Array.isArray(parsed.egyptianExamples)
-        ? parsed.egyptianExamples.map(String).slice(0, 5)
+        ? parsed.egyptianExamples
+            .map((x) => sanitizeInlineCitations(String(x || ''), 0))
+            .filter(Boolean)
+            .slice(0, 5)
         : [],
       clinicalPearl: sanitizeInlineCitations(parsed.clinicalPearl || '', maxSrc),
-      limitations: parsed.limitations ? String(parsed.limitations) : undefined,
+      limitations: parsed.limitations
+        ? sanitizeInlineCitations(String(parsed.limitations), maxSrc) || undefined
+        : undefined,
       relatedQuestions: Array.isArray(parsed.relatedQuestions)
         ? parsed.relatedQuestions.map(String).slice(0, 3)
         : [],
@@ -2450,7 +2479,7 @@ export default async function handler(req, res) {
       egyptianMarketMatches: finalEgyptianMarketMatches,
       safetyAlerts,
       phiStripped,
-      retrievalMs,
+      retrievalMs: totalElapsedMs,
       createdAt: new Date().toISOString(),
     });
   } catch (err) {

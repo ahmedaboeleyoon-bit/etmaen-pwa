@@ -80,9 +80,10 @@ export function deduplicateSources(
   return unique;
 }
 
-// Wraps all English drug concentrations/doses (e.g. 8mg/2ml, 1mg/ml, 1g, 0.5 ml/kg, 1:1000) in <span dir="ltr" class="inline-block">
+// Wraps LTR clinical comparisons (SpO2 < 92%, pH < 7.3, BP >= 160/110 mmHg) AND English drug concentrations/doses
+// (8mg/2ml, 1mg/ml, 0.5 ml/kg, 1:1000) as indivisible LTR islands so `<`/`>` NEVER mirror in RTL.
 const DOSE_AND_CONC_RE =
-  /(\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu)\s*\/\s*\d*(?:\.\d+)?\s*ml|\d+:\d{3,4}|\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|g\b|%|مجم|مل|سم|جم|وحدة))/gi;
+  /([A-Za-z][A-Za-z0-9+\-/.]*\s*(?:<=|>=|<|>|≤|≥|=)\s*\d+(?:[.,/]\d+)?(?:\s*[–-]\s*\d+(?:[.,/]\d+)?)?(?:\s*(?:%|°[CF]?|[A-Za-z]+(?:\/[A-Za-z0-9]+)*))?|\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu)\s*\/\s*\d*(?:\.\d+)?\s*ml|\d+:\d{3,4}|\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:mg\/kg(?:\/(?:day|dose|hr|min))?|ml\/kg|mcg\/kg|unit\/kg\/hr|mg\/ml|mEq\/L|mmHg|mg|ml|mcg|g\b|%|مجم|مل|سم|جم|وحدة))/gi;
 
 function renderBidiDoseText(
   segment: string,
@@ -107,12 +108,13 @@ function renderBidiDoseText(
   return parts.map((part, idx) => {
     if (!part) return null;
     if (idx % 2 === 1) {
-      const isPureLatinOrRatio = /[A-Za-z:/]/.test(part) && !/[\u0600-\u06FF]/.test(part);
+      const isPureLatinOrRatio = /[A-Za-z:/<>=≤≥%]/.test(part) && !/[\u0600-\u06FF]/.test(part);
       if (isPureLatinOrRatio) {
         return (
           <span
             key={`${keyPrefix}-d-${idx}`}
             dir="ltr"
+            style={{ unicodeBidi: 'isolate' }}
             className={`inline-block align-baseline ${
               emphasizeDoses ? 'font-bold text-[#0F172A] dark:text-[#F1F5F9]' : ''
             }`}
@@ -461,7 +463,7 @@ export const CitationInspectorSheet: React.FC<{
   source: ClinicalCitationSource | null;
   onClose: () => void;
 }> = ({ source, onClose }) => {
-  const { registerModalOpen } = useApp();
+  const { registerModalOpen, openGlossaryTerm } = useApp();
 
   useEffect(() => {
     if (!source) return;
@@ -533,8 +535,27 @@ export const CitationInspectorSheet: React.FC<{
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3.5 text-[13.5px] text-[#0F172A] dark:text-[#F1F5F9] leading-[1.75]">
-          {source.excerpt}
+        <div
+          dir="auto"
+          className="flex-1 overflow-y-auto rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-3.5 text-[13.5px] text-[#0F172A] dark:text-[#F1F5F9] leading-[1.75] whitespace-pre-wrap"
+        >
+          {String(source.excerpt || '')
+            .split(/(\*\*[^*]+\*\*)/g)
+            .map((seg, i) => {
+              const m = seg.match(/^\*\*([^*]+)\*\*$/);
+              if (m) {
+                return (
+                  <strong key={i} className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                    {renderBidiDoseText(m[1], EMPTY_GLOSSARY, openGlossaryTerm, `cit-b-${i}`, false)}
+                  </strong>
+                );
+              }
+              return (
+                <React.Fragment key={i}>
+                  {renderBidiDoseText(seg, EMPTY_GLOSSARY, openGlossaryTerm, `cit-t-${i}`, false)}
+                </React.Fragment>
+              );
+            })}
         </div>
 
         {source.url && source.tier !== 'etmaen_kb' && (
