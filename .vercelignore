@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.vercel
+.env
+.env.local
+.env.*
+!.env.example
+android
+etmaen-android.apk
+*.apk
+*.log
