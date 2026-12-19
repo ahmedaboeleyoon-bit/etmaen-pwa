@@ -1,21 +1,26 @@
 // Vercel Serverless Function: /api/ask
-// 4-Stage Verified Medical RAG Pipeline (Muse Ember / muse-ember-1.1) + Anti-Hallucination Guardrails.
+// Streamlined 4-Source Verified Medical RAG Pipeline (Muse Ember / muse-ember-1.1).
+// Active RAG Sources ONLY:
+//   - Egyptian Market Drug Database (`public/data/egyptian-drugs-index-v1.json` -> `<doc id="EGY-*" tier="1">`)
+//   - PubMed (NCBI E-utilities, 5-year human guidelines/SR/MA/RCT) -> `<doc id="1..N" tier="1|2|3">`
+//   - Europe PMC (5-year human guidelines/SR/MA/RCT + full abstracts) -> `<doc id="1..N" tier="1|2|3">`
+//   - OpenFDA (Official FDA Drug Labels) -> `<doc id="1..N" tier="1">`
+//
 // Pipeline:
 //   Stage 0: PHI Scrubber (stripPHI) + CONVERSATIONAL Early-Return + Case-Boundary + Clarification Card
 //   Stage 1: Clinical Query Rewriter (muse-ember-1.1, reasoning_effort="medium", temp=1.0, top_p=1.0)
-//            -> 2-3 targeted search queries -> untouched multi-source RAG retriever + deduplicated XML context
-//            + Deterministic JS Clinical Calculators (<doc id="CALC-*">) + Egyptian Drugs DB (<doc id="EGY-*">)
-//   Stage 2: Strict Grounded Generator (muse-ember-1.1, reasoning_effort="high", temp=1.0, top_p=1.0)
-//   Stage 3: Independent Adversarial Auditor (muse-ember-1.1, reasoning_effort="xhigh", temp=1.0, top_p=1.0)
-//   Stage 4: Conditional Refiner (muse-ember-1.1, reasoning_effort="high", max 2 loops, 50s Vercel budget guard)
-//            + 42-Rule Fatal Clinical Trap Guardrails + Observability Telemetry
+//            -> 2-3 targeted search queries -> parallel PubMed/Europe PMC/OpenFDA + Egyptian Drugs DB
+//   Stage 1.5: Corrective RAG (CRAG) Grader (muse-ember-1.1, reasoning_effort="low", maxTokens=400)
+//   Stage 2: Dual-Draft Parallelism (ER Clinician + Clinical Pharmacist, reasoning_effort="high")
+//   Stage 3: Independent Adversarial Auditor (muse-ember-1.1, reasoning_effort="xhigh")
+//   Stage 4: Conditional Unified Refiner (muse-ember-1.1, reasoning_effort="high", max 2 loops, 50s Vercel budget guard)
 
-import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
+import { extractPatientParamsFromText } from './_lib/clinicalCalculators.js';
 import {
   evaluateClinicalCompleteness,
   formatClarificationAnswersForClinicalText,
 } from './_lib/clinicalClarification.js';
-import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
+import { stripPHI } from './_lib/clinicalSafety.js';
 import { searchEgyptianMarket } from './_lib/evidenceRetriever.js';
 import {
   DEFAULT_BUDGET_MS,
@@ -2092,35 +2097,19 @@ export default async function handler(req, res) {
       cleanQuestion
     );
 
-    // Parallel Multi-Query Evidence Retrieval + Deterministic Math + Pre-Synthesis Safety Guardrails
-    const [initialEvidence, verifiedCalculations, prelimSafetyAlerts] = await Promise.all([
-      retrieveAndMergeMultiQueryEvidence({
-        question: activeClinicalText,
-        searchQueries: plan.searchQueries || [plan.englishQuery],
-        conditionKeywords: plan.conditionKeywords,
-        drugGenerics: plan.drugGenerics,
-        rotation,
-        params,
-      }),
-      Promise.resolve(
-        runDeterministicCalculations({
-          question: activeClinicalText,
-          drugGenerics: plan.drugGenerics,
-          params,
-        })
-      ),
-      Promise.resolve(
-        runClinicalSafetyGuardrails({
-          question: activeClinicalText,
-          params,
-          drugGenerics: plan.drugGenerics,
-          answerText: '',
-        })
-      ),
-    ]);
+    // Parallel Multi-Query Retrieval: ONLY Egyptian Market Drugs (#6) + PubMed (#9) + Europe PMC (#10) + OpenFDA (#11)
+    const initialEvidence = await retrieveAndMergeMultiQueryEvidence({
+      question: activeClinicalText,
+      searchQueries: plan.searchQueries || [plan.englishQuery],
+      conditionKeywords: plan.conditionKeywords,
+      drugGenerics: plan.drugGenerics,
+      rotation,
+      params,
+    });
+    const verifiedCalculations = [];
 
     // Stage 1.5 — Corrective RAG (CRAG) Retrieval Grader (Muse Ember reasoning_effort="low", maxTokens=400)
-    // Runs ONLY if elapsed < 15s, no direct Tier-1 local playbook match, and not a fabricated-drug trap.
+    // Runs whenever elapsed < 15s and query is not a fabricated-drug trap.
     const cragOutcome = await runCragRetrievalGraderAndFallback({
       apiKey: museApiKey,
       model: PRIMARY_MUSE_MODEL,
@@ -2131,7 +2120,6 @@ export default async function handler(req, res) {
       drugGenerics: plan.drugGenerics,
       rotation,
       params,
-      directTier1Match: initialEvidence.directTier1Match,
       unmatchedRareEntityTrap: initialEvidence.unmatchedRareEntityTrap,
       startTimeMs: requestStartedAt,
     });
@@ -2140,12 +2128,6 @@ export default async function handler(req, res) {
     const egyptianMarketMatches = cragOutcome.egyptianMarketMatches;
     const retrievalMs = initialEvidence.retrievalMs + (cragOutcome.crag?.latencyMs || 0);
     const cragTelemetry = cragOutcome.crag;
-    const hasLocalRagMatch = sources.some((s) => s.tier === 'etmaen_kb');
-    const generalKnowledgeWarning = hasLocalRagMatch
-      ? undefined
-      : sources.length > 0
-        ? 'مستند على مراجع عالمية محكّمة (بدون بروتوكول محلي مطابق في قاعدة اطمئن) — يُنصح بمراجعة النايب.'
-        : 'معلومة طبية عامة بدون مرجع محلي مطابق — تأكد مع النايب أو الجايدلاين الرسمي قبل التطبيق.';
 
     // Build known patient tags & active history summary for shared cacheable prefix
     const knownPatientTags = [];
@@ -2186,9 +2168,7 @@ export default async function handler(req, res) {
         knownPatientTags,
         activeHistoryBlock,
         sources,
-        verifiedCalculations,
         egyptianMarketMatches,
-        safetyAlerts: prelimSafetyAlerts,
         clinicalIntent: plan.clinicalIntent,
         stage1Telemetry,
         cragTelemetry,
@@ -2488,10 +2468,8 @@ export default async function handler(req, res) {
             .slice(0, 5)
         : [
             'تحليل السؤال وإعادة صياغة استعلامات البحث الطبي',
-            `مراجعة ${sources.length} مراجع موثّقة (بروتوكول اطمئن وPubMed وFDA)`,
-            verifiedCalculations.length > 0
-              ? 'حساب الجرعات الدوائية رياضياً بالكود ومطابقتها بقاعدة أدوية مصر'
-              : 'فحص موانع الاستعمال والبدائل المتاحة في السوق المصري',
+            `مراجعة ${sources.length} مراجع عالمية موثّقة (PubMed وEurope PMC وOpenFDA)`,
+            'مطابقة الأسماء التجارية والتركيزات والأسعار في قاعدة أدوية مصر',
           ];
 
     const thinking_steps =
@@ -2500,7 +2478,7 @@ export default async function handler(req, res) {
             ...baseThinkingSteps,
             fourStageResult.observability.refinementLoops > 0
               ? `تدقيق سريري مستقل (xhigh) وتنقيح موثّق (${fourStageResult.observability.refinementLoops} جولة) — معتمد`
-              : 'تدقيق سريري مستقل ضد المصادر والحسابات الدوائية — معتمد',
+              : 'تدقيق سريري مستقل ضد المراجع العالمية وأدوية مصر — معتمد',
           ].slice(0, 6)
         : museReview.status === 'approved' || museReview.status === 'refined'
           ? [
@@ -2536,12 +2514,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const safetyAlerts = runClinicalSafetyGuardrails({
-      question: activeClinicalText,
-      params,
-      drugGenerics: Array.from(new Set([...plan.drugGenerics, ...allPrescribedGenerics])),
-      answerText: combinedAnswerText,
-    });
+    const safetyAlerts = [];
 
     const hasGuidelineOrFda = sources.some(
       (s) => s.tier === 'guideline' || s.tier === 'fda_label' || s.tier === 'systematic_review'
@@ -2580,14 +2553,11 @@ export default async function handler(req, res) {
     });
 
     const finalSources = compacted.sources;
-    const finalHasLocalRagMatch = finalSources.some((s) => s.tier === 'etmaen_kb');
-    const finalGeneralKnowledgeWarning = finalHasLocalRagMatch
+    const hasVerifiedEvidence = finalSources.length > 0;
+    const finalHasLocalRagMatch = hasVerifiedEvidence;
+    const finalGeneralKnowledgeWarning = hasVerifiedEvidence
       ? undefined
-      : finalSources.length > 0
-        ? 'مستند على مراجع عالمية محكّمة (بدون بروتوكول محلي مطابق في قاعدة اطمئن) — يُنصح بمراجعة النايب.'
-        : sources.length > 0 && verifiedCalculations.length > 0
-          ? undefined
-          : 'معلومة طبية عامة بدون مرجع محلي مطابق — تأكد مع النايب أو الجايدلاين الرسمي قبل التطبيق.';
+      : 'لم يُعثر على مراجع طبية موثّقة مطابقة في PubMed أو Europe PMC أو OpenFDA — يُرجى مراجعة الجايدلاين الرسمي أو النايب.';
 
     if (fourStageResult?.observability) {
       res.setHeader('X-Clinical-Audit-Status', String(fourStageResult.observability.auditorStatus || 'UNKNOWN'));

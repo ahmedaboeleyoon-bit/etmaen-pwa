@@ -581,7 +581,7 @@ export const CitationInspectorSheet: React.FC<{
 
 const THINKING_PHASES = [
   'مازلنا نفكر... إعادة صياغة السؤال واسترجاع المصادر',
-  'مازلنا نفكر... حساب الجرعات ومطابقة أدوية مصر',
+  'مازلنا نفكر... فحص المراجع العالمية ومطابقة أدوية مصر',
   'مازلنا نفكر... صياغة الخطة السريرية الموثّقة',
   'مازلنا نفكر... التدقيق السريري المستقل ضد المصادر',
 ];
@@ -813,8 +813,8 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   const hasLocalRag = answer.has_local_rag_match !== false;
   const generalWarning =
     answer.general_knowledge_warning ||
-    (!hasLocalRag
-      ? 'معلومة طبية عامة بدون بروتوكول محلي مطابق — يُنصح بمراجعة النايب.'
+    (!hasLocalRag && allSources.length === 0
+      ? 'معلومة طبية عامة بدون مرجع موثّق مطابق — يُنصح بمراجعة النايب.'
       : undefined);
 
   const showPearl = !isClinicalPearlRedundant(answer.clinicalPearl, unifiedCards, redFlags);

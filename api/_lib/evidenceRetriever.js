@@ -15,7 +15,6 @@ const DOSAGE_FORM_LABELS = {
   7: 'أكياس / فوار',
 };
 
-let cachedKb = null;
 let cachedDrugsDb = null;
 
 function resolveAssetPath(candidates) {
@@ -39,24 +38,6 @@ function normalizeArabic(text) {
     .replace(/[^\p{L}\p{N}\s+./-]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function getKb() {
-  if (cachedKb) return cachedKb;
-  const p = resolveAssetPath([
-    path.resolve(__dirname, '../_data/etmaen-kb.json'),
-    path.join(process.cwd(), 'api/_data/etmaen-kb.json'),
-  ]);
-  if (!p) {
-    cachedKb = [];
-    return cachedKb;
-  }
-  try {
-    cachedKb = JSON.parse(fs.readFileSync(p, 'utf8'));
-  } catch {
-    cachedKb = [];
-  }
-  return cachedKb;
 }
 
 function getDrugsDb() {
@@ -87,90 +68,6 @@ function getDrugsDb() {
     cachedDrugsDb = null;
   }
   return cachedDrugsDb;
-}
-
-/**
- * Searches pre-indexed Etmaen clinical knowledge base (Pediatrics curriculum,
- * verified rotation topics, 40 Rx templates, 43 formulary drugs, 7 procedures).
- */
-export function searchEtmaenKb({ question, englishQuery, conditionKeywords = [], drugGenerics = [], rotation, params = {} }) {
-  const kb = getKb();
-  if (!kb.length) return [];
-
-  const cleanedQuestionForKb = params.isPregnant
-    ? String(question || '')
-    : String(question || '').replace(/(?:غير\s*حامل|ليست\s*حامل|لا\s*حمل|بدون\s*حمل|not\s*pregnant)/gi, ' ');
-  const qNorm = normalizeArabic(
-    `${cleanedQuestionForKb} ${englishQuery} ${conditionKeywords.join(' ')} ${drugGenerics.join(' ')}`
-  );
-  const tokens = Array.from(
-    new Set(
-      qNorm
-        .split(/\s+/)
-        .map((t) => t.trim())
-        .filter((t) => t.length >= 2 && !/^(في|من|علي|على|عن|هل|ما|ايه|ال|يا|دكتور|عنده|عندها|لطفل|مريض|مريضه|for|the|and|with|in|of|to|is)$/i.test(t))
-    )
-  );
-
-  const scored = [];
-  for (const entry of kb) {
-    const titleNorm = normalizeArabic(entry.title);
-    const kwNorm = normalizeArabic((entry.keywords || []).join(' '));
-    const summaryNorm = normalizeArabic(entry.summary);
-    const bodyNorm = normalizeArabic(entry.clinicalText);
-
-    let score = 0;
-    for (const tok of tokens) {
-      if (titleNorm.includes(tok)) score += 16;
-      else if (kwNorm.includes(tok)) score += 11;
-      else if (summaryNorm.includes(tok)) score += 7;
-      else if (bodyNorm.includes(tok)) score += 3;
-    }
-
-    for (const gen of drugGenerics) {
-      const g = String(gen || '').toLowerCase();
-      if (g.length >= 3) {
-        if (titleNorm.includes(g) || kwNorm.includes(g)) score += 20;
-        else if (bodyNorm.includes(g)) score += 10;
-      }
-    }
-
-    // Avoid matching pregnancy-specific OB/GYN playbooks when patient is explicitly NOT pregnant
-    const isPregnancySpecificEntry =
-      entry.id === 'kb-eg-playbook-60-pregnancy-uti' ||
-      entry.id === 'kb-eg-playbook-61-gestational-htn' ||
-      entry.id === 'kb-rx-18' ||
-      entry.id === 'kb-seed-obgyn-uti-anemia-preg';
-    if (!params.isPregnant && isPregnancySpecificEntry) {
-      score -= 36;
-    }
-
-    if (score >= 10 && rotation && entry.rotation === rotation) score += 4;
-    if (score >= 10 && entry.id.startsWith('kb-eg-playbook-')) score += 10;
-    if (score >= 10 && entry.id.startsWith('kb-ped-day-')) score += 5;
-
-    if (score >= 12) {
-      scored.push({ entry, score });
-    }
-  }
-
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, 3).map(({ entry, score }) => ({
-    tier: 'etmaen_kb',
-    hierarchyTier: 1,
-    kbId: entry.id,
-    isPlaybook: entry.id.startsWith('kb-eg-playbook-'),
-    title: entry.title,
-    journalOrSource: entry.sourceLabel || 'بروتوكول اطمئن السريري',
-    year: '2026',
-    pmid: null,
-    url: 'https://etmaen-pwa.vercel.app/',
-    excerpt: entry.clinicalText,
-    relevanceScore: score,
-    evidenceWeight: entry.id.startsWith('kb-eg-playbook-')
-      ? 100 + Math.min(12, Math.round(score / 10))
-      : 92 + Math.min(10, Math.round(score / 10)),
-  }));
 }
 
 /**
@@ -382,20 +279,21 @@ function classifyPubTypes(pubTypes = [], title = '') {
 }
 
 /**
- * Classifies any retrieved source into canonical Evidence Hierarchy Tiers:
- * - Tier 1 (Highest): Etmaen KB, Egyptian ER Playbooks (plus CALC-* / EGY-* / SAFETY-* in XML builder)
- * - Tier 2: Recent Guidelines (2022–2026), Systematic Reviews / Meta-Analyses, RCTs, and OpenFDA drug labels
+ * Classifies retrieved external sources into canonical Evidence Hierarchy Tiers
+ * for the streamlined 4-source RAG (Egyptian Market Drugs + PubMed + Europe PMC + OpenFDA):
+ * - Tier 1 (Highest): Recent Clinical Practice Guidelines (2022–2026) and Official OpenFDA Drug Labels
+ *                     (alongside Egyptian Market Drug DB `<doc id="EGY-*" tier="1">` in XML builder)
+ * - Tier 2: Systematic Reviews / Meta-Analyses and RCTs (2021–2026)
  * - Tier 3 (Demoted): Older or lower-evidence articles (only kept when higher tiers are empty)
  */
 export function classifyHierarchyTier(source) {
   if (!source) return 3;
-  if (source.tier === 'etmaen_kb') return 1;
-  if (source.tier === 'fda_label') return 2;
+  if (source.tier === 'fda_label') return 1;
 
   const yearNum = parseInt(String(source.year || ''), 10) || 0;
   if (source.isCaseReport) return 3;
   if (source.tier === 'guideline') {
-    return yearNum >= 2022 || yearNum === 0 ? 2 : 3;
+    return yearNum >= 2022 || yearNum === 0 ? 1 : 3;
   }
   if (source.tier === 'systematic_review' || source.tier === 'rct') {
     return yearNum >= 2021 || yearNum === 0 ? 2 : 3;
@@ -503,21 +401,18 @@ export function rankEvidenceByHierarchy(rawSources = [], { maxSources = 7, keepT
     return (b.evidenceWeight || 0) - (a.evidenceWeight || 0);
   });
 
-  // Balance cap so Tier 1 KB doesn't crowd out Tier 2 guidelines/FDA when both exist
-  const tier1Items = selectedPool.filter((s) => s.hierarchyTier === 1).slice(0, 3);
-  const tier2Fda = selectedPool.filter((s) => s.hierarchyTier === 2 && s.tier === 'fda_label').slice(0, 2);
-  const tier2Lit = selectedPool.filter((s) => s.hierarchyTier === 2 && s.tier !== 'fda_label');
+  // Balance cap across Tier 1 (OpenFDA up to 2 + recent guidelines), Tier 2 (SR/MA/RCT), and Tier 3 fallback
+  const tier1Fda = selectedPool.filter((s) => s.hierarchyTier === 1 && s.tier === 'fda_label').slice(0, 2);
+  const tier1Guidelines = selectedPool.filter((s) => s.hierarchyTier === 1 && s.tier !== 'fda_label');
+  const tier2Items = selectedPool.filter((s) => s.hierarchyTier === 2);
   const tier3Items = selectedPool.filter((s) => s.hierarchyTier >= 3);
 
-  const balanced = [...tier1Items, ...tier2Fda, ...tier2Lit, ...tier3Items].slice(0, maxSources);
+  const balanced = [...tier1Fda, ...tier1Guidelines, ...tier2Items, ...tier3Items].slice(0, maxSources);
 
   return balanced.map((src, idx) => ({
     id: idx + 1,
     tier: src.tier,
     hierarchyTier: src.hierarchyTier,
-    kbId: src.kbId || null,
-    isPlaybook: Boolean(src.isPlaybook),
-    relevanceScore: src.relevanceScore || 0,
     title: src.title,
     journalOrSource: src.journalOrSource,
     year: src.year,
@@ -551,7 +446,7 @@ function cleanAbstract(raw) {
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 620);
+    .slice(0, 950);
 }
 
 async function fetchJsonWithTimeout(url, timeoutMs) {
@@ -700,7 +595,7 @@ export async function searchPubMed(englishQuery, { fetcher = fetchJsonWithTimeou
 }
 
 /**
- * Queries official OpenFDA drug labels for up to 2 identified generic names.
+ * Queries official OpenFDA drug labels for up to 3 identified generic names.
  */
 async function searchOpenFda(drugGenerics = []) {
   const cleanGenerics = Array.from(
@@ -709,7 +604,7 @@ async function searchOpenFda(drugGenerics = []) {
         .map((g) => String(g || '').toLowerCase().trim())
         .filter((g) => g.length >= 4 && /^[a-z0-9\s-]+$/.test(g))
     )
-  ).slice(0, 2);
+  ).slice(0, 3);
 
   if (!cleanGenerics.length) return [];
 
@@ -725,11 +620,11 @@ async function searchOpenFda(drugGenerics = []) {
       const pickSection = (arr, limit = 260) =>
         Array.isArray(arr) && arr[0] ? String(arr[0]).replace(/\s+/g, ' ').trim().slice(0, limit) : '';
 
-      const boxed = pickSection(doc.boxed_warning, 200);
-      const dosage = pickSection(doc.dosage_and_administration, 260);
-      const peds = pickSection(doc.pediatric_use, 200);
-      const preg = pickSection(doc.pregnancy, 180);
-      const contra = pickSection(doc.contraindications, 200);
+      const boxed = pickSection(doc.boxed_warning, 240);
+      const dosage = pickSection(doc.dosage_and_administration, 420);
+      const peds = pickSection(doc.pediatric_use, 240);
+      const preg = pickSection(doc.pregnancy, 220);
+      const contra = pickSection(doc.contraindications, 240);
 
       const pieces = [
         boxed ? `تحذير FDA: ${boxed}` : '',
@@ -743,14 +638,14 @@ async function searchOpenFda(drugGenerics = []) {
 
       return {
         tier: 'fda_label',
-        hierarchyTier: 2,
+        hierarchyTier: 1,
         title: `FDA Prescribing Information — ${gen.toUpperCase()}`,
         journalOrSource: 'U.S. Food & Drug Administration (OpenFDA)',
         year: doc.effective_time ? String(doc.effective_time).slice(0, 4) : 'FDA',
         pmid: null,
         url: `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(gen)}`,
-        excerpt: pieces.join(' • ').slice(0, 700),
-        evidenceWeight: 90,
+        excerpt: pieces.join(' • ').slice(0, 1050),
+        evidenceWeight: 96,
       };
     })
   );
@@ -759,30 +654,19 @@ async function searchOpenFda(drugGenerics = []) {
 }
 
 /**
- * Runs all 4 medical evidence retrievers in parallel, applies strict human/quality filters,
- * deduplicates, reranks by the deterministic Tier 1/2/3 Evidence Hierarchy, and returns 1-indexed numbered sources.
+ * Runs the streamlined 4-source RAG retrievers in parallel:
+ * Egyptian Market Drugs (#6) + Europe PMC (#10) + PubMed (#9) + OpenFDA (#11),
+ * applies strict 5-year human quality filters, deduplicates, reranks by Tier 1/2/3 Evidence Hierarchy,
+ * and returns 1-indexed numbered sources.
  */
 export async function retrieveAllEvidence({
   question,
   englishQuery,
-  conditionKeywords = [],
   drugGenerics = [],
-  rotation,
   params,
   literatureOnly = false,
 }) {
   const t0 = Date.now();
-
-  const kbResults = literatureOnly
-    ? []
-    : searchEtmaenKb({
-        question,
-        englishQuery,
-        conditionKeywords,
-        drugGenerics,
-        rotation,
-        params,
-      });
 
   const marketResults = literatureOnly
     ? []
@@ -803,7 +687,7 @@ export async function retrieveAllEvidence({
   const fdaList = fdaRes.status === 'fulfilled' ? fdaRes.value : [];
 
   const deduped = rankEvidenceByHierarchy(
-    [...kbResults, ...fdaList, ...epmcList, ...pubmedList],
+    [...fdaList, ...epmcList, ...pubmedList],
     { maxSources: 6, keepTier3OnlyIfHigherEmpty: true }
   );
 

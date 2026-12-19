@@ -1,12 +1,17 @@
 // 4-Stage Verified Medical RAG Pipeline + Corrective RAG (CRAG) + Stage 2 Dual-Draft Parallelism
 // Powered by Muse Ember (`muse-ember-1.1`).
 //
+// Active RAG Sources ONLY:
+//   - Egyptian Market Drug Database (`public/data/egyptian-drugs-index-v1.json`)
+//   - PubMed (NCBI E-utilities, 5-year human guidelines/SR/MA/RCT)
+//   - Europe PMC (5-year human guidelines/SR/MA/RCT + full abstracts)
+//   - OpenFDA (Official FDA Drug Labels)
+//
 // Architecture:
 //   Stage 1   — Clinical Query Rewriter (`reasoning_effort = "medium"`, maxTokens = 2800)
 //               + Multi-Query Parallel Retrieval + Deterministic Tier 1/2/3 Evidence Hierarchy
 //   Stage 1.5 — Corrective RAG (CRAG) Retrieval Grader (`reasoning_effort = "low"`, maxTokens = 400)
-//               ONLY if elapsed < 15s, no direct Tier-1 local playbook match, and not a fabricated-drug trap;
-//               triggers at most 1 broadened fallback retrieval if `sufficient === false`.
+//               ONLY if elapsed < 15s and not a fabricated-drug trap; triggers at most 1 broadened fallback.
 //   Stage 2   — Dual-Draft Parallelism (`Promise.all`, `reasoning_effort = "high"`, maxTokens = 6000)
 //               Draft A (ER Clinician Lens) + Draft B (Clinical Pharmacist Lens) sharing the exact
 //               byte-identical cached `<retrieved_context>` prefix!
@@ -295,21 +300,6 @@ export function filterUnmatchedRareEntityNoise({ question = '', sources = [], eg
   return sources;
 }
 
-/**
- * Checks whether a Tier-1 local Egyptian playbook / KB entry already directly matched the case
- * (used by CRAG gate so direct Tier-1 playbook matches bypass unnecessary CRAG latency).
- */
-export function hasDirectTier1PlaybookMatch(sources = []) {
-  return (sources || []).some(
-    (s) =>
-      s &&
-      s.tier === 'etmaen_kb' &&
-      (s.isPlaybook ||
-        String(s.kbId || '').startsWith('kb-eg-playbook-') ||
-        (Number(s.relevanceScore) || 0) >= 26)
-  );
-}
-
 function deduplicateEgyptianMarket(allMarket = [], { question = '', drugGenerics = [] } = {}) {
   const askedNorepi =
     (drugGenerics || []).some((g) => /norepinephrine|noradrenaline/i.test(String(g || ''))) ||
@@ -411,7 +401,6 @@ export async function retrieveAndMergeMultiQueryEvidence({
     egyptianMarketMatches: mergedMarket,
     retrievalMs: Date.now() - t0,
     queriesExecuted: queriesToRun,
-    directTier1Match: hasDirectTier1PlaybookMatch(rankedSources),
     unmatchedRareEntityTrap: isRareTrap,
   };
 }
@@ -420,8 +409,8 @@ export async function retrieveAndMergeMultiQueryEvidence({
  * Stage 1.5 — Corrective RAG (CRAG) Retrieval Grader & Single Broadened Fallback.
  *
  * Trigger conditions (ALL must hold):
- *   1. Elapsed time < 15s (`CRAG_MAX_ELAPSED_MS`)
- *   2. Tier 1 local playbooks did NOT already directly match the case
+ *   1. `apiKey` is present
+ *   2. Elapsed time < 15s (`CRAG_MAX_ELAPSED_MS`)
  *   3. Query is NOT an unmatched fabricated-drug trap (preserving safe trap abstention!)
  *
  * Uses `muse-ember-1.1` (`reasoning_effort = "low"`, `maxTokens = 400`, strict JSON).
@@ -438,7 +427,6 @@ export async function runCragRetrievalGraderAndFallback({
   drugGenerics = [],
   rotation = 'emergency',
   params = {},
-  directTier1Match = false,
   unmatchedRareEntityTrap = false,
   startTimeMs = Date.now(),
   maxSources = 7,
@@ -448,14 +436,12 @@ export async function runCragRetrievalGraderAndFallback({
   const t0 = Date.now();
   const elapsedBefore = t0 - startTimeMs;
 
-  if (!apiKey || elapsedBefore >= CRAG_MAX_ELAPSED_MS || directTier1Match || unmatchedRareEntityTrap) {
+  if (!apiKey || elapsedBefore >= CRAG_MAX_ELAPSED_MS || unmatchedRareEntityTrap) {
     const skipReason = !apiKey
       ? 'no_api_key'
       : unmatchedRareEntityTrap
         ? 'rare_entity_trap'
-        : directTier1Match
-          ? 'tier1_playbook_matched'
-          : `elapsed_${elapsedBefore}ms_gte_15000ms`;
+        : `elapsed_${elapsedBefore}ms_gte_15000ms`;
     return {
       sources,
       egyptianMarketMatches,
@@ -667,7 +653,6 @@ export function applyDualDraftUnifiedPatch(draftA, draftB, unifiedPatch) {
 export function buildUnverifiedSafeFallback({
   cleanQuestion,
   sources = [],
-  verifiedCalculations = [],
   egyptianMarketMatches = [],
   auditIssues = [],
   clinicalIntent = 'general_qa',
@@ -686,16 +671,6 @@ export function buildUnverifiedSafeFallback({
       citations: firstSrcId ? [firstSrcId] : [],
     },
   ];
-
-  for (let i = 0; i < Math.min(2, verifiedCalculations.length); i++) {
-    const c = verifiedCalculations[i];
-    summary_points.push({
-      heading: c.title,
-      text: `${c.result} — ${c.egyptianPractical}`,
-      why_detail: `${c.formula}${c.maxCap ? ` · ${c.maxCap}` : ''}`,
-      citations: [],
-    });
-  }
 
   if (sources.length > 0) {
     const topSrc = sources[0];
@@ -764,9 +739,7 @@ export async function runVerifiedGenerationAuditRefine({
   knownPatientTags = [],
   activeHistoryBlock = '',
   sources = [],
-  verifiedCalculations = [],
   egyptianMarketMatches = [],
-  safetyAlerts = [],
   clinicalIntent = 'general_qa',
   stage1Telemetry = null,
   cragTelemetry = null,
@@ -804,12 +777,10 @@ export async function runVerifiedGenerationAuditRefine({
     stage4RefineMs: 0,
   };
 
-  // Build Tier-tagged XML `<retrieved_context>` (KB/playbooks/biomedical + CALC-* + EGY-* + SAFETY-*)
+  // Build Tier-tagged XML `<retrieved_context>` containing ONLY PubMed/Europe PMC/OpenFDA + Egyptian Market Drugs
   const contextBundle = buildRetrievedContextXml({
     sources,
-    verifiedCalculations,
     egyptianMarketMatches,
-    safetyAlerts,
   });
 
   // Shared BYTE-IDENTICAL leading system prompt prefix across Stages 2A, 2B, 3, and 4 for Prompt Caching!
@@ -872,9 +843,7 @@ export async function runVerifiedGenerationAuditRefine({
       rewrittenQueries,
       contextDocs: {
         retrievedSources: contextBundle.numericSourceIds.length,
-        calculators: contextBundle.calcDocIds.length,
         egyptianDrugs: contextBundle.drugDocIds.length,
-        safetyGuardrails: contextBundle.safetyDocIds.length,
         tierCounts: contextBundle.tierCounts,
       },
       stageTimings,
@@ -1240,7 +1209,6 @@ export async function runVerifiedGenerationAuditRefine({
   const safeFallback = buildUnverifiedSafeFallback({
     cleanQuestion,
     sources,
-    verifiedCalculations,
     egyptianMarketMatches,
     auditIssues: lastAudit?.issues || [],
     clinicalIntent,
