@@ -5,6 +5,7 @@ import {
   Heart,
   Moon,
   Sun,
+  Sunset,
   Volume2,
   VolumeX,
   WifiOff,
@@ -229,11 +230,29 @@ export const Header: React.FC = () => {
             <GlassButtonGroupItem
               data-sound="soft-tap"
               onClick={toggleTheme}
-              aria-label={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
-              title={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+              aria-label={
+                prefs.theme === 'light'
+                  ? 'الوضع الليلي'
+                  : prefs.theme === 'dark'
+                    ? 'وضع النبطشية الدافئ'
+                    : 'الوضع النهاري'
+              }
+              title={
+                prefs.theme === 'light'
+                  ? 'الوضع الليلي'
+                  : prefs.theme === 'dark'
+                    ? 'وضع النبطشية الدافئ'
+                    : 'الوضع النهاري'
+              }
               className="!px-2.5 text-slate-700 dark:text-amber-300"
             >
-              {prefs.theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+              {prefs.theme === 'light' ? (
+                <Moon aria-hidden="true" />
+              ) : prefs.theme === 'dark' ? (
+                <Sunset className="text-amber-400" aria-hidden="true" />
+              ) : (
+                <Sun className="text-amber-300" aria-hidden="true" />
+              )}
             </GlassButtonGroupItem>
           </GlassButtonGroup>
         ) : (
@@ -273,14 +292,28 @@ export const Header: React.FC = () => {
               type="button"
               data-sound="soft-tap"
               onClick={toggleTheme}
-              aria-label={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
-              title={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+              aria-label={
+                prefs.theme === 'light'
+                  ? 'الوضع الليلي'
+                  : prefs.theme === 'dark'
+                    ? 'وضع النبطشية الدافئ'
+                    : 'الوضع النهاري'
+              }
+              title={
+                prefs.theme === 'light'
+                  ? 'الوضع الليلي'
+                  : prefs.theme === 'dark'
+                    ? 'وضع النبطشية الدافئ'
+                    : 'الوضع النهاري'
+              }
               className="w-10 h-10 rounded-full lg-orb-btn text-slate-700 dark:text-amber-300 flex items-center justify-center"
             >
-              {prefs.theme === 'dark' ? (
-                <Sun className="w-[18px] h-[18px]" aria-hidden="true" />
-              ) : (
+              {prefs.theme === 'light' ? (
                 <Moon className="w-[18px] h-[18px]" aria-hidden="true" />
+              ) : prefs.theme === 'dark' ? (
+                <Sunset className="w-[18px] h-[18px] text-amber-400" aria-hidden="true" />
+              ) : (
+                <Sun className="w-[18px] h-[18px] text-amber-300" aria-hidden="true" />
               )}
             </button>
           </div>

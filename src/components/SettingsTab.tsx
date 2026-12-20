@@ -18,6 +18,7 @@ import {
   Snowflake,
   Sparkles,
   Sun,
+  Sunset,
   Type,
   UserCheck,
   Vibrate,
@@ -37,7 +38,7 @@ type AccordionId = 'rotation_alarm' | 'comfort' | 'account';
 export const SettingsTab: React.FC = () => {
   const {
     prefs,
-    toggleTheme,
+    setThemeMode,
     toggleLiquidGlass,
     toggleSnow,
     toggleSound,
@@ -591,24 +592,78 @@ export const SettingsTab: React.FC = () => {
               )}
             </div>
 
-            {/* Theme Toggle */}
-            <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                {prefs.theme === 'dark' ? (
-                  <Moon className="w-4 h-4 text-indigo-400 shrink-0" />
-                ) : (
-                  <Sun className="w-4 h-4 text-amber-500 shrink-0" />
-                )}
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  الوضع الليلي
-                </span>
+            {/* 3-Way Theme Mode Selector (Light / Dark / Warm Night Shift) */}
+            <div className="px-4 py-3.5 space-y-2.5">
+              <div>
+                <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  مظهر الإضاءة
+                </div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  وضع النبطشية يقلل الضوء الأزرق لراحة العين في شيفتات الفجر
+                </div>
               </div>
-              {renderToggleSwitch(
-                prefs.theme === 'dark',
-                toggleTheme,
-                '#4f46e5',
-                'bg-indigo-600',
-                'تفعيل أو إيقاف الوضع الليلي'
+              {isGlassEnabled ? (
+                <GlassTabs
+                  aria-label="مظهر الإضاءة"
+                  size="sm"
+                  value={prefs.theme}
+                  onValueChange={(next) => setThemeMode(next)}
+                  highlightClassName={
+                    prefs.theme === 'night-shift'
+                      ? 'bg-amber-500/22 ring-1 ring-inset ring-amber-400/45'
+                      : prefs.theme === 'dark'
+                        ? 'bg-indigo-500/25 ring-1 ring-inset ring-indigo-400/45'
+                        : 'bg-sky-500/18 ring-1 ring-inset ring-sky-500/40'
+                  }
+                  className="w-full [&_button]:flex-1"
+                  options={[
+                    {
+                      value: 'light',
+                      label: <span>نهاري</span>,
+                      icon: <Sun className="text-amber-500" aria-hidden="true" />,
+                    },
+                    {
+                      value: 'dark',
+                      label: <span>ليلي</span>,
+                      icon: <Moon className="text-indigo-400" aria-hidden="true" />,
+                    },
+                    {
+                      value: 'night-shift',
+                      label: <span>نبطشية</span>,
+                      icon: <Sunset className="text-amber-400" aria-hidden="true" />,
+                    },
+                  ]}
+                />
+              ) : (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { id: 'light' as const, label: 'نهاري', Icon: Sun },
+                    { id: 'dark' as const, label: 'ليلي', Icon: Moon },
+                    { id: 'night-shift' as const, label: 'نبطشية', Icon: Sunset },
+                  ].map(({ id, label, Icon }) => {
+                    const selected = prefs.theme === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        data-sound="soft-tap"
+                        onClick={() => setThemeMode(id)}
+                        className={`py-2 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                          selected
+                            ? id === 'night-shift'
+                              ? 'bg-amber-600 text-white shadow-sm'
+                              : id === 'dark'
+                                ? 'bg-indigo-600 text-white shadow-sm'
+                                : 'bg-sky-600 text-white shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/70'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
 

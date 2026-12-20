@@ -4,10 +4,10 @@ import {
   BriefcaseMedical,
   Calculator,
   Camera,
+  ChevronLeft,
   ClipboardCheck,
   Coins,
   FileText,
-  Loader2,
   Lock,
   MessageSquareHeart,
   Pill,
@@ -18,6 +18,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
+import { ToolSkeleton } from './SkeletonCards';
 import { GlassButton } from '@/components/liquid-glass';
 import { normalizeQuery } from '../lib/storage';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -62,12 +63,7 @@ const ShiftBagView = lazy(() =>
   import('./ShiftBagView').then((m) => ({ default: m.ShiftBagView }))
 );
 
-const ToolSuspenseFallback: React.FC = () => (
-  <div className="ios-card-quiet p-8 text-center flex flex-col items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-    <Loader2 className="w-5 h-5 animate-spin text-cyan-500" />
-    <span>جاري تحميل الأداة...</span>
-  </div>
-);
+const ToolSuspenseFallback: React.FC = () => <ToolSkeleton />;
 
 export const AskTab: React.FC = () => {
   const {
@@ -374,9 +370,11 @@ export const AskTab: React.FC = () => {
                 )}
 
                 {loadingMarketForSearch && searchResults.marketHits.length === 0 && (
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 px-1">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-500" />
-                    <span>جاري البحث في فهرس السوق المصري...</span>
+                  <div className="flex items-center gap-2 px-1 py-1">
+                    <div className="h-3 w-36 rounded-full skeleton-shimmer" />
+                    <span className="text-[10.5px] text-slate-500 dark:text-slate-400">
+                      جاري البحث في فهرس السوق المصري...
+                    </span>
                   </div>
                 )}
 
@@ -520,74 +518,215 @@ export const AskTab: React.FC = () => {
             )}
           </section>
 
-          {/* Symmetrical 2x4 Apple Liquid Glass Bento Grid */}
-          <section aria-label="أدوات الاستقبال السريرية" className="grid grid-cols-2 gap-3">
-            {BENTO_TOOLS.map(({ id, title, subtitle, badge, Icon, iconWrap, badgeCls, cardTint, locked }) =>
-              locked ? (
-                <div
-                  key={id}
-                  aria-disabled="true"
-                  title={`${title} — سيتوفر قريباً`}
-                  className={`lg-card-quiet ${cardTint} rounded-[22px] p-4 text-right flex flex-col justify-between gap-3 min-h-[116px] opacity-75 select-none cursor-not-allowed`}
-                >
-                  <div className="flex items-start justify-between gap-2 w-full">
-                    <span
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border relative ${iconWrap}`}
-                    >
-                      <Icon className="w-5 h-5 opacity-80" />
-                      <span className="absolute -bottom-1 -left-1 w-4 h-4 rounded-full bg-slate-900/90 dark:bg-slate-950 border border-amber-400/60 flex items-center justify-center">
-                        <Lock className="w-2.5 h-2.5 text-amber-400" aria-hidden="true" />
-                      </span>
-                    </span>
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0 ${badgeCls}`}
-                    >
-                      <Lock className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                      <span>{badge}</span>
-                    </span>
-                  </div>
-
-                  <div>
-                    <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200 leading-snug">
-                      {title}
+          {/* Zone 1: Featured Wide Ask Me Bento Card */}
+          <section aria-label="اسألني">
+            <div
+              role="button"
+              tabIndex={0}
+              data-sound="card-nav"
+              onClick={() => setActiveTool('gemini')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveTool('gemini');
+                }
+              }}
+              className="lg-card-quiet rounded-[24px] p-4 space-y-3 hover:border-cyan-400/50 active:scale-[0.99] transition cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-11 h-11 rounded-2xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+                    <Sparkles className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                      اسألني
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-4">
-                      {subtitle}
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      إجابة طبية موثّقة بالمراجع العالمية وأدوية مصر
                     </div>
                   </div>
                 </div>
-              ) : (
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-400/25 shrink-0">
+                  بحث موثّق
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: 'جرعة طفل بالوزن', query: 'طفل عمره سنتين وزنه 12 كيلو عنده كروب، جرعة الديكساميثازون والأدرينالين؟' },
+                  { label: 'تعارض دوائي', query: 'هل في تعارض دوائي بين Ceftriaxone والكالسيوم الوريدي في حديثي الولادة؟' },
+                  { label: 'بروتوكول طوارئ', query: 'مريضة حامل ضغطها 165/110 مع صداع وزغللة، إيه خطوات الطوارئ؟' },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAskPresetQuery(chip.query);
+                      setActiveTool('gemini');
+                    }}
+                    className="px-3 py-1.5 rounded-full bg-slate-100/85 hover:bg-slate-200/80 dark:bg-slate-800/75 dark:hover:bg-slate-700/80 border border-slate-200/70 dark:border-slate-700/60 text-[11px] font-semibold text-slate-700 dark:text-slate-200 active:scale-95 transition"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Zone 2: Active Shift Tools Bento Grid */}
+          <section aria-label="أدوات الشفت" className="space-y-2.5">
+            <h3 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
+              أدوات الشفت
+            </h3>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                {
+                  id: 'rx' as const,
+                  title: 'الاستقبال والروشتات',
+                  subtitle: 'طوارئ استقبال وروشتات عيادة',
+                  Icon: FileText,
+                  iconWrap: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-400/30',
+                },
+                {
+                  id: 'drugs' as const,
+                  title: 'أمان الأدوية والبدائل',
+                  subtitle: 'أسعار مصر، بدائل، أمان',
+                  Icon: Coins,
+                  iconWrap: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-400/30',
+                },
+                {
+                  id: 'calculators' as const,
+                  title: 'حاسبات الاستقبال',
+                  subtitle: 'أطفال، كلى، DKA، حروق',
+                  Icon: Calculator,
+                  iconWrap: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-400/30',
+                },
+                {
+                  id: 'procedures' as const,
+                  title: 'مهارات الإيد',
+                  subtitle: 'ECG، غرز، ABG، قسطرة',
+                  Icon: ClipboardCheck,
+                  iconWrap: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-400/30',
+                  progress:
+                    PROCEDURES_DATA.length > 0
+                      ? Math.round((completedProcedureIds.length / PROCEDURES_DATA.length) * 100)
+                      : 0,
+                },
+              ].map(({ id, title, subtitle, Icon, iconWrap, progress }) => (
                 <button
                   key={id}
                   type="button"
                   data-sound="card-nav"
                   onClick={() => setActiveTool(id)}
-                  className={`lg-card-quiet ${cardTint} rounded-[22px] p-4 text-right flex flex-col justify-between gap-3 hover:border-cyan-400/55 active:scale-[0.97] transition min-h-[116px]`}
+                  className="lg-card-quiet rounded-[22px] p-4 text-right flex flex-col justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.97] transition min-h-[116px]"
                 >
-                  <div className="flex items-start justify-between gap-2 w-full">
-                    <span
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] ${iconWrap}`}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    {badge && (
-                      <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${badgeCls}`}>
-                        {badge}
-                      </span>
+                  <span
+                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] ${iconWrap}`}
+                  >
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </span>
+
+                  <div className="space-y-1.5 w-full">
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
+                        {title}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-4">
+                        {subtitle}
+                      </div>
+                    </div>
+                    {typeof progress === 'number' && (
+                      <div className="h-1 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-indigo-500 dark:bg-indigo-400 transition-[width] duration-300 ease-out"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
                     )}
                   </div>
+                </button>
+              ))}
 
-                  <div>
+              {/* Symmetrical Full-Width Shift Bag Bar */}
+              <button
+                type="button"
+                data-sound="card-nav"
+                onClick={() => setActiveTool('shiftbag')}
+                className="col-span-2 lg-card-quiet rounded-[22px] px-4 py-3.5 text-right flex items-center justify-between gap-3 hover:border-amber-400/45 active:scale-[0.98] transition"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+                    <BriefcaseMedical className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
                     <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
-                      {title}
+                      شنطة الشفت
                     </div>
-                    <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-4">
-                      {subtitle}
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      مفضلاتك وملاحظات النايب
                     </div>
                   </div>
-                </button>
-              )
-            )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {totalFavoritesCount > 0 && (
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-200 tabular-nums">
+                      {totalFavoritesCount}
+                    </span>
+                  )}
+                  <ChevronLeft className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                </div>
+              </button>
+            </div>
+          </section>
+
+          {/* Zone 3: Quiet Upcoming Tools Row */}
+          <section aria-label="قريباً في اطمئن" className="space-y-2 pt-1">
+            <h3 className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 px-1">
+              قريباً في اطمئن
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                {
+                  id: 'reader',
+                  title: 'تحاليل و ECG',
+                  Icon: Camera,
+                  iconWrap: 'bg-sky-500/12 text-sky-600/80 dark:text-sky-300/80 border-sky-400/25',
+                },
+                {
+                  id: 'osce',
+                  title: 'محاكي OSCE',
+                  Icon: MessageSquareHeart,
+                  iconWrap: 'bg-rose-500/12 text-rose-600/80 dark:text-rose-300/80 border-rose-400/25',
+                },
+              ].map(({ id, title, Icon, iconWrap }) => (
+                <div
+                  key={id}
+                  aria-disabled="true"
+                  title={`${title} — سيتوفر قريباً`}
+                  className="lg-card-quiet rounded-[20px] px-3.5 py-3 flex items-center gap-2.5 opacity-70 select-none cursor-not-allowed"
+                >
+                  <span
+                    className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 relative ${iconWrap}`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                    <span className="absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-full bg-slate-900/90 border border-amber-400/60 flex items-center justify-center">
+                      <Lock className="w-2 h-2 text-amber-400" aria-hidden="true" />
+                    </span>
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[11.5px] font-bold text-slate-700 dark:text-slate-300 truncate">
+                      {title}
+                    </div>
+                    <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                      قريباً
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </section>
         </>
       ) : activeTool === 'gemini' ? (

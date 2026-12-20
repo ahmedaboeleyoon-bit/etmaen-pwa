@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   BookOpen,
   Calculator,
   Camera,
@@ -20,7 +21,7 @@ import { SnowDrift } from './SnowDrift';
 import { FrostSparkles } from './FrostSparkles';
 import { MedicalText } from './MedicalText';
 import { getStageMeta } from '../lib/srs';
-import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassButton } from '@/components/liquid-glass';
 
 const TopicStudyModal = lazy(() =>
   import('./TopicStudyModal').then((m) => ({ default: m.TopicStudyModal }))
@@ -285,39 +286,58 @@ export const TodayTab: React.FC = () => {
         )}
 
         {hasStructuredCurriculum && (
-          <button
-            type="button"
-            data-sound="soft-tap"
-            onClick={() => setCurriculumOpen(true)}
-            className={`mt-2.5 w-full py-2 px-3.5 rounded-full text-[11px] font-bold flex items-center justify-between gap-2 transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] ${
-              reviewGateActive
-                ? 'bg-slate-200/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200'
-                : 'bg-white/15 hover:bg-white/22 border border-white/20 text-white'
-            }`}
-          >
-            <span className="inline-flex items-center gap-1.5 min-w-0">
-              <MapIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                خريطة منهج {currentRotationMeta.label} ({rotationTopics.length} موضوعاً)
+          <div className="mt-3 space-y-2">
+            {rotationTopics.length > 0 && (
+              <div
+                aria-label="نسبة تقدمك في الراوند"
+                className={`h-1 w-full rounded-full overflow-hidden ${
+                  reviewGateActive ? 'bg-slate-300/70 dark:bg-slate-700' : 'bg-white/20'
+                }`}
+              >
+                <div
+                  className={`h-full rounded-full transition-[width] duration-300 ease-out ${
+                    reviewGateActive ? 'bg-violet-500' : 'bg-white'
+                  }`}
+                  style={{
+                    width: `${Math.round((rotationDoneCount / rotationTopics.length) * 100)}%`,
+                  }}
+                />
+              </div>
+            )}
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => setCurriculumOpen(true)}
+              className={`w-full py-2 px-3.5 rounded-full text-[11px] font-bold flex items-center justify-between gap-2 transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] ${
+                reviewGateActive
+                  ? 'bg-slate-200/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200'
+                  : 'bg-white/15 hover:bg-white/22 border border-white/20 text-white'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <MapIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  خريطة منهج {currentRotationMeta.label} ({rotationTopics.length} موضوعاً)
+                </span>
               </span>
-            </span>
-            <span className="inline-flex items-center gap-1 shrink-0 tabular-nums opacity-95">
-              <span>
-                {rotationDoneCount}/{rotationTopics.length}
+              <span className="inline-flex items-center gap-1 shrink-0 tabular-nums opacity-95">
+                <span>
+                  {rotationDoneCount}/{rotationTopics.length}
+                </span>
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
-              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            </span>
-          </button>
+            </button>
+          </div>
         )}
       </section>
 
-      {/* 3. 2x2 Apple Liquid Glass Quick Shift Command Grid */}
+      {/* 3. 2x2 Pure Neutral Quick Shift Command Grid */}
       <section aria-label="وصول سريع للاستقبال" className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           data-sound="card-nav"
           onClick={() => openTool('drugs')}
-          className="lg-card-quiet ios-card-emerald rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-emerald-400/55 active:scale-[0.97] transition"
+          className="lg-card-quiet rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-emerald-400/55 active:scale-[0.97] transition"
         >
           <span className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
             <Pill className="w-5 h-5" aria-hidden="true" />
@@ -333,7 +353,7 @@ export const TodayTab: React.FC = () => {
           type="button"
           data-sound="card-nav"
           onClick={() => openTool('rx')}
-          className="lg-card-quiet ios-card-violet rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-violet-400/55 active:scale-[0.97] transition"
+          className="lg-card-quiet rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-violet-400/55 active:scale-[0.97] transition"
         >
           <span className="w-10 h-10 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
             <FileText className="w-5 h-5" aria-hidden="true" />
@@ -348,7 +368,7 @@ export const TodayTab: React.FC = () => {
         <div
           aria-disabled="true"
           title="تحاليل و ECG — سيتوفر قريباً"
-          className="lg-card-quiet ios-card-cyan rounded-[22px] p-3.5 text-right flex items-center gap-3 opacity-75 select-none cursor-not-allowed"
+          className="lg-card-quiet rounded-[22px] p-3.5 text-right flex items-center gap-3 opacity-75 select-none cursor-not-allowed"
         >
           <span className="w-10 h-10 rounded-2xl bg-cyan-500/12 text-cyan-600/80 dark:text-cyan-300/80 border border-cyan-400/25 flex items-center justify-center shrink-0 relative">
             <Camera className="w-5 h-5" aria-hidden="true" />
@@ -371,7 +391,7 @@ export const TodayTab: React.FC = () => {
           type="button"
           data-sound="card-nav"
           onClick={() => openTool('calculators')}
-          className="lg-card-quiet ios-card-amber rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-amber-400/55 active:scale-[0.97] transition"
+          className="lg-card-quiet rounded-[22px] p-3.5 text-right flex items-center gap-3 hover:border-amber-400/55 active:scale-[0.97] transition"
         >
           <span className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
             <Calculator className="w-5 h-5" aria-hidden="true" />
@@ -384,91 +404,52 @@ export const TodayTab: React.FC = () => {
         </button>
       </section>
 
-      {/* 4. Unified Quiet Frosted Reading Card: Did You Know + Non-Medical Break */}
-      <section
-        className={`lg-card-quiet p-4 ${
-          readingMode === 'dyk' ? 'ios-card-emerald' : 'ios-card-violet'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2 mb-3">
-          {liquidEnabled ? (
-            <GlassTabs
-              aria-label="نوع القراءة"
-              size="sm"
-              value={readingMode}
-              onValueChange={setReadingMode}
-              highlightClassName={
-                readingMode === 'dyk'
-                  ? 'bg-emerald-500/20 dark:bg-emerald-500/30 ring-1 ring-inset ring-emerald-500/40'
-                  : 'bg-violet-500/20 dark:bg-violet-500/30 ring-1 ring-inset ring-violet-500/40'
-              }
-              className="w-full [&_button]:flex-1"
-              options={[
-                {
-                  value: 'dyk',
-                  label: (
-                    <span className={readingMode === 'dyk' ? 'text-emerald-800 dark:text-emerald-100' : ''}>
-                      معلومة طبية
-                    </span>
-                  ),
-                  icon: <Lightbulb className="text-emerald-600 dark:text-emerald-300" aria-hidden="true" />,
-                },
-                {
-                  value: 'break',
-                  label: (
-                    <span className={readingMode === 'break' ? 'text-violet-800 dark:text-violet-100' : ''}>
-                      فاصل خارج الطب
-                    </span>
-                  ),
-                  icon: <Coffee className="text-violet-600 dark:text-violet-300" aria-hidden="true" />,
-                },
-              ]}
+      {/* 4. Editorial Quote Card: Did You Know + Non-Medical Break */}
+      <section className="lg-card-quiet rounded-[24px] p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 min-w-0">
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                readingMode === 'dyk' ? 'bg-emerald-500' : 'bg-violet-500'
+              }`}
+              aria-hidden="true"
             />
-          ) : (
-            <div className="lg-segmented grid grid-cols-2 gap-1 w-full">
-              <button
-                type="button"
-                data-sound="soft-tap"
-                onClick={() => setReadingMode('dyk')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition ${
-                  readingMode === 'dyk'
-                    ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
+            {readingMode === 'dyk' ? (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                <Lightbulb className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 <span>معلومة طبية</span>
-              </button>
-              <button
-                type="button"
-                data-sound="soft-tap"
-                onClick={() => setReadingMode('break')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition ${
-                  readingMode === 'break'
-                    ? 'bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                <Coffee className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>فاصل خارج الطب</span>
-              </button>
-            </div>
-          )}
+                {!isPremiumUnlocked && (
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400">· مجانية</span>
+                )}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">
+                <Coffee className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400 shrink-0" aria-hidden="true" />
+                <span className="truncate">فاصل خارج الطب · {currentBreak.category}</span>
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            data-sound="soft-tap"
+            onClick={() => setReadingMode((m) => (m === 'dyk' ? 'break' : 'dyk'))}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-95 shrink-0"
+          >
+            <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
+            <span>{readingMode === 'dyk' ? 'فاصل خارج الطب' : 'معلومة طبية'}</span>
+          </button>
         </div>
 
         {readingMode === 'dyk' && currentDyk ? (
-          <div className="animate-fade-in">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                {currentDyk.title}
-              </h3>
-              {!isPremiumUnlocked && (
-                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
-                  مجانية دائماً
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-700 dark:text-slate-200 leading-7">
+          <div
+            key="dyk"
+            className="border-r-2 border-emerald-500/45 pr-3 space-y-1.5 animate-fade-in"
+          >
+            <h3 className="text-[14px] font-extrabold text-slate-900 dark:text-white leading-snug">
+              {currentDyk.title}
+            </h3>
+            <p className="text-[12.5px] text-slate-700 dark:text-slate-200 leading-[1.85]">
               <MedicalText
                 text={currentDyk.content}
                 extraGlossary={currentDyk.glossary}
@@ -477,16 +458,14 @@ export const TodayTab: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="animate-fade-in">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                {currentBreak.title}
-              </h3>
-              <span className="text-[10px] font-bold text-violet-600 dark:text-violet-300 shrink-0">
-                {currentBreak.category}
-              </span>
-            </div>
-            <p className="text-xs text-slate-700 dark:text-slate-200 leading-7">
+          <div
+            key="break"
+            className="border-r-2 border-violet-500/45 pr-3 space-y-1.5 animate-fade-in"
+          >
+            <h3 className="text-[14px] font-extrabold text-slate-900 dark:text-white leading-snug">
+              {currentBreak.title}
+            </h3>
+            <p className="text-[12.5px] text-slate-700 dark:text-slate-200 leading-[1.85]">
               {currentBreak.content}
             </p>
           </div>

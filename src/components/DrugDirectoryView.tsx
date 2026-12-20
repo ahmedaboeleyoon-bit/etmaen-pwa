@@ -7,7 +7,6 @@ import {
   Coins,
   Droplets,
   HeartHandshake,
-  Loader2,
   Pill,
   Search,
   ShieldCheck,
@@ -18,6 +17,7 @@ import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import { useApp } from '../context/AppContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { normalizeQuery } from '../lib/storage';
+import { DrugListSkeleton } from './SkeletonCards';
 import { GlassTabs } from '@/components/liquid-glass';
 import type { DrugDosageFormCode, SafetyLevel } from '../types';
 import {
@@ -343,15 +343,7 @@ export const DrugDirectoryView: React.FC = () => {
           </div>
 
           {loadingMarket ? (
-            <div className="ios-card-quiet p-6 text-center space-y-2.5">
-              <Loader2 className="w-6 h-6 text-emerald-500 animate-spin mx-auto" />
-              <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                جاري تجهيز فهرس السوق المصري ({totalCatalogCount} دواء)...
-              </div>
-              <div className="text-[11px] text-slate-400">
-                يُحفظ بعدها للعمل أوفلاين بالكامل داخل جهازك
-              </div>
-            </div>
+            <DrugListSkeleton label={`جاري تجهيز فهرس السوق المصري (${totalCatalogCount} دواء)...`} />
           ) : marketError ? (
             <div className="ios-card-quiet p-5 text-center space-y-2 text-xs text-amber-700 dark:text-amber-300">
               <p>{marketError}</p>

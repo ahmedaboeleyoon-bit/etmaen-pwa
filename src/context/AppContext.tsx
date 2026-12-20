@@ -12,6 +12,9 @@ import type {
   RotationId,
   SrsProgress,
   TabId,
+  ThemeMode,
+  ToastPayload,
+  ToastTone,
   ToolId,
   Topic,
   UserProfile,
@@ -86,6 +89,9 @@ interface AppContextValue {
   setSelectedProcedureId: (id: string | null) => void;
   prefs: AppPreferences;
   toggleTheme: () => void;
+  setThemeMode: (theme: ThemeMode) => void;
+  toast: ToastPayload | null;
+  showToast: (message: string, tone?: ToastTone) => void;
   toggleLiquidGlass: () => void;
   toggleSnow: () => void;
   toggleSound: () => void;
@@ -236,9 +242,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [alarmStatusMsg, setAlarmStatusMsg] = useState<string | null>(null);
   const [snoozeUntilMs, setSnoozeUntilMs] = useState<number | null>(null);
   const [clockTick, setClockTick] = useState(() => Date.now());
+  const [toast, setToast] = useState<ToastPayload | null>(null);
 
   const lastAlarmTriggeredKeyRef = useRef('');
   const syncInFlightRef = useRef(false);
+  const toastTimerRef = useRef<number | null>(null);
+  const favoritesRef = useRef(favorites);
+  favoritesRef.current = favorites;
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   const profileRef = useRef(profile);
@@ -279,23 +289,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     soundEngine.setHapticsEnabled(prefs.hapticsEnabled);
   }, [prefs.soundEnabled, prefs.hapticsEnabled]);
 
-  // Apply Dark/Light class, color-scheme, theme-color meta, Apple Liquid Glass mode & comfortable font scale to <html>
+  // Apply Light/Dark/Warm Night Shift class, color-scheme, theme-color meta, Apple Liquid Glass mode & comfortable font scale to <html>
   useEffect(() => {
     const root = document.documentElement;
-    if (prefs.theme === 'dark') {
+    if (prefs.theme === 'night-shift') {
+      root.classList.add('dark', 'night-shift');
+      root.style.colorScheme = 'dark';
+    } else if (prefs.theme === 'dark') {
       root.classList.add('dark');
+      root.classList.remove('night-shift');
+      root.style.colorScheme = 'dark';
     } else {
-      root.classList.remove('dark');
+      root.classList.remove('dark', 'night-shift');
+      root.style.colorScheme = 'light';
     }
-    root.style.colorScheme = prefs.theme;
     root.setAttribute('data-liquid-glass', prefs.liquidGlass === false ? 'off' : 'on');
     root.setAttribute('data-font-scale', prefs.fontScale);
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', prefs.theme === 'dark' ? '#050c17' : '#F4F8FC');
+      themeMeta.setAttribute(
+        'content',
+        prefs.theme === 'night-shift'
+          ? '#130f0b'
+          : prefs.theme === 'dark'
+            ? '#050c17'
+            : '#F4F8FC'
+      );
     }
     savePrefs(prefs);
   }, [prefs]);
+
+  // Clean up any pending toast timer on unmount
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showToast = useCallback((message: string, tone: ToastTone = 'success') => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now() + Math.floor(Math.random() * 1000), message, tone });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2200);
+  }, []);
 
   // Persist local stores
   useEffect(() => {
@@ -535,8 +577,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [syncWithSupabaseNow]);
 
   const toggleTheme = useCallback(() => {
-    setPrefs((p) => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }));
-  }, []);
+    const current = prefsRef.current.theme;
+    const next: ThemeMode =
+      current === 'light' ? 'dark' : current === 'dark' ? 'night-shift' : 'light';
+    setPrefs((p) => ({ ...p, theme: next }));
+    showToast(
+      next === 'dark'
+        ? 'الوضع الليلي'
+        : next === 'night-shift'
+          ? 'وضع النبطشية الدافئ مفعّل'
+          : 'الوضع النهاري',
+      'info'
+    );
+  }, [showToast]);
+
+  const setThemeMode = useCallback(
+    (theme: ThemeMode) => {
+      setPrefs((p) => ({ ...p, theme }));
+      showToast(
+        theme === 'dark'
+          ? 'الوضع الليلي'
+          : theme === 'night-shift'
+            ? 'وضع النبطشية الدافئ مفعّل'
+            : 'الوضع النهاري',
+        'info'
+      );
+    },
+    [showToast]
+  );
 
   const toggleLiquidGlass = useCallback(() => {
     setPrefs((p) => ({ ...p, liquidGlass: p.liquidGlass === false ? true : false }));
@@ -652,6 +720,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const completeTopicFoundation = useCallback((topicId: string) => {
     setCompletedDoseTopicIds((prev) => (prev.includes(topicId) ? prev : [...prev, topicId]));
+    showToast('أتممت جرعة اليوم بنجاح', 'success');
     const existing = srsListRef.current.find((item) => item.topicId === topicId);
     if (existing) return;
     const fresh = createInitialSrsProgress(topicId);
@@ -660,18 +729,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!cur.isLocalGuest && isSupabaseConfigured) {
       upsertRemoteSrs(cur.id, fresh).catch(() => {});
     }
-  }, []);
+  }, [showToast]);
 
   const submitSrsEvaluation = useCallback((topicId: string, outcome: 'remembered' | 'forgot') => {
     const existing = srsListRef.current.find((item) => item.topicId === topicId);
     if (!existing) return;
     const next = evaluateSrsReview(existing, outcome);
     setSrsList((prev) => prev.map((item) => (item.topicId === topicId ? next : item)));
+    showToast('تم حفظ المراجعة المتباعدة', 'success');
     const cur = profileRef.current;
     if (!cur.isLocalGuest && isSupabaseConfigured) {
       upsertRemoteSrs(cur.id, next).catch(() => {});
     }
-  }, []);
+  }, [showToast]);
 
   const recordMistake = useCallback(
     (topic: Topic, question: ClinicalQuestion, wrongChoiceIndex: number) => {
@@ -717,11 +787,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       m.id === mistakeId ? { ...m, resolved: true } : m
     );
     setMistakes(updatedList);
+    showToast('تم تجاوز النقطة بنجاح', 'success');
     const cur = profileRef.current;
     if (!cur.isLocalGuest && isSupabaseConfigured) {
       updateRemoteProfile(cur.id, { mistakes_json: updatedList }).catch(() => {});
     }
-  }, []);
+  }, [showToast]);
 
   const addOrUpdateTopic = useCallback((topic: Topic) => {
     setCustomTopics((prev) => {
@@ -1095,13 +1166,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const toggleFavorite = useCallback((bucket: FavoriteBucket, id: string) => {
+    const wasFavorite = favoritesRef.current[bucket].includes(id);
     setFavorites((prev) => {
       const current = prev[bucket];
       const exists = current.includes(id);
       const nextBucket = exists ? current.filter((item) => item !== id) : [id, ...current];
       return { ...prev, [bucket]: nextBucket };
     });
-  }, []);
+    showToast(
+      wasFavorite ? 'تمت الإزالة من شنطة الشفت' : 'أُضيف إلى شنطة الشفت',
+      wasFavorite ? 'info' : 'star'
+    );
+  }, [showToast]);
 
   const isFavorite = useCallback(
     (bucket: FavoriteBucket, id: string) => favorites[bucket].includes(id),
@@ -1187,6 +1263,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSelectedProcedureId,
       prefs,
       toggleTheme,
+      setThemeMode,
+      toast,
+      showToast,
       toggleLiquidGlass,
       toggleSnow,
       toggleSound,
@@ -1268,6 +1347,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       selectedProcedureId,
       prefs,
       toggleTheme,
+      setThemeMode,
+      toast,
+      showToast,
       toggleLiquidGlass,
       toggleSnow,
       toggleSound,

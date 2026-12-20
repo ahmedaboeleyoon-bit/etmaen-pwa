@@ -306,6 +306,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
     setPersonalNote,
     selectedRxId,
     setSelectedRxId,
+    showToast,
   } = useApp();
 
   const [search, setSearch] = useState('');
@@ -435,6 +436,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
 
   const handleCopyRx = (rx: RxTemplate) => {
     void navigator.clipboard?.writeText(formatRxForClipboard(rx));
+    showToast('تم نسخ الروشتة', 'success');
     setCopiedId(rx.id);
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     copyTimerRef.current = window.setTimeout(() => {

@@ -3,16 +3,17 @@ import {
   ArrowLeft,
   Globe2,
   HeartPulse,
-  Loader2,
   Lock,
   Moon,
   ShieldAlert,
   Sparkles,
   Sun,
+  Sunset,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { loadSharedChatByToken, type SharedChatPayload } from '../lib/chatStore';
 import { ChatMessageRenderer, CitationInspectorSheet } from './ChatMessageRenderer';
+import { ChatSkeleton } from './SkeletonCards';
 import type { ClinicalCitationSource } from '../types';
 
 interface SharedChatPageProps {
@@ -71,13 +72,21 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
             type="button"
             data-sound="soft-tap"
             onClick={toggleTheme}
-            aria-label={prefs.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+            aria-label={
+              prefs.theme === 'light'
+                ? 'الوضع الليلي'
+                : prefs.theme === 'dark'
+                  ? 'وضع النبطشية الدافئ'
+                  : 'الوضع النهاري'
+            }
             className="w-9 h-9 rounded-full lg-orb-btn flex items-center justify-center text-slate-700 dark:text-amber-300 shrink-0"
           >
-            {prefs.theme === 'dark' ? (
-              <Sun className="w-4 h-4" aria-hidden="true" />
-            ) : (
+            {prefs.theme === 'light' ? (
               <Moon className="w-4 h-4" aria-hidden="true" />
+            ) : prefs.theme === 'dark' ? (
+              <Sunset className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            ) : (
+              <Sun className="w-4 h-4 text-amber-300" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -85,12 +94,7 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
 
       <main className="flex-1 w-full max-w-[740px] mx-auto px-4 pt-4 pb-36 space-y-6">
         {loading ? (
-          <div className="lg-card-quiet rounded-[26px] p-10 text-center space-y-2.5">
-            <Loader2 className="w-6 h-6 animate-spin text-cyan-500 mx-auto" aria-hidden="true" />
-            <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
-              جاري تحميل المحادثة المُشارَكة...
-            </p>
-          </div>
+          <ChatSkeleton />
         ) : !shared || shared.messages.length === 0 ? (
           <section className="lg-card-quiet rounded-[28px] p-7 text-center space-y-4 mt-8">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-600 dark:text-amber-300 mx-auto">

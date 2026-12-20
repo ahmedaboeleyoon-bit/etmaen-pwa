@@ -83,7 +83,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
   onClearInitialQuery,
   onBack,
 }) => {
-  const { prefs, setActiveTool } = useApp();
+  const { prefs, setActiveTool, showToast } = useApp();
 
   // Sessions & Bookmarks state (local-first + Supabase sync)
   const [sessions, setSessions] = useState<ChatSessionRecord[]>(() => loadLocalChatSessions());
@@ -693,12 +693,13 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
   const handleCopyReply = useCallback((answer: GeneralMedicalAnswer) => {
     const text = formatClinicalReplyText(answer);
     void navigator.clipboard?.writeText(text);
-  }, []);
+    showToast('تم نسخ الإجابة', 'success');
+  }, [showToast]);
 
   const handleToggleBookmark = useCallback(
     (msg: ChatMessageRecord, answer: GeneralMedicalAnswer) => {
       if (!activeSession) return;
-      const { list } = toggleBookmarkedReply({
+      const { list, saved } = toggleBookmarkedReply({
         sessionId: activeSession.id,
         messageId: msg.id,
         title: answer.title || activeSession.title,
@@ -706,8 +707,9 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         answer,
       });
       setBookmarks(list);
+      showToast(saved ? 'تم حفظ الإجابة في المفضلة' : 'تمت الإزالة من المحفوظات', saved ? 'star' : 'info');
     },
-    [activeSession]
+    [activeSession, showToast]
   );
 
   const handleOpenShare = useCallback((reply?: GeneralMedicalAnswer | null) => {

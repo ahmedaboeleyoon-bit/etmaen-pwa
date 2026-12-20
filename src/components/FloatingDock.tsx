@@ -31,7 +31,7 @@ export const FloatingDock: React.FC = () => {
       {/* Smooth Bottom Fade Vignette so scrolling cards melt seamlessly behind the Liquid Glass dock */}
       <div
         aria-hidden="true"
-        className="fixed bottom-0 inset-x-0 h-28 pointer-events-none z-20 bg-gradient-to-t from-[#eaf2fa] via-[#eaf2fa]/70 to-transparent dark:from-[#050c17] dark:via-[#050c17]/78 dark:to-transparent"
+        className="fixed bottom-0 inset-x-0 h-32 pointer-events-none z-20 lg-bottom-vignette"
       />
 
       <nav
@@ -82,7 +82,7 @@ export const FloatingDock: React.FC = () => {
                     aria-current={isActive ? 'page' : undefined}
                     className={`relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-colors duration-150 ease-out [[data-glass-moving]_&]:transition-none outline-none select-none active:scale-95 ${
                       isActive
-                        ? 'text-cyan-800 dark:text-cyan-200 [[data-glass-traveling]_&]:text-slate-500 dark:[[data-glass-traveling]_&]:text-slate-400'
+                        ? 'text-sky-700 dark:text-sky-200 [[data-glass-traveling]_&]:text-slate-500 dark:[[data-glass-traveling]_&]:text-slate-400'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
@@ -90,7 +90,7 @@ export const FloatingDock: React.FC = () => {
                       <span
                         aria-hidden="true"
                         data-glass-highlight=""
-                        className="absolute inset-0 rounded-full bg-white dark:bg-[#132c4e] shadow-sm [[data-glass-moving]_&]:opacity-0"
+                        className="absolute inset-0 rounded-full bg-white/92 dark:bg-[#163055]/92 ring-1 ring-inset ring-white/95 dark:ring-sky-300/20 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.14)] [[data-glass-moving]_&]:opacity-0"
                       />
                     )}
 

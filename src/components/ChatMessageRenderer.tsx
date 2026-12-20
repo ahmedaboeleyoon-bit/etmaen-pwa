@@ -612,9 +612,9 @@ export const ThinkingLoadingBar: React.FC = () => {
       </div>
 
       <div className="space-y-2.5 pt-1">
-        <div className="h-3.5 w-2/3 rounded-full bg-[#E2E8F0] dark:bg-[#1E293B] animate-pulse" />
-        <div className="h-3.5 w-full rounded-full bg-[#E2E8F0]/80 dark:bg-[#1E293B]/80 animate-pulse" />
-        <div className="h-3.5 w-4/5 rounded-full bg-[#E2E8F0]/60 dark:bg-[#1E293B]/60 animate-pulse" />
+        <div className="h-3.5 w-2/3 rounded-full skeleton-shimmer" />
+        <div className="h-3.5 w-full rounded-full skeleton-shimmer" />
+        <div className="h-3.5 w-4/5 rounded-full skeleton-shimmer" />
       </div>
     </div>
   );

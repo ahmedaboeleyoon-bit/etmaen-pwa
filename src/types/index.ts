@@ -390,8 +390,18 @@ export interface UserProfile {
   isLocalGuest?: boolean;
 }
 
+export type ThemeMode = 'light' | 'dark' | 'night-shift';
+
+export type ToastTone = 'success' | 'star' | 'info';
+
+export interface ToastPayload {
+  id: number;
+  message: string;
+  tone: ToastTone;
+}
+
 export interface AppPreferences {
-  theme: 'light' | 'dark';
+  theme: ThemeMode;
   liquidGlass?: boolean;
   snowEnabled: boolean;
   soundEnabled: boolean;

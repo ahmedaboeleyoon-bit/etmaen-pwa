@@ -9,6 +9,8 @@ import { GlossaryBottomSheet } from './components/GlossaryBottomSheet';
 import { DrugSafetyBottomSheet } from './components/DrugSafetyBottomSheet';
 import { WelcomeReassuranceSplash } from './components/WelcomeReassuranceSplash';
 import { AlarmRingingModal } from './components/AlarmRingingModal';
+import { DynamicToast } from './components/DynamicToast';
+import { TabSkeleton } from './components/SkeletonCards';
 
 const AskTab = lazy(() =>
   import('./components/AskTab').then((m) => ({ default: m.AskTab }))
@@ -32,11 +34,7 @@ function extractShareTokenFromPath(): string | null {
   return m?.[1] || null;
 }
 
-const TabFallback: React.FC = () => (
-  <div className="ios-card-quiet p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-    جاري التحميل...
-  </div>
-);
+const TabFallback: React.FC = () => <TabSkeleton />;
 
 const EtmaenShell: React.FC = () => {
   const {
@@ -98,7 +96,7 @@ const EtmaenShell: React.FC = () => {
     <div
       className={`relative min-h-[100dvh] overflow-x-clip ${
         isFocusedClinicalChat || isFocusedRxReader || shareToken
-          ? 'bg-[#F8FAFC] dark:bg-[#0F172A]'
+          ? 'bg-[#F8FAFC] dark:bg-[#0F172A] etmaen-focused-surface'
           : ''
       }`}
     >
@@ -114,7 +112,7 @@ const EtmaenShell: React.FC = () => {
       <SnowCanvas
         enabled={prefs.snowEnabled && !isFocusedClinicalChat && !isFocusedRxReader && !shareToken}
         paused={isAnyModalOpen}
-        darkMode={prefs.theme === 'dark'}
+        darkMode={prefs.theme !== 'light'}
       />
 
       {/* Public Read-Only Shared Chat View (/share/[share_token]) */}
@@ -174,6 +172,9 @@ const EtmaenShell: React.FC = () => {
 
       {/* Interactive Drug Safety & Egyptian Economic Alternatives Bottom Sheet */}
       <DrugSafetyBottomSheet drug={activeDrug} onClose={closeDrugSheet} />
+
+      {/* Apple Dynamic Island Floating Glass Toast */}
+      <DynamicToast />
     </div>
   );
 };

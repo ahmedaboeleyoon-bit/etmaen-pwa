@@ -116,11 +116,12 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     [answeredCorrectMap]
   );
 
-  // Horizontal tactile swipe state across Stations 1-4
+  // Horizontal tactile swipe state across ALL 5 Stations (0–4)
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const [cardDragX, setCardDragX] = useState(0);
   const [isSwipingCard, setIsSwipingCard] = useState(false);
+  const [hasNavigated, setHasNavigated] = useState(false);
 
   useEffect(() => {
     if (topic) {
@@ -134,6 +135,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
       setAnsweredCorrectMap({});
       setShowDeepExplain(false);
       setCardDragX(0);
+      setHasNavigated(false);
     }
   }, [topic]);
 
@@ -171,6 +173,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
   const goNextStation = () => {
     if (stationIndex < 4) {
+      setHasNavigated(true);
       setStationIndex((i) => (i + 1) as 0 | 1 | 2 | 3 | 4);
       if (stationIndex === 3) {
         setQuestionIndex(0);
@@ -182,37 +185,36 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
   const goPrevStation = () => {
     if (stationIndex > 0) {
+      setHasNavigated(true);
       setStationIndex((i) => (i - 1) as 0 | 1 | 2 | 3 | 4);
     }
   };
 
-  // Tactile horizontal swipe handlers for Stations 1-4
+  // Tactile horizontal swipe handlers across ALL 5 stations (with rubber-band edge damping)
   const handleCardTouchStart = (e: React.TouchEvent) => {
-    if (completedDone || stationIndex === 4) return;
+    if (completedDone) return;
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
     setIsSwipingCard(false);
   };
 
   const handleCardTouchMove = (e: React.TouchEvent) => {
-    if (
-      touchStartX.current === null ||
-      touchStartY.current === null ||
-      completedDone ||
-      stationIndex === 4
-    ) {
+    if (touchStartX.current === null || touchStartY.current === null || completedDone) {
       return;
     }
     const dx = e.touches[0].clientX - touchStartX.current;
     const dy = e.touches[0].clientY - touchStartY.current;
     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 14) {
       setIsSwipingCard(true);
-      setCardDragX(Math.max(-95, Math.min(95, dx * 0.65)));
+      const hittingStartEdge = stationIndex === 0 && dx < 0;
+      const hittingEndEdge = stationIndex === 4 && dx > 0;
+      const factor = hittingStartEdge || hittingEndEdge ? 0.22 : 0.65;
+      setCardDragX(Math.max(-95, Math.min(95, dx * factor)));
     }
   };
 
   const handleCardTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null || completedDone || stationIndex === 4) {
+    if (touchStartX.current === null || touchStartY.current === null || completedDone) {
       return;
     }
     const dx = e.changedTouches[0].clientX - touchStartX.current;
@@ -223,7 +225,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     setCardDragX(0);
     setIsSwipingCard(false);
     if (!wasHorizontalSwipe) return;
-    if (dx > 62) {
+    if (dx > 62 && stationIndex < 4) {
       soundEngine.play('card-nav');
       goNextStation();
     } else if (dx < -62 && stationIndex > 0) {
@@ -274,14 +276,47 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 bg-[#F8FAFC] dark:bg-[#0B1220] flex flex-col overflow-hidden animate-fade-in"
+      className="fixed inset-0 z-40 bg-[#F8FAFC] dark:bg-[#0B1220] etmaen-focused-surface flex flex-col overflow-hidden animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={`دراسة موضوع ${topic.title}`}
     >
       {/* Full-Page Native Top Navigation Header */}
-      <header className="shrink-0 bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/80 dark:border-slate-800/80 safe-top">
-        <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 pt-2.5 pb-3.5 space-y-3">
+      <header className="shrink-0 bg-white/95 dark:bg-[#0F172A]/95 etmaen-focused-surface border-b border-slate-200/80 dark:border-slate-800/80 safe-top">
+        <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 pt-2 pb-3.5 space-y-2.5">
+          {/* Apple Stories-style 5-Station Segmented Progress Track at very top */}
+          <div className="flex gap-1.5" aria-label="شريط تقدم المحطات">
+            {STATION_META.map((m, idx) => (
+              <button
+                key={m.label}
+                type="button"
+                aria-label={m.label}
+                title={m.label}
+                onClick={() => {
+                  if (!completedDone) {
+                    setHasNavigated(true);
+                    setStationIndex(idx as 0 | 1 | 2 | 3 | 4);
+                  }
+                }}
+                className="flex-1 py-2 -my-1.5 group cursor-pointer"
+              >
+                <span
+                  className={`block h-[3px] w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800`}
+                >
+                  <span
+                    className={`block h-full rounded-full transition-all duration-300 ease-out ${
+                      completedDone || idx < stationIndex
+                        ? 'w-full bg-emerald-500'
+                        : idx === stationIndex
+                          ? 'w-full bg-sky-600 dark:bg-sky-400'
+                          : 'w-0 bg-sky-600 dark:bg-sky-400'
+                    }`}
+                  />
+                </span>
+              </button>
+            ))}
+          </div>
+
           {/* Top bar: Back pill + Station pill */}
           <div className="flex items-center justify-between gap-3">
             <button
@@ -326,30 +361,6 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
               </p>
             )}
           </div>
-
-          {/* Clean 5-Station Segmented Progress Track */}
-          <div className="flex gap-1.5 pt-0.5">
-            {STATION_META.map((m, idx) => (
-              <button
-                key={m.label}
-                type="button"
-                aria-label={m.label}
-                title={m.label}
-                onClick={() => {
-                  if (!completedDone) {
-                    setStationIndex(idx as 0 | 1 | 2 | 3 | 4);
-                  }
-                }}
-                className={`h-1.5 flex-1 rounded-full transition-colors duration-150 ease-out ${
-                  completedDone || idx < stationIndex
-                    ? 'bg-emerald-500'
-                    : idx === stationIndex
-                      ? 'bg-sky-600 dark:bg-sky-400'
-                      : 'bg-slate-200 dark:bg-slate-800'
-                }`}
-              />
-            ))}
-          </div>
         </div>
       </header>
 
@@ -364,6 +375,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
         <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 pb-10">
           {!completedDone && (
             <div
+              key={stationIndex}
               style={{
                 transform:
                   cardDragX !== 0
@@ -373,7 +385,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   ? 'none'
                   : 'transform 150ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="will-change-transform"
+              className="will-change-transform animate-fade-in"
             >
               {/* ==================== STATION 1 / 5 ==================== */}
               {stationIndex === 0 && (
@@ -536,6 +548,12 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                       </div>
                     )}
                   </section>
+
+                  {!hasNavigated && (
+                    <p className="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
+                      اسحب للتنقل بين المحطات
+                    </p>
+                  )}
                 </div>
               )}
 
