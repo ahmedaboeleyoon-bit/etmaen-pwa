@@ -3,7 +3,6 @@ import {
   Check,
   ChevronDown,
   Heart,
-  HeartPulse,
   Moon,
   Sun,
   Volume2,
@@ -61,16 +60,39 @@ export const Header: React.FC = () => {
       <div
         className={`${
           isWideChat ? 'max-w-md lg:max-w-5xl' : isWideRx ? 'max-w-[680px]' : 'max-w-md'
-        } mx-auto flex items-center justify-between gap-2 px-3 py-2 transition-colors duration-150 ease-out ${
-          scrolled
-            ? 'lg-header-pill'
-            : 'rounded-full bg-white/70 dark:bg-[#0b182e]/72 backdrop-blur-md border border-white/65 dark:border-cyan-200/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+        } mx-auto flex items-center justify-between gap-2 px-3 py-2 transition-[box-shadow,border-color] duration-150 ease-out lg-header-pill ${
+          scrolled ? 'lg-header-pill-scrolled' : ''
         }`}
       >
         {/* Brand Crest + Quick Rotation Switcher */}
         <div className="flex items-center gap-2.5 relative min-w-0" ref={switcherRef}>
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 shadow-md shadow-cyan-900/25 flex items-center justify-center text-white border border-white/35 shrink-0">
-            <HeartPulse className="w-[19px] h-[19px] text-white" aria-hidden="true" />
+          <div className="w-10 h-10 rounded-[14px] relative overflow-hidden bg-gradient-to-br from-teal-400 via-sky-500 to-indigo-600 border border-white/45 shadow-[0_6px_16px_-4px_rgba(2,132,199,0.45),inset_0_1px_1px_rgba(255,255,255,0.65)] flex items-center justify-center shrink-0">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/35 via-white/5 to-transparent"
+            />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="w-[22px] h-[22px] relative z-10 text-white drop-shadow-[0_1px_2px_rgba(15,23,42,0.22)]"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 20.1c-1-.78-7.25-5.32-7.25-10.35 0-2.45 1.9-4.35 4.28-4.35 1.24 0 2.38.57 2.97 1.48.59-.91 1.73-1.48 2.97-1.48 2.38 0 4.28 1.9 4.28 4.35 0 5.03-6.25 9.57-7.25 10.35Z"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M6.8 11.4h2.55l1.3-2.3 1.7 4.25 1.15-1.95h2.25"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="17.3" cy="11.4" r="1.05" fill="currentColor" />
+            </svg>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
@@ -117,14 +139,11 @@ export const Header: React.FC = () => {
                 </button>
               )}
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300/80 mt-0.5 flex items-center gap-1.5 truncate">
-              <span>ليطمئن قلبك</span>
-              {!isOnline && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
-                  • <WifiOff className="w-2.5 h-2.5" aria-hidden="true" /> أوفلاين
-                </span>
-              )}
-            </p>
+            {!isOnline && (
+              <p className="text-[10px] font-bold text-amber-600 dark:text-amber-300 mt-0.5 inline-flex items-center gap-0.5">
+                <WifiOff className="w-2.5 h-2.5" aria-hidden="true" /> أوفلاين
+              </p>
+            )}
           </div>
 
           {switcherOpen && (

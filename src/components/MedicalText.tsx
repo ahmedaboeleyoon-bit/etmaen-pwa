@@ -296,7 +296,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
             }}
             dir="ltr"
             style={{ unicodeBidi: 'isolate' }}
-            className="inline font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/55 underline-offset-4 transition-colors cursor-pointer"
+            className="inline font-normal text-inherit hover:opacity-75 underline decoration-dotted decoration-black/75 dark:decoration-slate-200/75 underline-offset-4 transition-opacity cursor-pointer"
             title={`${tok.raw} — اضغط لفحص الأمان والبدائل`}
           >
             {tok.raw}
@@ -338,7 +338,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           }}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
-          className="inline font-normal text-inherit hover:text-[#0F172A] dark:hover:text-[#F1F5F9] underline decoration-dotted decoration-[#94A3B8]/55 underline-offset-4 transition-colors cursor-pointer"
+          className="inline text-inherit underline decoration-dotted decoration-black/80 dark:decoration-slate-200/80 underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer"
           title={`${tok.entry.term} — اضغط للشرح`}
         >
           {tok.raw}
@@ -358,8 +358,8 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
         style={{ unicodeBidi: 'isolate' }}
         className={
           onDarkHero
-            ? 'inline mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-white/20 text-white font-semibold underline decoration-dotted decoration-white/75 underline-offset-4 hover:bg-white/30 active:opacity-80 transition cursor-pointer'
-            : 'inline mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-sky-500/10 dark:bg-sky-400/10 text-sky-700 dark:text-sky-300 font-medium underline decoration-dotted decoration-sky-500/50 underline-offset-4 hover:bg-sky-500/20 active:opacity-80 transition cursor-pointer'
+            ? 'inline text-inherit underline decoration-dotted decoration-white/80 underline-offset-4 hover:opacity-80 transition-opacity cursor-pointer'
+            : 'inline text-inherit underline decoration-dotted decoration-black/80 dark:decoration-slate-200/80 underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer'
         }
         title={`${tok.entry.term} — اضغط للشرح`}
       >

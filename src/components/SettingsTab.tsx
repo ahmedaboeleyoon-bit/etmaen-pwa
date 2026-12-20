@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   Cloud,
-  Download,
   Edit3,
   KeyRound,
   LogIn,
@@ -15,13 +14,11 @@ import {
   Palette,
   RefreshCw,
   ShieldCheck,
-  SlidersHorizontal,
   Smartphone,
   Snowflake,
   Sparkles,
   Sun,
   Type,
-  Upload,
   UserCheck,
   Vibrate,
   Volume2,
@@ -35,7 +32,7 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { Switch as GlassSwitch } from '@/components/liquid-glass/controls/Switch';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
-type AccordionId = 'rotation_alarm' | 'comfort' | 'account' | 'advanced';
+type AccordionId = 'rotation_alarm' | 'comfort' | 'account';
 
 export const SettingsTab: React.FC = () => {
   const {
@@ -62,8 +59,6 @@ export const SettingsTab: React.FC = () => {
     handleRedeemCode,
     simulateTrialToggleForPreview,
     syncWithSupabaseNow,
-    exportAllData,
-    importDataFromText,
     updateDisplayName,
     reopenOnboarding,
   } = useApp();
@@ -93,8 +88,6 @@ export const SettingsTab: React.FC = () => {
   const [codeMsg, setCodeMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [redeeming, setRedeeming] = useState(false);
 
-  const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const lastGlassSwitchToggleAtRef = useRef<number>(0);
 
   const isGlassEnabled = prefs.liquidGlass !== false;
@@ -196,27 +189,6 @@ export const SettingsTab: React.FC = () => {
       if (res.success) setActivationCode('');
     } finally {
       setRedeeming(false);
-    }
-  };
-
-  const onFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImportMsg(null);
-    try {
-      const text = await file.text();
-      const { importedTopicsCount } = importDataFromText(text);
-      setImportMsg({
-        ok: true,
-        text: `تم استيراد ${importedTopicsCount} موضوع بنجاح وحفظهم أوفلاين.`,
-      });
-    } catch (err) {
-      setImportMsg({
-        ok: false,
-        text: err instanceof Error ? err.message : 'فشل قراءة ملف JSON.',
-      });
-    } finally {
-      e.target.value = '';
     }
   };
 
@@ -960,101 +932,6 @@ export const SettingsTab: React.FC = () => {
                 )}
               </form>
             )}
-          </div>
-        )}
-      </section>
-
-      {/* Accordion 4: Advanced Settings (Developer Tools — Collapsed by default) */}
-      <section className="ios-card-quiet overflow-hidden">
-        <button
-          type="button"
-          data-sound="soft-tap"
-          aria-expanded={openSection === 'advanced'}
-          onClick={() => toggleSection('advanced')}
-          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-slate-500/15 text-slate-600 dark:text-slate-300 flex items-center justify-center">
-              <SlidersHorizontal className="w-4 h-4" />
-            </span>
-            <div>
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                إعدادات متقدمة (للمطور)
-              </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                النسخ الاحتياطي JSON وإعدادات المطور
-              </div>
-            </div>
-          </div>
-          {openSection === 'advanced' ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
-          )}
-        </button>
-
-        {openSection === 'advanced' && (
-          <div className="border-t border-slate-200/70 dark:border-slate-800/80 divide-y divide-slate-200/70 dark:divide-slate-800/80 animate-fade-in">
-            {/* Import / Export JSON */}
-            <div className="p-4 space-y-2.5">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                تغذية المواضيع والنسخ الاحتياطي (JSON)
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={onFileImport}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="ios-btn-subtle py-2.5 text-xs"
-                >
-                  <Upload className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                  <span>Import JSON</span>
-                </button>
-                <button
-                  type="button"
-                  data-sound="soft-tap"
-                  onClick={exportAllData}
-                  className="ios-btn-subtle py-2.5 text-xs"
-                >
-                  <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Export JSON</span>
-                </button>
-              </div>
-              {importMsg && (
-                <p
-                  className={`text-[11px] ${
-                    importMsg.ok
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-rose-600 dark:text-rose-400'
-                  }`}
-                >
-                  {importMsg.text}
-                </p>
-              )}
-            </div>
-
-            {/* Upcoming AI Features Status Note */}
-            <div className="p-4 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>تحاليل و ECG بالكاميرا · محاكي OSCE</span>
-                </div>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/18 text-amber-800 dark:text-amber-200 border border-amber-400/30 shrink-0">
-                  سيتوفر قريباً
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-5">
-                أداة «اسألني» السريرية متاحة ومفعّلة الآن، بينما أدوات الكاميرا ومحاكي OSCE قيد التطوير للتحديث القادم.
-              </p>
-            </div>
           </div>
         )}
       </section>

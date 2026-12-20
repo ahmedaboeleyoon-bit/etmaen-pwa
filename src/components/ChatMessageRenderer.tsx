@@ -11,7 +11,6 @@ import {
   Clock,
   Copy,
   ExternalLink,
-  HelpCircle,
   Image as ImageIcon,
   Info,
   Pill,
@@ -995,9 +994,31 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                                   </button>
                                 </sup>
                               ))}
-                            </span>
-                          );
-                        })()}
+                              </span>
+                            );
+                          })()}
+                      {card.whyDetail && (
+                        <button
+                          type="button"
+                          data-sound="soft-tap"
+                          aria-label="ليه؟ — عرض التفسير السريري"
+                          title="ليه؟"
+                          aria-expanded={whyOpen}
+                          onClick={() =>
+                            setOpenWhyMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
+                          }
+                          className={`inline-flex items-center justify-center align-middle mr-1 w-5 h-5 rounded-full transition-colors cursor-pointer ${
+                            whyOpen
+                              ? 'bg-[#E2E8F0] dark:bg-[#334155] text-[#0F172A] dark:text-[#F1F5F9]'
+                              : 'text-[#64748B] dark:text-[#94A3B8] hover:bg-[#E2E8F0]/70 dark:hover:bg-[#334155]/70 hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                          }`}
+                        >
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform duration-150 ${whyOpen ? 'rotate-180' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -1017,46 +1038,25 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                     </p>
                   )}
 
-                  {/* Tidy Neutral Action Pills below step: "ليه؟" + "تفاصيل الحسبة" */}
-                  {(card.whyDetail || hasCalc) && (
+                  {/* Tidy Neutral Action Pill below step: "تفاصيل الحسبة" (only when calculator exists) */}
+                  {hasCalc && (
                     <div className="pr-6 flex items-center gap-2 flex-wrap pt-0.5">
-                      {card.whyDetail && (
-                        <button
-                          type="button"
-                          data-sound="soft-tap"
-                          aria-expanded={whyOpen}
-                          onClick={() =>
-                            setOpenWhyMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
-                          }
-                          className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                            whyOpen
-                              ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
-                              : 'bg-white dark:bg-[#1E293B] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
-                          }`}
-                        >
-                          <HelpCircle className="w-3 h-3" aria-hidden="true" />
-                          <span>ليه؟</span>
-                        </button>
-                      )}
-
-                      {hasCalc && (
-                        <button
-                          type="button"
-                          data-sound="soft-tap"
-                          aria-expanded={calcOpen}
-                          onClick={() =>
-                            setOpenCalcMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
-                          }
-                          className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                            calcOpen
-                              ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
-                              : 'bg-white dark:bg-[#1E293B] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
-                          }`}
-                        >
-                          <Calculator className="w-3 h-3" aria-hidden="true" />
-                          <span>الحسبة</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        data-sound="soft-tap"
+                        aria-expanded={calcOpen}
+                        onClick={() =>
+                          setOpenCalcMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
+                        }
+                        className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                          calcOpen
+                            ? 'bg-[#E2E8F0] dark:bg-[#334155] border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F1F5F9]'
+                            : 'bg-white dark:bg-[#1E293B] border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                        }`}
+                      >
+                        <Calculator className="w-3 h-3" aria-hidden="true" />
+                        <span>الحسبة</span>
+                      </button>
                     </div>
                   )}
 

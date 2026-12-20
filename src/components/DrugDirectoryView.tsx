@@ -222,13 +222,10 @@ export const DrugDirectoryView: React.FC = () => {
   return (
     <div className="space-y-3.5 animate-fade-in">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 flex items-center justify-between text-xs">
+      <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 flex items-center text-xs">
         <span className="font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
           <Coins className="w-4 h-4 text-emerald-500 shrink-0" />
-          <span>دليل أدوية مصر بالأسعار والأمان ({totalCatalogCount})</span>
-        </span>
-        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-          أوفلاين ✓
+          <span>دليل الأدوية المصرية</span>
         </span>
       </div>
 
