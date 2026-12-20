@@ -1,8 +1,10 @@
 // Dedicated Prompt Templates & Cache-Optimized XML Context Builders
-// for Etmaen's Streamlined 4-Source Verified Medical RAG Pipeline (Muse Ember / muse-ember-1.1).
+// for Etmaen's 6-Source Verified Medical RAG Pipeline (Muse Ember / muse-ember-1.1).
 //
-// Active RAG Sources ONLY:
+// Active RAG Sources:
 //   - Egyptian Market Drug Database (`public/data/egyptian-drugs-index-v1.json` -> `<doc id="EGY-*" tier="1">`)
+//   - Deterministic Code Calculators (`api/_lib/clinicalCalculators.js` -> `<doc id="CALC-*" tier="1">`)
+//   - Egyptian Clinical Safety Guardrails (`api/_lib/clinicalSafety.js` -> `<doc id="SAFETY-*" tier="1">`)
 //   - PubMed (NCBI E-utilities, 5-year human guidelines/SR/MA/RCT) -> `<doc id="1..N" tier="1|2|3">`
 //   - Europe PMC (5-year human guidelines/SR/MA/RCT + full abstracts) -> `<doc id="1..N" tier="1|2|3">`
 //   - OpenFDA (Official FDA Drug Labels) -> `<doc id="1..N" tier="1">`
@@ -42,13 +44,17 @@ function inferSourceHierarchyTier(s) {
 }
 
 /**
- * Serializes ONLY the 4 active RAG sources into a canonical XML `<retrieved_context>` block:
+ * Serializes the 6 active RAG sources into a canonical XML `<retrieved_context>` block:
  *   - Retrieved biomedical/FDA docs (`PubMed`, `Europe PMC`, `OpenFDA`) -> `<doc id="1..N" tier="1|2|3">`
+ *   - Deterministic JS clinical calculators (`clinicalCalculators.js`) -> `<doc id="CALC-*" tier="1">`
  *   - Matched Egyptian market drugs (`egyptian-drugs-index-v1.json`) -> `<doc id="EGY-*" tier="1">`
+ *   - Egyptian clinical safety guardrails (`clinicalSafety.js`) -> `<doc id="SAFETY-*" tier="1">`
  */
 export function buildRetrievedContextXml({
   sources = [],
+  verifiedCalculations = [],
   egyptianMarketMatches = [],
+  safetyAlerts = [],
 }) {
   const docs = [];
   const validDocIds = [];
@@ -79,6 +85,25 @@ export function buildRetrievedContextXml({
     );
   }
 
+  for (let idx = 0; idx < (verifiedCalculations || []).length; idx++) {
+    const c = verifiedCalculations[idx];
+    const id = `CALC-${idx + 1}`;
+    validDocIds.push(id);
+    tierCounts.tier1 += 1;
+    const lines = [
+      `Title: ${c.title || ''}`,
+      c.formula ? `Formula: ${c.formula}` : '',
+      c.result ? `Verified Result: ${c.result}` : '',
+      c.egyptianPractical ? `Egyptian Practical Prep: ${c.egyptianPractical}` : '',
+      c.maxCap ? `Max Cap: ${c.maxCap}` : '',
+      c.warning ? `Warning: ${c.warning}` : '',
+    ].filter(Boolean);
+
+    docs.push(
+      `<doc id="${id}" tier="1" source="Deterministic Clinical Calculator (clinicalCalculators.js — Verified Math)" title="${escapeXmlAttr(c.title || id)}">\n${escapeXmlText(lines.join('\n'))}\n</doc>`
+    );
+  }
+
   for (let idx = 0; idx < (egyptianMarketMatches || []).length; idx++) {
     const m = egyptianMarketMatches[idx];
     const id = `EGY-${idx + 1}`;
@@ -101,12 +126,26 @@ export function buildRetrievedContextXml({
     );
   }
 
+  for (let idx = 0; idx < (safetyAlerts || []).length; idx++) {
+    const a = safetyAlerts[idx];
+    const id = `SAFETY-${idx + 1}`;
+    validDocIds.push(id);
+    tierCounts.tier1 += 1;
+    const sev = String(a.severity || 'WARNING').toUpperCase();
+    const text = `[${sev}] ${a.title || ''}: ${a.detail || ''}`;
+    docs.push(
+      `<doc id="${id}" tier="1" source="Egyptian Clinical Safety Guardrails (clinicalSafety.js — Mandatory Rule)" title="${escapeXmlAttr(a.title || id)}">\n${escapeXmlText(text)}\n</doc>`
+    );
+  }
+
   if (docs.length === 0) {
     return {
       xml: '<retrieved_context>\n<!-- NO_DOCUMENTS_RETRIEVED -->\n</retrieved_context>',
       validDocIds: [],
       numericSourceIds: [],
+      calcDocIds: [],
       drugDocIds: [],
+      safetyDocIds: [],
       tierCounts,
     };
   }
@@ -115,7 +154,9 @@ export function buildRetrievedContextXml({
     xml: `<retrieved_context>\n${docs.join('\n\n')}\n</retrieved_context>`,
     validDocIds,
     numericSourceIds: (sources || []).map((s) => String(s.id)),
+    calcDocIds: (verifiedCalculations || []).map((_, idx) => `CALC-${idx + 1}`),
     drugDocIds: (egyptianMarketMatches || []).map((_, idx) => `EGY-${idx + 1}`),
+    safetyDocIds: (safetyAlerts || []).map((_, idx) => `SAFETY-${idx + 1}`),
     tierCounts,
   };
 }
@@ -124,20 +165,22 @@ export function buildRetrievedContextXml({
  * Shared static grounding header + XML `<retrieved_context>` used verbatim as the
  * `systemPrompt` prefix across Stages 2A, 2B, 3, and 4 to maximize automatic prompt caching.
  */
-export const SHARED_MEDICAL_GROUNDING_HEADER = `# Etmaen Verified Clinical RAG Grounding Contract (Global Evidence + Egyptian Market Drugs)
+export const SHARED_MEDICAL_GROUNDING_HEADER = `# Etmaen Verified Clinical RAG Grounding Contract (Global Evidence + Calculators + Egyptian Safety + Egyptian Market Drugs)
 You are operating inside a strict, evidence-bounded clinical decision-support verification pipeline for doctors and medical interns in Egypt.
 
 ## Universal Grounding Rules (Applies to Generation, Dual-Drafting, Auditing, and Refinement)
 1. **Closed-World Context Only:** The ONLY authoritative factual evidence is inside the \`<retrieved_context>\` XML block below:
    - Official international evidence (\`PubMed\`, \`Europe PMC\`, \`OpenFDA\`) tagged \`<doc id="1..N" tier="1|2|3">\`
+   - Deterministic Code Calculators (\`clinicalCalculators.js\`) tagged \`<doc id="CALC-*" tier="1">\`
    - Official Egyptian Market Drug Database (\`egyptian-drugs-index-v1.json\`) tagged \`<doc id="EGY-*" tier="1">\`
+   - Mandatory Egyptian Clinical Safety Guardrails (\`clinicalSafety.js\`) tagged \`<doc id="SAFETY-*" tier="1">\`
 2. **Evidence Hierarchy Priority (\`tier="1"\` > \`tier="2"\` > \`tier="3"\`):**
-   - **Tier 1 (Highest Authority):** Recent clinical practice guidelines (2022–2026), official OpenFDA drug labels (\`<doc id="1..N" tier="1">\`), and Egyptian Market Drug Database trade names/forms/prices (\`<doc id="EGY-*" tier="1">\`).
+   - **Tier 1 (Highest Authority):** Deterministic calculator math (\`<doc id="CALC-*" tier="1">\`), mandatory Egyptian clinical safety guardrails (\`<doc id="SAFETY-*" tier="1">\`), Egyptian Market Drug Database trade names/forms/prices (\`<doc id="EGY-*" tier="1">\`), recent clinical practice guidelines (2022–2026), and official OpenFDA drug labels (\`<doc id="1..N" tier="1">\`).
    - **Tier 2:** Recent Systematic Reviews, Meta-Analyses, and RCTs from PubMed & Europe PMC (2021–2026).
    - **Tier 3 (Lowest / Demoted):** Older or lower-evidence articles — use ONLY when higher tiers do not cover the point.
    - When retrieved sources conflict, ALWAYS prefer the higher-tier evidence (\`tier="1"\` over \`tier="2"\`, \`tier="2"\` over \`tier="3"\`) while transparently noting meaningful conflicts with their respective \`[Source ID]\` citations.
 3. **Zero Parametric Guessing / Mandatory Abstention:** Never invent dosages, concentrations, ceilings, contraindications, trade names, prices, or clinical facts absent from \`<retrieved_context>\`. If a required dose, contraindication, or fact is missing from \`<retrieved_context>\`, explicitly state that it is unavailable in the retrieved sources.
-4. **Strict Inline Citations:** Every clinical claim, dosage, numeric threshold, or warning MUST carry an inline \`[Source ID]\` citation matching an exact \`id\` in \`<retrieved_context>\` (e.g., \`[1]\`, \`[2]\`, \`[EGY-1]\`). Never fabricate or cite an ID that does not exist in \`<retrieved_context>\`, and ONLY cite documents that genuinely support the claim.
+4. **Strict Inline Citations:** Every clinical claim, dosage, numeric threshold, or warning MUST carry an inline \`[Source ID]\` citation matching an exact \`id\` in \`<retrieved_context>\` (e.g., \`[1]\`, \`[CALC-1]\`, \`[EGY-1]\`, \`[SAFETY-1]\`). Never fabricate or cite an ID that does not exist in \`<retrieved_context>\`, and ONLY cite documents that genuinely support the claim.
 5. **Egyptian Clinical Presentation:** Keep final medical responses concise, action-first, natural Arabic + English clinical terms, zero filler/fluff, zero repetition across sections, and exact unit fidelity (mg vs mcg, ml vs mg, q24h vs q12h).`;
 
 export function buildCacheableGroundedPrefix({
@@ -295,8 +338,8 @@ Available Document IDs in \`<retrieved_context>\`: ${docIdList}
 ${numericHint}
 
 ### Mandatory Generation Rules
-1. **Strict Grounding & Tier Priority:** Every clinical statement, dosage, frequency, route, cap, contraindication, and Egyptian drug trade name/price MUST come ONLY from \`<retrieved_context>\`, preferring \`tier="1"\` > \`tier="2"\` > \`tier="3"\` when sources differ.
-2. **Inline Citations on Every Claim:** Append the exact \`[Source ID]\` (e.g., \`[1]\`, \`[2]\`, \`[EGY-1]\`) immediately after EVERY clinical claim, dose, or number. Only cite relevant numeric documents in \`citations\`.
+1. **Strict Grounding & Tier Priority:** Every clinical statement, dosage, frequency, route, cap, contraindication, and Egyptian drug trade name/price MUST come ONLY from \`<retrieved_context>\`, preferring \`tier="1"\` > \`tier="2"\` > \`tier="3"\` when sources differ. Honor ALL \`<doc id="SAFETY-*">\` red-line warnings and \`<doc id="CALC-*">\` verified math exactly.
+2. **Inline Citations on Every Claim:** Append the exact \`[Source ID]\` (e.g., \`[1]\`, \`[CALC-1]\`, \`[EGY-1]\`, \`[SAFETY-1]\`) immediately after EVERY clinical claim, dose, or number. Only cite relevant numeric documents in \`citations\`.
 3. **Mandatory Abstention:** ${
     hasContext
       ? 'If a specific dose, contraindication, renal/hepatic adjustment, or fact requested by the doctor is NOT present in `<retrieved_context>`, explicitly state in Arabic: "هذه المعلومة/الجرعة غير متوفرة في المصادر المسترجعة حالياً — يُرجى الرجوع للجايدلاين الرسمي أو النايب." NEVER guess from memory.'
@@ -329,7 +372,7 @@ export function buildStage2DraftAClinicianUserPrompt({
     : 'No PubMed/Europe PMC/OpenFDA documents were retrieved.';
 
   return `## STAGE 2A TASK — ER CLINICIAN LENS (Draft A)
-You are the Senior ER / Clinical Physician drafting the primary clinical assessment, differential diagnosis, action-first management plan, and emergency red flags strictly from \`<retrieved_context>\` (PubMed, Europe PMC, OpenFDA, and Egyptian Market Drug DB).
+You are the Senior ER / Clinical Physician drafting the primary clinical assessment, differential diagnosis, action-first management plan, and emergency red flags strictly from \`<retrieved_context>\` (PubMed, Europe PMC, OpenFDA, deterministic \`CALC-*\` calculators, mandatory \`SAFETY-*\` Egyptian guardrails, and \`EGY-*\` Egyptian Market Drug DB).
 
 Doctor Question: "${cleanQuestion}"${
     hasImage ? '\nNote: A lab report / ECG image is attached — analyze visible abnormalities directly and stay strictly factual.' : ''
@@ -339,7 +382,7 @@ Available Document IDs in \`<retrieved_context>\`: ${docIdList}
 ${numericHint}
 
 ### Draft A Priorities (ER Clinician)
-1. Prioritize \`tier="1"\` > \`tier="2"\` > \`tier="3"\` evidence inside \`<retrieved_context>\`. Ignore off-topic docs and NEVER cite irrelevant docs.
+1. Prioritize \`tier="1"\` > \`tier="2"\` > \`tier="3"\` evidence inside \`<retrieved_context>\`. Honor every \`<doc id="CALC-*" tier="1">\` verified calculation, every \`<doc id="SAFETY-*" tier="1">\` mandatory red-line warning, and every \`<doc id="EGY-*" tier="1">\` Egyptian market entry. Ignore off-topic docs and NEVER cite irrelevant docs.
 2. Focus sharply on: immediate clinical triage & differential diagnosis, action-first management steps (\`summary_points\`), emergency \`red_flags\` (max 3), disposition/monitoring, and missing clinical questions (\`missing_info_chips\`).
 3. Ground every drug trade name/price strictly from \`<doc id="EGY-*">\`, and NEVER invent numbers, doses, or contraindications missing from \`<retrieved_context>\`.
 4. Cite every claim, dose, and threshold inline with \`[Source ID]\` and keep the \`citations\` array restricted ONLY to numeric source IDs that directly support that step.
@@ -368,9 +411,10 @@ Doctor Question: "${cleanQuestion}"
 Available Document IDs in \`<retrieved_context>\`: ${docIdList}
 
 ### Draft B Priorities (Clinical Pharmacist — Strict Closed-World)
-1. Ground EVERY exact dose, route, frequency, max single/daily cap, renal/hepatic adjustment, pediatric/pregnancy/lactation contraindication, boxed warning, and drug interaction strictly from OpenFDA / PubMed / Europe PMC \`<doc id="1..N">\` (preferring \`tier="1"\` > \`tier="2"\` > \`tier="3"\`).
-2. Map exact Egyptian market trade names, dosage forms, concentrations, and official EGP prices strictly from \`<doc id="EGY-*">\` (never invent brands or prices).
-3. Every item MUST carry an inline \`[Source ID]\`. If a drug dose, concentration conversion, or renal/hepatic adjustment is absent from \`<retrieved_context>\`, list it in \`missing_from_context\` instead of guessing.
+1. Prioritize exact math, mL volume conversions, caps, and lab corrections strictly from \`<doc id="CALC-*" tier="1">\` AND mandatory Egyptian clinical safety red-line warnings strictly from \`<doc id="SAFETY-*" tier="1">\`.
+2. Ground EVERY exact dose, route, frequency, max single/daily cap, renal/hepatic adjustment, pediatric/pregnancy/lactation contraindication, boxed warning, and drug interaction strictly from \`<doc id="1..N">\` / \`<doc id="CALC-*">\` / \`<doc id="SAFETY-*">\` (preferring \`tier="1"\` > \`tier="2"\` > \`tier="3"\`).
+3. Map exact Egyptian market trade names, dosage forms, concentrations, and official EGP prices strictly from \`<doc id="EGY-*">\` (never invent brands or prices).
+4. Every item MUST carry an inline \`[Source ID]\` (e.g., \`[1]\`, \`[CALC-1]\`, \`[EGY-1]\`, \`[SAFETY-1]\`). If a drug dose, concentration conversion, or renal/hepatic adjustment is absent from \`<retrieved_context>\`, list it in \`missing_from_context\` instead of guessing.
 
 Return STRICT JSON ONLY (compact, factual, Arabic + English terms):
 {
@@ -437,10 +481,11 @@ ${draftSection}
 Compare EVERY claim, dose, unit, route, citation, red flag, trade name, and safety statement strictly against \`<retrieved_context>\`:
 1. **Hallucinations / Unsupported Claims (\`type: "hallucination"\`):**
    - Flag ANY drug, dose, clinical threshold, lab value, Egyptian trade name, price, or recommendation NOT supported by a \`<doc>\` in \`<retrieved_context>\`.
-   - Remember: \`<doc id="EGY-*" tier="1">\` (Egyptian Market Drug Database) IS a Tier-1 trusted ground-truth source — do NOT flag trade names/forms/prices explicitly present in it.
+   - Remember: \`<doc id="CALC-*" tier="1">\` (Deterministic Code Calculators), \`<doc id="EGY-*" tier="1">\` (Egyptian Market Drug Database), and \`<doc id="SAFETY-*" tier="1">\` (Egyptian Clinical Safety Guardrails) ARE Tier-1 trusted ground-truth sources — do NOT flag verified facts explicitly present in them.
    - If \`<retrieved_context>\` has \`NO_DOCUMENTS_RETRIEVED\` and the draft invents clinical dosing/management instead of abstaining cleanly, flag it as \`CRITICAL\`.
+   - If Draft A violates or omits a mandatory red-line warning present in \`<doc id="SAFETY-*">\`, flag it as \`CRITICAL\` (\`type: "missed_safety_or_red_flag"\`).
 2. **Dosage / Unit / Frequency Errors (\`type: "dosage_or_unit_error"\`):**
-   - Flag ANY wrong calculation, mg vs mcg swap, ml vs mg confusion, wrong concentration, wrong frequency (e.g., q12h vs q24h), or exceeded max cap compared to \`<retrieved_context>\`. All dosing/unit errors are \`CRITICAL\`.
+   - Flag ANY wrong calculation or contradiction with \`<doc id="CALC-*">\`, mg vs mcg swap, ml vs mg confusion, wrong concentration (e.g., 50% vs 10% MgSO4, 1:1000 vs 1:10000 epinephrine), wrong frequency (e.g., q12h vs q24h), or exceeded max cap compared to \`<retrieved_context>\`. All dosing/unit errors are \`CRITICAL\`.
 3. **Citation Mismatches (\`type: "citation_mismatch"\`):**
    - Flag nonexistent \`[Source ID]\` tags, missing citations on dosages/critical claims, or citations pointing to an unrelated \`<doc>\`.
 4. **Missed Contraindications, Renal/Hepatic Adjustments, or Red Flags (\`type: "missed_safety_or_red_flag"\`):**

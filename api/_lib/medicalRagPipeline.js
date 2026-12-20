@@ -1,11 +1,13 @@
 // 4-Stage Verified Medical RAG Pipeline + Corrective RAG (CRAG) + Stage 2 Dual-Draft Parallelism
 // Powered by Muse Ember (`muse-ember-1.1`).
 //
-// Active RAG Sources ONLY:
-//   - Egyptian Market Drug Database (`public/data/egyptian-drugs-index-v1.json`)
-//   - PubMed (NCBI E-utilities, 5-year human guidelines/SR/MA/RCT)
-//   - Europe PMC (5-year human guidelines/SR/MA/RCT + full abstracts)
-//   - OpenFDA (Official FDA Drug Labels)
+// Active RAG Sources (Local KB / Rx templates / ER playbooks remain 100% disconnected):
+//   - Egyptian Market Drug Database (`public/data/egyptian-drugs-index-v1.json`) -> `<doc id="EGY-*" tier="1">`
+//   - Deterministic Code Calculators (`api/_lib/clinicalCalculators.js`) -> `<doc id="CALC-*" tier="1">`
+//   - Egyptian Clinical Safety Guardrails (`api/_lib/clinicalSafety.js`) -> `<doc id="SAFETY-*" tier="1">`
+//   - PubMed (NCBI E-utilities, 5-year human guidelines/SR/MA/RCT) -> `<doc id="1..N" tier="1|2|3">`
+//   - Europe PMC (5-year human guidelines/SR/MA/RCT + full abstracts) -> `<doc id="1..N" tier="1|2|3">`
+//   - OpenFDA (Official FDA Drug Labels) -> `<doc id="1..N" tier="1">`
 //
 // Architecture:
 //   Stage 1   — Clinical Query Rewriter (`reasoning_effort = "medium"`, maxTokens = 2800)
@@ -653,6 +655,7 @@ export function applyDualDraftUnifiedPatch(draftA, draftB, unifiedPatch) {
 export function buildUnverifiedSafeFallback({
   cleanQuestion,
   sources = [],
+  verifiedCalculations = [],
   egyptianMarketMatches = [],
   auditIssues = [],
   clinicalIntent = 'general_qa',
@@ -671,6 +674,16 @@ export function buildUnverifiedSafeFallback({
       citations: firstSrcId ? [firstSrcId] : [],
     },
   ];
+
+  for (let i = 0; i < Math.min(2, (verifiedCalculations || []).length); i++) {
+    const c = verifiedCalculations[i];
+    summary_points.push({
+      heading: c.title || 'حساب دوائي متحقق بالكود',
+      text: `${c.result || ''}${c.egyptianPractical ? ` — ${c.egyptianPractical}` : ''}`,
+      why_detail: [c.formula, c.maxCap, c.warning].filter(Boolean).join(' | ') || undefined,
+      citations: [],
+    });
+  }
 
   if (sources.length > 0) {
     const topSrc = sources[0];
@@ -695,7 +708,10 @@ export function buildUnverifiedSafeFallback({
     red_flags: ['تأكد من الجرعة وموانع الاستعمال من الجايدلاين الرسمي أو النائب الأقدم قبل إعطاء أي دواء.'],
     directAnswer:
       'تنبيه أمان سريري: لم تتمكن المصادر المسترجعة من التحقق الموثوق من كامل الإجابة، لذا نمتنع عن إصدار جرعة أو خطة غير موثّقة بالكامل — يُرجى مراجعة الجايدلاين الرسمي أو النائب.',
-    dosingSummary: '',
+    dosingSummary: (verifiedCalculations || [])
+      .map((c) => `${c.title}: ${c.result}`)
+      .filter(Boolean)
+      .join(' | '),
     summary_points,
     missing_info_chips: [],
     egyptianExamples: egyptianMarketMatches
@@ -739,7 +755,9 @@ export async function runVerifiedGenerationAuditRefine({
   knownPatientTags = [],
   activeHistoryBlock = '',
   sources = [],
+  verifiedCalculations = [],
   egyptianMarketMatches = [],
+  safetyAlerts = [],
   clinicalIntent = 'general_qa',
   stage1Telemetry = null,
   cragTelemetry = null,
@@ -777,10 +795,12 @@ export async function runVerifiedGenerationAuditRefine({
     stage4RefineMs: 0,
   };
 
-  // Build Tier-tagged XML `<retrieved_context>` containing ONLY PubMed/Europe PMC/OpenFDA + Egyptian Market Drugs
+  // Build Tier-tagged XML `<retrieved_context>` containing the 6 active RAG sources (zero local KB)
   const contextBundle = buildRetrievedContextXml({
     sources,
+    verifiedCalculations,
     egyptianMarketMatches,
+    safetyAlerts,
   });
 
   // Shared BYTE-IDENTICAL leading system prompt prefix across Stages 2A, 2B, 3, and 4 for Prompt Caching!
@@ -843,7 +863,9 @@ export async function runVerifiedGenerationAuditRefine({
       rewrittenQueries,
       contextDocs: {
         retrievedSources: contextBundle.numericSourceIds.length,
+        calculators: contextBundle.calcDocIds.length,
         egyptianDrugs: contextBundle.drugDocIds.length,
+        safetyGuardrails: contextBundle.safetyDocIds.length,
         tierCounts: contextBundle.tierCounts,
       },
       stageTimings,
@@ -1209,6 +1231,7 @@ export async function runVerifiedGenerationAuditRefine({
   const safeFallback = buildUnverifiedSafeFallback({
     cleanQuestion,
     sources,
+    verifiedCalculations,
     egyptianMarketMatches,
     auditIssues: lastAudit?.issues || [],
     clinicalIntent,

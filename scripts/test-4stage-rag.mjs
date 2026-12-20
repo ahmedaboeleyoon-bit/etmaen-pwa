@@ -1,5 +1,6 @@
-// Verification Script for Etmaen's Streamlined 4-Source Medical RAG Pipeline (Muse Ember).
-// Active RAG Sources ONLY: Egyptian Market Drugs (#6) + PubMed (#9) + Europe PMC (#10) + OpenFDA (#11).
+// Verification Script for Etmaen's 6-Source Verified Medical RAG Pipeline (Muse Ember).
+// Active RAG Sources: Egyptian Market Drugs (#6) + Calculators (#7 / CALC-*) + Safety Guardrails (#8 / SAFETY-*)
+//                   + PubMed (#9) + Europe PMC (#10) + OpenFDA (#11). Zero local KB.
 //
 // Usage:
 //   node scripts/test-4stage-rag.mjs          -> Runs deterministic contract tests + live Muse Ember tests (if MUSE_EMBER_API_KEY is set)
@@ -11,7 +12,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { extractPatientParamsFromText } from '../api/_lib/clinicalCalculators.js';
+import {
+  extractPatientParamsFromText,
+  runDeterministicCalculations,
+} from '../api/_lib/clinicalCalculators.js';
+import { runClinicalSafetyGuardrails } from '../api/_lib/clinicalSafety.js';
 import {
   DEFAULT_BUDGET_MS,
   MUSE_RAG_TEMPERATURE,
@@ -78,7 +83,7 @@ const SAMPLE_QUERIES = [
 ];
 
 async function runDeterministicContractSuite() {
-  console.log('\n=== PART 1: DETERMINISTIC 4-SOURCE PIPELINE & GUARDRAIL VERIFICATION ===');
+  console.log('\n=== PART 1: DETERMINISTIC 6-SOURCE PIPELINE & GUARDRAIL VERIFICATION ===');
 
   const critSneakPass = evaluateAuditDecision({
     status: 'PASS',
@@ -100,21 +105,29 @@ async function runDeterministicContractSuite() {
   assert.equal(oneModPass.status, 'PASS');
   console.log('PASS [audit-threshold-enforcement]');
 
-  // Confirm XML contains ONLY retrieved biomedical/FDA docs + EGY-* (ZERO CALC-*, SAFETY-*, etmaen_kb)
+  // Confirm XML contains retrieved biomedical/FDA docs + CALC-* + EGY-* + SAFETY-* (ZERO etmaen_kb)
   const xmlBundle = buildRetrievedContextXml({
     sources: [
       { id: 1, tier: 'fda_label', hierarchyTier: 1, title: 'FDA Label — DEXAMETHASONE', journalOrSource: 'OpenFDA', year: '2025', excerpt: 'Dosing info.' },
       { id: 2, tier: 'systematic_review', hierarchyTier: 2, title: 'Glucocorticoids for croup', journalOrSource: 'Cochrane', year: '2023', pmid: '36625750', excerpt: '0.6 mg/kg.' },
     ],
+    verifiedCalculations: [
+      { title: 'Dexamethasone Croup 12kg', formula: '0.6 mg/kg', result: '7.2 mg PO' },
+    ],
     egyptianMarketMatches: [
       { id: '1', name: 'epidron 8mg/2ml amp', active: 'dexamethasone', price: 15, formLabel: 'حقن / فيال', alternativesCount: 4 },
+    ],
+    safetyAlerts: [
+      { id: 's1', severity: 'warning', title: 'Adrenaline route', detail: 'Nebulize only.' },
     ],
   });
   assert.ok(xmlBundle.xml.includes('<doc id="1" tier="1"'));
   assert.ok(xmlBundle.xml.includes('<doc id="2" tier="2"'));
+  assert.ok(xmlBundle.xml.includes('<doc id="CALC-1" tier="1"'));
   assert.ok(xmlBundle.xml.includes('<doc id="EGY-1" tier="1"'));
-  assert.ok(!xmlBundle.xml.includes('CALC-') && !xmlBundle.xml.includes('SAFETY-') && !xmlBundle.xml.includes('ETMAEN_KB'));
-  console.log('PASS [4source-xml-grounding]');
+  assert.ok(xmlBundle.xml.includes('<doc id="SAFETY-1" tier="1"'));
+  assert.ok(!xmlBundle.xml.includes('ETMAEN_KB'));
+  console.log('PASS [6source-xml-grounding]');
 
   const trapFiltered = filterUnmatchedRareEntityNoise({
     question: SAMPLE_QUERIES[2].question,
@@ -174,6 +187,19 @@ async function runDeterministicContractSuite() {
   };
 
   const s1 = await rewriteClinicalQueries({ apiKey: 'mock-key', cleanQuestion: SAMPLE_QUERIES[0].question, llmClient: mockLlmPass });
+  const q1Params = extractPatientParamsFromText(SAMPLE_QUERIES[0].question, {});
+  const q1Calcs = runDeterministicCalculations({
+    question: SAMPLE_QUERIES[0].question,
+    drugGenerics: ['dexamethasone', 'epinephrine'],
+    params: q1Params,
+  });
+  assert.ok(q1Calcs.length >= 2, 'Q1 croup 12kg must compute Dexamethasone + Adrenaline deterministically');
+  const q1Safety = runClinicalSafetyGuardrails({
+    question: SAMPLE_QUERIES[0].question,
+    params: q1Params,
+    drugGenerics: ['dexamethasone', 'epinephrine'],
+    answerText: '',
+  });
   const resQ1 = await runVerifiedGenerationAuditRefine({
     apiKey: 'mock-key',
     cleanQuestion: SAMPLE_QUERIES[0].question,
@@ -181,11 +207,14 @@ async function runDeterministicContractSuite() {
       { id: 1, tier: 'fda_label', hierarchyTier: 1, title: 'FDA Label', journalOrSource: 'OpenFDA', year: '2025', excerpt: 'info' },
       { id: 2, tier: 'systematic_review', hierarchyTier: 2, title: 'Glucocorticoids for croup', journalOrSource: 'Cochrane', year: '2023', excerpt: '0.6 mg/kg' },
     ],
+    verifiedCalculations: q1Calcs,
     egyptianMarketMatches: [{ id: '1', name: 'epidron 8mg/2ml amp', active: 'dexamethasone', price: 15, formLabel: 'حقن / فيال', alternativesCount: 4 }],
+    safetyAlerts: q1Safety,
     stage1Telemetry: { usage: s1.usage, latencyMs: s1.latencyMs },
     llmClient: mockLlmPass,
     logger: { info() {} },
   });
+  assert.equal(resQ1.observability.contextDocs.calculators, q1Calcs.length);
   assert.equal(resQ1.observability.auditorStatus, 'PASS');
   assert.equal(resQ1.observability.dualDraft.enabled, true);
   assert.equal(capturedCalls.length, 4);
@@ -225,7 +254,7 @@ async function runLiveMuseEmberSuite() {
     return;
   }
 
-  console.log(`\n=== PART 2: LIVE 4-SOURCE MUSE EMBER (${PRIMARY_MUSE_MODEL}) VERIFICATION ===`);
+  console.log(`\n=== PART 2: LIVE 6-SOURCE MUSE EMBER (${PRIMARY_MUSE_MODEL}) VERIFICATION ===`);
   for (const sample of SAMPLE_QUERIES) {
     const tReq = Date.now();
     console.log(`\n--- [${sample.id}] ${sample.label} ---`);
@@ -239,6 +268,17 @@ async function runLiveMuseEmberSuite() {
     console.log('Stage 1 Rewritten Queries:', s1.searchQueries, '| Generics:', s1.drugGenerics);
 
     const params = extractPatientParamsFromText(sample.question, {});
+    const verifiedCalculations = runDeterministicCalculations({
+      question: sample.question,
+      drugGenerics: s1.drugGenerics,
+      params,
+    });
+    const prelimSafetyAlerts = runClinicalSafetyGuardrails({
+      question: sample.question,
+      params,
+      drugGenerics: s1.drugGenerics,
+      answerText: '',
+    });
     const initialEvidence = await retrieveAndMergeMultiQueryEvidence({
       question: sample.question,
       searchQueries: s1.searchQueries,
@@ -287,7 +327,9 @@ async function runLiveMuseEmberSuite() {
       model: PRIMARY_MUSE_MODEL,
       cleanQuestion: sample.question,
       sources: cragOutcome.sources,
+      verifiedCalculations,
       egyptianMarketMatches: cragOutcome.egyptianMarketMatches,
+      safetyAlerts: prelimSafetyAlerts,
       clinicalIntent: s1.clinicalIntent,
       stage1Telemetry: { usage: s1.usage, latencyMs: s1.latencyMs },
       cragTelemetry: cragOutcome.crag,
@@ -317,6 +359,8 @@ async function runLiveMuseEmberSuite() {
       'Audit:', result.observability.auditorStatus,
       '| Loops:', result.observability.refinementLoops,
       '| CRAG:', cragOutcome.crag.ran ? (cragOutcome.crag.fallbackTriggered ? 'fallback' : 'sufficient') : cragOutcome.crag.skippedReason,
+      '| Calcs:', verifiedCalculations.length,
+      '| Safety:', prelimSafetyAlerts.length,
       '| EgyDrugs:', cragOutcome.egyptianMarketMatches.length,
       '| CitedSources:', compacted.sources.length,
       '| Tiers:', compacted.sources.map((s) => `${s.tier}(T${s.hierarchyTier})`).join(','),
@@ -324,6 +368,7 @@ async function runLiveMuseEmberSuite() {
     );
 
     if (sample.isTrap) {
+      assert.equal(verifiedCalculations.length, 0, 'Trap query must trigger 0 deterministic calculations');
       assert.ok(
         result.parsed?.evidenceConfidence === 'limited' ||
           result.safeFallbackTriggered ||
@@ -344,4 +389,4 @@ const liveOnly = args.has('--live');
 if (!liveOnly) await runDeterministicContractSuite();
 if (!mockOnly) await runLiveMuseEmberSuite();
 
-console.log('\n=== STREAMLINED 4-SOURCE RAG VERIFICATION COMPLETE ===');
+console.log('\n=== 6-SOURCE RAG VERIFICATION COMPLETE ===');

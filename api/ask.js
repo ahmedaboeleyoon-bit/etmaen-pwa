@@ -1,26 +1,31 @@
 // Vercel Serverless Function: /api/ask
-// Streamlined 4-Source Verified Medical RAG Pipeline (Muse Ember / muse-ember-1.1).
-// Active RAG Sources ONLY:
+// 6-Source Verified Medical RAG Pipeline (Muse Ember / muse-ember-1.1).
+// Active RAG Sources:
 //   - Egyptian Market Drug Database (`public/data/egyptian-drugs-index-v1.json` -> `<doc id="EGY-*" tier="1">`)
+//   - Deterministic Code Calculators (`api/_lib/clinicalCalculators.js` -> `<doc id="CALC-*" tier="1">`)
+//   - Egyptian Clinical Safety Guardrails (`api/_lib/clinicalSafety.js` -> `<doc id="SAFETY-*" tier="1">`)
 //   - PubMed (NCBI E-utilities, 5-year human guidelines/SR/MA/RCT) -> `<doc id="1..N" tier="1|2|3">`
 //   - Europe PMC (5-year human guidelines/SR/MA/RCT + full abstracts) -> `<doc id="1..N" tier="1|2|3">`
 //   - OpenFDA (Official FDA Drug Labels) -> `<doc id="1..N" tier="1">`
+//
+// Local KB / Rx templates / ER playbooks (`etmaen-kb.json`, `egyptian-er-playbooks.json`) remain 100% disconnected.
 //
 // Pipeline:
 //   Stage 0: PHI Scrubber (stripPHI) + CONVERSATIONAL Early-Return + Case-Boundary + Clarification Card
 //   Stage 1: Clinical Query Rewriter (muse-ember-1.1, reasoning_effort="medium", temp=1.0, top_p=1.0)
 //            -> 2-3 targeted search queries -> parallel PubMed/Europe PMC/OpenFDA + Egyptian Drugs DB
+//            + Deterministic JS Clinical Calculators (`CALC-*`) + Egyptian Safety Guardrails (`SAFETY-*`)
 //   Stage 1.5: Corrective RAG (CRAG) Grader (muse-ember-1.1, reasoning_effort="low", maxTokens=400)
 //   Stage 2: Dual-Draft Parallelism (ER Clinician + Clinical Pharmacist, reasoning_effort="high")
 //   Stage 3: Independent Adversarial Auditor (muse-ember-1.1, reasoning_effort="xhigh")
 //   Stage 4: Conditional Unified Refiner (muse-ember-1.1, reasoning_effort="high", max 2 loops, 50s Vercel budget guard)
 
-import { extractPatientParamsFromText } from './_lib/clinicalCalculators.js';
+import { extractPatientParamsFromText, runDeterministicCalculations } from './_lib/clinicalCalculators.js';
 import {
   evaluateClinicalCompleteness,
   formatClarificationAnswersForClinicalText,
 } from './_lib/clinicalClarification.js';
-import { stripPHI } from './_lib/clinicalSafety.js';
+import { runClinicalSafetyGuardrails, stripPHI } from './_lib/clinicalSafety.js';
 import { searchEgyptianMarket } from './_lib/evidenceRetriever.js';
 import {
   DEFAULT_BUDGET_MS,
@@ -2097,16 +2102,33 @@ export default async function handler(req, res) {
       cleanQuestion
     );
 
-    // Parallel Multi-Query Retrieval: ONLY Egyptian Market Drugs (#6) + PubMed (#9) + Europe PMC (#10) + OpenFDA (#11)
-    const initialEvidence = await retrieveAndMergeMultiQueryEvidence({
-      question: activeClinicalText,
-      searchQueries: plan.searchQueries || [plan.englishQuery],
-      conditionKeywords: plan.conditionKeywords,
-      drugGenerics: plan.drugGenerics,
-      rotation,
-      params,
-    });
-    const verifiedCalculations = [];
+    // Parallel Multi-Query Retrieval (Egyptian Drugs #6 + PubMed #9 + Europe PMC #10 + OpenFDA #11)
+    // + Deterministic JS Clinical Calculators (#7 -> CALC-*) + Pre-Synthesis Egyptian Safety Guardrails (#8 -> SAFETY-*)
+    const [initialEvidence, verifiedCalculations, prelimSafetyAlerts] = await Promise.all([
+      retrieveAndMergeMultiQueryEvidence({
+        question: activeClinicalText,
+        searchQueries: plan.searchQueries || [plan.englishQuery],
+        conditionKeywords: plan.conditionKeywords,
+        drugGenerics: plan.drugGenerics,
+        rotation,
+        params,
+      }),
+      Promise.resolve(
+        runDeterministicCalculations({
+          question: activeClinicalText,
+          drugGenerics: plan.drugGenerics,
+          params,
+        })
+      ),
+      Promise.resolve(
+        runClinicalSafetyGuardrails({
+          question: activeClinicalText,
+          params,
+          drugGenerics: plan.drugGenerics,
+          answerText: '',
+        })
+      ),
+    ]);
 
     // Stage 1.5 — Corrective RAG (CRAG) Retrieval Grader (Muse Ember reasoning_effort="low", maxTokens=400)
     // Runs whenever elapsed < 15s and query is not a fabricated-drug trap.
@@ -2168,7 +2190,9 @@ export default async function handler(req, res) {
         knownPatientTags,
         activeHistoryBlock,
         sources,
+        verifiedCalculations,
         egyptianMarketMatches,
+        safetyAlerts: prelimSafetyAlerts,
         clinicalIntent: plan.clinicalIntent,
         stage1Telemetry,
         cragTelemetry,
@@ -2469,7 +2493,9 @@ export default async function handler(req, res) {
         : [
             'تحليل السؤال وإعادة صياغة استعلامات البحث الطبي',
             `مراجعة ${sources.length} مراجع عالمية موثّقة (PubMed وEurope PMC وOpenFDA)`,
-            'مطابقة الأسماء التجارية والتركيزات والأسعار في قاعدة أدوية مصر',
+            verifiedCalculations.length > 0
+              ? 'حساب الجرعات الدوائية رياضياً بالكود وفحص الأمان المصري ومطابقة أدوية مصر'
+              : 'فحص حواجز الأمان المصرية ومطابقة الأسماء التجارية والأسعار في أدوية مصر',
           ];
 
     const thinking_steps =
@@ -2478,7 +2504,7 @@ export default async function handler(req, res) {
             ...baseThinkingSteps,
             fourStageResult.observability.refinementLoops > 0
               ? `تدقيق سريري مستقل (xhigh) وتنقيح موثّق (${fourStageResult.observability.refinementLoops} جولة) — معتمد`
-              : 'تدقيق سريري مستقل ضد المراجع العالمية وأدوية مصر — معتمد',
+              : 'تدقيق سريري مستقل ضد المراجع والحسابات وحواجز الأمان — معتمد',
           ].slice(0, 6)
         : museReview.status === 'approved' || museReview.status === 'refined'
           ? [
@@ -2514,7 +2540,12 @@ export default async function handler(req, res) {
       });
     }
 
-    const safetyAlerts = [];
+    const safetyAlerts = runClinicalSafetyGuardrails({
+      question: activeClinicalText,
+      params,
+      drugGenerics: Array.from(new Set([...plan.drugGenerics, ...allPrescribedGenerics])),
+      answerText: combinedAnswerText,
+    });
 
     const hasGuidelineOrFda = sources.some(
       (s) => s.tier === 'guideline' || s.tier === 'fda_label' || s.tier === 'systematic_review'
@@ -2524,7 +2555,7 @@ export default async function handler(req, res) {
       evidenceConfidence =
         sources.length >= 3 && hasGuidelineOrFda ? 'high' : sources.length >= 1 ? 'moderate' : 'limited';
     }
-    if (sources.length === 0) {
+    if (sources.length === 0 && verifiedCalculations.length === 0 && safetyAlerts.length === 0) {
       evidenceConfidence = 'limited';
     }
 
@@ -2553,7 +2584,8 @@ export default async function handler(req, res) {
     });
 
     const finalSources = compacted.sources;
-    const hasVerifiedEvidence = finalSources.length > 0;
+    const hasVerifiedEvidence =
+      finalSources.length > 0 || verifiedCalculations.length > 0 || safetyAlerts.length > 0;
     const finalHasLocalRagMatch = hasVerifiedEvidence;
     const finalGeneralKnowledgeWarning = hasVerifiedEvidence
       ? undefined

@@ -1,16 +1,23 @@
-// Unit Tests for Streamlined 4-Source Verified Medical RAG Pipeline:
+// Unit Tests for 6-Source Verified Medical RAG Pipeline:
 //   - #6: Egyptian Market Drug Database (`public/data/egyptian-drugs-index-v1.json`)
+//   - #7: Deterministic Code Calculators (`api/_lib/clinicalCalculators.js` / CALC-*)
+//   - #8: Egyptian Clinical Safety Guardrails (`api/_lib/clinicalSafety.js` / SAFETY-*)
 //   - #9: PubMed (NCBI E-utilities, 5-year human guidelines/SR/MA/RCT + fallback)
 //   - #10: Europe PMC (5-year human guidelines/SR/MA/RCT + full abstracts + fallback)
 //   - #11: OpenFDA (Official FDA Drug Labels)
 //
-// Confirms removed sources (#1–#5 local KB/playbooks/Rx/topics/formulary/procedures,
-// #7 calculators in RAG, #8 safety guardrails in RAG) are completely disconnected from /api/ask.
+// Confirms removed local KB sources (#1–#5: etmaen-kb.json / egyptian-er-playbooks.json / Rx / topics / formulary / procedures)
+// remain completely disconnected from /api/ask and vercel.json.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  extractPatientParamsFromText,
+  runDeterministicCalculations,
+} from '../api/_lib/clinicalCalculators.js';
+import { runClinicalSafetyGuardrails } from '../api/_lib/clinicalSafety.js';
 import {
   buildEuropePmcFallbackQuery,
   buildEuropePmcFilteredQuery,
@@ -45,14 +52,94 @@ function runStaticDisconnectionTests() {
   const vercelCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
 
   assert.ok(!/searchEtmaenKb|etmaen-kb\.json|egyptian-er-playbooks\.json/.test(retSrc), 'evidenceRetriever.js must NOT load or search local KB');
-  assert.ok(!/runDeterministicCalculations/.test(askSrc), 'api/ask.js must NOT invoke runDeterministicCalculations');
-  assert.ok(!/runClinicalSafetyGuardrails/.test(askSrc), 'api/ask.js must NOT invoke runClinicalSafetyGuardrails');
-  assert.ok(/extractPatientParamsFromText/.test(askSrc), 'api/ask.js keeps extractPatientParamsFromText for parameter parsing only');
+  assert.ok(/runDeterministicCalculations/.test(askSrc), 'api/ask.js MUST invoke runDeterministicCalculations');
+  assert.ok(/runClinicalSafetyGuardrails/.test(askSrc), 'api/ask.js MUST invoke runClinicalSafetyGuardrails');
+  assert.ok(/extractPatientParamsFromText/.test(askSrc), 'api/ask.js keeps extractPatientParamsFromText');
   assert.ok(/stripPHI/.test(askSrc), 'api/ask.js keeps stripPHI privacy scrubber');
-  assert.ok(!/ETMAEN_KB|clinicalCalculators\.js|clinicalSafety\.js/.test(promptsSrc), 'prompts.js must NOT reference removed local KB/calc/safety sources');
+  assert.ok(!/ETMAEN_KB/.test(promptsSrc), 'prompts.js must NOT reference removed local KB');
+  assert.ok(/CALC-/.test(promptsSrc) && /SAFETY-/.test(promptsSrc), 'prompts.js MUST build CALC-* and SAFETY-* Tier-1 docs');
   assert.equal(vercelCfg.functions['api/ask.js'].includeFiles, 'public/data/egyptian-drugs-index-v1.json');
   assert.equal(vercelCfg.functions['api/clinical-ask.js'].includeFiles, 'public/data/egyptian-drugs-index-v1.json');
-  pass('static-4source-disconnection', 'No local KB, calculators, or safety guardrails wired into RAG or vercel bundle');
+  pass('static-6source-wiring', 'CALC-* + SAFETY-* + EGY-* + global evidence wired; local KB & vercel bundle stay clean');
+}
+
+function runCalculatorsAndSafetyTests() {
+  // 1) Pediatric Croup 12 kg (Dexamethasone + Nebulized Adrenaline)
+  const croupText = 'طفل عمره سنتين وزنه 12 كجم عنده كروب و Stridor بالراحة';
+  const croupParams = extractPatientParamsFromText(croupText, {});
+  const croupCalcs = runDeterministicCalculations({
+    question: croupText,
+    drugGenerics: ['dexamethasone', 'epinephrine'],
+    params: croupParams,
+  });
+  assert.ok(croupCalcs.length >= 2, `Expected >=2 croup calcs, got ${croupCalcs.length}`);
+
+  // 2) Renal CrCl / eGFR
+  const renalText = 'مريض 60 سنة وزنه 70 كجم Creatinine 2.1 mg/dL';
+  const renalCalcs = runDeterministicCalculations({
+    question: renalText,
+    drugGenerics: [],
+    params: extractPatientParamsFromText(renalText, {}),
+  });
+  assert.ok(renalCalcs.some((c) => /CrCl|eGFR|كلوي/i.test(c.title)), 'Expected renal CrCl/eGFR calculation');
+
+  // 3) Parkland Burn
+  const burnText = 'مريض وزنه 70 كجم عنده حرق 30% TBSA';
+  const burnCalcs = runDeterministicCalculations({
+    question: burnText,
+    drugGenerics: [],
+    params: extractPatientParamsFromText(burnText, {}),
+  });
+  assert.ok(burnCalcs.some((c) => /Parkland|حروق/i.test(c.title)), 'Expected Parkland burn calculation');
+
+  // 4) DKA protocol
+  const dkaText = 'مريض DKA وزنه 60 كجم RBS 490 pH 7.12 K+ 3.1';
+  const dkaCalcs = runDeterministicCalculations({
+    question: dkaText,
+    drugGenerics: ['insulin'],
+    params: extractPatientParamsFromText(dkaText, {}),
+  });
+  assert.ok(dkaCalcs.some((c) => /DKA|إنسولين|بوتاسيوم|Insulin/i.test(c.title)), 'Expected DKA calculation');
+
+  // 5) Core lab corrections (Corrected Ca / Corrected Na / Anion Gap)
+  const labText = 'Ca 7.4 albumin 2.0 Na 130 glucose 500 Cl 98 HCO3 12';
+  const labCalcs = runDeterministicCalculations({
+    question: labText,
+    drugGenerics: [],
+    params: extractPatientParamsFromText(labText, {}),
+  });
+  assert.ok(labCalcs.some((c) => /Calcium|كالسيوم/i.test(c.title)), 'Expected Corrected Calcium');
+  assert.ok(labCalcs.some((c) => /Sodium|صوديوم/i.test(c.title)), 'Expected Corrected Sodium');
+  assert.ok(labCalcs.some((c) => /Anion Gap|أنيون/i.test(c.title)), 'Expected Anion Gap');
+
+  // 6) Safety guardrails: neonatal Ceftriaxone trap + pediatric OTC cough + MgSO4 50% vs 10%
+  const neoText = 'وليد عمره 10 أيام وزنه 3.5 كجم مشتبه Sepsis، هل أديه ceftriaxone؟';
+  const neoAlerts = runClinicalSafetyGuardrails({
+    question: neoText,
+    params: extractPatientParamsFromText(neoText, {}),
+    drugGenerics: ['ceftriaxone'],
+    answerText: 'Ceftriaxone',
+  });
+  assert.ok(neoAlerts.length >= 1, 'Expected neonatal Ceftriaxone safety alert');
+
+  const coughText = 'طفل 3 سنوات عنده كحة جافة هل أديه Dextromethorphan Codiphan؟';
+  const coughAlerts = runClinicalSafetyGuardrails({
+    question: coughText,
+    params: extractPatientParamsFromText(coughText, {}),
+    drugGenerics: ['dextromethorphan'],
+    answerText: 'Dextromethorphan',
+  });
+  assert.ok(coughAlerts.length >= 1, 'Expected pediatric OTC antitussive safety alert');
+
+  const mgText = 'تسمم حمل eclampsia جرعة magnesium sulfate أمبول 50%';
+  const mgAlerts = runClinicalSafetyGuardrails({
+    question: mgText,
+    params: extractPatientParamsFromText(mgText, {}),
+    drugGenerics: ['magnesium sulfate'],
+    answerText: 'magnesium sulfate 50%',
+  });
+  assert.ok(mgAlerts.length >= 1, 'Expected MgSO4 concentration safety alert');
+  pass('calculators-and-safety-guardrails', `Croup(${croupCalcs.length}), Renal, Burn, DKA, Ca/Na/AG, NeoCeftriaxone, CoughOTC, MgSO4 all triggered`);
 }
 
 async function runRetrieverFilterAndHierarchyTests() {
@@ -151,18 +238,20 @@ async function runRetrieverFilterAndHierarchyTests() {
   assert.equal(ranked[1].hierarchyTier, 1);
   assert.equal(ranked[2].hierarchyTier, 2);
 
-  // 5) XML context must contain ONLY <doc id="1..N"> and <doc id="EGY-*"> (ZERO CALC-* or SAFETY-*)
+  // 5) XML context must contain <doc id="1..N">, <doc id="CALC-*">, <doc id="EGY-*">, <doc id="SAFETY-*"> (ZERO ETMAEN_KB)
   const xmlBundle = buildRetrievedContextXml({
     sources: ranked,
+    verifiedCalculations: [{ title: 'Dexamethasone Croup', formula: '0.6 mg/kg', result: '7.2 mg' }],
     egyptianMarketMatches: [{ id: '1', name: 'TestDrug', active: 'test', price: 25, formLabel: 'شراب' }],
+    safetyAlerts: [{ id: 's1', severity: 'critical', title: 'Neonatal Ceftriaxone', detail: 'Contraindicated in neonates.' }],
   });
   assert.ok(xmlBundle.xml.includes('<doc id="1" tier="1"'));
   assert.ok(xmlBundle.xml.includes('<doc id="3" tier="2"'));
+  assert.ok(xmlBundle.xml.includes('<doc id="CALC-1" tier="1"'));
   assert.ok(xmlBundle.xml.includes('<doc id="EGY-1" tier="1"'));
-  assert.ok(!xmlBundle.xml.includes('CALC-'), 'XML must NOT contain CALC-* docs');
-  assert.ok(!xmlBundle.xml.includes('SAFETY-'), 'XML must NOT contain SAFETY-* docs');
+  assert.ok(xmlBundle.xml.includes('<doc id="SAFETY-1" tier="1"'));
   assert.ok(!xmlBundle.xml.includes('ETMAEN_KB'), 'XML must NOT contain ETMAEN_KB docs');
-  pass('4source-filters-hierarchy-and-xml', 'Tier 1 (OpenFDA/Guideline/EGY-*), Tier 2 (SR/MA/RCT), Tier 3 demoted; 0 CALC/SAFETY/KB');
+  pass('6source-filters-hierarchy-and-xml', 'Tier 1 (OpenFDA/Guideline/CALC-*/EGY-*/SAFETY-*), Tier 2 (SR/MA/RCT), Tier 3 demoted; 0 KB');
 }
 
 async function runCragTests() {
@@ -241,7 +330,9 @@ async function runDualDraftAndContradictionTests() {
     apiKey: 'mock-key',
     cleanQuestion: 'طفل 12 كجم كروب',
     sources: sampleSources,
+    verifiedCalculations: [{ title: 'Dexamethasone', formula: '0.6 mg/kg', result: '7.2 mg' }],
     egyptianMarketMatches: sampleDrugs,
+    safetyAlerts: [{ id: 's1', severity: 'warning', title: 'Nebulizer Epinephrine Route', detail: 'Nebulize only.' }],
     logger: { info: () => {} },
     llmClient: async ({ systemPrompt, userPrompt, reasoningEffort, maxTokens }) => {
       prefixes.push(systemPrompt);
@@ -299,8 +390,8 @@ async function runDualDraftAndContradictionTests() {
   assert.ok(callTags.includes('2A') && callTags.includes('2B') && callTags.includes('3'));
   assert.equal(prefixes[0], prefixes[1]);
   assert.equal(prefixes[0], prefixes[2]);
-  assert.ok(!('calculators' in dualPass.observability.contextDocs));
-  assert.ok(!('safetyGuardrails' in dualPass.observability.contextDocs));
+  assert.equal(dualPass.observability.contextDocs.calculators, 1);
+  assert.equal(dualPass.observability.contextDocs.safetyGuardrails, 1);
 
   let trapCalls = 0;
   const trapFast = await runVerifiedGenerationAuditRefine({
@@ -348,8 +439,9 @@ function runCitedOnlyFooterTests() {
 }
 
 async function main() {
-  console.log('\n=== STREAMLINED 4-SOURCE RAG UNIT TESTS ===');
+  console.log('\n=== 6-SOURCE VERIFIED RAG UNIT TESTS ===');
   runStaticDisconnectionTests();
+  runCalculatorsAndSafetyTests();
   await runRetrieverFilterAndHierarchyTests();
   await runCragTests();
   await runDualDraftAndContradictionTests();
