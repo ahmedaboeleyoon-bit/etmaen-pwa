@@ -10,7 +10,7 @@ export const DynamicToast: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-[calc(max(env(safe-area-inset-top),0.65rem)+8px)] left-1/2 -translate-x-1/2 z-[120] pointer-events-none px-4 max-w-[92vw]"
+      className="fixed top-[calc(max(env(safe-area-inset-top),0.65rem)+70px)] left-1/2 -translate-x-1/2 z-[120] pointer-events-none px-4 max-w-[92vw]"
     >
       <div
         key={toast.id}
