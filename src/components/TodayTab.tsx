@@ -15,8 +15,6 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { NON_MEDICAL_BREAKS } from '../data/nonMedicalBreaks';
-import { RX_TEMPLATES } from '../data/rxTemplates';
-import { EGYPTIAN_DRUGS_TOTAL_COUNT } from '../lib/egyptianDrugsDb';
 import { ROTATIONS, type SrsProgress, type Topic } from '../types';
 import { SnowDrift } from './SnowDrift';
 import { FrostSparkles } from './FrostSparkles';
@@ -328,9 +326,6 @@ export const TodayTab: React.FC = () => {
             <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug truncate">
               أدوية مصر
             </div>
-            <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums mt-0.5">
-              {EGYPTIAN_DRUGS_TOTAL_COUNT.toLocaleString('en-US')} دواء
-            </div>
           </div>
         </button>
 
@@ -346,9 +341,6 @@ export const TodayTab: React.FC = () => {
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug truncate">
               الاستقبال والروشتات
-            </div>
-            <div className="text-[11px] font-bold text-violet-700 dark:text-violet-300 tabular-nums mt-0.5">
-              {RX_TEMPLATES.length} بروتوكول وروشتة
             </div>
           </div>
         </button>
@@ -387,9 +379,6 @@ export const TodayTab: React.FC = () => {
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug truncate">
               حاسبات الشفت
-            </div>
-            <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">
-              أطفال وكلى أوفلاين
             </div>
           </div>
         </button>

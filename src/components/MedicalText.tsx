@@ -284,25 +284,6 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
 
   const renderTokenButton = (tok: TokenNode, key: React.Key) => {
     if (tok.kind === 'drug') {
-      if (plainInline) {
-        return (
-          <button
-            key={key}
-            type="button"
-            data-sound="term"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDrugTap(tok.raw);
-            }}
-            dir="ltr"
-            style={{ unicodeBidi: 'isolate' }}
-            className="inline font-normal text-inherit hover:opacity-75 underline decoration-dotted decoration-black/75 dark:decoration-slate-200/75 underline-offset-4 transition-opacity cursor-pointer"
-            title={`${tok.raw} — اضغط لفحص الأمان والبدائل`}
-          >
-            {tok.raw}
-          </button>
-        );
-      }
       return (
         <button
           key={key}
@@ -316,13 +297,12 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           style={{ unicodeBidi: 'isolate' }}
           className={
             onDarkHero
-              ? 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-white/20 text-white font-semibold text-[0.93em] hover:bg-white/30 active:scale-95 transition cursor-pointer'
-              : 'inline-flex items-baseline gap-0.5 mx-0.5 px-1.5 py-[0.5px] rounded-lg bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.93em] hover:bg-emerald-500/20 active:scale-95 transition cursor-pointer'
+              ? 'inline font-medium text-emerald-200 underline decoration-dotted decoration-emerald-200/90 underline-offset-4 hover:opacity-80 transition-opacity cursor-pointer'
+              : 'inline font-medium text-emerald-700 dark:text-emerald-400 underline decoration-dotted decoration-emerald-600/85 dark:decoration-emerald-400/85 underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer'
           }
           title={`${tok.raw} — اضغط لفحص الأمان والبدائل الاقتصادية`}
         >
-          <span className="text-[9px] font-bold opacity-75">Rx</span>
-          <span>{tok.raw}</span>
+          {tok.raw}
         </button>
       );
     }
