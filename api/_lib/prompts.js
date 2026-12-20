@@ -446,12 +446,12 @@ export function buildStage3AuditorUserPrompt({
 
   const draftSection = isDualDraft
     ? `Draft A JSON (ER Clinician Lens):
-${JSON.stringify(draftJson, null, 2)}
+${JSON.stringify(draftJson)}
 
 Draft B JSON (Clinical Pharmacist Lens):
-${JSON.stringify(draftBJson, null, 2)}`
+${JSON.stringify(draftBJson)}`
     : `Draft Answer JSON to Audit:
-${JSON.stringify(draftJson, null, 2)}`;
+${JSON.stringify(draftJson)}`;
 
   const dualDraftRule = isDualDraft
     ? `6. **Dual-Draft Cross-Check (\`type: "draft_contradiction"\`):**
@@ -499,6 +499,7 @@ ${dualDraftRule}
 - Mark \`"status": "PASS"\` ONLY if there are 0 \`CRITICAL\` issues and at most 1 \`MODERATE\` issue (and return \`issues\` accurately).
 - Do NOT nitpick harmless phrasing, style, or Arabic wording if clinically accurate and grounded.
 
+Keep your audit concise and emit the compact strict JSON verdict without verbose repetition.
 Return STRICT JSON ONLY (no markdown, no commentary):
 {
   "status": "PASS" | "FAIL",

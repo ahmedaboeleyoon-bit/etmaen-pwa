@@ -336,7 +336,7 @@ async function runDualDraftAndContradictionTests() {
     logger: { info: () => {} },
     llmClient: async ({ systemPrompt, userPrompt, reasoningEffort, maxTokens }) => {
       prefixes.push(systemPrompt);
-      assert.equal(maxTokens, 6000);
+      assert.equal(maxTokens, reasoningEffort === 'xhigh' ? 10000 : 6000);
       if (userPrompt.includes('STAGE 2A')) {
         callTags.push('2A');
         assert.equal(reasoningEffort, 'high');

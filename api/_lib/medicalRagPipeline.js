@@ -996,7 +996,7 @@ export async function runVerifiedGenerationAuditRefine({
   let budgetGuardTriggered = false;
   let budgetGuardNote = '';
 
-  // Helper: independent Stage 3 Auditor call (`reasoning_effort = "xhigh"`, maxTokens = 6000)
+  // Helper: independent Stage 3 Auditor call (`reasoning_effort = "xhigh"`, maxTokens = 10000)
   const runAuditor = async (draftToAudit, draftBForCrossCheck = null) => {
     const rem = remainingMs();
     if (elapsedMs() >= budgetMs || rem < 4500) {
@@ -1004,7 +1004,7 @@ export async function runVerifiedGenerationAuditRefine({
       budgetGuardNote = `skipped_audit_elapsed_${elapsedMs()}ms`;
       return { skippedByBudget: true };
     }
-    const auditTimeout = clampCallTimeout(rem, 18_000, 4500);
+    const auditTimeout = clampCallTimeout(rem, 22_000, 4500);
     const tAud0 = Date.now();
     const auditRes = await llmClient({
       apiKey,
@@ -1017,7 +1017,7 @@ export async function runVerifiedGenerationAuditRefine({
       }),
       temperature: MUSE_RAG_TEMPERATURE,
       topP: MUSE_RAG_TOP_P,
-      maxTokens: 6000,
+      maxTokens: 10000,
       reasoningEffort: 'xhigh',
       timeoutMs: auditTimeout,
     });
