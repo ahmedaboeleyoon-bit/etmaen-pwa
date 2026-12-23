@@ -121,6 +121,14 @@ const ROTATION_NAMES = {
   obgyn: 'النساء والتوليد',
 };
 
+const ROTATION_NAMES_EN = {
+  emergency: 'Emergency (ER)',
+  internal: 'Internal Medicine',
+  pediatrics: 'Pediatrics',
+  surgery: 'General Surgery',
+  obgyn: 'OB/GYN',
+};
+
 const ARABIC_TO_ENG_MAP = [
   [/كروب|خناق\s*حنجري/i, 'pediatric croup dexamethasone', ['dexamethasone', 'epinephrine']],
   [/لسان\s*المزمار|epiglottitis/i, 'acute epiglottitis pediatric airway', ['ceftriaxone', 'vancomycin']],
@@ -759,7 +767,7 @@ const MEDICAL_SIGNAL_RE =
   /جرع|دواء|ادوي|علاج|روشت|مضاد|مسكن|تحليل|تحاليل|سونار|اشع|رسم\s*قلب|ضغط\s*(?:الدم|دم|عالي|مرتفع|منخفض|واطي|\d)|ضغط[هها](?:\s|$)|سكر[هها](?:\s|$)|سكر\s*(?:عالي|واطي|منخفض|صائم|فاطر|عشوائي|دم|\d)|السكري|حراره|سخوني|سخن\s*(?:\d|جدا|اوي)|(?:^|\s)(?:الم|الام|وجع|مغص)(?:\s|$)|قيء|ترجيع|بيرجع|بترجع|اسهال|امساك|كحه|سعال|ضيق\s*نفس|نهجان|صفير|صرير|حامل|تسمم\s*حمل|حمل\s*(?:خارج|في\s*الشهر|بالشهر|اسبوع)|رضاع|مرضع|رضيع|وليد|حديث\s*الولاده|(?:^|\s)(?:طفل|طفله|اطفال)(?:\s|$)|\d+\s*(?:كيلو|كجم|مجم|مل|سم|سنه|سنوات|شهور|اشهر|ايام|يوم)(?:\s|$)|زائده|زايده|كروب|خناق|ربو|تشنج|صرع|حساسيه|تاق|التهاب|عدوي|صديد|تورم|نزيف|طفح|دوخه|اغماء|غيبوبه|(?:^|\s)(?:مريض|مريضه|عيان|عيانه|حاله)(?:\s|$)|تشخيص|تقييم|اعراض|علامات|عمليات|استئصال|جراحه|نبض|اكسجين|بوتاسيوم|صوديوم|كرياتينين|هيموجلوبين|صفيحات|صفائح|تحليل\s*بول|مسالك|لوز|حلق|اذن|رئه|(?:الم|وجع)\s*صدر|القلب|فشل\s*قلب|جلطه|ذبحه|خفقان|كلي|كلوي|كبد|بطن|جنب[هها]|خاصره|تسمم|حروق|كسر|جرح|غرز|خياطه|قسطره|انيميا|فقر\s*دم|صفراء|يرقان|سحايا|سحائي|شعيبات|مراره|بنكرياس|قرحه|براز|ورم|شراب|امبول|فيال|اقراص|كبسول|لبوس|محلول|محاليل|كانيولا|نيبولايزر|فاركولين|سيتال|بروفين|اوجمنتين|سيفترياكسون|ديكساميثازون|ادرينالين|انسولين|تطعيم|لقاح|\b(?:mg|ml|mcg|kg|iv|im|sc|po|ecg|ekg|cbc|abg|rbs|dka|uti|croup|asthma|appendic|sepsis|antibiotic|dose|dosing|drug|pain|fever|bp|hr|rr|spo2|ct|us|mri|rx|stridor|wheeze|cellulitis|pneumonia|meningitis|anaphylaxis|preeclampsia|eclampsia|ectopic|jaundice|anemia|g6pd|insulin|epinephrine|adrenaline|dexamethasone|ceftriaxone|metronidazole|amoxicillin|paracetamol|ibuprofen|salbutamol|labetalol|methyldopa)\b/i;
 
 const CONVERSATIONAL_FAST_RE =
-  /(?:^|\s)(?:ازيك|ازيّك|اخبارك|ايه\s*الاخبار|اي\s*الاخبار|عامل\s*ايه|عامل\s*اي|عامله\s*ايه|عامله\s*اي|كيف\s*حالك|شو\s*اخبارك|انا\s*بحبك|بحبك|احبك|بعشقك|بموت\s*فيك|وحشتني|يا\s*قلبي|حبيب\s*قلبي|قلبي|يا\s*روحي|حبيبي|حبيبتي|يا\s*غالي|يا\s*عمده|يا\s*ريس|يا\s*بطل|يا\s*كبير|يا\s*صاحبي|يا\s*زميلي|يا\s*باشا|يا\s*برنس|يا\s*نجم|يا\s*معلم|يا\s*هندسه|يا\s*وحش|يا\s*سيدي|يا\s*عم|انت\s*جامد|انت\s*عسل|انت\s*حلو|انت\s*رائع|انت\s*شاطر|انت\s*احلي|انت\s*عظيم|انت\s*قمر|انت\s*اسطوره|ربنا\s*يخليك|الله\s*يخليك|الله\s*يكرمك|الله\s*يباركلك|تسلم\s*ايدك|كفو|شطور|السلام\s*عليكم|وعليكم\s*السلام|اهلا|اهلاً|مرحبا|مرحباً|صباح\s*(?:الخير|الفل|النور|العسل|الورد)|مساء\s*(?:الخير|الفل|النور|العسل|الورد)|تصبح\s*علي\s*خير|صباحو|مسائو|هاي|هلو|الو|باي|مع\s*السلامه|سلام|شكرا|شكراً|متشكر|تسلم|يعطيك\s*العافيه|جزاك\s*الله|العفو|تمام|ماشي|فل|اشطه|قشطه|حلو\s*اوي|ممتاز|جامد|عاش|برافو|انت\s*مين|مين\s*انت|عرفني\s*بنفسك|اسمك\s*ايه|اسمك\s*اي|بتعمل\s*ايه|تقدر\s*تعمل\s*ايه|تساعدني\s*في\s*ايه|قولي\s*نكته|احكيلي\s*نكته|نكته|زهقان|مخنوق|تعبان|مبسوط|فرحان|شيفت\s*تقيل|بهزر|هزار|دردشه|اتكلم\s*معايا|hello|hi|hey|thanks|thank\s*you|how\s*are\s*you|good\s*morning|good\s*evening|love\s*you|i\s*love\s*you|miss\s*you|bye|awesome|great|amazing|ok|okay)(?:\s|[!؟?.,،❤️♥️😍🥰😘👍🔥]|$)/i;
+  /(?:^|\s)(?:ازيك|ازيّك|اخبارك|ايه\s*الاخبار|اي\s*الاخبار|عامل\s*ايه|عامل\s*اي|عامله\s*ايه|عامله\s*اي|كيف\s*حالك|شو\s*اخبارك|انا\s*بحبك|بحبك|احبك|بعشقك|بموت\s*فيك|وحشتني|يا\s*قلبي|حبيب\s*قلبي|قلبي|يا\s*روحي|حبيبي|حبيبتي|يا\s*غالي|يا\s*عمده|يا\s*ريس|يا\s*بطل|يا\s*كبير|يا\s*صاحبي|يا\s*زميلي|يا\s*باشا|يا\s*برنس|يا\s*نجم|يا\s*معلم|يا\s*هندسه|يا\s*وحش|يا\s*سيدي|يا\s*عم|انت\s*جامد|انت\s*عسل|انت\s*حلو|انت\s*رائع|انت\s*شاطر|انت\s*احلي|انت\s*عظيم|انت\s*قمر|انت\s*اسطوره|ربنا\s*يخليك|الله\s*يخليك|الله\s*يكرمك|الله\s*يباركلك|تسلم\s*ايدك|كفو|شطور|السلام\s*عليكم|وعليكم\s*السلام|اهلا|اهلاً|مرحبا|مرحباً|صباح\s*(?:الخير|الفل|النور|العسل|الورد)|مساء\s*(?:الخير|الفل|النور|العسل|الورد)|تصبح\s*علي\s*خير|صباحو|مسائو|هاي|هلو|الو|باي|مع\s*السلامه|سلام|شكرا|شكراً|متشكر|تسلم|يعطيك\s*العافيه|جزاك\s*الله|العفو|تمام|ماشي|فل|اشطه|قشطه|حلو\s*اوي|ممتاز|جامد|عاش|برافو|انت\s*مين|مين\s*انت|عرفني\s*بنفسك|اسمك\s*ايه|اسمك\s*اي|بتعمل\s*ايه|تقدر\s*تعمل\s*ايه|تساعدني\s*في\s*ايه|قولي\s*نكته|احكيلي\s*نكته|نكته|زهقان|مخنوق|تعبان|مبسوط|فرحان|شيفت\s*تقيل|بهزر|هزار|دردشه|اتكلم\s*معايا|hello|hi|hey|thanks|thank\s*you|how\s*are\s*you|good\s*morning|good\s*afternoon|good\s*evening|good\s*night|who\s*are\s*you|what\s*can\s*you\s*do|love\s*you|i\s*love\s*you|miss\s*you|bye|awesome|great|amazing|appreciate\s*it|cheers|ok|okay)(?:\s|[!؟?.,،❤️♥️😍🥰😘👍🔥]|$)/i;
 
 // Casual non-case medical/internship chat (study advice, shift stress, career/rotation tips without a patient case)
 const CASUAL_INTERN_CHAT_RE =
@@ -890,8 +898,32 @@ export function routeIntentAndCaseBoundary({ cleanQuestion, history = [], hasIma
   };
 }
 
-function getFallbackConversationalText(cleanQuestion) {
+function getFallbackConversationalText(cleanQuestion, language = 'ar') {
   const norm = normalizeArabicLite(cleanQuestion);
+  if (language === 'en') {
+    if (/love\s*you|miss\s*you|awesome|great|amazing|بحبك|احبك|انت\s*جامد|انت\s*رائع/i.test(norm)) {
+      return 'Thank you so much, Doctor! I always have your back on every shift and clinical question.';
+    }
+    if (/thank|thanks|appreciate|cheers|شكرا|متشكر|تسلم|جزاك/i.test(norm)) {
+      return 'You’re very welcome, Doctor! Let me know whenever you want to walk through another case or dose.';
+    }
+    if (/who\s*are\s*you|what\s*can\s*you\s*do|your\s*name|انت\s*مين|عرفني|اسمك/i.test(norm)) {
+      return 'I’m your clinical AI companion in Etmaen — ready to help with ER cases, dosing calculations, and lab/ECG interpretation. What’s on your shift today?';
+    }
+    if (/good\s*morning|morning|صباح/i.test(norm)) {
+      return 'Good morning, Doctor! Wishing you a calm, smooth shift today.';
+    }
+    if (/good\s*evening|good\s*afternoon|evening|مساء/i.test(norm)) {
+      return 'Good evening, Doctor! Wishing you a steady shift — let me know how I can help.';
+    }
+    if (/tired|exhausted|stressed|rough\s*shift|زهقان|مخنوق|تعبان|شيفت\s*تقيل/i.test(norm)) {
+      return 'Hang in there, Doctor — take a slow breath, grab a sip of water, and lean on me whenever you need a quick hand.';
+    }
+    if (/^(?:ok|okay|got\s*it|cool|nice|تمام|ماشي)(?=\s|$|[!؟?.,،])/i.test(norm)) {
+      return 'Sounds good, Doctor — I’m right here whenever you need me.';
+    }
+    return 'Hey Doctor! Doing great and ready to help — let me know if you have a case, dose, or question to review.';
+  }
   if (/بحبك|احبك|بعشقك|بموت\s*فيك|وحشتني|يا\s*قلبي|حبيب\s*قلبي|حبيبي|انت\s*عسل|انت\s*جامد|انت\s*احلي|انت\s*رائع/i.test(norm)) {
     return 'ربنا يخليك يا دكتور، كلامك الجميل ده يفرّح بجد! أنا دايماً في ضهرك في أي شيفت أو سؤال طبي تحتاجه.';
   }
@@ -923,10 +955,15 @@ async function buildConversationalChatResponse({
   museApiKey,
   geminiApiKey,
   cleanQuestion,
+  language = 'ar',
 }) {
-  const systemPrompt =
-    'أنت مساعد ذكي وودود وخفيف الظل في تطبيق «اطمئن» للأطباء في مصر. رد برد طبيعي، دافئ، ومختصر جداً بالعامية المصرية المهذبة (جملة إلى جملتين فقط كنص عادي مباشر). ممنوع تماماً ذكر أي تخصص طبي (لا نساء وتوليد ولا أطفال ولا جراحة)، وممنوع ذكر أي أدوية أو جرعات أو قوائم مرقمة أو علامات خطرة أو JSON.';
-  const userPrompt = `رسالة المستخدم: "${cleanQuestion}"\nاكتب الرد الطبيعي المباشر فقط (جملة أو جملتين):`;
+  const isEn = language === 'en';
+  const systemPrompt = isEn
+    ? 'You are a warm, witty, concise AI companion in the "Etmaen" app for medical interns and doctors in Egypt. Reply naturally in friendly, clear English (1 to 2 short sentences of plain text only). NEVER mention any clinical specialty, drugs, dosages, numbered lists, red flags, or JSON.'
+    : 'أنت مساعد ذكي وودود وخفيف الظل في تطبيق «اطمئن» للأطباء في مصر. رد برد طبيعي، دافئ، ومختصر جداً بالعامية المصرية المهذبة (جملة إلى جملتين فقط كنص عادي مباشر). ممنوع تماماً ذكر أي تخصص طبي (لا نساء وتوليد ولا أطفال ولا جراحة)، وممنوع ذكر أي أدوية أو جرعات أو قوائم مرقمة أو علامات خطرة أو JSON.';
+  const userPrompt = isEn
+    ? `User message: "${cleanQuestion}"\nWrite ONLY the natural direct reply in English (1 to 2 short sentences):`
+    : `رسالة المستخدم: "${cleanQuestion}"\nاكتب الرد الطبيعي المباشر فقط (جملة أو جملتين):`;
 
   let res = { ok: false, text: '', modelUsed: '' };
   if (museApiKey) {
@@ -968,11 +1005,11 @@ async function buildConversationalChatResponse({
           .trim()
       : '';
 
-  // Extra guard: if LLM ever returns malformed JSON-like output, fall back to clean Egyptian Arabic text
+  // Extra guard: if LLM ever returns malformed JSON-like output, fall back cleanly
   const replyText =
     rawReply && !rawReply.startsWith('{') && !rawReply.startsWith('[')
       ? rawReply
-      : getFallbackConversationalText(cleanQuestion);
+      : getFallbackConversationalText(cleanQuestion, language);
 
   const modelUsed =
     rawReply && !rawReply.startsWith('{')
@@ -990,6 +1027,148 @@ async function buildConversationalChatResponse({
       createdAt: new Date().toISOString(),
     },
   };
+}
+
+function countArabicCharsInObj(obj) {
+  const str = typeof obj === 'string' ? obj : JSON.stringify(obj || '');
+  const matches = str.match(/[\u0600-\u06FF]/g);
+  return matches ? matches.length : 0;
+}
+
+async function translateClarificationCardToEn({
+  intro,
+  questions,
+  museApiKey,
+  geminiApiKey,
+  remainingMs = 5000,
+}) {
+  if (countArabicCharsInObj({ intro, questions }) === 0) {
+    return { intro, questions };
+  }
+  const budget = Math.min(remainingMs, 5500);
+  if (budget < 2000) return { intro, questions };
+
+  const prompt = `Translate this medical triage clarification card from Arabic into crisp hospital-grade English.
+STRICT RULES:
+- Keep EVERY question "id" and "type" IDENTICAL.
+- Translate ONLY "intro", each question's "label", "input_placeholder" (if present), and "options" strings into concise medical English.
+- Keep all numeric units (kg, years, months, %, mmHg, SpO2) exact.
+- Return ONLY valid JSON with the exact same structure: {"intro":"...","questions":[...]}.
+
+Input JSON:
+${JSON.stringify({ intro, questions })}`;
+
+  let res = { ok: false, parsed: null };
+  if (museApiKey) {
+    res = await callMuseEmberJson({
+      apiKey: museApiKey,
+      model: PRIMARY_MUSE_MODEL,
+      userPrompt: prompt,
+      temperature: 0.1,
+      maxTokens: 700,
+      reasoningEffort: 'minimal',
+      timeoutMs: budget,
+    });
+  }
+  if ((!res.ok || !res.parsed) && geminiApiKey) {
+    res = await callGeminiJson(PLANNER_MODEL, geminiApiKey, prompt, 0.1, budget, null, null, {
+      thinkingBudget: 0,
+    });
+  }
+
+  if (
+    res.ok &&
+    res.parsed &&
+    Array.isArray(res.parsed.questions) &&
+    res.parsed.questions.length === questions.length
+  ) {
+    const mergedQuestions = questions.map((orig, idx) => {
+      const tr = res.parsed.questions[idx] || {};
+      return {
+        ...orig,
+        label: typeof tr.label === 'string' && tr.label.trim() ? tr.label.trim() : orig.label,
+        input_placeholder:
+          orig.input_placeholder && typeof tr.input_placeholder === 'string' && tr.input_placeholder.trim()
+            ? tr.input_placeholder.trim()
+            : orig.input_placeholder,
+        options:
+          Array.isArray(tr.options) && tr.options.length === orig.options.length
+            ? tr.options.map((o, j) => (typeof o === 'string' && o.trim() ? o.trim() : orig.options[j]))
+            : orig.options,
+      };
+    });
+    return {
+      intro:
+        typeof res.parsed.intro === 'string' && res.parsed.intro.trim()
+          ? res.parsed.intro.trim()
+          : 'To tailor the exact dose and clinical plan, please specify:',
+      questions: mergedQuestions,
+    };
+  }
+  return { intro, questions };
+}
+
+async function ensureEnglishClinicalSynthesis({
+  parsed,
+  museApiKey,
+  geminiApiKey,
+  remainingMs = 8000,
+}) {
+  if (!parsed || typeof parsed !== 'object') return parsed;
+  const arabicCount = countArabicCharsInObj({
+    title: parsed.title,
+    directAnswer: parsed.directAnswer,
+    dosingSummary: parsed.dosingSummary,
+    summary_points: parsed.summary_points,
+    red_flags: parsed.red_flags,
+    clinicalPearl: parsed.clinicalPearl,
+    limitations: parsed.limitations,
+    confidenceNote: parsed.confidenceNote,
+    thinking_steps: parsed.thinking_steps,
+  });
+  if (arabicCount < 10) return parsed;
+  const budget = Math.min(remainingMs, 8500);
+  if (budget < 2500) return parsed;
+
+  const prompt = `Translate all Arabic prose in this verified clinical JSON into crisp, hospital-grade medical English.
+STRICT PRESERVATION RULES:
+1. Keep the EXACT same JSON keys, array lengths, booleans, enums ("evidenceConfidence", "clinicalIntent", "mode"), and "citations" number arrays.
+2. Preserve EVERY dose, number, concentration, unit, inline citation tag ([1], [2], etc.), and Egyptian drug trade name 100% VERBATIM — do NOT alter any medical facts or math!
+3. Use standard clinical abbreviations (q4h, q6h, q8h, q12h, q24h, OD, BID, TID, PRN, STAT, PO, IV, IM, SC, Neb, EGP).
+4. In "glossary", keep "term" and "fullExpansion" unchanged, and put the concise English clinical definition in "arabicMeaning" and English note in "clinicalNote".
+5. Leave ZERO Arabic characters in the output JSON. Return ONLY valid JSON.
+
+Input JSON:
+${JSON.stringify(parsed)}`;
+
+  let res = { ok: false, parsed: null };
+  if (museApiKey) {
+    res = await callMuseEmberJson({
+      apiKey: museApiKey,
+      model: PRIMARY_MUSE_MODEL,
+      userPrompt: prompt,
+      temperature: 0.1,
+      maxTokens: 3200,
+      reasoningEffort: 'minimal',
+      timeoutMs: budget,
+    });
+  }
+  if ((!res.ok || !res.parsed) && geminiApiKey) {
+    res = await callGeminiJson(PLANNER_MODEL, geminiApiKey, prompt, 0.1, budget, null, null, {
+      thinkingBudget: 0,
+    });
+  }
+
+  if (
+    res.ok &&
+    res.parsed &&
+    typeof res.parsed === 'object' &&
+    (res.parsed.directAnswer ||
+      (Array.isArray(res.parsed.summary_points) && res.parsed.summary_points.length > 0))
+  ) {
+    return { ...parsed, ...res.parsed };
+  }
+  return parsed;
 }
 
 const KNOWN_RX_GENERICS = [
@@ -1270,7 +1449,9 @@ function buildSynthesisPrompt({
   sources,
   verifiedCalculations,
   egyptianMarketMatches,
+  language = 'ar',
 }) {
+  const isEn = language === 'en';
   const sourceBlock = sources.length
     ? sources
         .map(
@@ -1278,51 +1459,125 @@ function buildSynthesisPrompt({
             `[${s.id}] (${s.tier.toUpperCase()} · ${s.journalOrSource}${s.year ? ` ${s.year}` : ''}${s.pmid ? ` · PMID:${s.pmid}` : ''}) ${s.title}\nExcerpt: ${s.excerpt}`
         )
         .join('\n\n')
-    : 'لم تُسترجع مصادر نصية مباشرة لهذا الاستعلام.';
+    : isEn
+      ? 'No direct text sources were retrieved for this query.'
+      : 'لم تُسترجع مصادر نصية مباشرة لهذا الاستعلام.';
 
   const calcBlock = verifiedCalculations.length
     ? verifiedCalculations
-        .map(
-          (c) =>
-            `- ${c.title}: ${c.result} | عملياً في مصر: ${c.egyptianPractical} | المعادلة: ${c.formula} (${c.maxCap})${c.warning ? ` | تحذير: ${c.warning}` : ''}`
+        .map((c) =>
+          isEn
+            ? `- ${c.title}: ${c.result} | Practical Egypt prep: ${c.egyptianPractical} | Formula: ${c.formula} (${c.maxCap})${c.warning ? ` | Warning: ${c.warning}` : ''}`
+            : `- ${c.title}: ${c.result} | عملياً في مصر: ${c.egyptianPractical} | المعادلة: ${c.formula} (${c.maxCap})${c.warning ? ` | تحذير: ${c.warning}` : ''}`
         )
         .join('\n')
-    : 'لا توجد حسابات حتمية مفعّلة (تأكد من الوزن أو العمر أولاً عند الحاجة).';
+    : isEn
+      ? 'No deterministic code calculations triggered (verify weight or age when needed).'
+      : 'لا توجد حسابات حتمية مفعّلة (تأكد من الوزن أو العمر أولاً عند الحاجة).';
 
   const marketBlock = egyptianMarketMatches.length
     ? egyptianMarketMatches
-        .map(
-          (m) =>
-            `- ${m.name} (${m.arabic || m.active}) | ${m.formLabel} | السعر: ${m.price > 0 ? `${m.price} ج.م` : 'غير مسعّر'} | بدائل بنفس المادة: ${m.alternativesCount}`
+        .map((m) =>
+          isEn
+            ? `- ${m.name} (${m.active}) | ${m.formLabel} | Price: ${m.price > 0 ? `${m.price} EGP` : 'Unpriced'} | Same-active alternatives: ${m.alternativesCount}`
+            : `- ${m.name} (${m.arabic || m.active}) | ${m.formLabel} | السعر: ${m.price > 0 ? `${m.price} ج.م` : 'غير مسعّر'} | بدائل بنفس المادة: ${m.alternativesCount}`
         )
         .join('\n')
-    : 'لا توجد نتائج أدوية مصرية مطابقة مباشرة.';
+    : isEn
+      ? 'No direct Egyptian market drug matches.'
+      : 'لا توجد نتائج أدوية مصرية مطابقة مباشرة.';
 
   const knownPatientTags = [];
-  if (params.weightKg) knownPatientTags.push(`الوزن: ${params.weightKg} كجم`);
+  if (params.weightKg) knownPatientTags.push(isEn ? `Weight: ${params.weightKg} kg` : `الوزن: ${params.weightKg} كجم`);
   if (params.ageMonths !== null) {
     knownPatientTags.push(
-      params.ageMonths < 1
-        ? `حديث ولادة (${Math.round(params.ageMonths * 30)} يوم)`
-        : params.ageMonths < 24
-          ? `العمر: ${params.ageMonths} شهر`
-          : `العمر: ${(params.ageMonths / 12).toFixed(1).replace(/\.0$/, '')} سنة`
+      isEn
+        ? params.ageMonths < 1
+          ? `Neonate (${Math.round(params.ageMonths * 30)} days)`
+          : params.ageMonths < 24
+            ? `Age: ${params.ageMonths} months`
+            : `Age: ${(params.ageMonths / 12).toFixed(1).replace(/\.0$/, '')} years`
+        : params.ageMonths < 1
+          ? `حديث ولادة (${Math.round(params.ageMonths * 30)} يوم)`
+          : params.ageMonths < 24
+            ? `العمر: ${params.ageMonths} شهر`
+            : `العمر: ${(params.ageMonths / 12).toFixed(1).replace(/\.0$/, '')} سنة`
     );
   }
-  if (params.isPregnant) knownPatientTags.push('حامل');
-  if (params.isLactating) knownPatientTags.push('مرضعة');
-  if (params.hasRenalImpairment) knownPatientTags.push('قصور كلوي');
+  if (params.isPregnant) knownPatientTags.push(isEn ? 'Pregnant' : 'حامل');
+  if (params.isLactating) knownPatientTags.push(isEn ? 'Lactating' : 'مرضعة');
+  if (params.hasRenalImpairment) knownPatientTags.push(isEn ? 'Renal impairment' : 'قصور كلوي');
 
   const historyBlock =
     history.length > 0
-      ? `\n===== سجل المحادثة السابقة (آخر ${history.length} رسائل للحفاظ على السياق) =====\n${history
-          .map((h) => `${h.role === 'user' ? 'الطبيب' : 'المساعد'}: ${h.text}`)
-          .join('\n')}\n`
+      ? isEn
+        ? `\n===== Active Case History (last ${history.length} turns) =====\n${history
+            .map((h) => `${h.role === 'user' ? 'Doctor' : 'Assistant'}: ${h.text}`)
+            .join('\n')}\n`
+        : `\n===== سجل المحادثة السابقة (آخر ${history.length} رسائل للحفاظ على السياق) =====\n${history
+            .map((h) => `${h.role === 'user' ? 'الطبيب' : 'المساعد'}: ${h.text}`)
+            .join('\n')}\n`
       : '';
 
   const imageInstruction = hasImage
-    ? '\n- أرفق الطبيب صورة تحليل (Lab) أو رسم قلب (ECG): اقرأ فقط القيم الواضحة بصرياً، اذكر القيم غير الطبيعية وأهم الأسباب والخطوة التالية في الاستقبال، وإذا كانت الصورة غير واضحة فلا تخمّن أرقاماً إطلاقاً.'
+    ? isEn
+      ? '\n- The doctor attached a Lab or ECG image: report ONLY clearly visible values, highlight abnormalities, key causes, and immediate ER next steps; NEVER guess unclear numbers.'
+      : '\n- أرفق الطبيب صورة تحليل (Lab) أو رسم قلب (ECG): اقرأ فقط القيم الواضحة بصرياً، اذكر القيم غير الطبيعية وأهم الأسباب والخطوة التالية في الاستقبال، وإذا كانت الصورة غير واضحة فلا تخمّن أرقاماً إطلاقاً.'
     : '';
+
+  if (isEn) {
+    return `# Role & Persona
+You are an Action-First Clinical Decision Support assistant built for medical interns and physicians in Egypt.
+Tone: crisp, hospital-grade medical English, direct and scannable — like a Senior Resident giving clear bedside orders in the ER.
+
+# Core Rules
+1. **Zero Filler:** Skip textbook intros and generic disclaimers. Start immediately with the clinical decision and exact orders.
+2. **Zero Duplication:** Never repeat the same drug, dose, or warning across \`red_flags\`, \`summary_points\`, and \`clinicalPearl\`.
+3. **Actionable Orders (12–28 words per step):** Each \`summary_points\` item must be a complete, executable order: **Action + Generic Drug + Exact Dose + Route + Frequency/Duration** using standard abbreviations (\`q6h\`, \`q8h\`, \`q12h\`, \`q24h\`, \`OD\`, \`BID\`, \`TID\`, \`PRN\`, \`STAT\`, \`PO\`, \`IV\`, \`IM\`, \`SC\`, \`Neb\`). Put pathophysiology and guideline rationale inside \`why_detail\`.
+4. **Logical ER Order:** Stabilize first (ABCDE / NPO / IV access / fluids / safe analgesia) -> Definitive therapy/consult -> Targeted drugs/antibiotics -> Disposition/discharge criteria.
+5. **Egyptian Market Reality:** Use ONLY ampoules/concentrations actually available in Egypt (\`MgSO4\` 10% 1g/10mL NOT 50%, \`Dexamethasone\` 8mg/2mL, \`Epinephrine\` 1mg/1mL 1:1000 — warn against Nile 0.25mg/1mL; \`KCl\` 15% 2 mEq/mL; \`Calcium Gluconate\` 10% 1g/10mL; \`Ceftriaxone\` IV vial without lidocaine, never mix with Ringer Lactate; \`Nifedipine\` 10mg PO swallowed — NEVER sublingual). Put Egyptian trade names & EGP prices exclusively in \`egyptianExamples\`.
+6. **Strict Citations & Anti-Hallucination:** Cite ONLY retrieved sources [1]..[${sources.length || 1}] without inventing PMIDs or exceeding ${sources.length}. Never guess missing weight, age, pregnancy, renal function, or allergies — propose 2–3 concise \`missing_info_chips\` instead. Copy all code-verified calculator math verbatim.
+7. **Output Language:** Write ALL JSON text fields in crisp medical English ONLY (zero Arabic prose). Put concise English definitions in \`glossary[].arabicMeaning\`.${imageInstruction}
+${historyBlock}
+Current Doctor Message:
+"${cleanQuestion}"
+
+Extracted Patient Context: ${knownPatientTags.length ? knownPatientTags.join(' · ') : 'Not fully specified yet'}
+
+===== Verified Retrieved Sources =====
+${sourceBlock}
+
+===== Code-Verified Clinical Calculations =====
+${calcBlock}
+
+===== Official Egyptian Market Drugs & Prices =====
+${marketBlock}
+
+Return ONLY 100% valid JSON matching this exact structure (no text outside JSON):
+{
+  "title": "Direct clinical title in English",
+  "clinicalIntent": "dosing | therapy | diagnosis | lab_interpretation | safety_contraindication | general_qa",
+  "evidenceConfidence": "high | moderate | limited",
+  "confidenceNote": "Short confidence summary in English",
+  "thinking_steps": ["Concise reasoning step 1", "Step 2", "Step 3"],
+  "red_flags": ["Short red flag 1", "Red flag 2", "Red flag 3"],
+  "directAnswer": "One-line decisive clinical verdict in crisp medical English",
+  "summary_points": [
+    {
+      "heading": "Action step title without numbering",
+      "text": "Concise executable order + exact dose + route + frequency [1]",
+      "why_detail": "Guideline rationale and clinical mechanism for the Why? button",
+      "citations": [1]
+    }
+  ],
+  "missing_info_chips": [
+    {"label": "Short chip label", "mode": "prefill | send", "promptText": "Prefix ending with ': ' or direct follow-up statement"}
+  ],
+  "egyptianExamples": ["Egyptian trade name, strength & price in EGP from the list above"],
+  "clinicalPearl": "Non-redundant high-yield bedside pearl or empty string",
+  "glossary": [{"term": "Stridor", "arabicMeaning": "High-pitched inspiratory upper-airway sound"}]
+}`;
+  }
 
   return `# Role & Persona
 أنت مساعد سريري ذكي (Clinical Decision Support) مخصص للأطباء وأطباء الامتياز في مصر.
@@ -1457,6 +1712,7 @@ export function compactAndRemapCitedSources({
   clinicalPearl = '',
   limitations = undefined,
   thinking_steps = [],
+  language = 'ar',
 }) {
   const sourceById = new Map();
   for (const s of sources || []) {
@@ -1556,7 +1812,7 @@ export function compactAndRemapCitedSources({
   });
 
   const remappedKeyPoints = remappedSummaryPoints.map((sp) => ({
-    heading: sp.heading || 'نقطة عملية',
+    heading: sp.heading || (language === 'en' ? 'Clinical Action' : 'نقطة عملية'),
     detail: sp.text,
     whyNote: sp.why_detail,
     citations: sp.citations,
@@ -1575,7 +1831,8 @@ export function compactAndRemapCitedSources({
   };
 }
 
-function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent }) {
+function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent, language = 'ar' }) {
+  const isEn = language === 'en';
   const out = [];
   const seen = new Set();
   const pushUnique = (item) => {
@@ -1590,16 +1847,28 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
     let label = rawLabel.slice(0, 42);
     let promptText = rawPrompt.slice(0, 90);
 
-    // Ensure prefill chips are clean fill-in prefixes ("وزن الطفل: ") rather than questions
+    // Ensure prefill chips are clean fill-in prefixes rather than questions
     if (mode === 'prefill') {
-      if (/وزن/i.test(label) || /وزن/i.test(promptText)) {
-        promptText = params.isPediatric ? 'وزن الطفل (كجم): ' : 'وزن المريض (كجم): ';
-      } else if (/عمر.*نوع|نوع.*عمر|السن.*النوع/i.test(`${label} ${promptText}`)) {
-        promptText = 'عمر المريض ونوعه: ';
-      } else if (/عمر|سن/i.test(label)) {
-        promptText = params.isPediatric ? 'عمر الطفل: ' : 'عمر المريض: ';
-      } else if (/[؟?]/.test(promptText)) {
-        promptText = `${label.replace(/[؟?]/g, '').trim()}: `;
+      if (isEn) {
+        if (/weight|وزن/i.test(label) || /weight|وزن/i.test(promptText)) {
+          promptText = params.isPediatric ? "Child's weight (kg): " : "Patient's weight (kg): ";
+        } else if (/age.*sex|sex.*age|عمر.*نوع/i.test(`${label} ${promptText}`)) {
+          promptText = 'Patient age & sex: ';
+        } else if (/age|عمر|سن/i.test(label)) {
+          promptText = params.isPediatric ? "Child's age: " : "Patient's age: ";
+        } else if (/[؟?]/.test(promptText)) {
+          promptText = `${label.replace(/[؟?]/g, '').trim()}: `;
+        }
+      } else {
+        if (/وزن/i.test(label) || /وزن/i.test(promptText)) {
+          promptText = params.isPediatric ? 'وزن الطفل (كجم): ' : 'وزن المريض (كجم): ';
+        } else if (/عمر.*نوع|نوع.*عمر|السن.*النوع/i.test(`${label} ${promptText}`)) {
+          promptText = 'عمر المريض ونوعه: ';
+        } else if (/عمر|سن/i.test(label)) {
+          promptText = params.isPediatric ? 'عمر الطفل: ' : 'عمر المريض: ';
+        } else if (/[؟?]/.test(promptText)) {
+          promptText = `${label.replace(/[؟?]/g, '').trim()}: `;
+        }
       }
     } else if (/^هل\s+(?:يوجد|فيه|في|عنده|عندها|المريض|الطفل|الألم)/i.test(promptText)) {
       // Rewrite accidental AI-to-doctor question chips ("هل فيه حرارة؟") into doctor-voice statements ("يوجد حرارة")
@@ -1621,8 +1890,8 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
     const lbl = String(c?.label || '');
     if (params.weightKg && /وزن|weight/i.test(lbl)) continue;
     if (params.ageMonths !== null && /عمر|سن|age/i.test(lbl)) continue;
-    if ((params.isPregnant || params.isLactating) && /حامل|حمل|مرضع|رضاع/i.test(lbl)) continue;
-    if (params.hasRenalImpairment && /كل[ىي]|renal/i.test(lbl)) continue;
+    if ((params.isPregnant || params.isLactating) && /حامل|حمل|مرضع|رضاع|pregnan|lactat|breastfeed/i.test(lbl)) continue;
+    if (params.hasRenalImpairment && /كل[ىي]|renal|kidney/i.test(lbl)) continue;
     pushUnique(c);
   }
 
@@ -1631,81 +1900,124 @@ function enrichMissingInfoChips({ chips, params, clinicalText, clinicalIntent })
     clinicalIntent === 'dosing' ||
     clinicalIntent === 'therapy' ||
     clinicalIntent === 'diagnosis' ||
-    /جرع|علاج|روشت|مضاد|أعمل|اعمل|أدي|ادي|شراب|أمبول|امبول|كروب|croup|ربو|تشنج|حساسي|dka|ألم|الم|مغص|جنب|بطن|حرارة|سخوني|استقبال|بيشتكي|بتشتكي/i.test(
+    /جرع|علاج|روشت|مضاد|أعمل|اعمل|أدي|ادي|شراب|أمبول|امبول|كروب|croup|ربو|تشنج|حساسي|dka|ألم|الم|مغص|جنب|بطن|حرارة|سخوني|استقبال|بيشتكي|بتشتكي|\b(?:dose|dosing|treat|treatment|manage|antibiotic|pain|fever|cough|asthma|seizure|abdomen|abdominal|er)\b/i.test(
       clinicalText
     );
 
   if (needsDosingOrTherapy) {
-    if (params.isPediatric && !params.weightKg && !out.some((x) => /وزن/.test(x.label))) {
-      pushUnique({
-        label: 'الطفل وزنه كام؟',
-        mode: 'prefill',
-        promptText: 'وزن الطفل: ',
-      });
+    if (params.isPediatric && !params.weightKg && !out.some((x) => /وزن|weight/i.test(x.label))) {
+      pushUnique(
+        isEn
+          ? { label: "Child's weight?", mode: 'prefill', promptText: "Child's weight (kg): " }
+          : { label: 'الطفل وزنه كام؟', mode: 'prefill', promptText: 'وزن الطفل: ' }
+      );
     }
-    if (params.isPediatric && params.ageMonths === null && !out.some((x) => /عمر|سن/.test(x.label))) {
-      pushUnique({
-        label: 'عمر الطفل كام؟',
-        mode: 'prefill',
-        promptText: 'عمر الطفل: ',
-      });
+    if (params.isPediatric && params.ageMonths === null && !out.some((x) => /عمر|سن|age/i.test(x.label))) {
+      pushUnique(
+        isEn
+          ? { label: "Child's age?", mode: 'prefill', promptText: "Child's age: " }
+          : { label: 'عمر الطفل كام؟', mode: 'prefill', promptText: 'عمر الطفل: ' }
+      );
     }
     if (
       !params.isPediatric &&
-      /جنب|الجانب|بطن|خاصرة|زائد|زايد|مغص|ألم\s*أسفل|اسفل\s*البطن/i.test(clinicalText)
+      /جنب|الجانب|بطن|خاصرة|زائد|زايد|مغص|ألم\s*أسفل|اسفل\s*البطن|abdom|flank|rlq|appendic|colic/i.test(clinicalText)
     ) {
-      if (params.ageMonths === null && !out.some((x) => /عمر|سن/.test(x.label))) {
-        pushUnique({
-          label: 'عمر ونوع المريض؟',
-          mode: 'prefill',
-          promptText: 'عمر المريض ونوعه: ',
-        });
+      if (params.ageMonths === null && !out.some((x) => /عمر|سن|age/i.test(x.label))) {
+        pushUnique(
+          isEn
+            ? { label: 'Patient age & sex?', mode: 'prefill', promptText: 'Patient age & sex: ' }
+            : { label: 'عمر ونوع المريض؟', mode: 'prefill', promptText: 'عمر المريض ونوعه: ' }
+        );
       }
-      if (!/حرارة|سخوني|قيء|ترجيع/i.test(clinicalText) && !out.some((x) => /حرارة|قيء/.test(x.label))) {
-        pushUnique({
-          label: 'في حرارة أو قيء؟',
-          mode: 'send',
-          promptText: 'يوجد ارتفاع حرارة وغثيان مع ألم متزايد',
-        });
+      if (!/حرارة|سخوني|قيء|ترجيع|fever|vomit/i.test(clinicalText) && !out.some((x) => /حرارة|قيء|fever|vomit/i.test(x.label))) {
+        pushUnique(
+          isEn
+            ? {
+                label: 'Fever or vomiting?',
+                mode: 'send',
+                promptText: 'Patient has fever and nausea with worsening pain',
+              }
+            : {
+                label: 'في حرارة أو قيء؟',
+                mode: 'send',
+                promptText: 'يوجد ارتفاع حرارة وغثيان مع ألم متزايد',
+              }
+        );
       }
-      if (!params.isPregnant && !out.some((x) => /حمل|إنجاب|حامل/.test(x.label))) {
-        pushUnique({
-          label: 'سيدة في سن الإنجاب؟',
-          mode: 'send',
-          promptText: 'المريضة أنثى في سن الإنجاب — ما الفحص الإلزامي؟',
-        });
+      if (!params.isPregnant && !out.some((x) => /حمل|إنجاب|حامل|childbearing|pregnan/i.test(x.label))) {
+        pushUnique(
+          isEn
+            ? {
+                label: 'Childbearing female?',
+                mode: 'send',
+                promptText: 'Female of childbearing age — what mandatory test is needed?',
+              }
+            : {
+                label: 'سيدة في سن الإنجاب؟',
+                mode: 'send',
+                promptText: 'المريضة أنثى في سن الإنجاب — ما الفحص الإلزامي؟',
+              }
+        );
       }
     }
     if (
       !params.isPediatric &&
       !params.isPregnant &&
       !params.isLactating &&
-      /حمل|سيدة|بنت|مريضة|مسالك|ضغط|uti|مضاد/i.test(clinicalText) &&
-      !out.some((x) => /حامل|رضاع/.test(x.label))
+      /حمل|سيدة|بنت|مريضة|مسالك|ضغط|uti|مضاد|female|woman|pregnan|antibiotic|hypertens/i.test(clinicalText) &&
+      !out.some((x) => /حامل|رضاع|pregnan|lactat/i.test(x.label))
     ) {
-      pushUnique({
-        label: 'حامل / مرضعة؟',
-        mode: 'send',
-        promptText: 'المريضة حامل — ما البديل الآمن؟',
-      });
+      pushUnique(
+        isEn
+          ? {
+              label: 'Pregnant / lactating?',
+              mode: 'send',
+              promptText: 'Patient is pregnant — what is the safe alternative?',
+            }
+          : {
+              label: 'حامل / مرضعة؟',
+              mode: 'send',
+              promptText: 'المريضة حامل — ما البديل الآمن؟',
+            }
+      );
     }
     if (
       !params.hasRenalImpairment &&
-      /مضاد|مسكن|ضغط|كلى|كبير|مسن|سكري|سكر|dka/i.test(clinicalText) &&
-      !out.some((x) => /كل[ىي]/.test(x.label))
+      /مضاد|مسكن|ضغط|كلى|كبير|مسن|سكري|سكر|dka|antibiotic|nsaid|renal|kidney|elderly|diabet/i.test(clinicalText) &&
+      !out.some((x) => /كل[ىي]|renal|kidney/i.test(x.label))
     ) {
-      pushUnique({
-        label: 'وظائف الكلى طبيعية؟',
-        mode: 'send',
-        promptText: 'وظائف الكلى طبيعية بدون قصور كلوي',
-      });
+      pushUnique(
+        isEn
+          ? {
+              label: 'Normal renal function?',
+              mode: 'send',
+              promptText: 'Renal function is normal without CKD/AKI',
+            }
+          : {
+              label: 'وظائف الكلى طبيعية؟',
+              mode: 'send',
+              promptText: 'وظائف الكلى طبيعية بدون قصور كلوي',
+            }
+      );
     }
-    if (!/حساسي[ةه]\s*(?:أدوي|بنسلين|دواء)/i.test(clinicalText) && /مضاد|أوجمنتين|اوجمنتين|بنسلين|سيف/i.test(clinicalText)) {
-      pushUnique({
-        label: 'في حساسية أدوية؟',
-        mode: 'send',
-        promptText: 'يوجد حساسية من البنسلين — ما البديل؟',
-      });
+    if (
+      !/حساسي[ةه]\s*(?:أدوي|بنسلين|دواء)|allerg/i.test(clinicalText) &&
+      /مضاد|أوجمنتين|اوجمنتين|بنسلين|سيف|antibiotic|augmentin|penicillin|amoxicillin|cef/i.test(clinicalText)
+    ) {
+      pushUnique(
+        isEn
+          ? {
+              label: 'Any drug allergies?',
+              mode: 'send',
+              promptText: 'Patient has a penicillin allergy — what is the alternative?',
+            }
+          : {
+              label: 'في حساسية أدوية؟',
+              mode: 'send',
+              promptText: 'يوجد حساسية من البنسلين — ما البديل؟',
+            }
+      );
     }
   }
 
@@ -1718,9 +2030,11 @@ function buildDeterministicFallbackSynthesis({
   sources = [],
   verifiedCalculations = [],
   egyptianMarketMatches = [],
+  language = 'ar',
 }) {
+  const isEn = language === 'en';
   // NEVER dump raw English PubMed/Europe PMC abstracts onto the doctor's screen!
-  // Only build a concise Arabic+English resident card from code-verified calculations and local Arabic Etmaen KB protocols.
+  // Only build a concise resident card from code-verified calculations and local Etmaen KB protocols.
   const arabicKbSources = sources.filter(
     (s) => s.tier === 'etmaen_kb' && /[\u0600-\u06FF]/.test(String(s.excerpt || ''))
   );
@@ -1743,9 +2057,8 @@ function buildDeterministicFallbackSynthesis({
 
   // Extract concise Arabic advice/pearl from Etmaen KB if present
   const tipMatch = kbText.match(/(?:نصائح|تنبيه|قاعدة|القاعدة الذهبية)\s*:\s*([^•]+)/i);
-  const clinicalPearl = tipMatch ? tipMatch[1].trim().slice(0, 180) : '';
+  const clinicalPearl = !isEn && tipMatch ? tipMatch[1].trim().slice(0, 180) : '';
 
-  // Concise 1-line Arabic+English summary (ZERO raw English PubMed walls of text)
   const shortCalcLine = verifiedCalculations
     .slice(0, 2)
     .map((c) => `${c.title.split('لوزن')[0].trim()}: ${c.result.split('(')[0].trim()}`)
@@ -1754,8 +2067,12 @@ function buildDeterministicFallbackSynthesis({
   const directAnswer = shortCalcLine
     ? `${shortCalcLine}.`
     : primaryKb
-      ? `${primaryKb.title} — ملخص مختصر من بروتوكول اطمئن المعتمد.`
-      : 'ملخص الجرعات المُتحقّق منها بالكود أدناه.';
+      ? isEn
+        ? `${primaryKb.title} — concise summary from verified clinical protocol.`
+        : `${primaryKb.title} — ملخص مختصر من بروتوكول اطمئن المعتمد.`
+      : isEn
+        ? 'Summary of code-verified calculations below.'
+        : 'ملخص الجرعات المُتحقّق منها بالكود أدناه.';
 
   const summary_points = verifiedCalculations.slice(0, 3).map((c) => ({
     heading: c.title.split('لوزن')[0].trim(),
@@ -1764,7 +2081,7 @@ function buildDeterministicFallbackSynthesis({
     citations: primaryKb ? [primaryKb.id] : sources[0] ? [sources[0].id] : [],
   }));
 
-  // If no deterministic calculators fired, parse concise Arabic Rx/steps from Etmaen KB only
+  // If no deterministic calculators fired, parse concise steps from Etmaen KB only
   if (summary_points.length === 0 && primaryKb) {
     const rxMatch = kbText.match(/(?:الروشتة|العلاج|الخطوات|خطة التعامل)\s*:\s*([^•]+)/i);
     const segments = (rxMatch ? rxMatch[1] : kbText)
@@ -1784,19 +2101,28 @@ function buildDeterministicFallbackSynthesis({
 
   const egyptianExamples = egyptianMarketMatches
     .slice(0, 4)
-    .map((m) => `${m.name}${m.price > 0 ? ` (${m.price} ج.م)` : ''}`);
+    .map((m) => `${m.name}${m.price > 0 ? ` (${m.price} ${isEn ? 'EGP' : 'ج.م'})` : ''}`);
 
   return {
     title: primaryKb?.title || cleanQuestion.slice(0, 90),
     clinicalIntent: plan?.clinicalIntent || 'general_qa',
     evidenceConfidence: verifiedCalculations.length > 0 || arabicKbSources.length > 0 ? 'high' : 'moderate',
-    confidenceNote: 'ملخص مختصر من بروتوكول اطمئن والحاسبة الرياضية',
-    thinking_steps: [
-      'استخراج بيانات المريض من الحالة النشطة فقط',
-      verifiedCalculations.length
-        ? 'حساب الجرعات بدقة بالكود وفق البروتوكول المعتمد'
-        : 'مراجعة بروتوكول اطمئن المحلي والمراجع المرفقة',
-    ],
+    confidenceNote: isEn
+      ? 'Concise summary from verified clinical calculator & protocol'
+      : 'ملخص مختصر من بروتوكول اطمئن والحاسبة الرياضية',
+    thinking_steps: isEn
+      ? [
+          'Extracted patient parameters from the active clinical case only',
+          verifiedCalculations.length
+            ? 'Computed exact dosages deterministically in code'
+            : 'Reviewed verified protocol and attached references',
+        ]
+      : [
+          'استخراج بيانات المريض من الحالة النشطة فقط',
+          verifiedCalculations.length
+            ? 'حساب الجرعات بدقة بالكود وفق البروتوكول المعتمد'
+            : 'مراجعة بروتوكول اطمئن المحلي والمراجع المرفقة',
+        ],
     red_flags: extractedRedFlags,
     directAnswer,
     dosingSummary: verifiedCalculations.map((c) => `${c.title}: ${c.result}`).join(' | '),
@@ -1804,8 +2130,9 @@ function buildDeterministicFallbackSynthesis({
     missing_info_chips: [],
     egyptianExamples,
     clinicalPearl,
-    limitations:
-      'تم عرض المختصر الموثّق من بروتوكول اطمئن والحاسبة بسبب تعذر الوصول المؤقت لمحرك الصياغة الذكي.',
+    limitations: isEn
+      ? 'Displayed verified calculator/protocol summary because the AI synthesis engine was temporarily unreachable.'
+      : 'تم عرض المختصر الموثّق من بروتوكول اطمئن والحاسبة بسبب تعذر الوصول المؤقت لمحرك الصياغة الذكي.',
     relatedQuestions: [],
     glossary: [],
     canConvertToStudyDeck: false,
@@ -1833,6 +2160,7 @@ export default async function handler(req, res) {
     });
   }
 
+  let requestLanguage = 'ar';
   try {
     let body;
     try {
@@ -1843,6 +2171,10 @@ export default async function handler(req, res) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return res.status(400).json({ error: 'INVALID_BODY', message: 'بيانات الطلب غير صالحة.' });
     }
+
+    const language = body.language === 'en' ? 'en' : 'ar';
+    requestLanguage = language;
+    const isEn = language === 'en';
 
     let validImage = null;
     if (body.image != null) {
@@ -1861,7 +2193,9 @@ export default async function handler(req, res) {
       if (!rawImage || !mimeOk || !base64Ok) {
         return res.status(400).json({
           error: 'INVALID_IMAGE',
-          message: 'الصورة المرفقة غير صالحة أو حجمها أكبر من المسموح (صيغ JPG/PNG/WebP فقط).',
+          message: isEn
+            ? 'Invalid or oversized image (JPG/PNG/WebP only).'
+            : 'الصورة المرفقة غير صالحة أو حجمها أكبر من المسموح (صيغ JPG/PNG/WebP فقط).',
         });
       }
       validImage = {
@@ -1872,8 +2206,9 @@ export default async function handler(req, res) {
 
     let rawQuestion = String(body.question || body.query || body.message || '').trim();
     if (!rawQuestion && validImage) {
-      rawQuestion =
-        'اقرأ وفَسّر صورة التحليل أو رسم القلب المرفقة، وحدد القيم غير الطبيعية وعلامات الخطر والخطوة العملية التالية في الاستقبال.';
+      rawQuestion = isEn
+        ? 'Read and interpret the attached lab report or ECG image, highlight abnormal values, red flags, and immediate ER next steps.'
+        : 'اقرأ وفَسّر صورة التحليل أو رسم القلب المرفقة، وحدد القيم غير الطبيعية وعلامات الخطر والخطوة العملية التالية في الاستقبال.';
     }
 
     const rotation =
@@ -1892,14 +2227,26 @@ export default async function handler(req, res) {
 
     const minQuestionLen = history.length > 0 ? 1 : 2;
     if (originalQuestionRaw.length < minQuestionLen && rawQuestion.length < minQuestionLen) {
-      return res.status(400).json({ error: 'QUESTION_REQUIRED', message: 'اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب.' });
+      return res.status(400).json({
+        error: 'QUESTION_REQUIRED',
+        message: isEn
+          ? 'Enter a clear clinical question or attach a lab/ECG image.'
+          : 'اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب.',
+      });
     }
     if (originalQuestionRaw.length > 1500 || rawQuestion.length > 1500) {
-      return res.status(400).json({ error: 'QUESTION_TOO_LONG', message: 'الرسالة طويلة جداً (الحد الأقصى 1500 حرف).' });
+      return res.status(400).json({
+        error: 'QUESTION_TOO_LONG',
+        message: isEn
+          ? 'Message is too long (maximum 1500 characters).'
+          : 'الرسالة طويلة جداً (الحد الأقصى 1500 حرف).',
+      });
     }
 
     if (clarificationText && !rawQuestion.includes(clarificationText)) {
-      rawQuestion = `${originalQuestionRaw}\nالبيانات المحددة من الطبيب: ${clarificationText}`;
+      rawQuestion = isEn
+        ? `${originalQuestionRaw}\nDoctor-specified details: ${clarificationText}`
+        : `${originalQuestionRaw}\nالبيانات المحددة من الطبيب: ${clarificationText}`;
     }
     if (rawQuestion.length > 2400) {
       rawQuestion = rawQuestion.slice(0, 2400);
@@ -1925,6 +2272,7 @@ export default async function handler(req, res) {
         museApiKey,
         geminiApiKey,
         cleanQuestion,
+        language,
       });
       res.setHeader('X-Clinical-Model-Used', chatResult.modelUsed);
       res.setHeader('X-Clinical-Router-Mode', 'CONVERSATIONAL');
@@ -1957,6 +2305,18 @@ export default async function handler(req, res) {
       });
 
       if (completeness.needsClarification && completeness.questions?.length > 0) {
+        const cardData = isEn
+          ? await translateClarificationCardToEn({
+              intro: completeness.intro || 'To tailor the exact dose and clinical plan, please specify:',
+              questions: completeness.questions,
+              museApiKey,
+              geminiApiKey,
+              remainingMs: remainingBudgetMs(requestDeadline, 5500),
+            })
+          : {
+              intro: completeness.intro || 'لتدقيق الجرعة والخطة بأعلى دقة، حدد التالي:',
+              questions: completeness.questions,
+            };
         res.setHeader('X-Clinical-Model-Used', completeness.source || 'curated_triage');
         res.setHeader('X-Clinical-Router-Mode', 'CLARIFICATION_CARD');
         res.setHeader('X-Clinical-Reviewer', 'skipped:clarification_card');
@@ -1965,8 +2325,8 @@ export default async function handler(req, res) {
           response_type: 'clarification_card',
           router_mode: 'NEW_CLINICAL_CASE',
           question: cleanQuestion,
-          intro: completeness.intro || 'لتدقيق الجرعة والخطة بأعلى دقة، حدد التالي:',
-          questions: completeness.questions,
+          intro: cardData.intro,
+          questions: cardData.questions,
           phiStripped,
           createdAt: new Date().toISOString(),
         });
@@ -2062,6 +2422,7 @@ export default async function handler(req, res) {
         museApiKey,
         geminiApiKey,
         cleanQuestion,
+        language,
       });
       res.setHeader('X-Clinical-Model-Used', chatResult.modelUsed);
       res.setHeader('X-Clinical-Router-Mode', 'CONVERSATIONAL');
@@ -2153,26 +2514,41 @@ export default async function handler(req, res) {
 
     // Build known patient tags & active history summary for shared cacheable prefix
     const knownPatientTags = [];
-    if (params.weightKg) knownPatientTags.push(`الوزن: ${params.weightKg} كجم`);
+    if (params.weightKg) knownPatientTags.push(isEn ? `Weight: ${params.weightKg} kg` : `الوزن: ${params.weightKg} كجم`);
     if (params.ageMonths !== null) {
       knownPatientTags.push(
-        params.ageMonths < 1
-          ? `حديث ولادة (${Math.round(params.ageMonths * 30)} يوم)`
-          : params.ageMonths < 24
-            ? `العمر: ${params.ageMonths} شهر`
-            : `العمر: ${(params.ageMonths / 12).toFixed(1).replace(/\.0$/, '')} سنة`
+        isEn
+          ? params.ageMonths < 1
+            ? `Neonate (${Math.round(params.ageMonths * 30)} days)`
+            : params.ageMonths < 24
+              ? `Age: ${params.ageMonths} months`
+              : `Age: ${(params.ageMonths / 12).toFixed(1).replace(/\.0$/, '')} years`
+          : params.ageMonths < 1
+            ? `حديث ولادة (${Math.round(params.ageMonths * 30)} يوم)`
+            : params.ageMonths < 24
+              ? `العمر: ${params.ageMonths} شهر`
+              : `العمر: ${(params.ageMonths / 12).toFixed(1).replace(/\.0$/, '')} سنة`
       );
     }
-    if (params.isPregnant) knownPatientTags.push('حامل');
-    if (params.isLactating) knownPatientTags.push('مرضعة');
-    if (params.hasRenalImpairment) knownPatientTags.push('قصور كلوي');
+    if (params.isPregnant) knownPatientTags.push(isEn ? 'Pregnant' : 'حامل');
+    if (params.isLactating) knownPatientTags.push(isEn ? 'Lactating' : 'مرضعة');
+    if (params.hasRenalImpairment) knownPatientTags.push(isEn ? 'Renal impairment' : 'قصور كلوي');
+    if (isEn) {
+      knownPatientTags.push(
+        'MANDATORY OUTPUT LANGUAGE: Write ALL JSON prose fields (title, directAnswer, dosingSummary, summary_points, red_flags, missing_info_chips, egyptianExamples, clinicalPearl, limitations, thinking_steps, confidenceNote, glossary definitions) strictly in crisp hospital-grade medical English using standard abbreviations (q6h/q8h/q12h/q24h/OD/BID/TID/PRN/STAT/PO/IV/IM/SC/Neb). ZERO Arabic prose; keep Egyptian drug brands & EGP prices.'
+      );
+    }
 
     const activeHistoryBlock = activeHistory.length
       ? `- Active Case History:\n${activeHistory
           .slice(-6)
-          .map((h) => `  - ${h.role === 'user' ? 'الطبيب' : 'اطمئن'}: ${h.text.slice(0, 220)}`)
+          .map((h) => `  - ${h.role === 'user' ? (isEn ? 'Doctor' : 'الطبيب') : (isEn ? 'Etmaen' : 'اطمئن')}: ${h.text.slice(0, 220)}`)
           .join('\n')}`
       : '';
+
+    const pipelineQuestion = isEn
+      ? `${cleanQuestion}\n[OUTPUT LANGUAGE REQUIREMENT: Respond strictly in crisp hospital-grade medical English across every JSON text field with zero Arabic prose; preserve Egyptian drug trade names & EGP prices.]`
+      : cleanQuestion;
 
     // ==================== STAGES 2, 3, & 4: VERIFIED 4-STAGE MUSE EMBER RAG ====================
     let synthRes = { ok: false, status: 502, details: '' };
@@ -2183,10 +2559,10 @@ export default async function handler(req, res) {
       fourStageResult = await runVerifiedGenerationAuditRefine({
         apiKey: museApiKey,
         model: PRIMARY_MUSE_MODEL,
-        cleanQuestion,
+        cleanQuestion: pipelineQuestion,
         hasImage: Boolean(validImage),
         validImage,
-        rotationLabel: ROTATION_NAMES[rotation] || ROTATION_NAMES.emergency,
+        rotationLabel: (isEn ? ROTATION_NAMES_EN[rotation] : ROTATION_NAMES[rotation]) || (isEn ? ROTATION_NAMES_EN.emergency : ROTATION_NAMES.emergency),
         knownPatientTags,
         activeHistoryBlock,
         sources,
@@ -2231,6 +2607,7 @@ export default async function handler(req, res) {
         sources,
         verifiedCalculations,
         egyptianMarketMatches,
+        language,
       });
 
       let fallbackQualityRes = null;
@@ -2311,6 +2688,7 @@ export default async function handler(req, res) {
         sources,
         verifiedCalculations,
         egyptianMarketMatches,
+        language,
       });
       if (conciseFallback) {
         synthRes = {
@@ -2326,16 +2704,29 @@ export default async function handler(req, res) {
       if (synthRes.status === 429) {
         return res.status(429).json({
           error: 'RATE_LIMIT_EXCEEDED',
-          message: 'تم الوصول مؤقتاً للحد الأقصى لطلبات المحرك الطبي. انتظر لحظات وحاول مجدداً.',
+          message: isEn
+            ? 'Clinical engine rate limit reached temporarily. Wait a moment and try again.'
+            : 'تم الوصول مؤقتاً للحد الأقصى لطلبات المحرك الطبي. انتظر لحظات وحاول مجدداً.',
         });
       }
       return res.status(502).json({
         error: 'CLINICAL_SYNTHESIS_FAILED',
-        message: 'تعذر إتمام صياغة الإجابة الطبية الآن، حاول مرة أخرى بعد لحظات.',
+        message: isEn
+          ? 'Unable to synthesize the clinical answer right now. Please try again shortly.'
+          : 'تعذر إتمام صياغة الإجابة الطبية الآن، حاول مرة أخرى بعد لحظات.',
       });
     }
 
-    const parsed = synthRes.parsed;
+    // Belt-and-suspenders guard: if English was requested and any Arabic prose leaked from prompt templates,
+    // translate prose fields cleanly while keeping all doses, citations, and Egyptian trade names 100% verbatim.
+    const parsed = isEn
+      ? await ensureEnglishClinicalSynthesis({
+          parsed: synthRes.parsed,
+          museApiKey,
+          geminiApiKey,
+          remainingMs: remainingBudgetMs(requestDeadline, 8500),
+        })
+      : synthRes.parsed;
     const maxSrc = sources.length;
 
     // Stage 4: Sanitize citations (zero phantom citations!) + sync concise summary_points <-> keyPoints
@@ -2378,7 +2769,7 @@ export default async function handler(req, res) {
 
     // Backward-compatible alias for existing consumers & evals
     const keyPoints = summary_points.map((sp) => ({
-      heading: sp.heading || 'نقطة عملية',
+      heading: sp.heading || (isEn ? 'Clinical Action' : 'نقطة عملية'),
       detail: sp.text,
       whyNote: sp.why_detail,
       citations: sp.citations,
@@ -2401,10 +2792,10 @@ export default async function handler(req, res) {
       ...summary_points.map((p) => `${p.heading || ''} ${p.text}`),
     ];
     const detectedFatalContradiction = draftSteps.some((step) => {
-      const hasNegation = /ممنوع|تجنب|لا\s*تعط|وليس|ليس|خطر\s*إعطاء/i.test(step);
+      const hasNegation = /ممنوع|تجنب|لا\s*تعط|وليس|ليس|خطر\s*إعطاء|\b(?:avoid|contraindicated|do\s+not|never|not\s+50%)\b/i.test(step);
       if (
         params.isNeonate &&
-        /(?:أعطِ|اعط|ابدأ|جرعة|وريدي|عضلي)[^.\n]{0,40}(?:ceftriaxone|سيفترياكسون|سيفاكسون)/i.test(step) &&
+        /(?:أعطِ|اعط|ابدأ|جرعة|وريدي|عضلي|give|start|administer)[^.\n]{0,40}(?:ceftriaxone|سيفترياكسون|سيفاكسون)/i.test(step) &&
         !hasNegation
       ) {
         return true;
@@ -2422,7 +2813,7 @@ export default async function handler(req, res) {
       ) {
         return true;
       }
-      if (/mgso4\s*50%|كبريتات\s*الماغنيسيوم\s*50%/i.test(step) && !/ليس\s*50%|وليس\s*50%|تخفيف/i.test(step)) {
+      if (/mgso4\s*50%|كبريتات\s*الماغنيسيوم\s*50%/i.test(step) && !/ليس\s*50%|وليس\s*50%|تخفيف|not\s*50%|avoid\s*50%/i.test(step)) {
         return true;
       }
       return false;
@@ -2490,28 +2881,44 @@ export default async function handler(req, res) {
             .map((s) => sanitizeInlineCitations(String(s || '').trim(), maxSrc))
             .filter(Boolean)
             .slice(0, 5)
-        : [
-            'تحليل السؤال وإعادة صياغة استعلامات البحث الطبي',
-            `مراجعة ${sources.length} مراجع عالمية موثّقة (PubMed وEurope PMC وOpenFDA)`,
-            verifiedCalculations.length > 0
-              ? 'حساب الجرعات الدوائية رياضياً بالكود وفحص الأمان المصري ومطابقة أدوية مصر'
-              : 'فحص حواجز الأمان المصرية ومطابقة الأسماء التجارية والأسعار في أدوية مصر',
-          ];
+        : isEn
+          ? [
+              'Analyzed clinical query and generated targeted biomedical searches',
+              `Reviewed ${sources.length} verified references (PubMed, Europe PMC & OpenFDA)`,
+              verifiedCalculations.length > 0
+                ? 'Computed deterministic drug dosages, checked Egyptian safety guardrails, and matched Egyptian market brands'
+                : 'Checked Egyptian clinical safety guardrails and matched local market brands & prices',
+            ]
+          : [
+              'تحليل السؤال وإعادة صياغة استعلامات البحث الطبي',
+              `مراجعة ${sources.length} مراجع عالمية موثّقة (PubMed وEurope PMC وOpenFDA)`,
+              verifiedCalculations.length > 0
+                ? 'حساب الجرعات الدوائية رياضياً بالكود وفحص الأمان المصري ومطابقة أدوية مصر'
+                : 'فحص حواجز الأمان المصرية ومطابقة الأسماء التجارية والأسعار في أدوية مصر',
+            ];
 
     const thinking_steps =
       usedFourStageMuse && fourStageResult?.observability?.auditorStatus === 'PASS'
         ? [
             ...baseThinkingSteps,
             fourStageResult.observability.refinementLoops > 0
-              ? `تدقيق سريري مستقل (xhigh) وتنقيح موثّق (${fourStageResult.observability.refinementLoops} جولة) — معتمد`
-              : 'تدقيق سريري مستقل ضد المراجع والحسابات وحواجز الأمان — معتمد',
+              ? isEn
+                ? `Independent adversarial clinical audit & verified refinement (${fourStageResult.observability.refinementLoops} pass) — Approved`
+                : `تدقيق سريري مستقل (xhigh) وتنقيح موثّق (${fourStageResult.observability.refinementLoops} جولة) — معتمد`
+              : isEn
+                ? 'Independent adversarial audit against sources, calculations & safety rules — Approved'
+                : 'تدقيق سريري مستقل ضد المراجع والحسابات وحواجز الأمان — معتمد',
           ].slice(0, 6)
         : museReview.status === 'approved' || museReview.status === 'refined'
           ? [
               ...baseThinkingSteps,
               museReview.status === 'refined'
-                ? `مراجعة سريرية ثانية (Peer Review): ${museReview.reviewSummary}`
-                : 'مراجعة سريرية ثانية للجرعات والأمان الدوائي — معتمد',
+                ? isEn
+                  ? `Clinical peer review refinement: ${museReview.reviewSummary}`
+                  : `مراجعة سريرية ثانية (Peer Review): ${museReview.reviewSummary}`
+                : isEn
+                  ? 'Second-pass clinical & dosing safety review — Approved'
+                  : 'مراجعة سريرية ثانية للجرعات والأمان الدوائي — معتمد',
             ].slice(0, 6)
           : baseThinkingSteps;
 
@@ -2520,6 +2927,7 @@ export default async function handler(req, res) {
       params,
       clinicalText: activeClinicalText,
       clinicalIntent: parsed.clinicalIntent || plan.clinicalIntent,
+      language,
     });
 
     const combinedAnswerText = [
@@ -2581,6 +2989,7 @@ export default async function handler(req, res) {
         ? sanitizeInlineCitations(String(parsed.limitations), maxSrc) || undefined
         : undefined,
       thinking_steps,
+      language,
     });
 
     const finalSources = compacted.sources;
@@ -2589,7 +2998,9 @@ export default async function handler(req, res) {
     const finalHasLocalRagMatch = hasVerifiedEvidence;
     const finalGeneralKnowledgeWarning = hasVerifiedEvidence
       ? undefined
-      : 'لم يُعثر على مراجع طبية موثّقة مطابقة في PubMed أو Europe PMC أو OpenFDA — يُرجى مراجعة الجايدلاين الرسمي أو النايب.';
+      : isEn
+        ? 'No matching verified references were found in PubMed, Europe PMC, or OpenFDA — please verify with official guidelines or a senior physician.'
+        : 'لم يُعثر على مراجع طبية موثّقة مطابقة في PubMed أو Europe PMC أو OpenFDA — يُرجى مراجعة الجايدلاين الرسمي أو النايب.';
 
     if (fourStageResult?.observability) {
       res.setHeader('X-Clinical-Audit-Status', String(fourStageResult.observability.auditorStatus || 'UNKNOWN'));
@@ -2628,8 +3039,12 @@ export default async function handler(req, res) {
         String(
           parsed.confidenceNote ||
             (finalSources.length
-              ? `موثّق بـ ${finalSources.length} مراجع طبية`
-              : 'إجابة عامة — يُرجى مراجعة النايب أو المصادر الرسمية')
+              ? isEn
+                ? `Backed by ${finalSources.length} verified medical references`
+                : `موثّق بـ ${finalSources.length} مراجع طبية`
+              : isEn
+                ? 'General clinical answer — verify with guidelines or your senior'
+                : 'إجابة عامة — يُرجى مراجعة النايب أو المصادر الرسمية')
         ),
         0
       ),
@@ -2686,7 +3101,10 @@ export default async function handler(req, res) {
     console.error('[api/ask] unexpected error:', err);
     return res.status(500).json({
       error: 'INTERNAL_SERVER_ERROR',
-      message: 'حدث خطأ غير متوقع أثناء البحث الطبي، حاول مرة أخرى.',
+      message:
+        requestLanguage === 'en'
+          ? 'An unexpected error occurred during clinical search. Please try again.'
+          : 'حدث خطأ غير متوقع أثناء البحث الطبي، حاول مرة أخرى.',
     });
   }
 }

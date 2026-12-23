@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { Award, CheckCircle2, ClipboardCheck, Layers, Lock, MessageSquareHeart, Stethoscope } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
+import { getLocalizedRotationName } from '../lib/localizedContent';
 import { ROTATIONS, type RotationId } from '../types';
 import { PROCEDURES_DATA } from '../data/proceduresData';
 import { RX_TEMPLATES } from '../data/rxTemplates';
@@ -25,6 +27,7 @@ export const ReadinessMapView: React.FC = () => {
     setRotation,
     setActiveTab,
   } = useApp();
+  const { lang, isEn, t } = useLanguage();
 
   const stats = useMemo(() => {
     const srsByTopic = new Map(srsList.map((s) => [s.topicId, s]));
@@ -131,24 +134,35 @@ export const ReadinessMapView: React.FC = () => {
           <span className="text-xl font-extrabold text-slate-900 dark:text-white leading-none tabular-nums">
             {stats.overallPct}%
           </span>
-          <span className="text-[9px] font-semibold text-slate-400 mt-0.5">جاهزية</span>
+          <span className="text-[9px] font-semibold text-slate-400 mt-0.5">
+            {t('جاهزية', 'Readiness')}
+          </span>
         </div>
       </div>
 
       <div className="min-w-0 space-y-1">
         <div className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 dark:text-violet-300">
           <Award className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>خريطة جاهزيتك للامتياز</span>
+          <span>{t('خريطة جاهزيتك للامتياز', 'Internship Readiness Map')}</span>
         </div>
         <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
           {stats.overallPct >= 75
-            ? 'مستوى مطمئن وممتاز في الاستقبال!'
+            ? t('مستوى مطمئن وممتاز في الاستقبال!', 'Strong, confident ER readiness level!')
             : stats.overallPct >= 35
-              ? 'ماشي بخطوات ثابتة — كل مراجعة بترفع جاهزيتك!'
-              : 'بداية موفقة! ابدأ بجرعة النهاردة ومهارات الإيد'}
+              ? t(
+                  'ماشي بخطوات ثابتة — كل مراجعة بترفع جاهزيتك!',
+                  'Steady progress — every review boosts your readiness!'
+                )
+              : t(
+                  'بداية موفقة! ابدأ بجرعة النهاردة ومهارات الإيد',
+                  "Great start! Begin with Today's Dose and Clinical Procedures"
+                )}
         </h3>
         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
-          تُحسب تلقائياً من الجرعات، مراحل SM-2، ومهارات الإيد.
+          {t(
+            'تُحسب تلقائياً من الجرعات، مراحل SM-2، ومهارات الإيد.',
+            'Calculated automatically from daily doses, SM-2 stages, and hands-on procedures.'
+          )}
         </p>
       </div>
     </>
@@ -171,18 +185,23 @@ export const ReadinessMapView: React.FC = () => {
           <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
             <span className="inline-flex items-center gap-1">
               <ClipboardCheck className="w-3.5 h-3.5 text-cyan-500" />
-              <span>مهارات الإيد</span>
+              <span>{t('مهارات الإيد', 'Procedures')}</span>
             </span>
             <span className="text-cyan-700 dark:text-cyan-300">{stats.procPct}%</span>
           </div>
           <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
             <div
               style={{ width: `${stats.procPct}%` }}
-              className="h-full rounded-full bg-gradient-to-l from-cyan-500 to-sky-500 transition-[width] duration-300 ease-out"
+              className={`h-full rounded-full ${
+                isEn ? 'bg-gradient-to-r' : 'bg-gradient-to-l'
+              } from-cyan-500 to-sky-500 transition-[width] duration-300 ease-out`}
             />
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400">
-            {completedProcedureIds.length} من {PROCEDURES_DATA.length} إجراءات
+            {t(
+              `${completedProcedureIds.length} من ${PROCEDURES_DATA.length} إجراءات`,
+              `${completedProcedureIds.length} of ${PROCEDURES_DATA.length} procedures`
+            )}
           </div>
         </div>
 
@@ -190,13 +209,13 @@ export const ReadinessMapView: React.FC = () => {
           <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
             <span className="inline-flex items-center gap-1">
               <MessageSquareHeart className="w-3.5 h-3.5 text-violet-500" />
-              <span>محاكي OSCE</span>
+              <span>{t('محاكي OSCE', 'OSCE Simulator')}</span>
             </span>
             <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
           </div>
           <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden" />
           <div className="text-[10px] font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1">
-            <span>سيتوفر قريباً</span>
+            <span>{t('سيتوفر قريباً', 'Coming Soon')}</span>
           </div>
         </div>
       </div>
@@ -204,10 +223,11 @@ export const ReadinessMapView: React.FC = () => {
       {/* 5 Specialty Readiness Cards */}
       <div className="space-y-2.5">
         <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
-          الجاهزية حسب كل راوند:
+          {t('الجاهزية حسب كل راوند:', 'Readiness by Rotation:')}
         </div>
         {stats.perRotation.map((item) => {
           const isCurrent = prefs.currentRotation === item.rot.id;
+          const rotName = getLocalizedRotationName(item.rot.id, lang, 'full');
           return (
             <div
               key={item.rot.id}
@@ -221,20 +241,24 @@ export const ReadinessMapView: React.FC = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                        {item.rot.label}
+                        {rotName}
                       </span>
                       {isCurrent && (
                         <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300">
-                          راوندك الحالي
+                          {t('راوندك الحالي', 'Current')}
                         </span>
                       )}
                     </div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
-                      <span>مواضيع: {item.completedTopicsCount}/{item.totalTopics}</span>
+                      <span>
+                        {t('مواضيع:', 'Topics:')} {item.completedTopicsCount}/{item.totalTopics}
+                      </span>
                       <span>·</span>
-                      <span>مهارات: {item.doneProcs}/{item.totalProcs}</span>
+                      <span>
+                        {t('مهارات:', 'Skills:')} {item.doneProcs}/{item.totalProcs}
+                      </span>
                       <span>·</span>
-                      <span>{item.rxCount} روشتة</span>
+                      <span>{t(`${item.rxCount} روشتة`, `${item.rxCount} Rx`)}</span>
                     </div>
                   </div>
                 </div>
@@ -247,9 +271,9 @@ export const ReadinessMapView: React.FC = () => {
               <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
                 <div
                   style={{ width: `${Math.max(4, item.pct)}%` }}
-                  className={`h-full rounded-full bg-gradient-to-l ${
-                    ROTATION_GRADIENTS[item.rot.id]
-                  } transition-[width] duration-300 ease-out`}
+                  className={`h-full rounded-full ${
+                    isEn ? 'bg-gradient-to-r' : 'bg-gradient-to-l'
+                  } ${ROTATION_GRADIENTS[item.rot.id]} transition-[width] duration-300 ease-out`}
                 />
               </div>
 
@@ -264,7 +288,7 @@ export const ReadinessMapView: React.FC = () => {
                   className="text-[11px] font-bold text-cyan-700 dark:text-cyan-300 inline-flex items-center gap-1 hover:underline"
                 >
                   <Layers className="w-3 h-3" />
-                  <span>حوّل لهذا الراوند وذاكر جرعته</span>
+                  <span>{t('حوّل لهذا الراوند وذاكر جرعته', 'Switch to this rotation & study')}</span>
                 </button>
               )}
             </div>
@@ -276,7 +300,10 @@ export const ReadinessMapView: React.FC = () => {
       <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 flex items-center gap-2 text-[11px] text-emerald-800 dark:text-emerald-200">
         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
         <span>
-          كل موضوع تنهي مراجعته لليوم 21 (Mastered) يرفع نسبة جاهزية تخصصه إلى 100%!
+          {t(
+            'كل موضوع تنهي مراجعته لليوم 21 (Mastered) يرفع نسبة جاهزية تخصصه إلى 100%!',
+            'Mastering a topic through Day 21 pushes its specialty readiness toward 100%!'
+          )}
         </span>
       </div>
     </div>

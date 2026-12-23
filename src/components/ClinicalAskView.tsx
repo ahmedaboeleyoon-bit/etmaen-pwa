@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   ImagePlus,
   Menu,
   MessageSquarePlus,
+  PanelLeft,
   PanelRight,
   Share2,
   SlidersHorizontal,
@@ -14,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import {
   askClinicalQuestion,
   buildHistoryPayload,
@@ -58,7 +61,7 @@ interface ClinicalAskViewProps {
   onBack?: () => void;
 }
 
-const QUICK_STARTER_CHIPS: Array<{ label: string; query: string }> = [
+const QUICK_STARTER_CHIPS_AR: Array<{ label: string; query: string }> = [
   {
     label: 'كروب لطفل 12 كيلو',
     query:
@@ -78,12 +81,34 @@ const QUICK_STARTER_CHIPS: Array<{ label: string; query: string }> = [
   },
 ];
 
+const QUICK_STARTER_CHIPS_EN: Array<{ label: string; query: string }> = [
+  {
+    label: 'Croup in 12 kg child',
+    query:
+      '2-year-old child weighing 12 kg with croup and stridor at rest — what are the exact dexamethasone and nebulized epinephrine doses?',
+  },
+  {
+    label: 'Barking cough (incomplete case)',
+    query: 'A child presented to the ER with a barking cough (croup). How should I manage?',
+  },
+  {
+    label: 'Neonatal ceftriaxone trap',
+    query: '10-day-old neonate (3.5 kg) with suspected sepsis — can I give Ceftriaxone or not?',
+  },
+  {
+    label: 'Pregnant BP 165/110',
+    query:
+      'Pregnant woman at 34 weeks with BP 165/110, severe headache, and blurred vision — immediate ER management & drugs?',
+  },
+];
+
 export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
   initialQuery,
   onClearInitialQuery,
   onBack,
 }) => {
   const { prefs, setActiveTool, showToast } = useApp();
+  const { lang, isEn, t } = useLanguage();
 
   // Sessions & Bookmarks state (local-first + Supabase sync)
   const [sessions, setSessions] = useState<ChatSessionRecord[]>(() => loadLocalChatSessions());
@@ -300,7 +325,12 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       const imgToSend = overrideText !== undefined ? null : attachment;
 
       if (text.length < 2 && !imgToSend) {
-        setErrorMsg('اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب أولاً.');
+        setErrorMsg(
+          t(
+            'اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب أولاً.',
+            'Please enter a clinical question or attach a lab/ECG image first.'
+          )
+        );
         return;
       }
       if (loading) return;
@@ -316,7 +346,9 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       } else {
         targetSession = {
           id: generateUuid(),
-          title: autoGenerateSessionTitle(text || 'قراءة تحليل / رسم قلب'),
+          title: autoGenerateSessionTitle(
+            text || t('قراءة تحليل / رسم قلب', 'Lab / ECG Reading')
+          ),
           is_public: false,
           share_token: generateUuid(),
           created_at: now,
@@ -328,7 +360,12 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       const historyPayload = buildHistoryPayload(targetSession.messages, 10);
 
       const userContent: ChatUserContent = {
-        text: text || 'اقرأ وفَسّر صورة التحليل أو رسم القلب المرفقة.',
+        text:
+          text ||
+          t(
+            'اقرأ وفَسّر صورة التحليل أو رسم القلب المرفقة.',
+            'Read and interpret the attached lab or ECG image.'
+          ),
         attachment: imgToSend
           ? {
               name: imgToSend.name,
@@ -394,6 +431,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         const answer = await askClinicalQuestion({
           question: userContent.text,
           rotation: prefs.currentRotation,
+          language: lang,
           sessionId: targetSession.id,
           history: historyPayload,
           patientContext: activePatientContext,
@@ -457,7 +495,12 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           return;
         }
         setErrorMsg(
-          err instanceof Error ? err.message : 'تعذر إتمام البحث الطبي الموثّق حالياً.'
+          err instanceof Error
+            ? err.message
+            : t(
+                'تعذر إتمام البحث الطبي الموثّق حالياً.',
+                'Unable to complete the clinical search right now.'
+              )
         );
       } finally {
         if (activeRequestAbortRef.current?.controller === reqAbort) {
@@ -472,6 +515,8 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       loading,
       activeSessionId,
       prefs.currentRotation,
+      lang,
+      t,
       activePatientContext,
       updateSessions,
     ]
@@ -536,6 +581,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           question: originalQuestion,
           originalQuestion,
           rotation: prefs.currentRotation,
+          language: lang,
           sessionId: currentSession.id,
           history: historyPayload,
           patientContext: activePatientContext,
@@ -609,7 +655,12 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           )
         );
         setErrorMsg(
-          err instanceof Error ? err.message : 'تعذر إتمام البحث الطبي الموثّق حالياً.'
+          err instanceof Error
+            ? err.message
+            : t(
+                'تعذر إتمام البحث الطبي الموثّق حالياً.',
+                'Unable to complete the clinical search right now.'
+              )
         );
       } finally {
         if (activeRequestAbortRef.current?.controller === reqAbort) {
@@ -618,7 +669,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         setLoading(false);
       }
     },
-    [loading, activeSessionId, prefs.currentRotation, activePatientContext, updateSessions]
+    [loading, activeSessionId, prefs.currentRotation, lang, t, activePatientContext, updateSessions]
   );
 
   const handleSubmitClarification = useCallback(
@@ -675,7 +726,9 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
       setAttachment(compressed);
       textareaRef.current?.focus();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'تعذر تحميل الصورة.');
+      setErrorMsg(
+        err instanceof Error ? err.message : t('تعذر تحميل الصورة.', 'Failed to load image.')
+      );
     }
   };
 
@@ -690,11 +743,14 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
     }
   };
 
-  const handleCopyReply = useCallback((answer: GeneralMedicalAnswer) => {
-    const text = formatClinicalReplyText(answer);
-    void navigator.clipboard?.writeText(text);
-    showToast('تم نسخ الإجابة', 'success');
-  }, [showToast]);
+  const handleCopyReply = useCallback(
+    (answer: GeneralMedicalAnswer) => {
+      const text = formatClinicalReplyText(answer);
+      void navigator.clipboard?.writeText(text);
+      showToast(t('تم نسخ الإجابة', 'Answer copied'), 'success');
+    },
+    [showToast, t]
+  );
 
   const handleToggleBookmark = useCallback(
     (msg: ChatMessageRecord, answer: GeneralMedicalAnswer) => {
@@ -707,9 +763,14 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
         answer,
       });
       setBookmarks(list);
-      showToast(saved ? 'تم حفظ الإجابة في المفضلة' : 'تمت الإزالة من المحفوظات', saved ? 'star' : 'info');
+      showToast(
+        saved
+          ? t('تم حفظ الإجابة في المفضلة', 'Saved to bookmarks')
+          : t('تمت الإزالة من المحفوظات', 'Removed from bookmarks'),
+        saved ? 'star' : 'info'
+      );
     },
-    [activeSession, showToast]
+    [activeSession, showToast, t]
   );
 
   const handleOpenShare = useCallback((reply?: GeneralMedicalAnswer | null) => {
@@ -770,13 +831,17 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
             <button
               type="button"
               data-sound="soft-tap"
-              aria-label="الشاتات القديمة"
+              aria-label={t('الشاتات القديمة', 'Chat History')}
               onClick={() => setMobileDrawerOpen(true)}
               className="lg:hidden w-9 h-9 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/70 flex items-center justify-center text-slate-700 dark:text-slate-200 relative shrink-0"
             >
               <Menu className="w-[18px] h-[18px]" aria-hidden="true" />
               {sessions.length > 0 && (
-                <span className="absolute top-1 left-1 w-2 h-2 rounded-full bg-cyan-500" />
+                <span
+                  className={`absolute top-1 w-2 h-2 rounded-full bg-cyan-500 ${
+                    isEn ? 'right-1' : 'left-1'
+                  }`}
+                />
               )}
             </button>
 
@@ -784,11 +849,19 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
             <button
               type="button"
               data-sound="soft-tap"
-              aria-label={desktopSidebarOpen ? 'إخفاء سجل المحادثات' : 'إظهار سجل المحادثات'}
+              aria-label={
+                desktopSidebarOpen
+                  ? t('إخفاء سجل المحادثات', 'Hide chat history')
+                  : t('إظهار سجل المحادثات', 'Show chat history')
+              }
               onClick={() => setDesktopSidebarOpen((v) => !v)}
               className="hidden lg:flex w-9 h-9 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/70 items-center justify-center text-slate-700 dark:text-slate-200 shrink-0"
             >
-              <PanelRight className="w-[18px] h-[18px]" aria-hidden="true" />
+              {isEn ? (
+                <PanelLeft className="w-[18px] h-[18px]" aria-hidden="true" />
+              ) : (
+                <PanelRight className="w-[18px] h-[18px]" aria-hidden="true" />
+              )}
             </button>
 
             {/* Back to Tools Hub */}
@@ -796,17 +869,21 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               type="button"
               data-sound="soft-tap"
               onClick={handleBackNav}
-              aria-label="رجوع لأدواتي"
+              aria-label={t('رجوع لأدواتي', 'Back to Tools')}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/70 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0"
             >
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">أدواتي</span>
+              {isEn ? (
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">{t('أدواتي', 'Tools')}</span>
             </button>
 
             {/* Active Session Title */}
-            <div className="min-w-0 pr-1">
+            <div className={`min-w-0 ${isEn ? 'pl-1' : 'pr-1'}`}>
               <div className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
-                {activeSession ? activeSession.title : 'اسألني'}
+                {activeSession ? activeSession.title : t('اسألني', 'Ask Me')}
               </div>
             </div>
           </div>
@@ -818,11 +895,11 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 type="button"
                 data-sound="soft-tap"
                 onClick={() => handleOpenShare(null)}
-                aria-label="مشاركة المحادثة"
+                aria-label={t('مشاركة المحادثة', 'Share conversation')}
                 className="relative px-2.5 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[#334155] dark:text-[#F1F5F9] text-[11px] font-bold inline-flex items-center gap-1 active:scale-95 transition-transform duration-150"
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>مشاركة</span>
+                <span>{t('مشاركة', 'Share')}</span>
                 {activeSession.is_public && (
                   <span
                     aria-hidden="true"
@@ -837,11 +914,11 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               type="button"
               data-sound="soft-tap"
               onClick={handleNewChat}
-              aria-label="محادثة جديدة"
+              aria-label={t('محادثة جديدة', 'New Chat')}
               className="px-2.5 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-[#334155] dark:text-[#F1F5F9] text-[11px] font-bold inline-flex items-center gap-1 active:scale-95 transition-transform duration-150"
             >
               <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">+ محادثة جديدة</span>
+              <span className="hidden sm:inline">{t('+ محادثة جديدة', '+ New Chat')}</span>
             </button>
           </div>
         </div>
@@ -855,24 +932,31 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               </div>
 
               <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
-                أهلاً دكتور، إيه الحالة اللي معاك النهاردة؟
+                {t(
+                  'أهلاً دكتور، إيه الحالة اللي معاك النهاردة؟',
+                  'Hello Doctor, what case are you managing today?'
+                )}
               </h2>
               <p className="text-[13.5px] text-[#475569] dark:text-[#94A3B8] leading-[1.75]">
-                اسأل عن أي حالة استقبال، جرعة أطفال، أو ارفع صورة تحليل / رسم قلب — إجابة مختصرة
-                موثّقة بالجايدلاينز وأسعار أدوية مصر بدون تخمين.
+                {t(
+                  'اسأل عن أي حالة استقبال، جرعة أطفال، أو ارفع صورة تحليل / رسم قلب — إجابة مختصرة موثّقة بالجايدلاينز وأسعار أدوية مصر بدون تخمين.',
+                  'Ask about any ER case, pediatric dose, or upload a lab / ECG image — concise answers backed by clinical guidelines and Egyptian drug prices with zero guesswork.'
+                )}
               </p>
             </div>
 
             {/* 4 Quick Clinical Starter Chips */}
             <div className="w-full max-w-[600px] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {QUICK_STARTER_CHIPS.map((chip) => (
+              {(isEn ? QUICK_STARTER_CHIPS_EN : QUICK_STARTER_CHIPS_AR).map((chip) => (
                 <button
                   key={chip.label}
                   type="button"
                   data-sound="soft-tap"
                   disabled={loading}
                   onClick={() => void handleSendMessage(chip.query, true)}
-                  className="bg-white dark:bg-[#1E293B] hover:border-[#94A3B8] dark:hover:border-[#64748B] border border-[#E2E8F0] dark:border-[#334155] rounded-2xl px-3.5 py-3 text-right flex items-start gap-2.5 active:scale-[0.98] transition-transform duration-150 ease-out"
+                  className={`bg-white dark:bg-[#1E293B] hover:border-[#94A3B8] dark:hover:border-[#64748B] border border-[#E2E8F0] dark:border-[#334155] rounded-2xl px-3.5 py-3 flex items-start gap-2.5 active:scale-[0.98] transition-transform duration-150 ease-out ${
+                    isEn ? 'text-left' : 'text-right'
+                  }`}
                 >
                   <Sparkles
                     className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-0.5"
@@ -892,7 +976,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
           </section>
         ) : (
           <section
-            aria-label="المحادثة الطبية"
+            aria-label={t('المحادثة الطبية', 'Clinical conversation')}
             className="flex-1 space-y-7 pb-44 pt-2"
           >
             {activeSession.messages.map((msg) => (
@@ -941,12 +1025,15 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               <div className="lg-sheet rounded-2xl p-3 space-y-2.5 border border-cyan-400/25 shadow-lg animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-                    معطيات المريض الدقيقة (للحساب الرياضي ومنع التخمين)
+                    {t(
+                      'معطيات المريض الدقيقة (للحساب الرياضي ومنع التخمين)',
+                      'Exact Patient Parameters (for deterministic dosing)'
+                    )}
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowContextBar(false)}
-                    aria-label="إغلاق بيانات المريض"
+                    aria-label={t('إغلاق بيانات المريض', 'Close patient details')}
                     className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -956,7 +1043,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <label className="space-y-1 block">
                     <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                      الوزن (كجم)
+                      {t('الوزن (كجم)', 'Weight (kg)')}
                     </span>
                     <input
                       type="number"
@@ -966,13 +1053,13 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                       step="0.5"
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
-                      placeholder="مثلاً 12"
+                      placeholder={t('مثلاً 12', 'e.g. 12')}
                       className="w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white outline-none focus:border-cyan-500"
                     />
                   </label>
                   <label className="space-y-1 block">
                     <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                      العمر
+                      {t('العمر', 'Age')}
                     </span>
                     <div className="flex gap-1">
                       <input
@@ -982,17 +1069,17 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                         max="120"
                         value={ageInput}
                         onChange={(e) => setAgeInput(e.target.value)}
-                        placeholder="مثلاً 2"
+                        placeholder={t('مثلاً 2', 'e.g. 2')}
                         className="w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white outline-none focus:border-cyan-500"
                       />
                       <select
-                        aria-label="وحدة العمر"
+                        aria-label={t('وحدة العمر', 'Age unit')}
                         value={ageUnit}
                         onChange={(e) => setAgeUnit(e.target.value as 'years' | 'months')}
                         className="rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 outline-none"
                       >
-                        <option value="years">سنة</option>
-                        <option value="months">شهر</option>
+                        <option value="years">{t('سنة', 'yr')}</option>
+                        <option value="months">{t('شهر', 'mo')}</option>
                       </select>
                     </div>
                   </label>
@@ -1008,7 +1095,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    حمل
+                    {t('حمل', 'Pregnant')}
                   </button>
                   <button
                     type="button"
@@ -1019,7 +1106,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    رضاعة طبيعية
+                    {t('رضاعة طبيعية', 'Lactating')}
                   </button>
                   <button
                     type="button"
@@ -1030,7 +1117,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    قصور كلوي
+                    {t('قصور كلوي', 'Renal Impairment')}
                   </button>
                 </div>
               </div>
@@ -1050,13 +1137,16 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                       {attachment.name}
                     </div>
                     <div className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
-                      تأكد من تغطية اسم المريض للحفاظ على الخصوصية
+                      {t(
+                        'تأكد من تغطية اسم المريض للحفاظ على الخصوصية',
+                        'Make sure to cover the patient name for privacy'
+                      )}
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
-                  aria-label="إزالة الصورة المرفقة"
+                  aria-label={t('إزالة الصورة المرفقة', 'Remove attached image')}
                   onClick={() => setAttachment(null)}
                   className="w-7 h-7 rounded-full hover:bg-rose-500/15 text-slate-500 hover:text-rose-500 flex items-center justify-center shrink-0"
                 >
@@ -1081,7 +1171,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 accept="image/*"
                 onChange={handleFileChange}
                 className="sr-only"
-                aria-label="إرفاق صورة تحليل أو رسم قلب"
+                aria-label={t('إرفاق صورة تحليل أو رسم قلب', 'Attach lab or ECG image')}
               />
 
               {/* Attachment Button (Lab / ECG image) */}
@@ -1090,8 +1180,8 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 data-sound="soft-tap"
                 disabled={loading}
                 onClick={() => fileInputRef.current?.click()}
-                aria-label="إرفاق صورة تحليل أو رسم قلب"
-                title="إرفاق صورة تحليل أو رسم قلب"
+                aria-label={t('إرفاق صورة تحليل أو رسم قلب', 'Attach lab or ECG image')}
+                title={t('إرفاق صورة تحليل أو رسم قلب', 'Attach lab or ECG image')}
                 className="w-10 h-10 rounded-full hover:bg-cyan-500/15 text-slate-600 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300 flex items-center justify-center shrink-0 transition-colors"
               >
                 <ImagePlus className="w-[19px] h-[19px]" aria-hidden="true" />
@@ -1103,8 +1193,11 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 data-sound="soft-tap"
                 onClick={() => setShowContextBar((v) => !v)}
                 aria-expanded={showContextBar}
-                aria-label="إضافة بيانات المريض (وزن، عمر، حمل، كلى)"
-                title="بيانات المريض (وزن، عمر، حمل، كلى)"
+                aria-label={t(
+                  'إضافة بيانات المريض (وزن، عمر، حمل، كلى)',
+                  'Add patient parameters (weight, age, pregnancy, renal)'
+                )}
+                title={t('بيانات المريض (وزن، عمر، حمل، كلى)', 'Patient parameters (weight, age, pregnancy, renal)')}
                 className={`relative w-9 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                   showContextBar || contextTagCount > 0
                     ? 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/12'
@@ -1113,7 +1206,11 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               >
                 <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
                 {contextTagCount > 0 && (
-                  <span className="absolute top-1.5 right-1 w-3.5 h-3.5 rounded-full bg-cyan-500 text-white text-[9px] font-extrabold flex items-center justify-center tabular-nums">
+                  <span
+                    className={`absolute top-1.5 w-3.5 h-3.5 rounded-full bg-cyan-500 text-white text-[9px] font-extrabold flex items-center justify-center tabular-nums ${
+                      isEn ? 'left-1' : 'right-1'
+                    }`}
+                  >
                     {contextTagCount}
                   </span>
                 )}
@@ -1122,7 +1219,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
               {/* Auto-Expanding IME-Safe Textarea */}
               <div className="flex-1 min-w-0 py-1">
                 <label htmlFor="etmaen-clinical-chat-input" className="sr-only">
-                  اكتب سؤالك الطبي أو تفاصيل الحالة
+                  {t('اكتب سؤالك الطبي أو تفاصيل الحالة', 'Type your clinical question or case details')}
                 </label>
                 <textarea
                   id="etmaen-clinical-chat-input"
@@ -1134,8 +1231,14 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                   onKeyDown={handleTextareaKeyDown}
                   placeholder={
                     isEmptyState
-                      ? 'اسأل عن حالة، جرعة أطفال، أو ارفع تحليل / ECG...'
-                      : 'اكتب متابعة أو أضف وزن/عمر المريض...'
+                      ? t(
+                          'اسأل عن حالة، جرعة أطفال، أو ارفع تحليل / ECG...',
+                          'Ask about a case, pediatric dose, or attach lab / ECG...'
+                        )
+                      : t(
+                          'اكتب متابعة أو أضف وزن/عمر المريض...',
+                          'Ask a follow-up or add patient weight/age...'
+                        )
                   }
                   className="chat-autogrow-textarea bg-transparent px-1.5 py-1 text-[14px] text-slate-900 dark:text-[#E2E8F0] placeholder:text-slate-400 dark:placeholder:text-[#94A3B8]/70 outline-none leading-6"
                 />
@@ -1146,7 +1249,7 @@ export const ClinicalAskView: React.FC<ClinicalAskViewProps> = ({
                 type="submit"
                 data-sound="soft-tap"
                 disabled={loading || (inputText.trim().length < 1 && !attachment)}
-                aria-label="إرسال السؤال الطبي"
+                aria-label={t('إرسال السؤال الطبي', 'Send clinical question')}
                 className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform duration-150 ease-out active:scale-90 ${
                   loading || (inputText.trim().length < 1 && !attachment)
                     ? 'bg-[#E2E8F0] dark:bg-[#334155] text-[#94A3B8] cursor-not-allowed'

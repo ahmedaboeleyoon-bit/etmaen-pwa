@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
+import { useLanguage } from './i18n';
 import { SnowCanvas } from './components/SnowCanvas';
 import { LiquidGlassDefs } from './components/LiquidGlassDefs';
 import { Header } from './components/Header';
@@ -37,6 +38,7 @@ function extractShareTokenFromPath(): string | null {
 const TabFallback: React.FC = () => <TabSkeleton />;
 
 const EtmaenShell: React.FC = () => {
+  const { dir } = useLanguage();
   const {
     activeTab,
     activeTool,
@@ -45,6 +47,7 @@ const EtmaenShell: React.FC = () => {
     activeGlossaryTerm,
     closeGlossaryTerm,
     activeDrug,
+    activeDrugContext,
     closeDrugSheet,
     isAnyModalOpen,
     alarmRinging,
@@ -94,6 +97,7 @@ const EtmaenShell: React.FC = () => {
 
   return (
     <div
+      dir={dir}
       className={`relative min-h-[100dvh] overflow-x-clip ${
         isFocusedClinicalChat || isFocusedRxReader || shareToken
           ? 'bg-[#F8FAFC] dark:bg-[#0F172A] etmaen-focused-surface'
@@ -171,7 +175,11 @@ const EtmaenShell: React.FC = () => {
       <GlossaryBottomSheet term={activeGlossaryTerm} onClose={closeGlossaryTerm} />
 
       {/* Interactive Drug Safety & Egyptian Economic Alternatives Bottom Sheet */}
-      <DrugSafetyBottomSheet drug={activeDrug} onClose={closeDrugSheet} />
+      <DrugSafetyBottomSheet
+        drug={activeDrug}
+        contextText={activeDrugContext ?? undefined}
+        onClose={closeDrugSheet}
+      />
 
       {/* Apple Dynamic Island Floating Glass Toast */}
       <DynamicToast />

@@ -1,15 +1,21 @@
 import React from 'react';
 import { CheckCircle2, Info, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
+import { translateKnownToast } from '../i18n/translations';
 
 export const DynamicToast: React.FC = () => {
   const { toast } = useApp();
+  const { lang, dir } = useLanguage();
   if (!toast) return null;
+
+  const displayMessage = translateKnownToast(toast.message, lang);
 
   return (
     <div
       role="status"
       aria-live="polite"
+      dir={dir}
       className="fixed top-[calc(max(env(safe-area-inset-top),0.65rem)+70px)] left-1/2 -translate-x-1/2 z-[120] pointer-events-none px-4 max-w-[92vw]"
     >
       <div
@@ -25,7 +31,7 @@ export const DynamicToast: React.FC = () => {
         {toast.tone === 'info' && (
           <Info className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
         )}
-        <span className="truncate">{toast.message}</span>
+        <span className="truncate">{displayMessage}</span>
       </div>
     </div>
   );

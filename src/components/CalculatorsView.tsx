@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Baby,
   Calculator,
   Droplets,
@@ -10,6 +11,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import { Ltr } from './MedicalText';
 import { GlassTabs } from '@/components/liquid-glass';
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
@@ -30,6 +32,7 @@ function parseNonNegNum(raw: string): number | null {
 
 export const CalculatorsView: React.FC = () => {
   const { prefs, openTool } = useApp();
+  const { isEn, dir, t } = useLanguage();
   const liquidEnabled = prefs.liquidGlass !== false;
   const [calcTab, setCalcTab] = useState<'peds' | 'er'>('peds');
 
@@ -113,9 +116,13 @@ export const CalculatorsView: React.FC = () => {
     const delta = (Math.max(0, glucose - 100) / 100) * factorPer100;
     return {
       val: (na + delta).toFixed(1),
-      factorLabel: isHigh ? '2.4 (لـ RBS > 400)' : '1.6',
+      factorLabel: isHigh
+        ? isEn
+          ? '2.4 (for RBS > 400)'
+          : '2.4 (لـ RBS > 400)'
+        : '1.6',
     };
-  }, [measuredNaInput, rbsInput]);
+  }, [measuredNaInput, rbsInput, isEn]);
 
   // Anion Gap
   const [agNaInput, setAgNaInput] = useState('138');
@@ -186,7 +193,8 @@ export const CalculatorsView: React.FC = () => {
       {/* Segmented Switcher: Pediatrics vs Emergency/Internal */}
       {liquidEnabled ? (
         <GlassTabs
-          aria-label="نوع الحاسبة الطبية"
+          key={dir}
+          aria-label={t('نوع الحاسبة الطبية', 'Medical calculator category')}
           size="md"
           value={calcTab}
           onValueChange={setCalcTab}
@@ -201,7 +209,7 @@ export const CalculatorsView: React.FC = () => {
               value: 'peds',
               label: (
                 <span className={calcTab === 'peds' ? 'text-amber-900 dark:text-amber-100' : ''}>
-                  جرعات الأطفال بالوزن
+                  {t('جرعات الأطفال بالوزن', 'Pediatric Dosing')}
                 </span>
               ),
               icon: <Baby className="text-amber-600 dark:text-amber-300" aria-hidden="true" />,
@@ -210,7 +218,7 @@ export const CalculatorsView: React.FC = () => {
               value: 'er',
               label: (
                 <span className={calcTab === 'er' ? 'text-cyan-800 dark:text-cyan-100' : ''}>
-                  الطوارئ والباطنة
+                  {t('الطوارئ والباطنة', 'ER & Internal Med')}
                 </span>
               ),
               icon: <Calculator className="text-cyan-600 dark:text-cyan-300" aria-hidden="true" />,
@@ -230,7 +238,7 @@ export const CalculatorsView: React.FC = () => {
             }`}
           >
             <Baby className="w-4 h-4 shrink-0" />
-            <span>جرعات الأطفال بالوزن</span>
+            <span>{t('جرعات الأطفال بالوزن', 'Pediatric Dosing')}</span>
           </button>
 
           <button
@@ -244,7 +252,7 @@ export const CalculatorsView: React.FC = () => {
             }`}
           >
             <Calculator className="w-4 h-4 shrink-0" />
-            <span>الطوارئ والباطنة</span>
+            <span>{t('الطوارئ والباطنة', 'ER & Internal Med')}</span>
           </button>
         </div>
       )}
@@ -259,10 +267,10 @@ export const CalculatorsView: React.FC = () => {
                   htmlFor="calc-peds-weight"
                   className="text-xs font-bold text-slate-900 dark:text-white block"
                 >
-                  وزن الطفل (كجم)
+                  {t('وزن الطفل (كجم)', 'Child Weight (kg)')}
                 </label>
                 <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                  النطاق المدعوم: 3 – 45 كجم (أوفلاين)
+                  {t('النطاق المدعوم: 3 – 45 كجم (أوفلاين)', 'Supported range: 3 – 45 kg (Offline)')}
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
@@ -273,17 +281,19 @@ export const CalculatorsView: React.FC = () => {
                   min={3}
                   max={45}
                   step={0.5}
-                  aria-label="وزن الطفل بالكيلوجرام"
+                  aria-label={t('وزن الطفل بالكيلوجرام', 'Child weight in kilograms')}
                   value={weightInput}
                   onChange={(e) => setWeightInput(e.target.value)}
                   className="w-20 text-center rounded-2xl bg-amber-500/15 border border-amber-400/35 px-2 py-2 text-sm font-extrabold text-amber-800 dark:text-amber-200 tabular-nums"
                 />
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">كجم</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                  {t('كجم', 'kg')}
+                </span>
               </div>
             </div>
 
             {liquidEnabled ? (
-              <div dir="ltr" className="w-full py-1" aria-label="شريط وزن الطفل">
+              <div dir="ltr" className="w-full py-1" aria-label={t('شريط وزن الطفل', 'Child weight slider')}>
                 <RangeSlider
                   value={sliderWeight}
                   onChange={(v) => setWeightInput(String(v))}
@@ -302,20 +312,20 @@ export const CalculatorsView: React.FC = () => {
                 min={3}
                 max={45}
                 step={0.5}
-                aria-label="شريط وزن الطفل"
+                aria-label={t('شريط وزن الطفل', 'Child weight slider')}
                 value={sliderWeight}
                 onChange={(e) => setWeightInput(e.target.value)}
                 className="w-full accent-amber-500 cursor-pointer"
               />
             )}
             <div
-              dir={liquidEnabled ? 'ltr' : 'rtl'}
+              dir={liquidEnabled ? 'ltr' : dir}
               className="flex justify-between text-[10px] text-slate-600 dark:text-slate-400 font-semibold"
             >
-              <span>3 كجم (مولود)</span>
-              <span>12 كجم (~سنتين)</span>
-              <span>25 كجم (~8س)</span>
-              <span>45 كجم</span>
+              <span>{t('3 كجم (مولود)', '3 kg (Newborn)')}</span>
+              <span>{t('12 كجم (~سنتين)', '12 kg (~2 yr)')}</span>
+              <span>{t('25 كجم (~8س)', '25 kg (~8 yr)')}</span>
+              <span>{t('45 كجم', '45 kg')}</span>
             </div>
 
             {(weightOutOfRange || parsedWeight === null) && (
@@ -323,10 +333,19 @@ export const CalculatorsView: React.FC = () => {
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   {parsedWeight === null
-                    ? 'أدخل وزناً صحيحاً بين 3 و 45 كجم لحساب الجرعات بدقة.'
+                    ? t(
+                        'أدخل وزناً صحيحاً بين 3 و 45 كجم لحساب الجرعات بدقة.',
+                        'Enter a valid weight between 3 and 45 kg to calculate doses accurately.'
+                      )
                     : parsedWeight < 3
-                      ? 'الوزن أقل من 3 كجم (خديج / NICU) — لا تُستخدم حاسبة الأطفال العامة؛ راجع بروتوكول الحضّانة (Neofax).'
-                      : 'الوزن أكبر من 45 كجم — استخدم جرعات البالغين القصوى بدلاً من حاسبة الأطفال.'}
+                      ? t(
+                          'الوزن أقل من 3 كجم (خديج / NICU) — لا تُستخدم حاسبة الأطفال العامة؛ راجع بروتوكول الحضّانة (Neofax).',
+                          'Weight < 3 kg (Preterm / NICU) — Do not use general pediatric dosing; follow NICU protocol (Neofax).'
+                        )
+                      : t(
+                          'الوزن أكبر من 45 كجم — استخدم جرعات البالغين القصوى بدلاً من حاسبة الأطفال.',
+                          'Weight > 45 kg — Use standard adult dosing caps instead of the pediatric weight calculator.'
+                        )}
                 </span>
               </div>
             )}
@@ -343,7 +362,13 @@ export const CalculatorsView: React.FC = () => {
                       <Ltr>Paracetamol (Cetal / Abimol)</Ltr>
                     </h3>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                      <Ltr>15 mg/kg/dose</Ltr> كل 6 ساعات (آمن من عمر يوم)
+                      {isEn ? (
+                        '15 mg/kg/dose q6h (Safe from day 1)'
+                      ) : (
+                        <>
+                          <Ltr>15 mg/kg/dose</Ltr> كل 6 ساعات (آمن من عمر يوم)
+                        </>
+                      )}
                     </p>
                   </div>
                   <span className="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
@@ -353,18 +378,30 @@ export const CalculatorsView: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
                     <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                      شراب عادي <Ltr>120mg/5ml</Ltr>
+                      {isEn ? (
+                        'Regular Syrup 120mg/5mL'
+                      ) : (
+                        <>
+                          شراب عادي <Ltr>120mg/5ml</Ltr>
+                        </>
+                      )}
                     </div>
                     <div className="font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
-                      {pedsDoses.para120Ml} مل / جرعة
+                      {pedsDoses.para120Ml} {t('مل / جرعة', 'mL / dose')}
                     </div>
                   </div>
                   <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
                     <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                      فورت <Ltr>250mg/5ml</Ltr>
+                      {isEn ? (
+                        'Forte 250mg/5mL'
+                      ) : (
+                        <>
+                          فورت <Ltr>250mg/5ml</Ltr>
+                        </>
+                      )}
                     </div>
                     <div className="font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
-                      {pedsDoses.para250Ml} مل / جرعة
+                      {pedsDoses.para250Ml} {t('مل / جرعة', 'mL / dose')}
                     </div>
                   </div>
                 </div>
@@ -378,16 +415,27 @@ export const CalculatorsView: React.FC = () => {
                       <Ltr>Ibuprofen (Brufen 100mg/5ml)</Ltr>
                     </h3>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                      <Ltr>10 mg/kg/dose</Ltr> كل 8 ساعات
+                      {isEn ? (
+                        '10 mg/kg/dose q8h'
+                      ) : (
+                        <>
+                          <Ltr>10 mg/kg/dose</Ltr> كل 8 ساعات
+                        </>
+                      )}
                     </p>
                   </div>
                   <span className="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                    {pedsDoses.ibuMl} مل (<Ltr>{pedsDoses.ibuMg} mg</Ltr>)
+                    {pedsDoses.ibuMl} {t('مل', 'mL')} (<Ltr>{pedsDoses.ibuMg} mg</Ltr>)
                   </span>
                 </div>
                 <p className="text-[10.5px] text-amber-800 dark:text-amber-300 flex items-center gap-1">
                   <AlertTriangle className="w-3 h-3 shrink-0" />
-                  <span>تجنب تحت عمر 6 أشهر أو في حالات الجفاف الشديد أو الجديري المائي.</span>
+                  <span>
+                    {t(
+                      'تجنب تحت عمر 6 أشهر أو في حالات الجفاف الشديد أو الجديري المائي.',
+                      'Avoid under 6 months of age, severe dehydration, or varicella (chickenpox).'
+                    )}
+                  </span>
                 </p>
               </div>
 
@@ -398,24 +446,39 @@ export const CalculatorsView: React.FC = () => {
                     <Ltr>Amoxicillin/Clav (Augmentin / Hibiotic)</Ltr>
                   </h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                    الجرعة كل 12 ساعة (مضبوطة على مكون الأموكسيسيلين)
+                    {t(
+                      'الجرعة كل 12 ساعة (مضبوطة على مكون الأموكسيسيلين)',
+                      'Dose q12h (calculated on amoxicillin component)'
+                    )}
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
                     <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                      تركيز <Ltr>457 (45 mg/kg/d)</Ltr>
+                      {isEn ? (
+                        '457mg/5mL (45 mg/kg/d)'
+                      ) : (
+                        <>
+                          تركيز <Ltr>457 (45 mg/kg/d)</Ltr>
+                        </>
+                      )}
                     </div>
                     <div className="font-extrabold text-cyan-700 dark:text-cyan-300 mt-0.5">
-                      {pedsDoses.aug457Ml} مل كل 12 ساعة
+                      {pedsDoses.aug457Ml} {t('مل كل 12 ساعة', 'mL q12h')}
                     </div>
                   </div>
                   <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
                     <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                      تركيز <Ltr>ES 600 (90 mg/kg/d)</Ltr>
+                      {isEn ? (
+                        'ES 600mg/5mL (90 mg/kg/d)'
+                      ) : (
+                        <>
+                          تركيز <Ltr>ES 600 (90 mg/kg/d)</Ltr>
+                        </>
+                      )}
                     </div>
                     <div className="font-extrabold text-cyan-700 dark:text-cyan-300 mt-0.5">
-                      {pedsDoses.aug600Ml} مل كل 12 ساعة
+                      {pedsDoses.aug600Ml} {t('مل كل 12 ساعة', 'mL q12h')}
                     </div>
                   </div>
                 </div>
@@ -428,25 +491,43 @@ export const CalculatorsView: React.FC = () => {
                     <Ltr>Zithromax / Xithrone</Ltr>
                   </div>
                   <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                    <Ltr>200mg/5ml</Ltr> · مرة يومياً × 3 أيام
+                    {isEn ? (
+                      '200mg/5mL · OD × 3d'
+                    ) : (
+                      <>
+                        <Ltr>200mg/5ml</Ltr> · مرة يومياً × 3 أيام
+                      </>
+                    )}
                   </div>
                   <div className="text-sm font-extrabold text-violet-700 dark:text-violet-300 pt-1">
-                    {pedsDoses.aziMl} مل (<Ltr>{pedsDoses.aziMg} mg</Ltr>)
+                    {pedsDoses.aziMl} {t('مل', 'mL')} (<Ltr>{pedsDoses.aziMg} mg</Ltr>)
                   </div>
                 </div>
 
                 <div className="ios-card-quiet p-3.5 space-y-1">
                   <div className="text-xs font-bold text-slate-900 dark:text-white">
-                    محاليل الصيانة (<Ltr>4-2-1</Ltr>)
+                    {isEn ? (
+                      'Maintenance IV Fluids (4-2-1)'
+                    ) : (
+                      <>
+                        محاليل الصيانة (<Ltr>4-2-1</Ltr>)
+                      </>
+                    )}
                   </div>
                   <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                    <Ltr>Holliday-Segar</Ltr> اليومية
+                    {isEn ? (
+                      'Holliday-Segar daily'
+                    ) : (
+                      <>
+                        <Ltr>Holliday-Segar</Ltr> اليومية
+                      </>
+                    )}
                   </div>
                   <div className="text-sm font-extrabold text-sky-700 dark:text-sky-300 pt-1">
-                    {pedsDoses.maintPerHr} مل/ساعة
+                    {pedsDoses.maintPerHr} {t('مل/ساعة', 'mL/hr')}
                   </div>
                   <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                    ({pedsDoses.maintPerDay} مل / 24 ساعة)
+                    ({pedsDoses.maintPerDay} {t('مل / 24 ساعة', 'mL / 24h')})
                   </div>
                 </div>
               </div>
@@ -460,7 +541,15 @@ export const CalculatorsView: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
                 <Droplets className="w-4 h-4 text-cyan-500" />
-                <span>تصفية الكلى (<Ltr>Cockcroft-Gault CrCl</Ltr>)</span>
+                <span>
+                  {isEn ? (
+                    'Renal Clearance (Cockcroft-Gault CrCl)'
+                  ) : (
+                    <>
+                      تصفية الكلى (<Ltr>Cockcroft-Gault CrCl</Ltr>)
+                    </>
+                  )}
+                </span>
               </div>
               <span
                 className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
@@ -473,14 +562,14 @@ export const CalculatorsView: React.FC = () => {
                         : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                 }`}
               >
-                {crCl === null ? 'أدخل القيم' : <Ltr>{crCl} mL/min</Ltr>}
+                {crCl === null ? t('أدخل القيم', 'Enter values') : <Ltr>{crCl} mL/min</Ltr>}
               </span>
             </div>
 
             <div className="grid grid-cols-4 gap-2 text-xs">
               <div>
                 <label htmlFor="cg-age" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
-                  السن
+                  {t('السن', 'Age')}
                 </label>
                 <input
                   id="cg-age"
@@ -495,7 +584,13 @@ export const CalculatorsView: React.FC = () => {
               </div>
               <div>
                 <label htmlFor="cg-weight" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
-                  الوزن <Ltr>kg</Ltr>
+                  {isEn ? (
+                    'Weight (kg)'
+                  ) : (
+                    <>
+                      الوزن <Ltr>kg</Ltr>
+                    </>
+                  )}
                 </label>
                 <input
                   id="cg-weight"
@@ -525,13 +620,15 @@ export const CalculatorsView: React.FC = () => {
                 />
               </div>
               <div>
-                <span className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">النوع</span>
+                <span className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
+                  {t('النوع', 'Sex')}
+                </span>
                 <button
                   type="button"
                   onClick={() => setCgSex((s) => (s === 'male' ? 'female' : 'male'))}
                   className="w-full rounded-xl bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 py-1.5 font-bold"
                 >
-                  {cgSex === 'male' ? 'ذكر' : 'أنثى ×0.85'}
+                  {cgSex === 'male' ? t('ذكر', 'Male') : t('أنثى ×0.85', 'Female ×0.85')}
                 </button>
               </div>
             </div>
@@ -539,11 +636,19 @@ export const CalculatorsView: React.FC = () => {
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <span className="text-slate-600 dark:text-slate-300">
                 {crCl === null ? (
-                  'أدخل السن (1–120)، الوزن (10–300 كجم)، والكرياتينين (≥ 0.2).'
+                  t(
+                    'أدخل السن (1–120)، الوزن (10–300 كجم)، والكرياتينين (≥ 0.2).',
+                    'Enter age (1–120), weight (10–300 kg), and creatinine (≥ 0.2).'
+                  )
                 ) : crCl >= 60 ? (
-                  'وظائف كلى مطمئنة غالباً.'
+                  t('وظائف كلى مطمئنة غالباً.', 'Generally reassuring renal function.')
                 ) : crCl >= 30 ? (
-                  'قصور متوسط: تجنّب NSAIDs واضبط جرعات المضادات.'
+                  t(
+                    'قصور متوسط: تجنّب NSAIDs واضبط جرعات المضادات.',
+                    'Moderate impairment: avoid NSAIDs & renally adjust antibiotics.'
+                  )
+                ) : isEn ? (
+                  'Severe impairment (< 30): hold Metformin & renally adjust all drugs!'
                 ) : (
                   <>
                     قصور شديد (<Ltr>{'< 30'}</Ltr>): أوقف <Ltr>Metformin</Ltr> واضبط كل الأدوية الكلوية!
@@ -556,8 +661,12 @@ export const CalculatorsView: React.FC = () => {
                 onClick={() => openTool('drugs')}
                 className="text-emerald-700 dark:text-emerald-300 font-bold inline-flex items-center gap-1 shrink-0"
               >
-                <span>فحص أمان الأدوية</span>
-                <ArrowLeft className="w-3 h-3" />
+                <span>{t('فحص أمان الأدوية', 'Check Drug Safety')}</span>
+                {isEn ? (
+                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                ) : (
+                  <ArrowLeft className="w-3 h-3" aria-hidden="true" />
+                )}
               </button>
             </div>
           </section>
@@ -568,16 +677,30 @@ export const CalculatorsView: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                   <Activity className="w-4 h-4 text-violet-500" />
-                  <span>الصوديوم المصحح في <Ltr>DKA (Corrected Na)</Ltr></span>
+                  <span>
+                    {isEn ? (
+                      'Corrected Sodium in DKA'
+                    ) : (
+                      <>
+                        الصوديوم المصحح في <Ltr>DKA (Corrected Na)</Ltr>
+                      </>
+                    )}
+                  </span>
                 </div>
                 <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300">
-                  {correctedNa ? <Ltr>{correctedNa.val} mEq/L</Ltr> : 'أدخل القيم'}
+                  {correctedNa ? <Ltr>{correctedNa.val} mEq/L</Ltr> : t('أدخل القيم', 'Enter values')}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
                   <label htmlFor="cna-na" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
-                    <Ltr>Na</Ltr> المقاس بالمعمل
+                    {isEn ? (
+                      'Measured Lab Na'
+                    ) : (
+                      <>
+                        <Ltr>Na</Ltr> المقاس بالمعمل
+                      </>
+                    )}
                   </label>
                   <input
                     id="cna-na"
@@ -592,7 +715,13 @@ export const CalculatorsView: React.FC = () => {
                 </div>
                 <div>
                   <label htmlFor="cna-rbs" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
-                    السكر <Ltr>RBS (mg/dL)</Ltr>
+                    {isEn ? (
+                      'Glucose RBS (mg/dL)'
+                    ) : (
+                      <>
+                        السكر <Ltr>RBS (mg/dL)</Ltr>
+                      </>
+                    )}
                   </label>
                   <input
                     id="cna-rbs"
@@ -608,11 +737,18 @@ export const CalculatorsView: React.FC = () => {
               </div>
               <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
                 {correctedNa ? (
-                  <>
-                    معامل التصحيح: <Ltr>{correctedNa.factorLabel} mEq/L</Ltr> لكل <Ltr>100 mg/dL</Ltr> سكر فوق 100.
-                  </>
+                  isEn ? (
+                    `Correction factor: ${correctedNa.factorLabel} mEq/L per 100 mg/dL glucose above 100.`
+                  ) : (
+                    <>
+                      معامل التصحيح: <Ltr>{correctedNa.factorLabel} mEq/L</Ltr> لكل <Ltr>100 mg/dL</Ltr> سكر فوق 100.
+                    </>
+                  )
                 ) : (
-                  'أدخل صوديوم (80–200) وسكر عشوائي صالح للحساب.'
+                  t(
+                    'أدخل صوديوم (80–200) وسكر عشوائي صالح للحساب.',
+                    'Enter valid Na (80–200) and glucose values.'
+                  )
                 )}
               </div>
             </section>
@@ -621,7 +757,15 @@ export const CalculatorsView: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                   <ShieldAlert className="w-4 h-4 text-rose-500" />
-                  <span>الفجوة الأنيونية (<Ltr>Anion Gap</Ltr>)</span>
+                  <span>
+                    {isEn ? (
+                      'Anion Gap'
+                    ) : (
+                      <>
+                        الفجوة الأنيونية (<Ltr>Anion Gap</Ltr>)
+                      </>
+                    )}
+                  </span>
                 </div>
                 <span
                   className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
@@ -635,11 +779,15 @@ export const CalculatorsView: React.FC = () => {
                   }`}
                 >
                   {anionGap === null ? (
-                    'أدخل القيم'
+                    t('أدخل القيم', 'Enter values')
                   ) : (
                     <>
                       <Ltr>{anionGap} mEq/L</Ltr>{' '}
-                      {anionGap > 12 ? '(مرتفعة)' : anionGap < 8 ? '(منخفضة)' : '(طبيعي)'}
+                      {anionGap > 12
+                        ? t('(مرتفعة)', '(High)')
+                        : anionGap < 8
+                          ? t('(منخفضة)', '(Low)')
+                          : t('(طبيعي)', '(Normal)')}
                     </>
                   )}
                 </span>
@@ -693,7 +841,12 @@ export const CalculatorsView: React.FC = () => {
               </div>
               <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
                 {anionGap !== null && anionGap < 8 ? (
-                  'فجوة منخفضة (< 8): راجع نقص الألبومين (Hypoalbuminemia) أو دقة العينة.'
+                  t(
+                    'فجوة منخفضة (< 8): راجع نقص الألبومين (Hypoalbuminemia) أو دقة العينة.',
+                    'Low AG (< 8): check for hypoalbuminemia or specimen accuracy.'
+                  )
+                ) : isEn ? (
+                  'Normal 8–12 · If AG > 12, consider DKA, Lactic Acidosis, Uremia, Toxins.'
                 ) : (
                   <>
                     الطبيعي <Ltr>8–12</Ltr> · إذا <Ltr>AG &gt; 12</Ltr> فكّر في{' '}
@@ -708,7 +861,13 @@ export const CalculatorsView: React.FC = () => {
           <section className="ios-card-quiet p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                مقياس غلاسكو للوعي (<Ltr>GCS</Ltr>)
+                {isEn ? (
+                  'Glasgow Coma Scale (GCS)'
+                ) : (
+                  <>
+                    مقياس غلاسكو للوعي (<Ltr>GCS</Ltr>)
+                  </>
+                )}
               </div>
               <span
                 className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
@@ -728,14 +887,20 @@ export const CalculatorsView: React.FC = () => {
             <div className="space-y-2 text-[11px]">
               <div>
                 <div className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                  فتح العين <Ltr>(E: {gcsE}/4)</Ltr>
+                  {isEn ? (
+                    `Eye Opening (E: ${gcsE}/4)`
+                  ) : (
+                    <>
+                      فتح العين <Ltr>(E: {gcsE}/4)</Ltr>
+                    </>
+                  )}
                 </div>
                 <div className="grid grid-cols-4 gap-1">
                   {[
-                    { v: 4, l: '4 تلقائي' },
-                    { v: 3, l: '3 بالنداء' },
-                    { v: 2, l: '2 بالألم' },
-                    { v: 1, l: '1 لا يفتح' },
+                    { v: 4, l: t('4 تلقائي', '4 Spont.') },
+                    { v: 3, l: t('3 بالنداء', '3 Voice') },
+                    { v: 2, l: t('2 بالألم', '2 Pain') },
+                    { v: 1, l: t('1 لا يفتح', '1 None') },
                   ].map((o) => (
                     <button
                       key={o.v}
@@ -755,15 +920,21 @@ export const CalculatorsView: React.FC = () => {
 
               <div>
                 <div className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                  الكلام <Ltr>(V: {gcsV}/5)</Ltr>
+                  {isEn ? (
+                    `Verbal Response (V: ${gcsV}/5)`
+                  ) : (
+                    <>
+                      الكلام <Ltr>(V: {gcsV}/5)</Ltr>
+                    </>
+                  )}
                 </div>
                 <div className="grid grid-cols-5 gap-1">
                   {[
-                    { v: 5, l: '5 مدرك' },
-                    { v: 4, l: '4 مشوش' },
-                    { v: 3, l: '3 كلمات' },
-                    { v: 2, l: '2 أنين' },
-                    { v: 1, l: '1 صامت' },
+                    { v: 5, l: t('5 مدرك', '5 Orient.') },
+                    { v: 4, l: t('4 مشوش', '4 Conf.') },
+                    { v: 3, l: t('3 كلمات', '3 Words') },
+                    { v: 2, l: t('2 أنين', '2 Sounds') },
+                    { v: 1, l: t('1 صامت', '1 None') },
                   ].map((o) => (
                     <button
                       key={o.v}
@@ -783,16 +954,22 @@ export const CalculatorsView: React.FC = () => {
 
               <div>
                 <div className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                  الحركة <Ltr>(M: {gcsM}/6)</Ltr>
+                  {isEn ? (
+                    `Motor Response (M: ${gcsM}/6)`
+                  ) : (
+                    <>
+                      الحركة <Ltr>(M: {gcsM}/6)</Ltr>
+                    </>
+                  )}
                 </div>
                 <div className="grid grid-cols-3 gap-1">
                   {[
-                    { v: 6, l: '6 يطيع الأوامر' },
-                    { v: 5, l: '5 يحدد الألم' },
-                    { v: 4, l: '4 ينسحب' },
-                    { v: 3, l: '3 ثني مرضي' },
-                    { v: 2, l: '2 بسط مرضي' },
-                    { v: 1, l: '1 لا حركة' },
+                    { v: 6, l: t('6 يطيع الأوامر', '6 Obeys') },
+                    { v: 5, l: t('5 يحدد الألم', '5 Localizes') },
+                    { v: 4, l: t('4 ينسحب', '4 Withdraws') },
+                    { v: 3, l: t('3 ثني مرضي', '3 Flexion') },
+                    { v: 2, l: t('2 بسط مرضي', '2 Extension') },
+                    { v: 1, l: t('1 لا حركة', '1 None') },
                   ].map((o) => (
                     <button
                       key={o.v}
@@ -817,17 +994,31 @@ export const CalculatorsView: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                 <Flame className="w-4 h-4 text-amber-500" />
-                <span>سوائل الحروق <Ltr>(Parkland: 4 × kg × TBSA%)</Ltr></span>
+                <span>
+                  {isEn ? (
+                    'Burn Fluids (Parkland: 4 × kg × TBSA%)'
+                  ) : (
+                    <>
+                      سوائل الحروق <Ltr>(Parkland: 4 × kg × TBSA%)</Ltr>
+                    </>
+                  )}
+                </span>
               </div>
               <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                {parkland ? <Ltr>{parkland.total24h} ml / 24h</Ltr> : 'أدخل القيم'}
+                {parkland ? <Ltr>{parkland.total24h} mL / 24h</Ltr> : t('أدخل القيم', 'Enter values')}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
                 <label htmlFor="burn-wt" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
-                  الوزن (<Ltr>kg</Ltr>)
+                  {isEn ? (
+                    'Weight (kg)'
+                  ) : (
+                    <>
+                      الوزن (<Ltr>kg</Ltr>)
+                    </>
+                  )}
                 </label>
                 <input
                   id="burn-wt"
@@ -842,7 +1033,13 @@ export const CalculatorsView: React.FC = () => {
               </div>
               <div>
                 <label htmlFor="burn-tbsa" className="block text-[10.5px] text-slate-600 dark:text-slate-400 mb-1">
-                  مساحة الحرق (<Ltr>TBSA %</Ltr>)
+                  {isEn ? (
+                    'Burn Area (TBSA %)'
+                  ) : (
+                    <>
+                      مساحة الحرق (<Ltr>TBSA %</Ltr>)
+                    </>
+                  )}
                 </label>
                 <input
                   id="burn-tbsa"
@@ -861,24 +1058,27 @@ export const CalculatorsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div className="rounded-xl bg-amber-500/10 border border-amber-400/25 p-2.5">
                   <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                    النصف الأول (أول 8 ساعات من الحرق)
+                    {t('النصف الأول (أول 8 ساعات من الحرق)', 'First half (first 8h from burn)')}
                   </div>
                   <div className="font-extrabold text-amber-800 dark:text-amber-200 mt-0.5">
-                    {parkland.first8h} مل ({parkland.first8Rate} مل/ساعة)
+                    {parkland.first8h} {t('مل', 'mL')} ({parkland.first8Rate} {t('مل/ساعة', 'mL/hr')})
                   </div>
                 </div>
                 <div className="rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5">
                   <div className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                    النصف الثاني (الـ 16 ساعة التالية)
+                    {t('النصف الثاني (الـ 16 ساعة التالية)', 'Second half (next 16h)')}
                   </div>
                   <div className="font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
-                    {parkland.second16h} مل ({parkland.next16Rate} مل/ساعة)
+                    {parkland.second16h} {t('مل', 'mL')} ({parkland.next16Rate} {t('مل/ساعة', 'mL/hr')})
                   </div>
                 </div>
               </div>
             ) : (
               <p className="text-[11px] text-rose-600 dark:text-rose-300 font-semibold">
-                أدخل وزناً (2–250 كجم) ونسبة حرق صالحة (1% – 100%).
+                {t(
+                  'أدخل وزناً (2–250 كجم) ونسبة حرق صالحة (1% – 100%).',
+                  'Enter valid weight (2–250 kg) and burn area (1% – 100%).'
+                )}
               </p>
             )}
           </section>

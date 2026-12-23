@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { BookOpen, Stethoscope, X } from 'lucide-react';
 import type { GlossaryTerm } from '../types';
 import { soundEngine } from '../lib/soundEngine';
+import { useLanguage } from '../i18n';
+import { getLocalizedGlossaryTerm } from '../data/medicalGlossaryEn';
 
 interface GlossaryBottomSheetProps {
   term: GlossaryTerm | null;
@@ -10,6 +12,7 @@ interface GlossaryBottomSheetProps {
 }
 
 export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, onClose }) => {
+  const { lang, isEn, dir, t } = useLanguage();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const startYRef = useRef<number | null>(null);
@@ -29,6 +32,8 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
   }, [term, onClose]);
 
   if (!term) return null;
+
+  const localized = getLocalizedGlossaryTerm(term, lang);
 
   const onTouchStart = (e: React.TouchEvent) => {
     startYRef.current = e.touches[0].clientY;
@@ -63,9 +68,10 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`شرح المصطلح الطبي ${term.term}`}
+      aria-label={t(`شرح المصطلح الطبي ${localized.term}`, `Medical definition of ${localized.term}`)}
     >
       <div
+        dir={dir}
         onClick={(e) => e.stopPropagation()}
         style={{
           transform: dragY > 0 ? `translate3d(0, ${dragY}px, 0)` : undefined,
@@ -85,28 +91,30 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-sky-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-700 dark:text-cyan-300 shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span
                   dir="ltr"
                   className="text-xl font-bold tracking-tight text-slate-900 dark:text-white"
                 >
-                  {term.term}
+                  {localized.term}
                 </span>
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
-                  قاموس اطمئن
+                  {t('قاموس اطمئن', 'Etmaen Glossary')}
                 </span>
               </div>
-              {term.fullExpansion && (
+              {localized.fullExpansion && (
                 <p
                   dir="ltr"
-                  className="text-sm font-medium text-cyan-700 dark:text-cyan-300 mt-0.5 text-right"
+                  className={`text-sm font-medium text-cyan-700 dark:text-cyan-300 mt-0.5 ${
+                    isEn ? 'text-left' : 'text-right'
+                  }`}
                 >
-                  {term.fullExpansion}
+                  {localized.fullExpansion}
                 </p>
               )}
             </div>
@@ -116,31 +124,31 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
             type="button"
             data-sound="soft-tap"
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={t('إغلاق', 'Close')}
             className="w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Arabic Meaning */}
+        {/* Meaning */}
         <div className="rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 p-4 mb-3">
           <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-            المعنى بالعربي
+            {t('المعنى بالعربي', 'Clinical Definition')}
           </div>
           <p className="text-base font-bold text-slate-900 dark:text-white leading-relaxed">
-            {term.arabicMeaning}
+            {localized.meaning}
           </p>
         </div>
 
         {/* Quick Clinical Note */}
         <div className="rounded-2xl bg-gradient-to-l from-cyan-50/90 to-sky-50/80 dark:from-cyan-950/45 dark:to-sky-950/35 border border-cyan-200/70 dark:border-cyan-800/50 p-4">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 mb-1.5">
-            <Stethoscope className="w-3.5 h-3.5" />
-            <span>شرح إكلينيكي سريع في الاستقبال</span>
+            <Stethoscope className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('شرح إكلينيكي سريع في الاستقبال', 'Quick ER Clinical Pearl')}</span>
           </div>
           <p className="text-sm text-slate-700 dark:text-slate-200 leading-7">
-            {term.clinicalNote}
+            {localized.clinicalNote}
           </p>
         </div>
 
@@ -150,7 +158,7 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
           onClick={onClose}
           className="mt-5 w-full py-3.5 ios-btn-primary text-sm"
         >
-          فهمت، كمّل مذاكرة
+          {t('فهمت، كمّل مذاكرة', 'Got it, continue studying')}
         </button>
       </div>
     </div>,

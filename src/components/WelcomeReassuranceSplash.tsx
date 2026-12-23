@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Heart, Sparkles } from 'lucide-react';
 import { MOTIVATIONAL_MESSAGES } from '../data/motivationalMessages';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
+import { MOTIVATIONAL_MESSAGES_EN } from '../i18n/translations';
 import { GlassButton } from '@/components/liquid-glass';
 
 function getDailyReassuranceIndex(): number {
@@ -13,12 +15,13 @@ function getDailyReassuranceIndex(): number {
 
 export const WelcomeReassuranceSplash: React.FC = () => {
   const { prefs, showWelcomeSplash, closeWelcomeSplash } = useApp();
+  const { isEn, t } = useLanguage();
   const liquidEnabled = prefs.liquidGlass !== false;
 
   const dailyMessage = useMemo(() => {
     const idx = getDailyReassuranceIndex();
-    return MOTIVATIONAL_MESSAGES[idx];
-  }, [showWelcomeSplash]);
+    return isEn ? MOTIVATIONAL_MESSAGES_EN[idx] || MOTIVATIONAL_MESSAGES[idx] : MOTIVATIONAL_MESSAGES[idx];
+  }, [showWelcomeSplash, isEn]);
 
   useEffect(() => {
     if (!showWelcomeSplash) return;
@@ -36,7 +39,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
       onClick={closeWelcomeSplash}
       role="dialog"
       aria-modal="true"
-      aria-label="رسالة طمأنينة"
+      aria-label={t('رسالة طمأنينة', 'Daily Reassurance Message')}
       className="fixed inset-0 z-[70] bg-slate-900/30 dark:bg-[#040c18]/86 backdrop-blur-md lg-backdrop flex items-center justify-center p-5 animate-fade-in"
     >
       <div
@@ -55,7 +58,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-400/15 text-teal-700 dark:text-teal-200 border border-teal-200/80 dark:border-teal-300/20">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>رسالة اليوم — ليطمئن قلبك</span>
+            <span>{t('رسالة اليوم — ليطمئن قلبك', 'Daily Note — Stay Calm & Confident')}</span>
           </div>
         </div>
 
@@ -74,7 +77,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
               onClick={closeWelcomeSplash}
               className="w-full rounded-full bg-teal-600 dark:bg-teal-400 text-white dark:text-slate-950 font-extrabold shadow-md shadow-teal-900/15 dark:shadow-teal-950/40"
             >
-              ابدأ الآن
+              {t('ابدأ الآن', 'Get Started')}
             </GlassButton>
           ) : (
             <button
@@ -83,7 +86,7 @@ export const WelcomeReassuranceSplash: React.FC = () => {
               onClick={closeWelcomeSplash}
               className="w-full py-3.5 rounded-full bg-gradient-to-l from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 dark:from-teal-400 dark:to-cyan-400 text-white dark:text-slate-950 font-extrabold text-sm shadow-md shadow-teal-900/15 dark:shadow-teal-950/40 active:scale-[0.98] transition"
             >
-              ابدأ الآن
+              {t('ابدأ الآن', 'Get Started')}
             </button>
           )}
         </div>

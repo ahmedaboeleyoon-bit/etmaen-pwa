@@ -3,12 +3,13 @@ import type { GlossaryTerm } from '../types';
 import { BUILTIN_MEDICAL_GLOSSARY } from '../data/medicalGlossary';
 import { EGYPTIAN_TRADE_DRUGS } from '../data/egyptianDrugs';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 
 interface MedicalTextProps {
   text: string;
   extraGlossary?: GlossaryTerm[];
   onSelectTerm: (term: GlossaryTerm) => void;
-  onSelectDrug?: (drugName: string) => void;
+  onSelectDrug?: (drugName: string, contextText?: string) => void;
   highlightDrugs?: boolean;
   onDarkHero?: boolean;
   plainInline?: boolean;
@@ -47,8 +48,8 @@ const BIDI_SAFE_LTR_REGEX = new RegExp(
   'g'
 );
 
-function renderBidiSafePlainText(chunk: string, keyPrefix: string): React.ReactNode {
-  if (!chunk || !/[A-Za-z/%°–-]/.test(chunk)) {
+function renderBidiSafePlainText(chunk: string, keyPrefix: string, isEn: boolean): React.ReactNode {
+  if (!chunk || isEn || !/[A-Za-z/%°–-]/.test(chunk)) {
     return chunk;
   }
   const nodes: React.ReactNode[] = [];
@@ -85,9 +86,20 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * Extracts a focused ~80-char context window centered around a tapped drug token
+ * so the drug resolver sees its exact strength (`1g`, `250mg/5ml`, `15mg/5ml`, `0.1%`, `8mg/2ml`)
+ * and route/form cues (`IV`, `IM`, `شراب`, `نقط`, `eye drops`, `Forte`) without bleeding across distant drugs.
+ */
+function extractDrugContextSnippet(fullText: string, matchStart: number, matchEnd: number): string {
+  const beforeStart = Math.max(0, matchStart - 28);
+  const afterEnd = Math.min(fullText.length, matchEnd + 64);
+  return fullText.slice(beforeStart, afterEnd).replace(/\s+/g, ' ').trim();
+}
+
 type TokenNode =
   | { kind: 'term'; raw: string; entry: GlossaryTerm }
-  | { kind: 'drug'; raw: string };
+  | { kind: 'drug'; raw: string; contextText: string };
 
 type Segment =
   | string
@@ -138,6 +150,8 @@ function compileMatcher(highlightDrugs: boolean, extraGlossary?: GlossaryTerm[])
     }
   }
 
+  // Sort strictly longest-first so multi-word brands (`Predsol Forte`, `Augmentin ES-600`,
+  // `Concor Plus`, `Atorvastatin`, `Performa`) ALWAYS match before shorter prefixes (`Predsol`, `Ator`).
   const sortedTokens = Array.from(allTokens).sort((a, b) => b.length - a.length);
   if (sortedTokens.length === 0) {
     return { lookupMap: map, drugSet: drugs, regex: null };
@@ -148,7 +162,7 @@ function compileMatcher(highlightDrugs: boolean, extraGlossary?: GlossaryTerm[])
   return { lookupMap: map, drugSet: drugs, regex };
 }
 
-// Module-level cached base matchers so <MedicalText> never recompiles 670+ tokens per mount
+// Module-level cached base matchers so <MedicalText> never recompiles tokens per mount
 const BASE_MATCHER_WITH_DRUGS = compileMatcher(true);
 const BASE_MATCHER_NO_DRUGS = compileMatcher(false);
 
@@ -160,7 +174,8 @@ const PURE_NON_ARABIC_BRIDGE_RE = /^[\sA-Za-z0-9.,/:+\-–%°'=<>≤≥]+$/;
 /**
  * Automatically detects:
  * 1) Medical terms & English abbreviations -> tappable tokens opening the Glossary Bottom Sheet
- * 2) Egyptian trade-name drugs -> tappable Rx tokens opening the Drug Safety & Economic Alternatives sheet
+ * 2) Egyptian trade-name & generic drugs -> tappable Rx tokens opening the Drug Safety & Exact Alternatives sheet
+ *    (passing both the matched drug name AND surrounding ~80-char context snippet for exact SKU resolution)
  */
 export const MedicalText: React.FC<MedicalTextProps> = ({
   text,
@@ -173,7 +188,11 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
   className,
 }) => {
   const { openDrugByName } = useApp();
-  const handleDrugTap = onSelectDrug || openDrugByName;
+  const { isEn, t } = useLanguage();
+  const handleDrugTap = (onSelectDrug || openDrugByName) as (
+    drugName: string,
+    contextText?: string
+  ) => void;
 
   const hasValidExtra = Boolean(
     extraGlossary && extraGlossary.some((g) => typeof g?.term === 'string' && g.term.trim().length >= 2)
@@ -203,7 +222,8 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
       if (entry) {
         parts.push({ kind: 'term', raw: matchedRaw, entry });
       } else if (drugSet.has(lower)) {
-        parts.push({ kind: 'drug', raw: matchedRaw });
+        const contextText = extractDrugContextSnippet(text, match.index, localRegex.lastIndex);
+        parts.push({ kind: 'drug', raw: matchedRaw, contextText });
       } else {
         parts.push(matchedRaw);
       }
@@ -214,8 +234,13 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
       parts.push(text.slice(lastIndex));
     }
 
-    // Coalesce contiguous LTR runs (glossary/drug tokens + adjacent English words, doses,
-    // comparisons, and matching parentheses with no Arabic inside) into ONE dir="ltr" isolate
+    // In English LTR mode, the whole flow is already LTR — no need to wrap runs in extra Bidi isolates!
+    if (isEn) {
+      return parts;
+    }
+
+    // In Arabic RTL mode, coalesce contiguous LTR runs (glossary/drug tokens + adjacent English words,
+    // doses, comparisons, and matching parentheses with no Arabic inside) into ONE dir="ltr" isolate
     // so expressions like `Augmentin 1g BID`, `pH < 7.0`, and `(DKA - Diabetic Ketoacidosis)` never reverse.
     const grouped: Segment[] = [];
     let i = 0;
@@ -238,7 +263,11 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           continue;
         }
         // If `next` bridges to another token with purely non-Arabic Latin/dose punctuation, absorb it
-        if (j + 1 < parts.length && typeof parts[j + 1] !== 'string' && PURE_NON_ARABIC_BRIDGE_RE.test(next)) {
+        if (
+          j + 1 < parts.length &&
+          typeof parts[j + 1] !== 'string' &&
+          PURE_NON_ARABIC_BRIDGE_RE.test(next)
+        ) {
           runItems.push(next);
           runItems.push(parts[j + 1]);
           j += 2;
@@ -280,9 +309,11 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     }
 
     return grouped;
-  }, [text, regex, lookupMap, drugSet]);
+  }, [text, regex, lookupMap, drugSet, isEn]);
 
   const renderTokenButton = (tok: TokenNode, key: React.Key) => {
+    const bidiProps = isEn ? {} : { dir: 'ltr' as const, style: { unicodeBidi: 'isolate' as const } };
+
     if (tok.kind === 'drug') {
       return (
         <button
@@ -291,21 +322,24 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           data-sound="term"
           onClick={(e) => {
             e.stopPropagation();
-            handleDrugTap(tok.raw);
+            handleDrugTap(tok.raw, tok.contextText);
           }}
-          dir="ltr"
-          style={{ unicodeBidi: 'isolate' }}
+          {...bidiProps}
           className={
             onDarkHero
               ? 'inline font-medium text-emerald-200 underline decoration-dotted decoration-emerald-200/90 underline-offset-4 hover:opacity-80 transition-opacity cursor-pointer'
               : 'inline font-medium text-emerald-700 dark:text-emerald-400 underline decoration-dotted decoration-emerald-600/85 dark:decoration-emerald-400/85 underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer'
           }
-          title={`${tok.raw} — اضغط لفحص الأمان والبدائل الاقتصادية`}
+          title={t(
+            `${tok.raw} — اضغط لفحص الأمان والبدائل بنفس التركيز`,
+            `${tok.raw} — Tap for safety & exact-strength alternatives`
+          )}
         >
           {tok.raw}
         </button>
       );
     }
+
     if (plainInline) {
       return (
         <button
@@ -316,15 +350,15 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
             e.stopPropagation();
             onSelectTerm(tok.entry);
           }}
-          dir="ltr"
-          style={{ unicodeBidi: 'isolate' }}
+          {...bidiProps}
           className="inline text-inherit underline decoration-dotted decoration-black/80 dark:decoration-slate-200/80 underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer"
-          title={`${tok.entry.term} — اضغط للشرح`}
+          title={t(`${tok.entry.term} — اضغط للشرح`, `${tok.entry.term} — Tap for definition`)}
         >
           {tok.raw}
         </button>
       );
     }
+
     return (
       <button
         key={key}
@@ -334,14 +368,13 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
           e.stopPropagation();
           onSelectTerm(tok.entry);
         }}
-        dir="ltr"
-        style={{ unicodeBidi: 'isolate' }}
+        {...bidiProps}
         className={
           onDarkHero
             ? 'inline text-inherit underline decoration-dotted decoration-white/80 underline-offset-4 hover:opacity-80 transition-opacity cursor-pointer'
             : 'inline text-inherit underline decoration-dotted decoration-black/80 dark:decoration-slate-200/80 underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer'
         }
-        title={`${tok.entry.term} — اضغط للشرح`}
+        title={t(`${tok.entry.term} — اضغط للشرح`, `${tok.entry.term} — Tap for definition`)}
       >
         {tok.raw}
       </button>
@@ -352,7 +385,9 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     <span className={className}>
       {segments.map((seg, i) => {
         if (typeof seg === 'string') {
-          return <React.Fragment key={i}>{renderBidiSafePlainText(seg, `s${i}`)}</React.Fragment>;
+          return (
+            <React.Fragment key={i}>{renderBidiSafePlainText(seg, `s${i}`, isEn)}</React.Fragment>
+          );
         }
         if (seg.kind === 'ltr_run') {
           return (

@@ -9,9 +9,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import { RX_TEMPLATES } from '../data/rxTemplates';
+import { getLocalizedRxTemplate, RX_CATEGORY_EN } from '../data/rxTemplatesEn';
 import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
-import { PROCEDURES_DATA } from '../data/proceduresData';
+import { getLocalizedProcedure, getLocalizedProcedures } from '../lib/localizedContent';
 import {
   EGYPTIAN_DRUGS_TOTAL_COUNT,
   formatEgpPrice,
@@ -40,6 +42,7 @@ export const ShiftBagView: React.FC = () => {
     setSelectedRxId,
     setSelectedProcedureId,
   } = useApp();
+  const { lang, isEn, t } = useLanguage();
 
   const [marketIndex, setMarketIndex] = useState<EgyptianDrugsIndex | null>(() =>
     getCachedEgyptianDrugsIndex()
@@ -68,8 +71,11 @@ export const ShiftBagView: React.FC = () => {
   }, [hasMarketKeys, marketIndex]);
 
   const starredRx = useMemo(
-    () => RX_TEMPLATES.filter((r) => favorites.rx.includes(r.id)),
-    [favorites.rx]
+    () =>
+      RX_TEMPLATES.filter((r) => favorites.rx.includes(r.id)).map((r) =>
+        getLocalizedRxTemplate(r, lang)
+      ),
+    [favorites.rx, lang]
   );
 
   const starredDrugs = useMemo<StarredDrugViewItem[]>(() => {
@@ -82,7 +88,7 @@ export const ShiftBagView: React.FC = () => {
           out.push({
             favId,
             title: mDrug.name,
-            subtitle: mDrug.arabic || mDrug.active,
+            subtitle: isEn ? mDrug.active || mDrug.arabic : mDrug.arabic || mDrug.active,
             priceEgp: mDrug.price > 0 ? mDrug.price : undefined,
             marketId: mDrug.id,
           });
@@ -99,11 +105,13 @@ export const ShiftBagView: React.FC = () => {
       }
     }
     return out;
-  }, [favorites.drugs, marketIndex]);
+  }, [favorites.drugs, marketIndex, isEn]);
+
+  const localizedProcedures = useMemo(() => getLocalizedProcedures(lang), [lang]);
 
   const starredProcedures = useMemo(
-    () => PROCEDURES_DATA.filter((p) => favorites.procedures.includes(p.id)),
-    [favorites.procedures]
+    () => localizedProcedures.filter((p) => favorites.procedures.includes(p.id)),
+    [localizedProcedures, favorites.procedures]
   );
 
   const noteItems = useMemo(() => {
@@ -120,7 +128,7 @@ export const ShiftBagView: React.FC = () => {
       if (key.startsWith('rx:')) {
         const id = key.slice(3);
         const rx = RX_TEMPLATES.find((r) => r.id === id);
-        if (rx) out.push({ key, kind: 'rx', id, title: rx.title, text });
+        if (rx) out.push({ key, kind: 'rx', id, title: getLocalizedRxTemplate(rx, lang).title, text });
       } else if (key.startsWith('drug:')) {
         const id = key.slice(5);
         if (id.startsWith('eg-')) {
@@ -131,7 +139,7 @@ export const ShiftBagView: React.FC = () => {
             kind: 'drug',
             id,
             marketId: mId,
-            title: mDrug ? mDrug.name : `دواء #${mId}`,
+            title: mDrug ? mDrug.name : isEn ? `Drug #${mId}` : `دواء #${mId}`,
             text,
           });
         } else {
@@ -140,12 +148,12 @@ export const ShiftBagView: React.FC = () => {
         }
       } else if (key.startsWith('proc:')) {
         const id = key.slice(5);
-        const proc = PROCEDURES_DATA.find((p) => p.id === id);
-        if (proc) out.push({ key, kind: 'proc', id, title: proc.title, text });
+        const proc = localizedProcedures.find((p) => p.id === id);
+        if (proc) out.push({ key, kind: 'proc', id, title: getLocalizedProcedure(proc, lang).title, text });
       }
     }
     return out;
-  }, [personalNotes, marketIndex]);
+  }, [personalNotes, marketIndex, lang, isEn, localizedProcedures]);
 
   const loadingMarketFavorites = hasMarketKeys && !marketIndex;
 
@@ -164,10 +172,12 @@ export const ShiftBagView: React.FC = () => {
       <div className="rounded-2xl bg-amber-500/10 border border-amber-400/25 px-3.5 py-2.5 flex items-center justify-between text-xs">
         <span className="font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
           <BriefcaseMedical className="w-4 h-4 text-amber-500" />
-          <span>شنطة الشفت — المفضلة ★ وملاحظاتك</span>
+          <span>{t('شنطة الشفت — المفضلة ★ وملاحظاتك', 'Shift Bag — Starred ★ & Notes')}</span>
         </span>
         <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums">
-          {loadingMarketFavorites ? 'جاري التحميل...' : `${totalBagCount} عنصر`}
+          {loadingMarketFavorites
+            ? t('جاري التحميل...', 'Loading...')
+            : t(`${totalBagCount} عنصر`, `${totalBagCount} items`)}
         </span>
       </div>
 
@@ -177,10 +187,21 @@ export const ShiftBagView: React.FC = () => {
             <Star className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            شنطة الشفت فاضية لسه!
+            {t('شنطة الشفت فاضية لسه!', 'Your Shift Bag is empty!')}
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-6">
-            اضغط على أيقونة النجمة <strong>★</strong> على أي روشتة أو دواء أو مهارة، أو اكتب ملاحظة من النايب تحت أي عنصر، وهتلاقيها كلها متجمعة هنا للوصول السريع وقت الشفت.
+            {isEn ? (
+              <>
+                Tap the star <strong>★</strong> on any Rx template, drug, or procedure — or add a
+                personal note from your resident — and everything will be gathered right here for
+                instant access on shift.
+              </>
+            ) : (
+              <>
+                اضغط على أيقونة النجمة <strong>★</strong> على أي روشتة أو دواء أو مهارة، أو اكتب
+                ملاحظة من النايب تحت أي عنصر، وهتلاقيها كلها متجمعة هنا للوصول السريع وقت الشفت.
+              </>
+            )}
           </p>
           <div className="grid grid-cols-2 gap-2 pt-1">
             <button
@@ -189,7 +210,7 @@ export const ShiftBagView: React.FC = () => {
               onClick={() => openTool('rx')}
               className="ios-btn-subtle py-2.5 text-xs"
             >
-              تصفح الروشتات ({RX_TEMPLATES.length})
+              {t(`تصفح الروشتات (${RX_TEMPLATES.length})`, `Browse Rx (${RX_TEMPLATES.length})`)}
             </button>
             <button
               type="button"
@@ -197,7 +218,10 @@ export const ShiftBagView: React.FC = () => {
               onClick={() => openTool('drugs')}
               className="ios-btn-subtle py-2.5 text-xs"
             >
-              دليل الأدوية ({(marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US')})
+              {t(
+                `دليل الأدوية (${(marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US')})`,
+                `Drug Directory (${(marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US')})`
+              )}
             </button>
           </div>
         </div>
@@ -207,7 +231,7 @@ export const ShiftBagView: React.FC = () => {
             <section className="space-y-2">
               <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1 flex items-center gap-1">
                 <FileText className="w-3.5 h-3.5 text-cyan-500" />
-                <span>روشتات الشفت المفضلة ({starredRx.length})</span>
+                <span>{t(`روشتات الشفت المفضلة (${starredRx.length})`, `Starred Rx Templates (${starredRx.length})`)}</span>
               </div>
               {starredRx.map((rx) => (
                 <div
@@ -229,7 +253,7 @@ export const ShiftBagView: React.FC = () => {
                 >
                   <div className="min-w-0">
                     <div className="text-[10px] font-bold text-cyan-600 dark:text-cyan-300">
-                      {rx.category}
+                      {isEn ? RX_CATEGORY_EN[rx.category] || rx.category : rx.category}
                     </div>
                     <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                       {rx.title}
@@ -237,7 +261,7 @@ export const ShiftBagView: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    aria-label="إزالة من الشنطة"
+                    aria-label={t('إزالة من الشنطة', 'Remove from Shift Bag')}
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleFavorite('rx', rx.id);
@@ -255,7 +279,7 @@ export const ShiftBagView: React.FC = () => {
             <section className="space-y-2">
               <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1 flex items-center gap-1">
                 <Pill className="w-3.5 h-3.5 text-emerald-500" />
-                <span>أدوية مفضلة ({starredDrugs.length})</span>
+                <span>{t(`أدوية مفضلة (${starredDrugs.length})`, `Starred Drugs (${starredDrugs.length})`)}</span>
               </div>
               {starredDrugs.map((drug) => (
                 <div
@@ -280,7 +304,7 @@ export const ShiftBagView: React.FC = () => {
                       </span>
                       {drug.priceEgp && drug.priceEgp > 0 && (
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                          {formatEgpPrice(drug.priceEgp)} ج.م
+                          {formatEgpPrice(drug.priceEgp)} {t('ج.م', 'EGP')}
                         </span>
                       )}
                     </div>
@@ -290,7 +314,7 @@ export const ShiftBagView: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    aria-label="إزالة من الشنطة"
+                    aria-label={t('إزالة من الشنطة', 'Remove from Shift Bag')}
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleFavorite('drugs', drug.favId);
@@ -308,7 +332,12 @@ export const ShiftBagView: React.FC = () => {
             <section className="space-y-2">
               <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1 flex items-center gap-1">
                 <ClipboardCheck className="w-3.5 h-3.5 text-indigo-500" />
-                <span>مهارات إيد مفضلة ({starredProcedures.length})</span>
+                <span>
+                  {t(
+                    `مهارات إيد مفضلة (${starredProcedures.length})`,
+                    `Starred Procedures (${starredProcedures.length})`
+                  )}
+                </span>
               </div>
               {starredProcedures.map((proc) => (
                 <div
@@ -337,7 +366,7 @@ export const ShiftBagView: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    aria-label="إزالة من الشنطة"
+                    aria-label={t('إزالة من الشنطة', 'Remove from Shift Bag')}
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleFavorite('procedures', proc.id);
@@ -355,7 +384,9 @@ export const ShiftBagView: React.FC = () => {
             <section className="space-y-2">
               <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1 flex items-center gap-1">
                 <StickyNote className="w-3.5 h-3.5 text-amber-500" />
-                <span>ملاحظاتي الشخصية من الشفت ({noteItems.length})</span>
+                <span>
+                  {t(`ملاحظاتي الشخصية من الشفت (${noteItems.length})`, `Personal Shift Notes (${noteItems.length})`)}
+                </span>
               </div>
               {noteItems.map((note) => (
                 <div
@@ -398,7 +429,7 @@ export const ShiftBagView: React.FC = () => {
                     </span>
                     <button
                       type="button"
-                      aria-label="حذف الملاحظة"
+                      aria-label={t('حذف الملاحظة', 'Delete note')}
                       onClick={(e) => {
                         e.stopPropagation();
                         setPersonalNote(note.key, '');

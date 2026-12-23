@@ -27,20 +27,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'E-Mox 500mg أو Biomox 500mg (Amoxicillin — عند تأكيد GAS أو وفق بروتوكول محلي واضح)',
-        dose: '500mg (كبسولة) كل 12 ساعة — أو 1g مرة واحدة يومياً (الخط الأول العالمي لـ GAS؛ تنبيه: استبعد EBV/Mononucleosis لأن Amoxicillin يسبب طفحاً جلدياً واسعاً معها!)',
+        dose: '500mg (كبسولة) q12h — أو 1g OD (الخط الأول العالمي لـ GAS؛ تنبيه: استبعد EBV/Mononucleosis لأن Amoxicillin يسبب طفحاً جلدياً واسعاً معها!)',
         duration: '10 أيام كاملة',
         role: 'first_line',
-        egpNote: 'بديل الجرعة الواحدة عند صعوبة الالتزام: Retarpen / Pencitard 1.2M IU IM عضل',
+        egpNote: 'بديل الجرعة الواحدة عند صعوبة الالتزام: Retarpen / Pencitard 1.2M IU IM',
       },
       {
         drug: 'Cetal 500mg أو Panadol (Paracetamol)',
-        dose: '500–1000mg كل 6–8 ساعات عند الحرارة أو الألم (أقصى 4g/يوم للبالغ السليم؛ يُخفّض ≤ 2–3g/يوم في أمراض الكبد أو سوء التغذية أو الكحول أو المستحضرات المركّبة)',
+        dose: '500–1000mg q6–8h عند الحرارة أو الألم (أقصى 4g/يوم للبالغ السليم؛ يُخفّض ≤ 2–3g/يوم في أمراض الكبد أو سوء التغذية أو الكحول أو المستحضرات المركّبة)',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
       {
         drug: 'Brufen 400mg أو Cataflam 50mg (فقط لو لا موانع كلى/قرحة/نزف/ربو/حمل/سيولة)',
-        dose: 'قرص بعد الأكل كل 8–12 ساعة لتخفيف التورم وألم البلع',
+        dose: 'قرص بعد الأكل q8–12h لتخفيف التورم وألم البلع',
         duration: '3 أيام',
         role: 'adjunct',
       },
@@ -72,25 +72,25 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Cetal 500mg أو Abimol (Paracetamol)',
-        dose: '500–1000mg كل 6–8 ساعات عند الحرارة أو الصداع (الحد الأقصى فردي: حتى 4g/يوم للبالغ السليم، ويُخفّض ≤ 2–3g/يوم في أمراض الكبد، الكحول، سوء التغذية، أو عند استعمال مستحضرات مركّبة تحتوي Paracetamol)',
+        dose: '500–1000mg q6–8h عند الحرارة أو الصداع (الحد الأقصى فردي: حتى 4g/يوم للبالغ السليم، ويُخفّض ≤ 2–3g/يوم في أمراض الكبد، الكحول، سوء التغذية، أو عند استعمال مستحضرات مركّبة تحتوي Paracetamol)',
         duration: '3–5 أيام',
         role: 'first_line',
       },
       {
         drug: 'محلول ملح أنفي (Normal Saline نقط/بخاخ — مثل Physiomer أو Otrivin Baby "محلول ملح فقط وليس Xylometazoline")',
-        dose: 'غسيل وشطف الأنف 3–4 مرات يومياً',
+        dose: 'غسيل وشطف الأنف TID–QID',
         duration: '7 أيام',
         role: 'first_line',
       },
       {
         drug: 'Otrivin 0.1% بخاخ (Xylometazoline) — اختياري للبالغين (≥ 12 سنة) في الانسداد الشديد فقط',
-        dose: 'بخة لكل فتحة كل 8–12 ساعة لأقصر مدة ممكنة (مع الحذر وموانع ارتفاع الضغط غير المنضبط وأمراض القلب والأوعية)',
+        dose: 'بخة لكل فتحة q8–12h لأقصر مدة ممكنة (مع الحذر وموانع ارتفاع الضغط غير المنضبط وأمراض القلب والأوعية)',
         duration: '3–5 أيام بحد أقصى',
         role: 'adjunct',
       },
       {
         drug: 'Telfast 120mg أو Zyrtec 10mg — اختياري (فائدته محدودة في نزلة البرد الفيروسية)',
-        dose: 'قرص مرة يومياً فقط عند العطس والرشح المائي الشديد (ملاحظة: Zyrtec/Cetirizine قد يسبب نعاساً خفيفاً لبعض المرضى)',
+        dose: 'قرص OD فقط عند العطس والرشح المائي الشديد (ملاحظة: Zyrtec/Cetirizine قد يسبب نعاساً خفيفاً لبعض المرضى)',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
@@ -127,14 +127,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: 'Cetal 500mg (Paracetamol) — عند الحاجة فقط',
-        dose: '500–1000mg كل 6–8 ساعات عند الصداع أو ألم عضلات الصدر (الحد الأقصى فردي: حتى 4g/يوم للبالغ السليم؛ يُخفّض في أمراض الكبد وسوء التغذية)',
+        dose: '500–1000mg q6–8h عند الصداع أو ألم عضلات الصدر (الحد الأقصى فردي: حتى 4g/يوم للبالغ السليم؛ يُخفّض في أمراض الكبد وسوء التغذية)',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
       {
         drug: 'Farcolin / Ventolin بخاخة (ليس روتينياً — تجربة فقط عند تزييق Wheezing / Bronchospasm واضح)',
         dose: 'بختان عند ضيق الشعب مع إعادة تقييم الاستجابة وإيقافه إذا لم يحقق تحسناً واضحاً',
-        duration: 'تجربة قصيرة عند اللزوم',
+        duration: 'تجربة قصيرة PRN',
         role: 'adjunct',
       },
     ],
@@ -163,20 +163,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'سليم بدون أمراض مزمنة: E-Mox 1g (Amoxicillin) أو Doxycycline 100mg',
-        dose: 'Amoxicillin 1g كل 8 ساعات — أو Doxycycline 100mg كل 12 ساعة (مراجعة الكلى والحساسية والتداخلات)',
+        dose: 'Amoxicillin 1g q8h — أو Doxycycline 100mg q12h (مراجعة الكلى والحساسية والتداخلات)',
         duration: '5 أيام (تحديث ATS 2025 يجيز 3–5 أيام للمستقر سريعاً بلا عوامل خطورة/حمل؛ بينما IDSA توصي بـ ≥ 5 أيام)',
         role: 'first_line',
       },
       {
         drug: 'مع أمراض مزمنة (سكر/قلب/كلى/COPD): Augmentin / Hibiotic 875/125mg (1g) + Azithromycin أو Doxycycline',
-        dose: 'Amoxicillin-Clavulanate 875/125mg (قرص 1g) كل 12 ساعة + Azithromycin 500mg يوم 1 ثم 250mg × 4 أيام (راجع QT والتداخلات!) أو Doxycycline 100mg q12h',
+        dose: 'Amoxicillin-Clavulanate 875/125mg (قرص 1g) q12h + Azithromycin 500mg يوم 1 ثم 250mg × 4 أيام (راجع QT والتداخلات!) أو Doxycycline 100mg q12h',
         duration: '5 أيام (أو 5–7 أيام حسب الاستقرار السريري)',
         role: 'alternative',
-        egpNote: 'بديل وحيد عند تعذّر البيتا-لاكتام فقط: Tavanic / Levofloxacin 750mg مرة يومياً × 5 أيام (تحذير FDA: الأوتار، الأعصاب، اضطراب السكر، تمدد الأورطى، تطاول QT، تعديل الكلى، وممنوع بالحمل!)',
+        egpNote: 'بديل وحيد عند تعذّر البيتا-لاكتام فقط: Tavanic / Levofloxacin 750mg OD × 5 أيام (تحذير FDA: الأوتار، الأعصاب، اضطراب السكر، تمدد الأورطى، تطاول QT، تعديل الكلى، وممنوع بالحمل!)',
       },
       {
         drug: 'Cetal 500mg (Paracetamol)',
-        dose: '500–1000mg كل 6–8 ساعات للحرارة وألم الجنب (الحد الأقصى فردي: حتى 4g/يوم للبالغ السليم؛ يُخفّض في أمراض الكبد)',
+        dose: '500–1000mg q6–8h للحرارة وألم الجنب (الحد الأقصى فردي: حتى 4g/يوم للبالغ السليم؛ يُخفّض في أمراض الكبد)',
         duration: '5 أيام',
         role: 'adjunct',
       },
@@ -207,26 +207,26 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'الخط الأول الداعم + خيار المراقبة الانتظارية (Watchful Waiting 3–5 أيام في ABRS غير المعقد مع ضمان المتابعة — AAO-HNS 2025)',
-        dose: 'Normal Saline غسول أنف 3 مرات يومياً + Nasonex / Flixonase بختان بكل فتحة مرة صباحاً (ابدأ المضاد فوراً عند التدهور أو عدم التحسن)',
+        dose: 'Normal Saline غسول أنف TID + Nasonex / Flixonase بختان بكل فتحة OD صباحاً (ابدأ المضاد فوراً عند التدهور أو عدم التحسن)',
         duration: '10–14 يوم',
         role: 'first_line',
       },
       {
         drug: 'عند قرار المضاد الحيوي: Amoxicillin مع أو دون Clavulanate (E-Mox 500mg أو Augmentin / Hibiotic 875/125mg)',
-        dose: 'Amoxicillin 500mg كل 8 ساعات — أو Amoxicillin-Clavulanate 875/125mg (قرص 1g) كل 12 ساعة (مراجعة قوة المستحضر ووظائف الكلى)',
+        dose: 'Amoxicillin 500mg q8h — أو Amoxicillin-Clavulanate 875/125mg (قرص 1g) q12h (مراجعة قوة المستحضر ووظائف الكلى)',
         duration: '5–7 أيام (بالغين)',
         role: 'first_line',
       },
       {
         drug: 'Cetal 500mg أو Brufen 400mg (فقط لو لا موانع NSAIDs)',
-        dose: 'عند اللزوم لصداع الوجه والحرارة (مراجعة الكبد لـ Paracetamol والكلى/القرحة/الحمل لـ Brufen)',
+        dose: 'PRN لصداع الوجه والحرارة (مراجعة الكبد لـ Paracetamol والكلى/القرحة/الحمل لـ Brufen)',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
     ],
     alternatives: [
-      'حساسية بنسلين (بالغين غير حوامل): Doxycycline 100mg كل 12 ساعة × 5–7 أيام.',
-      'Levofloxacin 500mg مرة يومياً × 5–7 أيام: يُحجز فقط عند عدم ملاءمة أي بديل آخر (تحذير FDA: ممنوع في الحمل، ومراجعة QT، تمزق الأوتار، الاعتلال العصبي، السكر، تمدد الأورطى، ووظائف الكلى).',
+      'حساسية بنسلين (بالغين غير حوامل): Doxycycline 100mg q12h × 5–7 أيام.',
+      'Levofloxacin 500mg OD × 5–7 أيام: يُحجز فقط عند عدم ملاءمة أي بديل آخر (تحذير FDA: ممنوع في الحمل، ومراجعة QT، تمزق الأوتار، الاعتلال العصبي، السكر، تمدد الأورطى، ووظائف الكلى).',
     ],
     neverDo: [
       'لا تصرف مضاداً حيوياً في أول 10 أيام من احتقان الأنف البسيط بدون حرارة عالية ≥ 39°م لـ ≥ 3 أيام أو تدهور مزدوج (Double Sickening).',
@@ -249,13 +249,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'E-Mox 500mg (Amoxicillin) — أو Augmentin 875/125mg (1g) لو أخذ مضاد آخر 30 يوم',
-        dose: 'Amoxicillin 500mg كل 8 ساعات (أو 1g كل 12 ساعة) — أو Augmentin 875/125mg كل 12 ساعة (ملاحظة: يمكن المراقبة 48–72 ساعة مع المسكنات في حالات مختارة غير شديدة مع متابعة قريبة)',
+        dose: 'Amoxicillin 500mg q8h (أو 1g q12h) — أو Augmentin 875/125mg q12h (ملاحظة: يمكن المراقبة 48–72 ساعة مع المسكنات في حالات مختارة غير شديدة مع متابعة قريبة)',
         duration: '5–7 أيام',
         role: 'first_line',
       },
       {
         drug: 'Brufen 400mg (فقط بدون موانع كلى/قرحة/نزف/حمل/سيولة) أو Cetal 500–1000mg',
-        dose: 'كل 6–8 ساعات لتسكين ألم الأذن الحاد (التسكين أولوية قصوى أول 24 ساعة — مع ضبط الحد الأقصى الفردي لـ Paracetamol)',
+        dose: 'q6–8h لتسكين ألم الأذن الحاد (التسكين أولوية قصوى أول 24 ساعة — مع ضبط الحد الأقصى الفردي لـ Paracetamol)',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
@@ -286,14 +286,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Nasonex / Flixonase / Avamys (بخاخ كورتيزون أنفي — Mometasone / Fluticasone)',
-        dose: 'بختان بكل فتحة أنف مرة واحدة صباحاً (الخط الأول والأقوى للانسداد والأعراض الشاملة)',
+        dose: 'بختان بكل فتحة أنف OD صباحاً (الخط الأول والأقوى للانسداد والأعراض الشاملة)',
         duration: 'شهر إلى 3 شهور',
         role: 'first_line',
         egpNote: 'التوجيه الصح: وجّه طرف البخاخ للخارج نحو طرف العين بعيداً عن الحاجز الأنفي لتقليل الرعاف وتهيّج الحاجز!',
       },
       {
         drug: 'مضاد هيستامين فموي (يُضاف حسب نمط الأعراض كالعطس والحكة وليس ضرورياً لكل مريض): Telfast 180mg أو Claritine 10mg أو Zyrtec 10mg',
-        dose: 'قرص مرة واحدة يومياً (ملاحظة: Zyrtec/Cetirizine قد يسبب نعاساً خفيفاً لبعض المرضى مقارنة بـ Telfast)',
+        dose: 'قرص OD (ملاحظة: Zyrtec/Cetirizine قد يسبب نعاساً خفيفاً لبعض المرضى مقارنة بـ Telfast)',
         duration: '14–30 يوم',
         role: 'adjunct',
       },
@@ -306,7 +306,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     ],
     alternatives: [
       'للحامل: Rhinocort (Budesonide nasal spray) + Loratadine (Claritine) أو Cetirizine (Zyrtec) عند الحاجة السريرية.',
-      'لو معها حساسية عين شديدة: قطرة Olopatadine (Patanol / Conjyclear) نقطة كل 12 ساعة.',
+      'لو معها حساسية عين شديدة: قطرة Olopatadine (Patanol / Conjyclear) نقطة q12h.',
     ],
     neverDo: [
       'ممنوع استخدام Pulmicort (جلسات صدر) كبخاخ للأنف، وممنوع حقن الديبروفوس (Betamethasone Depot) العشوائية لحساسية الأنف!',
@@ -329,21 +329,21 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Solupred 20mg أو Prednisolone (Hostacortin 5mg)',
-        dose: '40–50mg فموياً مرة واحدة صباحاً بعد الفطار (لا يحتاج تدريجاً لـ 5 أيام!)',
+        dose: '40–50mg PO OD صباحاً بعد الفطار (لا يحتاج تدريجاً لـ 5 أيام!)',
         duration: '5 أيام فقط',
         role: 'first_line',
       },
       {
         drug: 'Symbicort Turbuhaler 160/4.5 (Budesonide + Formoterol — خيار GINA Track 1 MART المفضّل)',
-        dose: 'بخة إلى بختين مرتين يومياً + بخة عند اللزوم (راجع الطبيب فوراً في نفس اليوم لو احتجت > 12 بخة/يوم إجمالاً — وفي MART يكون هو المريح نفسه ولا يُضاف Ventolin بالتوازي!)',
+        dose: 'بخة إلى بختين BID + بخة PRN (راجع الطبيب فوراً في نفس اليوم لو احتجت > 12 بخة/يوم إجمالاً — وفي MART يكون هو المريح نفسه ولا يُضاف Ventolin بالتوازي!)',
         duration: 'مستمر (مراجعة صدر)',
         role: 'first_line',
-        egpNote: 'البديل الاقتصادي (Track 2): Pulmicort / Flixotide بخاخ يومي منتظم + Farcolin / Ventolin عند اللزوم فقط',
+        egpNote: 'البديل الاقتصادي (Track 2): Pulmicort / Flixotide بخاخ يومي منتظم + Farcolin / Ventolin PRN فقط',
       },
       {
         drug: 'Ventolin / Farcolin بخاخة (فقط ضمن Track 2 لمن لا يستخدم MART)',
-        dose: 'بختان عند النهجان (بحد أقصى كل 4 ساعات — ولا يُجمع بالتوازي مع Symbicort MART)',
-        duration: 'عند اللزوم PRN',
+        dose: 'بختان عند النهجان (بحد أقصى q4h — ولا يُجمع بالتوازي مع Symbicort MART)',
+        duration: 'PRN',
         role: 'alternative',
       },
     ],
@@ -374,15 +374,15 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Controloc / Zurcal (Pantoprazole 20–40mg) أو Nexium (Esomeprazole 20–40mg)',
-        dose: 'قرص قبل الإفطار بـ 30–60 دقيقة (**20mg** للأعراض غير التآكلية، و**40mg** لالتهاب المريء التآكلي أو عدم الاستجابة) — ثم إعادة التقييم بعد 4–8 أسابيع وخفض لأقل جرعة فعالة أو عند اللزوم (Step-down)',
+        dose: 'قرص قبل الإفطار بـ 30–60 دقيقة (**20mg** للأعراض غير التآكلية، و**40mg** لالتهاب المريء التآكلي أو عدم الاستجابة) — ثم إعادة التقييم بعد 4–8 أسابيع وخفض لأقل جرعة فعالة أو PRN (Step-down)',
         duration: '4–8 أسابيع ثم إعادة تقييم',
         role: 'first_line',
         egpNote: 'مع Plavix (Clopidogrel) يُمنع Omeprazole و Esomeprazole (تثبيط CYP2C19 — MHRA) ويُفضَّل Pantoprazole بعد مراجعة دلالة كل دواء؛ وفي Child-Pugh C لا تتجاوز Esomeprazole 20mg/يوم!',
       },
       {
         drug: 'Gaviscon Advance شراب / أكياس (Sodium Alginate + Potassium Bicarbonate)',
-        dose: '10ml بعد الأكل وعند النوم عند الحاجة (يُستخدم في الحمل عند اللزوم بعد مراجعة محتوى **الصوديوم والبوتاسيوم** خاصةً مع ارتفاع الضغط/تسمم الحمل أو قصور القلب/الكلى!)',
-        duration: 'عند اللزوم',
+        dose: '10ml بعد الأكل وعند النوم عند الحاجة (يُستخدم في الحمل PRN بعد مراجعة محتوى **الصوديوم والبوتاسيوم** خاصةً مع ارتفاع الضغط/تسمم الحمل أو قصور القلب/الكلى!)',
+        duration: 'PRN',
         role: 'adjunct',
       },
     ],
@@ -413,14 +413,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'الخيار الأول (رباعي بالبزموت المُحسَّن — Optimized BQT): PPI + Bismuth + Tetracycline + Metronidazole',
-        dose: '**النظام الفردي في مصر (14 يوماً):** PPI قياسي كل 12س + **Ulcebismo / Bismuth Oxide 120mg** (قرص 4 مرات قُبيل الأكل؛ أو subcitrate/subsalicylate بتركيزه المعتمد) + **Tetracid / Tetracycline 250mg** (**كبسولتان = 500mg كل 6 ساعات**) + **Flagyl 500mg** كل 8س (أو كل 6–8س حسب البروتوكول). *(يتوفر بمصر كبسولة مدمجة **Trigastcare / Bispyller**: 3 كبسولات × 4 مرات + PPI — علماً أن العبوة 120 كبسولة تكفي 10 أيام بينما ACG 2024 يفضّل 14 يوماً)*',
+        dose: '**النظام الفردي في مصر (14 يوماً):** PPI قياسي q12h + **Ulcebismo / Bismuth Oxide 120mg** (قرص QID قُبيل الأكل؛ أو subcitrate/subsalicylate بتركيزه المعتمد) + **Tetracid / Tetracycline 250mg** (**كبسولتان = 500mg q6h**) + **Flagyl 500mg** q8h (أو q6–8h حسب البروتوكول). *(يتوفر بمصر كبسولة مدمجة **Trigastcare / Bispyller**: 3 كبسولات QID + PPI — علماً أن العبوة 120 كبسولة تكفي 10 أيام بينما ACG 2024 يفضّل 14 يوماً)*',
         duration: '14 يوماً كاملة',
         role: 'first_line',
         egpNote: 'ممنوع استبدال Tetracycline بـ Doxycycline تلقائياً (يُخفض نسب الشفاء 10–17% حسب ACG 2024). عند عدم توفر Tetracycline/Bismuth استخدم بروتوكولاً بديلاً معتمداً أو موجّهاً بالحساسية.',
       },
       {
         drug: 'البديل الأولي المعتمد (ثنائي بـ Vonoprazan — لغير متحسسي البنسلين): Vonaspire / Vonseca 20mg + Amoxil 1g',
-        dose: '**Vonoprazan 20mg** قرص كل 12 ساعة + **Amoxicillin 1g** قرص كل 8 ساعات (3 مرات يومياً) — بديل ACG 2024 دون Clarithromycin ودون Bismuth',
+        dose: '**Vonoprazan 20mg** قرص q12h + **Amoxicillin 1g** قرص q8h (TID) — بديل ACG 2024 دون Clarithromycin ودون Bismuth',
         duration: '14 يوماً كاملة',
         role: 'alternative',
         egpNote: 'متوفر بتركيز 20mg في السوق المصري (Vonaspire / Vonseca) — والمقاومة لـ Clarithromycin مرتفعة ومتفاوتة بين المراكز بمصر، لذا يُتجنّب Clarithromycin أو Concomitant تجريبياً عند جهل الحساسية!',
@@ -454,7 +454,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'في الاستقبال (عند القيء الشديد أو تعذر الفموي فقط): Danset 4mg IV (Ondansetron) ± Controloc 40mg IV',
-        dose: '**Danset 4mg وريدي بطيء** (بعد مراجعة **ECG/QT** والشوارد K+/Mg2+ وبطء القلب؛ وفي **Child-Pugh C** أقصى جرعة يومية **8mg**). أما **Controloc 40mg IV** فليس روتينياً لكل قيء — يُحجز لعدم تحمّل الفموي أو اشتباه قرحة/نزيف (والفموي يكفي غالباً!)',
+        dose: '**Danset 4mg IV بطيء** (بعد مراجعة **ECG/QT** والشوارد K+/Mg2+ وبطء القلب؛ وفي **Child-Pugh C** أقصى جرعة يومية **8mg**). أما **Controloc 40mg IV** فليس روتينياً لكل قيء — يُحجز لعدم تحمّل الفموي أو اشتباه قرحة/نزيف (والفموي يكفي غالباً!)',
         duration: 'جرعة استقبال عند الاستطباب',
         role: 'er_stat',
       },
@@ -466,8 +466,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: 'Visceralgine (Tiemonium) أو Buscopan (Hyoscine) — عند مغص واضح فقط وبعد فحص البطن',
-        dose: 'قرص كل 8 ساعات عند اللزوم (ممنوع في **Glaucoma، احتباس البول/تضخم البروستاتا، Ileus، وتسرع القلب**؛ وتأكد من التركيبة)',
-        duration: '2–3 أيام عند اللزوم',
+        dose: 'قرص q8h PRN (ممنوع في **Glaucoma، احتباس البول/تضخم البروستاتا، Ileus، وتسرع القلب**؛ وتأكد من التركيبة)',
+        duration: '2–3 أيام PRN',
         role: 'adjunct',
       },
     ],
@@ -501,20 +501,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: 'Danset 4mg (Ondansetron) — عند القيء فقط',
-        dose: 'قرص أو أمبول 4mg كل 8 ساعات عند اللزوم (بعد استبعاد **انسداد الأمعاء / Ileus** ومراجعة **QT** والشوارد!)',
+        dose: 'قرص أو أمبول 4mg q8h PRN (بعد استبعاد **انسداد الأمعاء / Ileus** ومراجعة **QT** والشوارد!)',
         duration: '1–2 يوم',
         role: 'adjunct',
       },
       {
         drug: 'Buscopan 10mg أو Visceralgine — ليس روتينياً (فقط عند مغص شديد بعد فحص البطن واستبعاد Red Flags)',
-        dose: 'قرص كل 8 ساعات عند اللزوم (يُتجنّب في Glaucoma واحتباس البول ولا يجوز أن يخفي ألماً جراحياً)',
-        duration: '2–3 أيام عند اللزوم',
+        dose: 'قرص q8h PRN (يُتجنّب في Glaucoma واحتباس البول ولا يجوز أن يخفي ألماً جراحياً)',
+        duration: '2–3 أيام PRN',
         role: 'adjunct',
       },
     ],
     alternatives: [
       'المضاد الحيوي لا يُعطى تلقائياً لمجرد دم أو حرارة: يُقيَّم حسب شدة المرض/الدوسنتاريا، السفر، نقص المناعة، العمر، الإنتان، ونتائج فحص/مزرعة البراز. **إسهال مدمم بدون سخونية: استبعد STEC وتجنّب المضاد الحيوي (يرفع خطر HUS)!**',
-      'عند استيفاء معايير المضاد التجريبي (وبعد استبعاد STEC): **Azithromycin 500mg مرة يومياً × 3 أيام** غالباً أنسب؛ أما **Ciprofloxacin** فخيار ثانٍ فقط حسب المقاومة المحلية وتحذيرات السلامة.',
+      'عند استيفاء معايير المضاد التجريبي (وبعد استبعاد STEC): **Azithromycin 500mg OD × 3 أيام** غالباً أنسب؛ أما **Ciprofloxacin** فخيار ثانٍ فقط حسب المقاومة المحلية وتحذيرات السلامة.',
     ],
     neverDo: [
       'ممنوع صرف Antinal (Nifuroxazide) أو Flagyl أو Ciprofloxacin روتينياً في الإسهال المائي الفيروسي البسيط — الإماهة وحدها كافية!',
@@ -537,20 +537,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الدوسنتاريا الأميبية المؤكدة (E. histolytica): Flagyl / Amrizole 500mg يتبعه قاتل أكياس صافي!',
-        dose: '**المرحلة 1 (نسيجي):** Metronidazole **500–750mg كل 8 ساعات لمدة 5–10 أيام** (غالباً 750mg × 3 لمدة 7–10 أيام). **المرحلة 2 (إلزامي بعده لمنع الانتكاس):** قاتل أكياس صافي **Furamebe 500mg** أو **Amoebyl 500mg** (**Diloxanide Furoate 500mg** صافي مسجّل بمصر — قرص كل 8س × 10 أيام؛ مع مراجعة تركيز العبوة)',
+        dose: '**المرحلة 1 (نسيجي):** Metronidazole **500–750mg q8h لمدة 5–10 أيام** (غالباً 750mg × 3 لمدة 7–10 أيام). **المرحلة 2 (إلزامي بعده لمنع الانتكاس):** قاتل أكياس صافي **Furamebe 500mg** أو **Amoebyl 500mg** (**Diloxanide Furoate 500mg** صافي مسجّل بمصر — قرص q8h × 10 أيام؛ مع مراجعة تركيز العبوة)',
         duration: '7–10 أيام + 10 أيام قاتل أكياس',
         role: 'first_line',
         egpNote: 'تم التحقق من سوق مصر: Amoebyl 500mg و Furamebe 500mg هما Diloxanide Furoate صافي، بينما Furazole مركّب معه Metronidazole! وللحامل: Paromomycin هو البديل العالمي للأكياس (غير مسجل بمصر — يُقيَّم مع أخصائي).',
       },
       {
         drug: '2) الجيارديا المؤكدة (Giardiasis — لا تحتاج قاتل أكياس!): Metronidazole أو Tinidazole أو Nitazoxanide',
-        dose: '**Metronidazole 250mg كل 8 ساعات لمدة 5 أيام** (أو **Tinidazole 2g جرعة واحدة**: 4 أقراص Fasigyn / Protozole 500mg) أو **Nanazoxid (Nitazoxanide) 500mg كل 12 ساعة مع الأكل × 3 أيام** (مخصص لـ Giardia/Cryptosporidium وليس لكل إسهال)',
+        dose: '**Metronidazole 250mg q8h لمدة 5 أيام** (أو **Tinidazole 2g جرعة واحدة**: 4 أقراص Fasigyn / Protozole 500mg) أو **Nanazoxid (Nitazoxanide) 500mg q12h مع الأكل × 3 أيام** (مخصص لـ Giardia/Cryptosporidium وليس لكل إسهال)',
         duration: 'جرعة واحدة أو 3–5 أيام',
         role: 'first_line',
       },
       {
         drug: '3) علاج داعم: ORS (حسب حجم العبوة) ± Buscopan 10mg عند المغص بعد فحص البطن',
-        dose: 'تعويض السوائل بانتظام؛ ومضاد التقلص عند اللزوم فقط بعد استبعاد علامات الخطر وموانعه',
+        dose: 'تعويض السوائل بانتظام؛ ومضاد التقلص PRN فقط بعد استبعاد علامات الخطر وموانعه',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
@@ -581,7 +581,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'علاج عرضي للمغص (تجربة قصيرة مُقيَّمة): Spasmomen 40mg (Otilonium) أو Coloverin / Duspatalin (Mebeverine)',
-        dose: 'قرص قبل الأكل بـ 20 دقيقة 2–3 مرات يومياً (علاج عرضي حسب النمط وليس خطاً أولاً ثابتاً لكل IBS — أوقفه إذا لم يظهر تحسن واضح!)',
+        dose: 'قرص قبل الأكل بـ 20 دقيقة BID–TID (علاج عرضي حسب النمط وليس خطاً أولاً ثابتاً لكل IBS — أوقفه إذا لم يظهر تحسن واضح!)',
         duration: 'تجربة 2–4 أسابيع ثم تقييم',
         role: 'first_line',
       },
@@ -593,7 +593,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'لنمط الإسهال (IBS-D): اطلب فحص **Celiac (tTG-IgA + Total IgA)** و **Fecal Calprotectin / CRP**؛ وللأعراض: **Loperamide 2mg** عند اللزوم (يقلل التبرز ولا يعالج الألم) أو **Rifaximin 550mg ثلاث مرات يومياً (كل 8 ساعات) لمدة 14 يوماً** تحت إشراف باطنة (ACG 2021).',
+      'لنمط الإسهال (IBS-D): اطلب فحص **Celiac (tTG-IgA + Total IgA)** و **Fecal Calprotectin / CRP**؛ وللأعراض: **Loperamide 2mg** PRN (يقلل التبرز ولا يعالج الألم) أو **Rifaximin 550mg TID (q8h) لمدة 14 يوماً** تحت إشراف باطنة (ACG 2021).',
       'الألم المزمن المستعصي / IBS-D: **Amitriptyline (Tryptizol) 10mg مساءً** لمدة 4–8 أسابيع (راجع ECG/QT وموانع القلب، احتباس البول، الإمساك، والنعاس!).',
     ],
     neverDo: [
@@ -623,15 +623,15 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: 'بديل أسموزي: Lactulose شراب (Sedalac / Duphalac)',
-        dose: 'بداية **15–30ml مرة يومياً** وتُعاير حسب الاستجابة (قد يسبب انتفاخاً أو إسهالاً أو جفافاً/نقص بوتاسيوم — **ممنوع في Galactosemia** وحذر مع السكري!)',
+        dose: 'بداية **15–30ml OD** وتُعاير حسب الاستجابة (قد يسبب انتفاخاً أو إسهالاً أو جفافاً/نقص بوتاسيوم — **ممنوع في Galactosemia** وحذر مع السكري!)',
         duration: '2–4 أسابيع مع معايرة',
         role: 'alternative',
         egpNote: 'في الحمل والرضاعة: Psyllium صافي و PEG و Glycerin خيارات مقبولة غالباً بعد استبعاد الانسداد وعلامات الإنذار.',
       },
       {
-        drug: 'Glycerin لبوس شرجي (للإمساك الشديد المؤقت فقط)',
-        dose: 'لبوسة عند اللزوم لتسهيل التفريغ المستقيمي بعد استبعاد الانسداد',
-        duration: 'عند اللزوم القصير',
+        drug: 'Glycerin لبوس PR (للإمساك الشديد المؤقت فقط)',
+        dose: 'لبوسة PRN لتسهيل التفريغ المستقيمي بعد استبعاد الانسداد',
+        duration: 'PRN (لفترة قصيرة)',
         role: 'adjunct',
       },
     ],
@@ -665,13 +665,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) Lactulose شراب (Sedalac / Duphalac) — معايرة ديناميكية (ليست جرعة ثابتة!)',
-        dose: '**إنقاذ بالاستقبال:** 30–45 مل كل 1–2 ساعة حتى أول برازين لينين **ثم أوقف التكرار المتقارب فوراً!** ← **صيانة بالمعايرة الفردية** (عادةً 15–30 مل 2–4 مرات/يوم) لتحقيق **2–3 مرات براز لين/يوم**. *(عند تعذر الفموي/Grade 3–4: حقنة شرجية **300ml Lactulose + 700ml ماء/NS** مع حماية مجرى الهواء)*',
+        dose: '**إنقاذ بالاستقبال:** 30–45 مل q1–2h حتى أول برازين لينين **ثم أوقف التكرار المتقارب فوراً!** ← **صيانة بالمعايرة الفردية** (عادةً 15–30 مل BID–QID) لتحقيق **2–3 مرات براز لين/يوم**. *(عند تعذر الفموي/Grade 3–4: حقنة شرجية **300ml Lactulose + 700ml ماء/NS** مع حماية مجرى الهواء)*',
         duration: 'معايرة مستمرة (ووقاية بعد أول نوبة)',
         role: 'first_line',
       },
       {
         drug: '3) Rifaximin 550mg — إضافة لـ Lactulose عند تكرار النوبات (Recurrent Overt HE)',
-        dose: 'قرص **550mg كل 12 ساعة** كإضافة إلى Lactulose للوقاية الثانوية بعد **تكرار نوبات HE** (ليس بديلاً عن Lactulose وليس تلقائياً لكل Grade 1!)؛ مع الحذر في **Child-Pugh C** ومراجعة مثبطات P-gp',
+        dose: 'قرص **550mg q12h** كإضافة إلى Lactulose للوقاية الثانوية بعد **تكرار نوبات HE** (ليس بديلاً عن Lactulose وليس تلقائياً لكل Grade 1!)؛ مع الحذر في **Child-Pugh C** ومراجعة مثبطات P-gp',
         duration: 'مستمر عند الاستطباب',
         role: 'alternative',
         egpNote: 'في السوق المصري يتوفر الآن تركيز **550mg** (المعتمد للغيبوبة الكبدية) في: **Gastrobiotic 550mg** و **Traviguard 550mg** و **Idibact 550mg** — انتبه ألا يُصرف تركيز 200mg!',
@@ -704,10 +704,10 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Uvamine Retard 100mg (ممتد المفعول) أو Macrofuran 50–100mg (عادي) — Nitrofurantoin (خط أول)',
-        dose: '**Uvamine Retard 100mg:** كبسولة **كل 12 ساعة × 5 أيام** · **Macrofuran (Macrocrystals عادي):** **50–100mg كل 6 ساعات × 5–7 أيام** (مع الأكل!). **حد الكلى:** الأكثر أماناً **eGFR ≥ 45** (MHRA)، و30–44 بحذر ولمدة قصيرة فقط عند عدم وجود بديل، وممنوع `< 30`!',
+        dose: '**Uvamine Retard 100mg:** كبسولة **q12h × 5 أيام** · **Macrofuran (Macrocrystals عادي):** **50–100mg q6h × 5–7 أيام** (مع الأكل!). **حد الكلى:** الأكثر أماناً **eGFR ≥ 45** (MHRA)، و30–44 بحذر ولمدة قصيرة فقط عند عدم وجود بديل، وممنوع `< 30`!',
         duration: '5 أيام (Retard) / 5–7 أيام (عادي)',
         role: 'first_line',
-        egpNote: 'تحذير مهم بسوق مصر: Uvamine Retard يُؤخذ مرتين يومياً، بينما Macrofuran العادي 4 مرات يومياً! وتُمنع قلونة البول (Epimag) معه لأنها تُبطل فعاليته!',
+        egpNote: 'تحذير مهم بسوق مصر: Uvamine Retard يُؤخذ BID، بينما Macrofuran العادي QID! وتُمنع قلونة البول (Epimag) معه لأنها تُبطل فعاليته!',
       },
       {
         drug: 'البديل الأول (جرعة واحدة): Monuril / Fosforon 3g كيس (Fosfomycin)',
@@ -717,8 +717,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: 'مسكن عند الألم فقط: Cetal (Paracetamol) 500mg–1g',
-        dose: '**500mg–1g كل 6 ساعات عند الألم** (سقف يومي إجمالي **≤ 4g/يوم** للبالغ السليم ويُخفّض في أمراض الكبد/الوزن `< 50kg` — يسكن الألم وليس علاجاً نوعياً للحرقان؛ ولا حاجة روتينية لـ Phenazopyridine أو الفوارات القلوية!)',
-        duration: '2–3 أيام عند اللزوم',
+        dose: '**500mg–1g q6h عند الألم** (سقف يومي إجمالي **≤ 4g/يوم** للبالغ السليم ويُخفّض في أمراض الكبد/الوزن `< 50kg` — يسكن الألم وليس علاجاً نوعياً للحرقان؛ ولا حاجة روتينية لـ Phenazopyridine أو الفوارات القلوية!)',
+        duration: '2–3 أيام PRN',
         role: 'adjunct',
       },
     ],
@@ -744,24 +744,24 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'نساء وتوليد',
     rotation: 'obgyn',
     setting: 'clinic',
-    complaint: 'حرقان وتكرار بول في حامل بدون حمى أو ألم بالخاصرة — أو بكتيريا لا عرضية (ASB تُشخَّص بـ **مزرعة بول موجبة ≥ 10⁵ CFU/mL** وليس لمجرد صديد بتحليل البول الروتيني!)',
+    complaint: 'حرقان وتكرار بول في حامل بدون حمى أو ألم بالخاصرة — أو بكتيريا لا عرضية (ASB تُشخَّص بـ مزرعة بول موجبة ≥ 10⁵ CFU/mL وليس لمجرد صديد بتحليل البول الروتيني!)',
     prescription: [
       {
         drug: 'Ceporex 500mg (Cephalexin) — أو Augmentin 625mg / 1g (حسب المزرعة والحساسية)',
-        dose: '**Cephalexin 500mg كل 6–8 ساعات** — أو **Augmentin 625mg كل 8س** أو **Augmentin 1g (875/125mg) كل 12 ساعة** (خيارات مقبولة في الحمل حسب المزرعة)',
+        dose: '**Cephalexin 500mg q6–8h** — أو **Augmentin 625mg q8h** أو **Augmentin 1g (875/125mg) q12h** (خيارات مقبولة في الحمل حسب المزرعة)',
         duration: '5–7 أيام',
         role: 'first_line',
       },
       {
         drug: 'البديل: Uvamine Retard 100mg (Nitrofurantoin) — أو Cefixime 400mg عند الحساسية',
-        dose: '**Uvamine Retard 100mg كل 12س × 5 أيام** (أو Macrofuran كل 6س؛ **تحقّق من G6PD** لتقييم خطر الانحلال، يُستخدم بالثلث الأول عند عدم توفر بديل مناسب، و**يُتجنّب عند قرب الولادة/≥ 38 أسبوعاً!**) · أو **Suprax 400mg يومياً × 5–7 أيام**',
+        dose: '**Uvamine Retard 100mg q12h × 5 أيام** (أو Macrofuran q6h؛ **تحقّق من G6PD** لتقييم خطر الانحلال، يُستخدم بالثلث الأول عند عدم توفر بديل مناسب، و**يُتجنّب عند قرب الولادة/≥ 38 أسبوعاً!**) · أو **Suprax 400mg OD × 5–7 أيام**',
         duration: '5–7 أيام',
         role: 'alternative',
       },
       {
         drug: 'مسكن عند الألم: Cetal (Paracetamol) 500mg–1g',
-        dose: '**500mg–1g كل 6 ساعات عند اللزوم** (سقف يومي إجمالي **≤ 4g/يوم** ويُخفَّض في أمراض الكبد/الوزن `< 50kg`!)',
-        duration: 'عند اللزوم',
+        dose: '**500mg–1g q6h PRN** (سقف يومي إجمالي **≤ 4g/يوم** ويُخفَّض في أمراض الكبد/الوزن `< 50kg`!)',
+        duration: 'PRN',
         role: 'adjunct',
       },
     ],
@@ -790,20 +790,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) البداية بالاستقبال (بعد مزرعة البول): Cefaxone / Xoraxon (Ceftriaxone) 1–2g IV/IM (EAU: 2g)',
-        dose: '**Ceftriaxone 1–2g IV يومياً** (فيال IV فقط للوريدي). **في بيئة مقاومة الكينولون المرتفعة بمصر (> 10%):** استمر على Ceftriaxone يومياً لحين ظهور نتيجة المزرعة — ولا تحوّل أعمى إلى Ciprofloxacin/Levofloxacin! *(مع تاريخ **Anaphylaxis للسيفالوسبورين**: ممنوع Ceftriaxone ← بديل **Gentamicin 5mg/kg IV** أو **Amikacin 15mg/kg IV** بضبط الكلى، بينما Ceftriaxone غالباً آمن مع حساسية البنسلين لاختلاف سلسلة R1 — AAAAI 2022)*',
+        dose: '**Ceftriaxone 1–2g IV q24h** (فيال IV فقط للوريدي). **في بيئة مقاومة الكينولون المرتفعة بمصر (> 10%):** استمر على Ceftriaxone q24h لحين ظهور نتيجة المزرعة — ولا تحوّل أعمى إلى Ciprofloxacin/Levofloxacin! *(مع تاريخ **Anaphylaxis للسيفالوسبورين**: ممنوع Ceftriaxone ← بديل **Gentamicin 5mg/kg IV** أو **Amikacin 15mg/kg IV** بضبط الكلى، بينما Ceftriaxone غالباً آمن مع حساسية البنسلين لاختلاف سلسلة R1 — AAAAI 2022)*',
         duration: 'حتى نتيجة المزرعة (أو حجز)',
         role: 'er_stat',
       },
       {
         drug: '2) الاستكمال الفموي (فقط بعد ثبوت الحساسية بالمزرعة أو مقاومة محلية < 10% — وتجنب FQ لو أُخذ خلال 12 شهراً!):',
-        dose: '**لو حساس للكينولون (غير حامل):** **Ciprofloxacin 500mg كل 12س × 5–7 أيام** أو **Levofloxacin 750mg يومياً × 5 أيام** (بالتعديل الكلوي CrCl!). **لو غير كينولون وحساس بالمزرعة (IDSA 2025):** **Cefpodoxime (Cefoprox/Cefporesp) 200mg كل 12س × 7–10 أيام** أو **Septrin DS (800/160mg كل 12س × 7 أيام مع التحسن السريع)** — لا يُستخدم Augmentin تجريبياً!',
+        dose: '**لو حساس للكينولون (غير حامل):** **Ciprofloxacin 500mg q12h × 5–7 أيام** أو **Levofloxacin 750mg OD × 5 أيام** (بالتعديل الكلوي CrCl!). **لو غير كينولون وحساس بالمزرعة (IDSA 2025):** **Cefpodoxime (Cefoprox/Cefporesp) 200mg q12h × 7–10 أيام** أو **Septrin DS (800/160mg q12h × 7 أيام مع التحسن السريع)** — لا يُستخدم Augmentin تجريبياً!',
         duration: '5–7 أيام (FQ) / 7–10 أيام (غير FQ)',
         role: 'first_line',
       },
       {
         drug: '3) خافض حرارة ومسكن: Perfalgan (Paracetamol) 1g IV أو Cetal فموي 500mg–1g',
-        dose: '**كل 6–8 ساعات** مع **حساب الإجمالي من كل المصادر (وريدي + فموي)** بحيث لا يتجاوز **4g/يوم** للبالغ السليم (أو **15mg/kg** للوزن `< 50kg`، ويُخفَّض في أمراض الكبد والكحول وسوء التغذية والهشاشة!)',
-        duration: '3–5 أيام عند اللزوم',
+        dose: '**q6–8h** مع **حساب الإجمالي من كل المصادر (وريدي + فموي)** بحيث لا يتجاوز **4g/يوم** للبالغ السليم (أو **15mg/kg** للوزن `< 50kg`، ويُخفَّض في أمراض الكبد والكحول وسوء التغذية والهشاشة!)',
+        duration: '3–5 أيام PRN',
         role: 'adjunct',
       },
     ],
@@ -829,7 +829,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'مسالك وكلى',
     rotation: 'emergency',
     setting: 'both',
-    complaint: 'ألم مفاجئ حاد بالخاصرة يمتد للمغبن مع غثيان وبول مدمم — افحص الكرياتينين، الحرارة، و**β-hCG إلزامي لكل سيدة في سن الإنجاب قبل المسكن والأشعة** (+ استبعد AAA فوق 50 سنة والحمل خارج الرحم!)',
+    complaint: 'ألم مفاجئ حاد بالخاصرة يمتد للمغبن مع غثيان وبول مدمم — افحص الكرياتينين، الحرارة، وβ-hCG إلزامي لكل سيدة في سن الإنجاب قبل المسكن والأشعة (+ استبعد AAA فوق 50 سنة والحمل خارج الرحم!)',
     prescription: [
       {
         drug: '1) الخط الأول بالاستقبال (فقط مع كلى سليمة وبدون موانع NSAIDs!): Voltaren (Diclofenac) 75mg IM أو Ketolac (Ketorolac) IV/IM',
@@ -839,20 +839,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) الخط الثاني (عند موانع NSAIDs أو كمساعد): Perfalgan (Paracetamol) 1g IV — والخط الثالث (ألم مقاوم): أفيون وريدي',
-        dose: '**Paracetamol 1g IV** خلال 15 دقيقة كل 6–8س (**15mg/kg** لو `< 50kg`، سقف يومي إجمالي **≤ 4g/يوم** ويُخفَّض في الكبد/الكحول/سوء التغذية). **خط ثالث (NICE NG118):** **Morphine 0.05–0.1 mg/kg IV** أو **Fentanyl 0.5–1 mcg/kg IV** ببطء مع مراقبة التنفس!',
-        duration: 'عند اللزوم بالاستقبال',
+        dose: '**Paracetamol 1g IV** خلال 15 دقيقة q6–8h (**15mg/kg** لو `< 50kg`، سقف يومي إجمالي **≤ 4g/يوم** ويُخفَّض في الكبد/الكحول/سوء التغذية). **خط ثالث (NICE NG118):** **Morphine 0.05–0.1 mg/kg IV** أو **Fentanyl 0.5–1 mcg/kg IV** ببطء مع مراقبة التنفس!',
+        duration: 'PRN بالاستقبال',
         role: 'alternative',
       },
       {
         drug: '3) للبيت (فقط لحصوة أسفل الحالب > 5mm حتى 10mm — Off-label MET): Tamsulin (Tamsulosin) 0.4mg + Danset عند القيء',
-        dose: '**Tamsulosin 0.4mg** كبسولة مساءً بعد العشاء (ممنوع في الحمل؛ نبّه لهبوط الضغط الانتصابي وعملية المياه البيضاء IFIS؛ أقصى علاج تحفظي **4–6 أسابيع** مع متابعة بالتصوير!). **للقيء:** **Danset (Ondansetron) 4mg كل 8 ساعات عند اللزوم** (راجع QT!).',
+        dose: '**Tamsulosin 0.4mg** كبسولة مساءً بعد العشاء (ممنوع في الحمل؛ نبّه لهبوط الضغط الانتصابي وعملية المياه البيضاء IFIS؛ أقصى علاج تحفظي **4–6 أسابيع** مع متابعة بالتصوير!). **للقيء:** **Danset (Ondansetron) 4mg q8h PRN** (راجع QT!).',
         duration: '14–28 يوماً (أقصى 4–6 أسابيع)',
         role: 'first_line',
       },
     ],
     alternatives: [
       'التصوير التشخيصي (NICE/EAU): **Low-dose CT KUB خلال 24 ساعة** للبالغين، و**سونار الكلى** للحامل (بعد β-hCG!). والحصوات **> 10mm ← تحويل مسالك للتدخل**.',
-      'مسكن منزلي (بدون دمج NSAIDs!): **Cataflam (Diclofenac K) 50mg** بعد الأكل عند الألم (بحد أقصى **150mg/يوم** وفقط لو لا توجد موانع ولم يأخذ Ketorolac!) أو **Cetal 500mg–1g كل 6س** (حد إجمالي 4g/يوم). *(تم حذف Urosolvine نهائياً لاحتوائه على Colchicine و Atropine!)*',
+      'مسكن منزلي (بدون دمج NSAIDs!): **Cataflam (Diclofenac K) 50mg** بعد الأكل عند الألم (بحد أقصى **150mg/يوم** وفقط لو لا توجد موانع ولم يأخذ Ketorolac!) أو **Cetal 500mg–1g q6h** (حد إجمالي 4g/يوم). *(تم حذف Urosolvine نهائياً لاحتوائه على Colchicine و Atropine!)*',
     ],
     neverDo: [
       'ممنوع تماماً صرف Urosolvine (يحتوي Colchicine الخطر مع القصور الكلوي و Atropine المسبب لاحتباس البول!)، وممنوع الجمع بين Ketorolac و Voltaren/Cataflam في نفس الوقت!',
@@ -874,24 +874,24 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'تورم واحمرار وسخونة وألم مبرح مفاجئ بإبهام القدم أو الركبة — **استبعد Septic Arthritis ببزل السائل وفحصه فوراً عند وجود حرارة أو شك سريري!**',
+    complaint: 'تورم واحمرار وسخونة وألم مبرح مفاجئ بإبهام القدم أو الركبة — استبعد Septic Arthritis ببزل السائل وفحصه فوراً عند وجود حرارة أو شك سريري!',
     prescription: [
       {
         drug: 'الخيار 1 (خلال 36س): Colchicine — تحقق من تركيز القرص بمصر (0.5mg مقابل 0.6mg و 1mg!)',
-        dose: 'بتركيز **0.5mg**: قرصان (**1mg**) فوراً ثم قرص (**0.5mg**) بعد ساعة واحدة (حد أقصى 1.5mg اليوم الأول، ثم 0.5mg كل 12س حتى الهدوء؛ **تُعدَّل الجرعة في CKD/الكبد وتُمنع مع مثبطات CYP3A4/P-gp القوية!**)',
+        dose: 'بتركيز **0.5mg**: قرصان (**1mg**) STAT ثم قرص (**0.5mg**) بعد ساعة واحدة (حد أقصى 1.5mg اليوم الأول، ثم 0.5mg q12h حتى الهدوء؛ **تُعدَّل الجرعة في CKD/الكبد وتُمنع مع مثبطات CYP3A4/P-gp القوية!**)',
         duration: '3–5 أيام',
         role: 'first_line',
         egpNote: 'تنبيه سوق مصر: يوجد Colchicine 0.5mg و Colchiopo 0.6mg و 1mg (وInflacolch مركب مع Dicycloverine) — تأكد من التركيز بدقة لمنع التسمم!',
       },
       {
         drug: 'الخيار 2 (كلى ومعدة وقلب سليمة): Naproxen 500mg أو Cataflam 50mg (موانع NSAIDs!)',
-        dose: '**Naproxen 500mg كل 12س** (حد 1000–1250mg/يوم) أو **Cataflam 50mg كل 8–12س** (حد 150mg/يوم) بعد الأكل مع PPI — **ممنوع مع قصور الكلى، فشل القلب، القرحة/النزيف، أو مضادات التجلط!**',
+        dose: '**Naproxen 500mg q12h** (حد 1000–1250mg/يوم) أو **Cataflam 50mg q8–12h** (حد 150mg/يوم) بعد الأكل مع PPI — **ممنوع مع قصور الكلى، فشل القلب، القرحة/النزيف، أو مضادات التجلط!**',
         duration: '5–7 أيام',
         role: 'alternative',
       },
       {
         drug: 'الخيار 3 (الأفضل لمرضى الكلى أو القرحة أو السيولة): Solupred / Prednisolone 30–40mg',
-        dose: '**30–35mg (أو 30–40mg)** صباحاً بعد الإفطار مرة واحدة يومياً (مع **مراقبة سكر الدم في مرضى السكري!**)',
+        dose: '**30–35mg (أو 30–40mg)** صباحاً بعد الإفطار OD (مع **مراقبة سكر الدم في مرضى السكري!**)',
         duration: '3–5 أيام',
         role: 'alternative',
       },
@@ -917,17 +917,17 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'نوبات نقرس متكررة (≥ مرتين/سنة) أو حصوات يوريك أو Tophi أو تآكل مفصلي — **لا يُعالج ارتفاع اليوريك بدون أعراض (ACR 2020)!** ويمكن البدء أثناء النوبة مع وقاية',
+    complaint: 'نوبات نقرس متكررة (≥ مرتين/سنة) أو حصوات يوريك أو Tophi أو تآكل مفصلي — لا يُعالج ارتفاع اليوريك بدون أعراض (ACR 2020)! ويمكن البدء أثناء النوبة مع وقاية',
     prescription: [
       {
         drug: 'Zyloric / Uric Pure / No-Uric (Allopurinol) — الخيار الأول حتى في CKD المرحلة ≥ 3!',
-        dose: 'ابدأ **100mg يومياً** (أو **≤ 50mg/يوم في CKD المرحلة ≥ 4** حسب eGFR) وارفع تدريجياً كل 2–4 أسابيع (حد أقصى **800mg/يوم**) حتى هدف **Serum Uric Acid < 6 mg/dL** (وافحص **HLA-B*58:01** للفئات العرقية عالية الخطورة)',
+        dose: 'ابدأ **100mg OD** (أو **≤ 50mg/يوم في CKD المرحلة ≥ 4** حسب eGFR) وارفع تدريجياً كل 2–4 أسابيع (حد أقصى **800mg/يوم**) حتى هدف **Serum Uric Acid < 6 mg/dL** (وافحص **HLA-B*58:01** للفئات العرقية عالية الخطورة)',
         duration: 'مستمر مدى الحياة',
         role: 'first_line',
       },
       {
         drug: 'وقاية مضادة للالتهاب عند بدء ULT (تُفصّل حسب الكلى والتداخلات): Colchicine 0.5mg أو NSAID/Steroid منخفض',
-        dose: '**Colchicine 0.5mg مرة يومياً** (تُخفّض أو تُستبدل في CKD ومع مثبطات CYP3A4/P-gp!) لمدة **3–6 شهور** وتُمدّد إذا استمرت النوبات',
+        dose: '**Colchicine 0.5mg OD** (تُخفّض أو تُستبدل في CKD ومع مثبطات CYP3A4/P-gp!) لمدة **3–6 شهور** وتُمدّد إذا استمرت النوبات',
         duration: '3–6 شهور فأكثر حسب النوبات',
         role: 'adjunct',
       },
@@ -961,8 +961,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'er_stat',
       },
       {
-        drug: '2) عند استمرار الارتفاع بدون أعراض أعضاء: بدء/تعديل دواء طويل المفعول فموياً — Amlodipine 5–10mg',
-        dose: '**Norvasc / Alkapress 5–10mg** (السادة فقط!) قرص فموياً للخفض الهادئ التدريجي خلال **24–72 ساعة**، وتُجنَّب **Captopril (Capoten)** روتينياً داخل الاستقبال للضغط المستقر غير المصحوب بأعراض',
+        drug: '2) عند استمرار الارتفاع بدون أعراض أعضاء: بدء/تعديل دواء طويل المفعول PO — Amlodipine 5–10mg',
+        dose: '**Norvasc / Alkapress 5–10mg** (السادة فقط!) قرص PO للخفض الهادئ التدريجي خلال **24–72 ساعة**، وتُجنَّب **Captopril (Capoten)** روتينياً داخل الاستقبال للضغط المستقر غير المصحوب بأعراض',
         duration: 'خفض تدريجي 24–72س',
         role: 'first_line',
         egpNote: 'فخ السوق المصري: اصرف Norvasc أو Alkapress السادة — وليس Norvasc Val أو Alkapress Plus أو Alkapress Trio (تحتوي Valsartan المشوّه للحمل!).',
@@ -990,11 +990,11 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'مريض خرج من العناية بعد ACS ودعامة دوائية (DES) — **ممنوع صرفها كما هي لمرضى السيولة (AF)؛ راجع بروتوكولهم أدناه!**',
+    complaint: 'مريض خرج من العناية بعد ACS ودعامة دوائية (DES) — ممنوع صرفها كما هي لمرضى السيولة (AF)؛ راجع بروتوكولهم أدناه!',
     prescription: [
       {
         drug: '1) DAPT (لمن لا يحتاج مضاد تجلط طويل وبدون خطورة نزيف عالية): Aspirin + Ticagrelor أو Clopidogrel',
-        dose: '**Aspocid 75–81mg** يومياً + **Brilique (Ticagrelor) 90mg كل 12س** (مفضّل بعد ACS-PCI بلا موانع) أو **Plavix (Clopidogrel) 75mg يومياً** لمدة افتراضية **12 شهراً** *(لعالي خطورة النزيف: يمكن التحويل لـ **Ticagrelor منفرداً بعد ≥ شهر** بقرار استشاري القلب — ACC/AHA 2025!)*',
+        dose: '**Aspocid 75–81mg** OD + **Brilique (Ticagrelor) 90mg q12h** (مفضّل بعد ACS-PCI بلا موانع) أو **Plavix (Clopidogrel) 75mg OD** لمدة افتراضية **12 شهراً** *(لعالي خطورة النزيف: يمكن التحويل لـ **Ticagrelor منفرداً بعد ≥ شهر** بقرار استشاري القلب — ACC/AHA 2025!)*',
         duration: '12 شهراً افتراضياً (أو تقصير لعالي النزيف)',
         role: 'first_line',
         egpNote: 'مرضى مضادات التجلط طويلة المدى (AF وغيرها — ACC/AHA 2025): أوقف Aspirin بعد 1–4 أسابيع من القسطرة واستمر على مضاد التجلط + P2Y12 واحد (يُفضّل Clopidogrel 75mg)!',
@@ -1013,7 +1013,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'Dinitra 5mg تحت اللسان عند ألم الصدر الطارئ فقط (**اتصل بالإسعاف إذا استمر الألم 5 دقائق بعد النترات!** وممنوع Viagra/Cialis تماماً!).',
+      'Dinitra 5mg SL عند ألم الصدر الطارئ فقط (**اتصل بالإسعاف إذا استمر الألم 5 دقائق بعد النترات!** وممنوع Viagra/Cialis تماماً!).',
     ],
     neverDo: [
       'ممنوع تماماً صرف DAPT كاملةً لـ 12 شهراً لمريض يحتاج مضاد تجلط (AF) مع استمرار Triple Therapy (نزيف قاتل — أوقف Aspirin خلال 1–4 أسابيع بقرار القلب!).',
@@ -1032,11 +1032,11 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'إجهاد وشحوب مع Microcytic Anemia و **Ferritin < 30 ng/mL** (أو `< 45` عند AGA، أو `< 100` مع التهاب) — مع ضرورة تحديد السبب (فحص **Celiac و H. pylori** ومنظار هضمي ثنائي عند الاستطباب!)',
+    complaint: 'إجهاد وشحوب مع Microcytic Anemia و Ferritin < 30 ng/mL (أو < 45 عند AGA، أو < 100 مع التهاب) — مع ضرورة تحديد السبب (فحص Celiac و H. pylori ومنظار هضمي ثنائي عند الاستطباب!)',
     prescription: [
       {
         drug: '1) الحديد الفموي (60–100mg حديد عنصري — راجع كمية الحديد العنصري بكل صنف!): Ferose / Haemojet / Ferrous Sulfate',
-        dose: 'قرص واحد مرة يومياً أو **يوماً بعد يوم** (يرفع الامتصاص ويقلل الإمساك) مع إعادة **CBC و Reticulocytes** بعد 3–4 أسابيع وتقييم الالتزام والسبب، والاستمرار 3 شهور بعد تصحيح Hb لملء Ferritin',
+        dose: 'قرص واحد OD أو **يوماً بعد يوم** (يرفع الامتصاص ويقلل الإمساك) مع إعادة **CBC و Reticulocytes** بعد 3–4 أسابيع وتقييم الالتزام والسبب، والاستمرار 3 شهور بعد تصحيح Hb لملء Ferritin',
         duration: '3 شهور بعد تصحيح Hb',
         role: 'first_line',
       },
@@ -1077,7 +1077,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) بالغ فاقد الوعي: Dextrose 25% (100ml) أو Dextrose 10% (250ml) أو D50% (50ml) IV',
-        dose: '**25 جم جلوكوز وريدي فوري** (D10% و D25% متوفران بالاستقبال الحكومي المصري!) + أعد RBS بعد 15 دقيقة',
+        dose: '**25 جم جلوكوز IV STAT** (D10% و D25% متوفران بالاستقبال الحكومي المصري!) + أعد RBS بعد 15 دقيقة',
         duration: 'طوارئ STAT',
         role: 'er_stat',
       },
@@ -1092,11 +1092,11 @@ export const RX_TEMPLATES: RxTemplate[] = [
         dose: '**Glucagon (GlucaGen 1mg/ml) IM/SC:** **0.5 mg لوزن < 20–25 كجم** و **1 mg لوزن ≥ 20–25 كجم** (لا يعمل في نفاد الجليكوجين الكبدي/المجاعة/فشل الكبد!) · **Thiamine 100mg IV** يُعطى قبل أو مع الجلوكوز فوراً لمرضى سوء التغذية/الكحول لمنع Wernicke Encephalopathy.',
         duration: 'جرعة STAT',
         role: 'adjunct',
-        egpNote: 'سوق مصر: لا توجد أمبولات Thiamine نقي بالصيدليات (Becorenz IV/IM مركب؛ وممنوع حقن Neurobion أو Tri-B العضلي وريدياً IV Push!).',
+        egpNote: 'سوق مصر: لا توجد أمبولات Thiamine نقي بالصيدليات (Becorenz IV/IM مركب؛ وممنوع حقن Neurobion أو Tri-B العضلي IV Push!).',
       },
     ],
     alternatives: [
-      'في هبوط السكر بسبب السلفونيل يوريا (Amaryl / Diamicron / Daonil): حجز 24 ساعة + تسريب D10% + **Octreotide 50 mcg SC/IV كل 6 ساعات** للهبوط المقاوم — **فخ تركيز 4× بمصر:** **Octreostat 0.05mg/ml (= 1 ml)** مقابل **Sandostatin / Octreostat 0.1mg/ml (= 0.5 ml)** مقابل **Bendatreotid 0.2mg/ml (= 0.25 ml فقط!)**.',
+      'في هبوط السكر بسبب السلفونيل يوريا (Amaryl / Diamicron / Daonil): حجز 24 ساعة + تسريب D10% + **Octreotide 50 mcg SC/IV q6h** للهبوط المقاوم — **فخ تركيز 4× بمصر:** **Octreostat 0.05mg/ml (= 1 ml)** مقابل **Sandostatin / Octreostat 0.1mg/ml (= 0.5 ml)** مقابل **Bendatreotid 0.2mg/ml (= 0.25 ml فقط!)**.',
     ],
     neverDo: [
       'ممنوع تماماً تأخير حقن الجلوكوز الوريدي انتظاراً للـ Thiamine (يُعطى Thiamine قبله أو معه فوراً دون ثانية تأخير!)، وممنوع حقن Neurobion/Tri-B العضلي وريدياً!',
@@ -1148,17 +1148,17 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'نساء وتوليد',
     rotation: 'obgyn',
     setting: 'clinic',
-    complaint: 'ضغط مستمر 140/90 – 159/109 في حامل بدون أعراض خطورة وبدون زلال/خلل تحاليل HELLP (هدف BP: **135/85** في NICE و **< 140/90** في ACOG!)',
+    complaint: 'ضغط مستمر 140/90 – 159/109 في حامل بدون أعراض خطورة وبدون زلال/خلل تحاليل HELLP (هدف BP: 135/85 في NICE و < 140/90 في ACOG!)',
     prescription: [
       {
         drug: '1) الخط الأول (NICE NG133): Labipress 100mg / Trandate 200mg (Labetalol — ممنوع في الربو!) — أو Nifedipine ER',
-        dose: '**Labetalol فموياً:** بداية **100mg كل 12س** وتُعاير حتى 200–400mg كل 8–12س (أقصى 2400mg/يوم — **ممنوع تماماً مع الربو الشعبي!**). **بديل أول (ممتد المفعول):** **Epilat Retard 20mg SR** أو **Adalat LA 30mg** (بداية 30–60mg/يوم مقسمة/ممتدة، أقصى **120mg/يوم** — تُبلع كاملة ولا تُسحق!)',
+        dose: '**Labetalol PO:** بداية **100mg q12h** وتُعاير حتى 200–400mg q8–12h (أقصى 2400mg/يوم — **ممنوع تماماً مع الربو الشعبي!**). **بديل أول (ممتد المفعول):** **Epilat Retard 20mg SR** أو **Adalat LA 30mg** (بداية 30–60mg/يوم مقسمة/ممتدة، أقصى **120mg/يوم** — تُبلع كاملة ولا تُسحق!)',
         duration: 'طوال الحمل',
         role: 'first_line',
       },
       {
         drug: '2) الخيار الثالث (عند تعذر Labetalol و Nifedipine): Aldomet 250mg (Methyldopa)',
-        dose: '**250mg كل 8–12 ساعة** تُرفع تدريجياً حتى 2–3 جم/يوم مقسمة (راقب **إنزيمات الكبد** والنعاس واحتباس السوائل؛ **وأوقفه خلال يومين بعد الولادة لخطر اكتئاب ما بعد الولادة — NICE!**)',
+        dose: '**250mg q8–12h** تُرفع تدريجياً حتى 2–3 جم/يوم مقسمة (راقب **إنزيمات الكبد** والنعاس واحتباس السوائل؛ **وأوقفه خلال يومين بعد الولادة لخطر اكتئاب ما بعد الولادة — NICE!**)',
         duration: 'أثناء الحمل (يُوقف خلال يومين بعد الولادة!)',
         role: 'alternative',
       },
@@ -1210,7 +1210,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       {
         drug: 'Jonda / Nausicease شراب 4mg/5ml أو Emerest 4mg ODT (أو أمبول Danset بالاستقبال — للقيء المعيق للإماهة ≥ 6 شهور فقط)',
         dose: '**0.15 mg/kg جرعة واحدة فقط** (سقف **4mg لوزن ≤ 30 كجم**، وأقصى **8mg لوزن > 30 كجم**؛ أو شرائح: 8–15 كجم = 2mg، 15–30 كجم = 4mg، > 30 كجم = 8mg — مثال 10 كجم = 1.5–2mg = ~2–2.5ml شراب) وانتظر 20 دقيقة قبل بدء ORS **بعد استبعاد الانسداد المعوي/القيء المراري ومراجعة QT والشوارد (rx-12)**',
-        duration: 'جرعة واحدة عند اللزوم',
+        duration: 'جرعة واحدة PRN',
         role: 'adjunct',
       },
     ],
@@ -1240,15 +1240,15 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Cetal شراب 250mg/5ml (أو Cetal نقط 100mg/ml للرضع · أو Paramol 120mg/5ml)',
-        dose: '**15 mg/kg/dose كل 6 ساعات** (بحد أدنى فاصل 4–6 ساعات، **أقصى 4–5 جرعات خلال 24 ساعة!**) — **السقف اليومي الإلزامي: 60–75 mg/kg/day** (**≤ 60 mg/kg/day** للرضع < 3 شهور أو سوء التغذية؛ وبحد أقصى للأكبر **1g/جرعة و 4g/يوم**). مثال 10 كجم = 150mg = **3ml من Cetal 250mg/5ml** أو **1.5ml نقط** أو **6.25ml من 120mg/5ml**',
-        duration: 'عند اللزوم للانزعاج فقط',
+        dose: '**15 mg/kg/dose q6h** (بحد أدنى فاصل 4–6 ساعات، **أقصى 4–5 جرعات خلال 24 ساعة!**) — **السقف اليومي الإلزامي: 60–75 mg/kg/day** (**≤ 60 mg/kg/day** للرضع < 3 شهور أو سوء التغذية؛ وبحد أقصى للأكبر **1g/جرعة و 4g/يوم**). مثال 10 كجم = 150mg = **3ml من Cetal 250mg/5ml** أو **1.5ml نقط** أو **6.25ml من 120mg/5ml**',
+        duration: 'PRN للانزعاج فقط',
         role: 'first_line',
-        egpNote: 'فخاخ مصر: Cetal شراب 250mg/5ml ضعف تركيز Paramol 120mg/5ml! وإعطاء 15 mg/kg كل 4 ساعات (6 جرعات) = 90 mg/kg/day (تسمم كبدي!). واللبوس (Cetal 120/300mg، Paramol 125mg) امتصاصه متقلب ويُحسب ضمن السقف اليومي!',
+        egpNote: 'فخاخ مصر: Cetal شراب 250mg/5ml ضعف تركيز Paramol 120mg/5ml! وإعطاء 15 mg/kg q4h (6 جرعات) = 90 mg/kg/day (تسمم كبدي!). واللبوس (Cetal 120/300mg، Paramol 125mg) امتصاصه متقلب ويُحسب ضمن السقف اليومي!',
       },
       {
         drug: 'Brufen شراب 100mg/5ml (فقط لعمر ≥ 6 شهور وبشرط غياب الجفاف والجديري المائي والربو الشديد!)',
-        dose: '**10 mg/kg/dose كل 6–8 ساعات** بعد الأكل (**أقصى 3–4 جرعات/24س**؛ **سقف الجرعة الواحدة 400mg**؛ **السقف اليومي 30–40 mg/kg/day بحد أقصى 1200mg/day OTC**). مثال 10 كجم = 100mg = **5ml**',
-        duration: 'عند اللزوم للانزعاج فقط',
+        dose: '**10 mg/kg/dose q6–8h** بعد الأكل (**أقصى 3–4 جرعات/24س**؛ **سقف الجرعة الواحدة 400mg**؛ **السقف اليومي 30–40 mg/kg/day بحد أقصى 1200mg/day OTC**). مثال 10 كجم = 100mg = **5ml**',
+        duration: 'PRN للانزعاج فقط',
         role: 'alternative',
         egpNote: 'فخ مصر: اصرف Brufen شراب السادة فقط — وليس Brufen Flu (يحتوي Pseudoephedrine الممنوع < 6 سنوات) ولا أدوية البرد المركبة (Cetal Cold/Sinus) لتجنب مضاعفة جرعة Paracetamol!',
       },
@@ -1280,21 +1280,21 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Epidron / Dexamethasone أمبول 8mg/2ml (= 4 mg/ml — افحص التركيز!)',
-        dose: '**0.6 mg/kg جرعة واحدة فموية** للمتوسط–الشديد (أقصى **10–16mg**؛ وفي **الكروب الخفيف** تُعد **0.15 mg/kg** جرعة فموية معتمدة وفعّالة وفق NICE/AAP/CPS) — مثال 12 كجم بجرعة 0.6 mg/kg = **7.2mg = 1.8 سم** من أمبول **8mg/2ml** فموياً مع عصير (أو IM عند القيء المستعصي)',
+        dose: '**0.6 mg/kg جرعة واحدة فموية** للمتوسط–الشديد (أقصى **10–16mg**؛ وفي **الكروب الخفيف** تُعد **0.15 mg/kg** جرعة فموية معتمدة وفعّالة وفق NICE/AAP/CPS) — مثال 12 كجم بجرعة 0.6 mg/kg = **7.2mg = 1.8 سم** من أمبول **8mg/2ml** PO مع عصير (أو IM عند القيء المستعصي)',
         duration: 'جرعة واحدة فقط',
         role: 'first_line',
         egpNote: 'فخا Dexamethasone بمصر: الأمبولات الشائعة (Epidron / Amriya / Sigma / EIPICO / MUP) = 8mg/2ml (4mg/ml)، لكن Dexamethasone-SEDICO 5mg/1ml (احسب بدقة!)، أما Dexamethasone شراب (0.5mg/5ml = 0.1mg/ml) فأضعف 40 مرة ولا يكفي للكروب!',
       },
       {
-        drug: 'فقط مع Stridor أثناء الراحة أو سحب ضلوع واضح: L-Epinephrine 1:1000 (1mg/ml) نيبولايزر بالأكسجين',
-        dose: '**0.5 ml/kg (بحد أقصى 5 ml)** بجهاز النيبولايزر (مثال 12 كجم = **5 ml** مسقّف) + **مراقبة إلزامية 2–4 ساعات** لمتابعة الارتداد (Rebound)',
+        drug: 'فقط مع Stridor أثناء الراحة أو سحب ضلوع واضح: L-Epinephrine 1:1000 (1mg/ml) Neb بالأكسجين',
+        dose: '**0.5 ml/kg (بحد أقصى 5 ml)** Neb (مثال 12 كجم = **5 ml** مسقّف) + **مراقبة إلزامية 2–4 ساعات** لمتابعة الارتداد (Rebound)',
         duration: 'طوارئ بالاستقبال',
         role: 'er_stat',
         egpNote: 'فخ 4× بمصر (توافق rx-35): استخدم أمبول 1mg/ml (Epinephrine-Misr / Epinephrine-Memphis / Adrenaline-CID 1mg/ml) وليس أمبول Epinephrine-Misr 0.25mg/ml!',
       },
     ],
     alternatives: [
-      'بديل Dexamethasone عند القيء الشديد وبدون حقن: **Pulmicort (Budesonide) 2mg نيبولايزر** جرعة واحدة = **أمبولان من تركيز 0.5mg/ml (1mg/2ml = 4ml إجمالاً)**؛ البدائل المتوفرة بمصر بنفس التركيز **1mg/2ml**: **Lungocort / Sonidair / Pulmiside**.',
+      'بديل Dexamethasone عند القيء الشديد وبدون حقن: **Pulmicort (Budesonide) 2mg Neb** جرعة واحدة = **أمبولان من تركيز 0.5mg/ml (1mg/2ml = 4ml إجمالاً)**؛ البدائل المتوفرة بمصر بنفس التركيز **1mg/2ml**: **Lungocort / Sonidair / Pulmiside**.',
       'استبعد دائماً **التهاب لسان المزمار (Epiglottitis — انظر rx-147)** لو وُجدت سخونية عالية، سيلان لعاب، صوت مكتوم بدون كحة نباحية، ووضعية Tripod!',
     ],
     neverDo: [
@@ -1396,13 +1396,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'Mycostatin / Fungistatin نقط (Nystatin 100,000 IU/ml) — الخط الأول والآمن من يوم الولادة!',
-        dose: '**رجّ الزجاجة جيداً قبل كل جرعة!** ← **1ml** (نصف مل لكل جانب من الفم على البقع البيضاء) بعد الرضاعة **4 مرات يومياً** (تجنّب إرضاع الطفل لـ 20–30 دقيقة بعدها إن أمكن)',
+        dose: '**رجّ الزجاجة جيداً قبل كل جرعة!** ← **1ml** (نصف مل لكل جانب من الفم على البقع البيضاء) بعد الرضاعة **QID** (تجنّب إرضاع الطفل لـ 20–30 دقيقة بعدها إن أمكن)',
         duration: '7–14 يوماً (استمر يومين بعد الاختفاء)',
         role: 'first_line',
       },
       {
         drug: 'بديل لعمر ≥ 4 شهور مكتمل النمو فقط (و ≥ 5–6 شهور للمبتسرين): Daktarin 2% أو Miconaz 2% Oral Gel السادة فقط',
-        dose: 'ربع ملعقة صغيرة (**1.25ml**) بعد الرضاعة **4 مرات يومياً** — **تقنية MHRA الآمنة:** يُدهن **بكميات ضئيلة جداً بإصبع نظيف على مقدمة الفم واللسان فقط** على دفعات (**ممنوع حقنه لمؤخرة الحلق!**)',
+        dose: 'ربع ملعقة صغيرة (**1.25ml**) بعد الرضاعة **QID** — **تقنية MHRA الآمنة:** يُدهن **بكميات ضئيلة جداً بإصبع نظيف على مقدمة الفم واللسان فقط** على دفعات (**ممنوع حقنه لمؤخرة الحلق!**)',
         duration: '7 أيام (استمر يومين بعد الاختفاء)',
         role: 'alternative',
         egpNote: 'فخ قاتل بمصر: Daktarin 2% و Miconaz 2% Oral Gel يحتويان Miconazole فقط، أما Micoban Oral Gel فيحتوي Lidocaine + Miconazole (تحذير FDA: تشنجات وتوقف قلب بالرضّع — ممنوع تماماً!).',
@@ -1410,7 +1410,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     ],
     alternatives: [
       '**الأم المرضعة (توافق rx-144):** استبعد خطأ الالتقام أولاً قبل تشخيص فطريات الحلمة؛ وعند التأكيد عالج الحلمة بالتوازي بكريم **Miconaz / Daktarin 2% cream** أو **Nocandida cream** (كريم Nystatin الصافي الوحيد بمصر) بعد كل رضعة مع **مسح أي بقايا ظاهرة قبل الرضعة التالية** لمنع تبادل العدوى (Ping-Pong)!',
-      '**الحالات المقاومة أو ضعاف المناعة (بإشراف أخصائي):** **Fluconazole فموي** (3–6 mg/kg/day جرعة واحدة يومياً × 7–14 يوماً؛ مع مراجعة التداخلات الدوائية ووظائف الكبد).',
+      '**الحالات المقاومة أو ضعاف المناعة (بإشراف أخصائي):** **Fluconazole فموي** (3–6 mg/kg/day OD × 7–14 يوماً؛ مع مراجعة التداخلات الدوائية ووظائف الكبد).',
     ],
     neverDo: [
       '**فخ قاتل بمصر:** ممنوع تماماً صرف **Micoban Oral Gel** للرضّع والأطفال (يحتوي **Lidocaine** الموضعي — تحذير FDA المربع لخطر التشنجات وتوقف القلب والوفاة!) — استخدم Daktarin 2% أو Miconaz 2% السادة فقط!',
@@ -1436,27 +1436,27 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) في Anaphylaxis فوراً (RCUK 2021–2025): Adrenaline (Epinephrine) 1:1000 (1mg/ml) IM في الفخذ الجانبي',
-        dose: '**> 12 سنة وبالغ: 0.5mg (0.5ml)** · **6–12 سنة: 0.3mg (0.3ml)** · **6 شهور–6 سنوات: 0.15mg (0.15ml)** · **< 6 شهور: 0.1–0.15mg** (أو 0.01 mg/kg) — **تُكرر كل 5 دقائق!** + أكسجين + استلقاء (و**للحامل: الاستلقاء على الجانب الأيسر!**) + بولس Saline (500–1000ml بالغ / 10–20 ml/kg طفل)',
+        dose: '**> 12 سنة وبالغ: 0.5mg (0.5ml)** · **6–12 سنة: 0.3mg (0.3ml)** · **6 شهور–6 سنوات: 0.15mg (0.15ml)** · **< 6 شهور: 0.1–0.15mg** (أو 0.01 mg/kg) — **تُكرر q5min!** + أكسجين + استلقاء (و**للحامل: الاستلقاء على الجانب الأيسر!**) + بولس Saline (500–1000ml بالغ / 10–20 ml/kg طفل)',
         duration: 'طوارئ فورية STAT',
         role: 'er_stat',
         egpNote: 'فخ 4× بمصر: افحص ملصق الأمبول (Epinephrine 1mg/ml وليس Epinephrine-Misr 0.25mg/ml!).',
       },
       {
         drug: '2) Anaphylaxis المقاومة (بعد جرعتين IM بدون استجابة): استدعاء ICU + تسريب Adrenaline IV مخفف + Glucagon',
-        dose: 'بدء **تسريب Adrenaline IV مخفف** بالرعاية + استكمال بولس المحاليل · ولمرضى **حاصرات بيتا (Beta-blockers)**: أعطِ **Glucagon (GlucaGen) 1–2mg IV/IM** كل 5 دقائق عند اللزوم!',
+        dose: 'بدء **تسريب Adrenaline IV مخفف** بالرعاية + استكمال بولس المحاليل · ولمرضى **حاصرات بيتا (Beta-blockers)**: أعطِ **Glucagon (GlucaGen) 1–2mg IV/IM** q5min PRN!',
         duration: 'طوارئ ICU',
         role: 'er_stat',
       },
       {
         drug: '3) في الارتيكاريا الجلدية البسيطة فقط (بدون نفس/ضغط): Telfast 180mg أو Zyrtec 10mg (وللأطفال شراب)',
-        dose: '**بالغين:** **Telfast 180mg** (السادة فقط!) أو **Zyrtec 10mg** مرة يومياً (يمكن رفع الجيل الثاني حتى **4× يومياً** في المقاومة وفق EAACI؛ وللشديدة فقط **Solupred Oro 20mg × 2 قرص = 40mg × 3 أيام**) · **أطفال:** **Telfast 30mg/5ml** (≥ سنتين) أو **Zyrtec** شراب/نقط.',
+        dose: '**بالغين:** **Telfast 180mg** (السادة فقط!) أو **Zyrtec 10mg** OD (يمكن رفع الجيل الثاني حتى **4× يومياً** في المقاومة وفق EAACI؛ وللشديدة فقط **Solupred Oro 20mg × 2 قرص = 40mg × 3 أيام**) · **أطفال:** **Telfast 30mg/5ml** (≥ سنتين) أو **Zyrtec** شراب/نقط.',
         duration: '5–7 أيام',
         role: 'first_line',
         egpNote: 'سوق مصر: لا يوجد قرص Prednisolone 40mg (استخدم قرصي Solupred Oro 20mg)، وتجنّب Telfast Decongestant (يحتوي Pseudoephedrine!).',
       },
     ],
     alternatives: [
-      'داعم ثانٍ بعد الأدرينالين في Anaphylaxis: Farcolin نيبولايزر للصفير، ومضاد هيستامين غير مهدئ للحكة الجلدية بعد استقرار التنفس والضغط.',
+      'داعم ثانٍ بعد الأدرينالين في Anaphylaxis: Farcolin Neb للصفير، ومضاد هيستامين غير مهدئ للحكة الجلدية بعد استقرار التنفس والضغط.',
     ],
     neverDo: [
       'ممنوع تماماً البدء بأمبول Avil أو الكورتيزون قبل الأدرينالين العضلي، **وأُلغي الكورتيزون الروتيني في Anaphylaxis** (RCUK / AAAAI 2023 — لا يفتح مجرى الهواء ولا يمنع Biphasic Reaction!).',
@@ -1485,20 +1485,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) مضاد MRSA (فقط مع Cellulitis محيط أو سخونية أو سكر/مناعة ضعيفة أو > 5 سم): Septrin DS أو Doxycycline أو Clindamycin',
-        dose: '**Septrin DS / Sutrim Forte (800/160mg)**: 1–2 قرص كل 12س (ممنوع بالحمل الثلث 1 و3 و < شهرين و G6PD rx-56 والقصور الكلوي/فرط K+) · أو **Doxycycline (Vibramycin / Doxymycin) 100mg** كل 12س (ممنوع بالحمل و < 8س؛ تجنب Ambrodoxy/Doxy Plus/Mucocycline!) · أو **Clindamycin (Dalacin C / Clindam) 300–450mg** كل 8س (انتبه لمقاومة MRSA وخطر C. difficile!)',
+        dose: '**Septrin DS / Sutrim Forte (800/160mg)**: 1–2 قرص q12h (ممنوع بالحمل الثلث 1 و3 و < شهرين و G6PD rx-56 والقصور الكلوي/فرط K+) · أو **Doxycycline (Vibramycin / Doxymycin) 100mg** q12h (ممنوع بالحمل و < 8س؛ تجنب Ambrodoxy/Doxy Plus/Mucocycline!) · أو **Clindamycin (Dalacin C / Clindam) 300–450mg** q8h (انتبه لمقاومة MRSA وخطر C. difficile!)',
         duration: '5–7 أيام',
         role: 'adjunct',
         egpNote: 'فخ عبوات مصر: Septrin DS / Sutrim Forte / Vibramycin / Dalacin C 300mg = 10 أقراص/كبسولات فقط (تحتاج علبتين لإكمال 5–7 أيام؛ بينما Clindam 300mg = 16 كبسولة)! ومع Cellulitis غير صديدي محيط أضف بيتا-لاكتام لـ Streptococcus مع TMP-SMX/Doxy.',
       },
       {
         drug: '3) تسكين آمن وغيار يومي: Cetal 500–1000mg أو Brufen 400mg + فحص RBS',
-        dose: '**Cetal 500–1000mg** كل 6–8س (أقصى 4g/يوم؛ ≤ 2–3g بالكبد) أو **Brufen 400mg** كل 8س بعد الأكل (فقط لو الكلى والمعدة سليمتان وبدون حمل ≥ 20w أو سيولة — rx-20) + **فحص RBS عشوائي** لكل مريض بخراريج متكررة!',
+        dose: '**Cetal 500–1000mg** q6–8h (أقصى 4g/يوم؛ ≤ 2–3g بالكبد) أو **Brufen 400mg** q8h بعد الأكل (فقط لو الكلى والمعدة سليمتان وبدون حمل ≥ 20w أو سيولة — rx-20) + **فحص RBS عشوائي** لكل مريض بخراريج متكررة!',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
     ],
     alternatives: [
-      'خراج MRSA بالأطفال (0 شراب Clindamycin بمصر!): Septrin / Sutrim شراب (200/40mg/5ml) بجرعة 8–12 mg/kg/day (TMP) مقسمة كل 12س × 5–7 أيام بعد استبعاد G6PD وعمر < شهرين (أو Doxycycline للأكبر ≥ 8 سنوات).',
+      'خراج MRSA بالأطفال (0 شراب Clindamycin بمصر!): Septrin / Sutrim شراب (200/40mg/5ml) بجرعة 8–12 mg/kg/day (TMP) مقسمة q12h × 5–7 أيام بعد استبعاد G6PD وعمر < شهرين (أو Doxycycline للأكبر ≥ 8 سنوات).',
     ],
     neverDo: [
       'ممنوع الاعتماد على المضاد الحيوي وحده بدون فتح الخرّاج، وممنوع وصف Augmentin وحده للخرّاج الصديدي (البيتا-لاكتام لا تغطي MRSA!).',
@@ -1535,7 +1535,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '3) مضاد حيوي (فقط للعضّات أو الملوثة بشدة أو اليد/القدم/السكر): Augmentin 1g + بروتوكول السعار (rx-90)',
-        dose: '**Augmentin 1g** كل 12س × 5 أيام (عضّات الحيوانات والبشر — مع **ربط إلزامي ببروتوكول السعار rx-90**: غسيل 15د بالماء والصابون + Verorab + HRIG/ERIG!)',
+        dose: '**Augmentin 1g** q12h × 5 أيام (عضّات الحيوانات والبشر — مع **ربط إلزامي ببروتوكول السعار rx-90**: غسيل 15د بالماء والصابون + Verorab + HRIG/ERIG!)',
         duration: '5 أيام',
         role: 'adjunct',
       },
@@ -1564,14 +1564,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) خط أول (بعد استبعاد موانع NSAIDs): Naproxen (Naprofen / Naprosyn) 500mg أو Brufen 400mg أو Cataflam 50mg',
-        dose: '**Naproxen 500mg** كل 12س أو **Brufen 400mg** كل 8س بعد الأكل مع Controloc عند وجود عوامل خطورة معدية (**ممنوع تماماً مع الحمل ≥ 20 أسبوعاً، CKD/AKI، القرحة/النزف، السيولة، HF/IHD، وربو الأسبرين!**)',
+        dose: '**Naproxen 500mg** q12h أو **Brufen 400mg** q8h بعد الأكل مع Controloc عند وجود عوامل خطورة معدية (**ممنوع تماماً مع الحمل ≥ 20 أسبوعاً، CKD/AKI، القرحة/النزف، السيولة، HF/IHD، وربو الأسبرين!**)',
         duration: '5 أيام فقط',
         role: 'first_line',
         egpNote: 'فخ بمصر: تجنب Maxipan (يحتوي Diflunisal + Naproxen — مضاعفة NSAIDs!)؛ وتجنب Declophen Plus / Myofen / Mark Fast فوق أي NSAID آخر.',
       },
       {
         drug: '2) عند وجود موانع لـ NSAIDs فقط (كلى/حمل/قرحة): Cetal 1g + كمادات موضعية',
-        dose: '**Cetal 1g** كل 6–8س (**أقصى 4g/يوم؛ ≤ 2–3g بالكبد/المسنين**) — ملاحظة (NICE NG59 / WHO 2023): **Paracetamol وحده ضعيف الفعالية في ألم الظهر** ويُحفظ لموانع NSAIDs فقط! + كمادات دافئة للظهر أو باردة للكاحل',
+        dose: '**Cetal 1g** q6–8h (**أقصى 4g/يوم؛ ≤ 2–3g بالكبد/المسنين**) — ملاحظة (NICE NG59 / WHO 2023): **Paracetamol وحده ضعيف الفعالية في ألم الظهر** ويُحفظ لموانع NSAIDs فقط! + كمادات دافئة للظهر أو باردة للكاحل',
         duration: '5 أيام',
         role: 'alternative',
       },
@@ -1613,13 +1613,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) الالتهاب البكتيري (BV — نظام مستقل): Flagyl / Amrizole 500mg (Metronidazole)',
-        dose: 'قرص **500mg كل 12 ساعة × 7 أيام** (أو Metronidazole جيل مهبلي). **تحديث ACOG / NEJM 2025 لـ BV المتكرر:** فكّر في علاج الشريك الذكر بالتزامن بـ **Metronidazole فموي (400–500mg q12h) + Clindamycin 2% كريم موضعي × 7 أيام**!',
+        dose: 'قرص **500mg q12h × 7 أيام** (أو Metronidazole جيل مهبلي). **تحديث ACOG / NEJM 2025 لـ BV المتكرر:** فكّر في علاج الشريك الذكر بالتزامن بـ **Metronidazole فموي (400–500mg q12h) + Clindamycin 2% كريم موضعي × 7 أيام**!',
         duration: '7 أيام',
         role: 'first_line',
       },
       {
         drug: '3) المشعرات المهبلية (Trichomonas — نظام STI مستقل!): Flagyl / Amrizole 500mg + علاج الشركاء وفحص STI/HIV',
-        dose: '**للسيدة:** **Metronidazole 500mg كل 12س × 7 أيام** (وليس جرعة واحدة!) + **علاج جميع الشركاء** (جرعة 2g واحدة قد لا تكفي لكل الرجال — راجع البروتوكول) + **فحص STI/HIV** + **إعادة فحص السيدة بعد 3 شهور**!',
+        dose: '**للسيدة:** **Metronidazole 500mg q12h × 7 أيام** (وليس جرعة واحدة!) + **علاج جميع الشركاء** (جرعة 2g واحدة قد لا تكفي لكل الرجال — راجع البروتوكول) + **فحص STI/HIV** + **إعادة فحص السيدة بعد 3 شهور**!',
         duration: '7 أيام + إعادة فحص بعد 3 شهور',
         role: 'first_line',
       },
@@ -1644,7 +1644,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'نساء وتوليد',
     rotation: 'obgyn',
     setting: 'er',
-    complaint: 'ابدأ التدخل فوراً عند **≥ 300ml مع اضطراب العلامات الحيوية** أو **≥ 500ml** بالقياس الموضوعي بـ **مفرش مدرّج (Calibrated Drape)** (أو أي نزيف مستمر/علامات صدمة — 4 Ts: Tone 70%!)',
+    complaint: 'ابدأ التدخل فوراً عند ≥ 300ml مع اضطراب العلامات الحيوية أو ≥ 500ml بالقياس الموضوعي بـ مفرش مدرّج (Calibrated Drape) (أو أي نزيف مستمر/علامات صدمة — 4 Ts: Tone 70%!)',
     prescription: [
       {
         drug: '1) حزمة MOTIVE المتزامنة فوراً: مساج الرحم + Oxytocin + محاليل وريدية (IV Fluids) + تفريغ المثانة!',
@@ -1654,13 +1654,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) Kapron (Tranexamic Acid — TXA) 1g IV — جزء إلزامي من حزمة MOTIVE خلال أول 3 ساعات!',
-        dose: '**1g وريدي ببطء خلال 10–20 دقيقة** (تُكرر جرعة **1g** إذا استمر النزيف بعد 30 دقيقة أو عاد خلال 24 ساعة — مع مراعاة القصور الكلوي والجلطات)',
+        dose: '**1g IV ببطء خلال 10–20 دقيقة** (تُكرر جرعة **1g** إذا استمر النزيف بعد 30 دقيقة أو عاد خلال 24 ساعة — مع مراعاة القصور الكلوي والجلطات)',
         duration: 'خلال أول 3 ساعات STAT',
         role: 'er_stat',
       },
       {
         drug: '3) تصعيد قابضات الرحم (بالتدرج عند عدم كفاية Oxytocin — لا تُجمع عشوائياً!): Misotac / Methergin / Carboprost',
-        dose: '**Misotac (Misoprostol) 800mcg تحت اللسان** (4 أقراص 200mcg) · **أو Methergin 0.2mg IM** (**ممنوع تماماً مع ارتفاع الضغط/تسمم الحمل!**) · **أو Carboprost 250mcg IM** (إن توفر — **ممنوع مع الربو!**). *(ملاحظة مصرية: **Carbetocin 100mcg** — Pabal/Splendotocin — يُستخدم للوقاية من PPH خاصة بالقيصرية!)*',
+        dose: '**Misotac (Misoprostol) 800mcg SL** (4 أقراص 200mcg) · **أو Methergin 0.2mg IM** (**ممنوع تماماً مع ارتفاع الضغط/تسمم الحمل!**) · **أو Carboprost 250mcg IM** (إن توفر — **ممنوع مع الربو!**). *(ملاحظة مصرية: **Carbetocin 100mcg** — Pabal/Splendotocin — يُستخدم للوقاية من PPH خاصة بالقيصرية!)*',
         duration: 'تصعيد فوري عند استمرار النزيف',
         role: 'first_line',
       },
@@ -1703,7 +1703,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) Ator 80mg + السيولة حسب المسار (Primary PCI vs مذيب vs NSTEMI — ممنوع التبديل بين UFH و Clexane!)',
-        dose: '**Ator 80mg فموياً فوراً** + **Primary PCI:** **UFH (70–100 IU/kg IV)** أو **Enoxaparin 0.5–0.75 mg/kg IV** (**فخ مصر: فيال Heparin 5,000 IU/ml × 5ml = 25,000 IU!**) · **مع مذيب الجلطة (< 75 سنة):** **Clexane 30mg IV bolus + 1mg/kg SC q12h (أقصى 100mg لأول جرعتين)** · **≥ 75 سنة:** **0.75mg/kg SC q12h بدون بولس (أقصى 75mg لأول جرعتين)** · **NSTEMI:** **Clexane 1mg/kg SC q12h** (أو UFH) · وفي CrCl < 30: مرة واحدة يومياً.',
+        dose: '**Ator 80mg PO STAT** + **Primary PCI:** **UFH (70–100 IU/kg IV)** أو **Enoxaparin 0.5–0.75 mg/kg IV** (**فخ مصر: فيال Heparin 5,000 IU/ml × 5ml = 25,000 IU!**) · **مع مذيب الجلطة (< 75 سنة):** **Clexane 30mg IV bolus + 1mg/kg SC q12h (أقصى 100mg لأول جرعتين)** · **≥ 75 سنة:** **0.75mg/kg SC q12h بدون بولس (أقصى 75mg لأول جرعتين)** · **NSTEMI:** **Clexane 1mg/kg SC q12h** (أو UFH) · وفي CrCl < 30: OD.',
         duration: 'أثناء الحجز',
         role: 'er_stat',
       },
@@ -1752,7 +1752,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '3) عند SBP > 110 (وبدون موانع): Nitroglycerin IV infusion (Tridil / Nitroprinz)',
-        dose: 'يبدأ **10–20 mcg/min** ويُرفع تدريجياً حسب الضغط والنهجان (أو Dinitra 5mg تحت اللسان مؤقتاً لحين التجهيز) — **موانع النيترات:** Viagra/Cialis خلال 24–48س، تضيق الأورطي الشديد (Severe AS)، وجلطة البطين الأيمن (RV MI)!',
+        dose: 'يبدأ **10–20 mcg/min** ويُرفع تدريجياً حسب الضغط والنهجان (أو Dinitra 5mg SL مؤقتاً لحين التجهيز) — **موانع النيترات:** Viagra/Cialis خلال 24–48س، تضيق الأورطي الشديد (Severe AS)، وجلطة البطين الأيمن (RV MI)!',
         duration: 'تسريب تحت المراقبة',
         role: 'first_line',
         egpNote: 'فخ 5× بمصر: Tridil 50mg/10ml (= 5mg/ml) مقابل Nitroprinz / Nitronal 50mg/50ml (= 1mg/ml) — راجع التركيز قبل التحضير!',
@@ -1788,8 +1788,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         egpNote: 'تحذير قاتل بمصر: فرّق بصرامة عن Calcium Chloride 10% 10ml (للخط المركزي فقط!)، وممنوع تماماً استخدام أمبول Cal-D B12 (به فيتامين D2/B12!).',
       },
       {
-        drug: '2) إدخال K+ للخلايا: Actrapid 5–10u IV + 25g Dextrose + Farcolin 0.5% نيبولايزر (2–4 ml!)',
-        dose: '**5–10 وحدات Actrapid** (يُفضّل **5 وحدات في CKD/الفشل الكلوي**) + **25 جم جلوكوز** (250ml D10% أو 100ml D25% أو 50ml D50% خلال 15–30د؛ مع **تسريب D10W وقائي لو RBS الأساسي < 126 mg/dL!**) + **Farcolin 0.5% (5mg/ml) بحجم 2–4 ml (= 10–20mg، أي 4–8× جرعة الربو!)** نيبولايزر (بحذر في ACS/تسرع القلب!).',
+        drug: '2) إدخال K+ للخلايا: Actrapid 5–10u IV + 25g Dextrose + Farcolin 0.5% Neb (2–4 ml!)',
+        dose: '**5–10 وحدات Actrapid** (يُفضّل **5 وحدات في CKD/الفشل الكلوي**) + **25 جم جلوكوز** (250ml D10% أو 100ml D25% أو 50ml D50% خلال 15–30د؛ مع **تسريب D10W وقائي لو RBS الأساسي < 126 mg/dL!**) + **Farcolin 0.5% (5mg/ml) بحجم 2–4 ml (= 10–20mg، أي 4–8× جرعة الربو!)** Neb (بحذر في ACS/تسرع القلب!).',
         duration: 'طوارئ STAT + مراقبة RBS 6 ساعات',
         role: 'er_stat',
       },
@@ -1844,7 +1844,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'معايير حل DKA (ADA/JBDS 2024): **pH ≥ 7.3 + HCO3 ≥ 18 + β-OHB < 0.6 mmol/L** (أو AG ≤ 12) + RBS < 200، مع تداخل الإنسولين تحت الجلد 1–2 ساعة قبل وقف التسريب الوريدي (أو 30–60د بعد جرعة إنسولين الوجبة السريع إذا كان Basal مستمراً والمريض يأكل).',
+      'معايير حل DKA (ADA/JBDS 2024): **pH ≥ 7.3 + HCO3 ≥ 18 + β-OHB < 0.6 mmol/L** (أو AG ≤ 12) + RBS < 200، مع تداخل الإنسولين SC 1–2 ساعة قبل وقف التسريب الوريدي (أو 30–60د بعد جرعة إنسولين الوجبة السريع إذا كان Basal مستمراً والمريض يأكل).',
     ],
     neverDo: [
       'ممنوع تماماً بدء الإنسولين قبل معرفة K+ (لو K+ < 3.5 يسبب توقف قلب فوري!)، وممنوع تجاوز معدل **10 mEq/ساعة طرفياً** أو حقن KCl وريدياً مباشراً (IV Push)!',
@@ -1914,7 +1914,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         dose: '**بدون كانيولا:** **Midazolam IM (Dormicum / Midathetic):** **10mg لوزن > 40 كجم** و **5mg لوزن 13–40 كجم** (أو 0.2 mg/kg؛ شدقي 0.3–0.5 mg/kg) · **مع كانيولا:** **Diazepam IV (Neuril / Epival / Valpam 10mg/2ml)** بجرعة **0.15–0.2 mg/kg (أقصى 10mg/جرعة)** ببطء **≤ 2–5 mg/min**.',
         duration: 'تُكرر مرة واحدة بعد 5 د فقط',
         role: 'er_stat',
-        egpNote: 'فخاخ مصر: Valium فموي فقط ولا يوجد Stesolid شرجي (0)! واحذر فخ 3× لـ Dormicum / Midathetic (أمبول 5mg مقابل 15mg/3ml)!',
+        egpNote: 'فخاخ مصر: Valium فموي فقط ولا يوجد Stesolid PR (0)! واحذر فخ 3× لـ Dormicum / Midathetic (أمبول 5mg مقابل 15mg/3ml)!',
       },
       {
         drug: '2) 10–20 دقيقة (خط ثانٍ): Tiratam (Levetiracetam) 60 mg/kg IV (أقصى 4500mg)',
@@ -1927,12 +1927,12 @@ export const RX_TEMPLATES: RxTemplate[] = [
         dose: '**Depalept 500mg/5ml vial IV:** **40 mg/kg (أقصى 3000mg)** خلال 10د (ممنوع للحوامل/< سنتين/الكبد!) · أو **Phenytin (Phenytoin) 20 mg/kg IV (أقصى 1500mg)** في Normal Saline فقط بمعدل **≤ 1 mg/kg/min (أقصى 50 mg/min للبالغ، و ≤ 25 mg/min بالمسنين/مرضى القلب** تحت ECG وضغط!).',
         duration: 'جرعة تحميل STAT',
         role: 'alternative',
-        egpNote: 'فخاخ مصر: Phenytin بتركيزين (100mg/2ml vs 250mg/5ml) — وممنوع حقن Phenytoin عضلياً نهائياً حتى لو كُتب IM على أمبول Phentolept!',
+        egpNote: 'فخاخ مصر: Phenytin بتركيزين (100mg/2ml vs 250mg/5ml) — وممنوع حقن Phenytoin IM نهائياً حتى لو كُتب IM على أمبول Phentolept!',
       },
     ],
     alternatives: [
       'لو المريضة حامل ≥ 20 أسبوعاً بتشنجات: اشتبه Eclampsia وابدأ **4g MgSO4 10% (= 40ml) في 100ml Saline خلال 15–20د** فوراً (انظر rx-73 — وفخ تركيز مصر: **MgSO4 EIPICO 10ml = 1g** مقابل **Otsuka 25ml = 2.5g**!).',
-      'تشنجات حديثي الولادة: **Phenobarbital 20 mg/kg IV** بعد استبعاد هبوط السكر (D10%) والكالسيوم (ملاحظة سوق مصر: Phenobarbital IV متوفر بالحضانات والمستشفيات المركزية فقط، أما Sominaletta بالصيدليات فعضلي IM فقط!).',
+      'تشنجات حديثي الولادة: **Phenobarbital 20 mg/kg IV** بعد استبعاد هبوط السكر (D10%) والكالسيوم (ملاحظة سوق مصر: Phenobarbital IV متوفر بالحضانات والمستشفيات المركزية فقط، أما Sominaletta بالصيدليات IM فقط!).',
     ],
     neverDo: [
       'ممنوع تماماً Phenytoin في **تشنجات السموم (TCA / Tramadol / الكوكايين)** (غير فعال وقد يفاقم سمية القلب!)، وممنوع تذويبه في جلوكوز D5W أو حقنه عضلياً (حتى لو كُتب IM على Phentolept!) أو بسرعة > 50mg/min!',
@@ -1969,7 +1969,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '3) بعد استبعاد النزيف بالـ CT (وخارج المذيب): Aspocid 150–300mg (أو DAPT للجلطة الطفيفة) + صيام NPO لتقييم البلع',
-        dose: '**Aspocid 150–300mg فموياً** (أو **مطحوناً عبر الرايل NG** عند عسر البلع — لا يوجد لبوس أسبرين نقي بمصر!) · **وللجلطة الطفيفة غير المُعيقة:** **DAPT (Aspirin + Clopidogrel × 21 يوماً)**! ممنوع الأكل والشرب قبل اختبار البلع (Dysphagia Screen).',
+        dose: '**Aspocid 150–300mg PO** (أو **مطحوناً عبر الرايل NG** عند عسر البلع — لا يوجد لبوس أسبرين نقي بمصر!) · **وللجلطة الطفيفة غير المُعيقة:** **DAPT (Aspirin + Clopidogrel × 21 يوماً)**! ممنوع الأكل والشرب قبل اختبار البلع (Dysphagia Screen).',
         duration: 'بدء خلال 24–48س',
         role: 'first_line',
         egpNote: 'فخ مصر: لا يوجد لبوس أسبرين نقي (0) — المتوفر Vegaskine Compound يحتوي كودايين وفينوباربيتون وممنوع تماماً في السكتة!',
@@ -2006,26 +2006,26 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'er_stat',
       },
       {
-        drug: '2) جلسات: Farcolin (2.5–5mg) + Atrovent (500mcg) نيبولايزر بالهواء المضغوط',
-        dose: 'كل 20–30 دقيقة أول ساعة ثم كل 4–6 ساعات',
+        drug: '2) جلسات: Farcolin (2.5–5mg) + Atrovent (500mcg) Neb بالهواء المضغوط',
+        dose: 'q20–30min أول ساعة ثم q4–6h',
         duration: 'أثناء التفاقم',
         role: 'first_line',
       },
       {
         drug: '3) كورتيزون 5 أيام فقط: Solupred / Prednisolone 40mg PO (أو Solu-Medrol 40mg IV)',
-        dose: '40mg يومياً صباحاً لمدة 5 أيام فقط (أطول من 5 أيام لا يفيد ويزيد المضاعفات!)',
+        dose: '40mg OD صباحاً لمدة 5 أيام فقط (أطول من 5 أيام لا يفيد ويزيد المضاعفات!)',
         duration: '5 أيام',
         role: 'first_line',
       },
       {
         drug: '4) مضاد حيوي (فقط مع زيادة صديد البلغم + عرض أساسٍ ثانٍ [نهجان أو كمية البلغم] أو الحاجة لـ NIV/تهوية): Augmentin 875/125mg أو Doxycycline أو Azithromycin',
-        dose: 'Augmentin 875/125mg (1g) كل 12 ساعة × 5 أيام — أو Doxycycline 100mg q12h × 5 أيام — أو Azithromycin 500mg مرة يومياً × 3 أيام (أو 500mg يوم 1 ثم 250mg × 4 أيام؛ راجع الكلى وQT)',
+        dose: 'Augmentin 875/125mg (1g) q12h × 5 أيام — أو Doxycycline 100mg q12h × 5 أيام — أو Azithromycin 500mg OD × 3 أيام (أو 500mg يوم 1 ثم 250mg × 4 أيام؛ راجع الكلى وQT)',
         duration: '5 أيام (أو 3 أيام لـ Azithromycin)',
         role: 'adjunct',
       },
       {
         drug: '5) للمريض المحجوز: وقاية من الجلطات الوريدية (VTE Prophylaxis — Clexane / Enoxaparin)',
-        dose: '40mg تحت الجلد مرة يومياً (تُعدّل في قصور الكلى أو الوزن الشديد ما لم يوجد مانع نزف — GOLD)',
+        dose: '40mg SC OD (تُعدّل في قصور الكلى أو الوزن الشديد ما لم يوجد مانع نزف — GOLD)',
         duration: 'طوال فترة الحجز',
         role: 'adjunct',
       },
@@ -2054,13 +2054,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'نقط أذن Ciprofloxacin 0.3% ± Dexamethasone 0.1% (مثل Ciprocin 0.3% / Ciloxan 0.3% / Ciprocort)',
-        dose: 'تُحدّد عدد النقط وفق تركيز ونشرة المستحضر (غالباً 3–4 نقط كل 12 ساعة) بعد تنظيف القناة اللطيف (Aural Toilet) أو وضع فتيل أذن (Ear Wick) عند انسداد القناة — آمنة حتى لو الطبلة مثقوبة',
+        dose: 'تُحدّد عدد النقط وفق تركيز ونشرة المستحضر (غالباً 3–4 نقط q12h) بعد تنظيف القناة اللطيف (Aural Toilet) أو وضع فتيل أذن (Ear Wick) عند انسداد القناة — آمنة حتى لو الطبلة مثقوبة',
         duration: '7 أيام',
         role: 'first_line',
       },
       {
         drug: 'Brufen 400mg (فقط بدون موانع كلى/قرحة/حمل/سيولة) أو Cetal 500–1000mg',
-        dose: 'كل 6–8 ساعات (ألم الأذن الخارجية شديد جداً ويحتاج تسكيناً كافياً أول 48 ساعة مع ضبط الجرعة الفردية)',
+        dose: 'q6–8h (ألم الأذن الخارجية شديد جداً ويحتاج تسكيناً كافياً أول 48 ساعة مع ضبط الجرعة الفردية)',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
@@ -2098,7 +2098,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) قابض أوعية بوابية (للاشتباه الدوالي — بديلان لا يُجمعان!) + مضاد حيوي وقائي',
-        dose: '**Octreotide (Sandostatin): 50mcg IV bolus ثم 50mcg/hr لمدة 2–5 أيام** (راقب السكر وبطء القلب وQT). **أو بديله Terlipressin (Glypressin):** 2mg IV كل 4س ثم يُخفَّض لـ **1mg كل 4س** عند السيطرة أو وزن < 50kg *(**ممنوع تماماً** في نقص الأكسجة Hypoxia أو إقفار قلبي/طرفي/معوي أو الحمل — افحص **SpO2 و ECG و Na+** قبله وأثناءه!)*. + **Ceftriaxone 1g IV كل 24س × 5–7 أيام** (أساسي في التليف المتقدم Child-Pugh B/C وبيئات مقاومة الكينولون كمصر مع تقييم المقاومة المحلية وChild-Pugh A فردياً — ولا يُخلط مع Ringer Lactate!).',
+        dose: '**Octreotide (Sandostatin): 50mcg IV bolus ثم 50mcg/hr لمدة 2–5 أيام** (راقب السكر وبطء القلب وQT). **أو بديله Terlipressin (Glypressin):** 2mg IV q4h ثم يُخفَّض لـ **1mg q4h** عند السيطرة أو وزن < 50kg *(**ممنوع تماماً** في نقص الأكسجة Hypoxia أو إقفار قلبي/طرفي/معوي أو الحمل — افحص **SpO2 و ECG و Na+** قبله وأثناءه!)*. + **Ceftriaxone 1g IV q24h × 5–7 أيام** (أساسي في التليف المتقدم Child-Pugh B/C وبيئات مقاومة الكينولون كمصر مع تقييم المقاومة المحلية وChild-Pugh A فردياً — ولا يُخلط مع Ringer Lactate!).',
         duration: '2–5 أيام (قابض) / 5–7 أيام (مضاد)',
         role: 'er_stat',
       },
@@ -2142,7 +2142,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) المضاد الوريدي (فصل Community-acquired عن Nosocomial + تعديل الكلى!)',
-        dose: '**مكتسب من المجتمع (Community-acquired):** **Cefotaxime 2g IV كل 8 ساعات** لمدة 5 أيام (أو **Ceftriaxone 2g IV كل 24س** حسب البروتوكول). **مكتسب من المستشفيات (Nosocomial / Healthcare-associated) أو صدمة إنتانية:** التغطية الواسعة تُحدد حسب خطر **ESBL/MRSA/VRE** والمقاومة المحلية (مثلاً **Meropenem** أو **Tazocin** مع تعديل الجرعات إجبارياً في **AKI/قصور الكلى**!).',
+        dose: '**مكتسب من المجتمع (Community-acquired):** **Cefotaxime 2g IV q8h** لمدة 5 أيام (أو **Ceftriaxone 2g IV q24h** حسب البروتوكول). **مكتسب من المستشفيات (Nosocomial / Healthcare-associated) أو صدمة إنتانية:** التغطية الواسعة تُحدد حسب خطر **ESBL/MRSA/VRE** والمقاومة المحلية (مثلاً **Meropenem** أو **Tazocin** مع تعديل الجرعات إجبارياً في **AKI/قصور الكلى**!).',
         duration: '5 أيام (مع تعديل كلوي)',
         role: 'first_line',
       },
@@ -2154,7 +2154,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'بعد الشفاء (الوقاية الثانوية مع استشاري الكبد): **Norfloxacin 400mg** أو **Ciprofloxacin 500mg يومياً** (تُراجع المقاومة المحلية، QT، وظائف الكلى، خطر الأورطى، والتداخلات)؛ أما **Rifaximin** فليس البديل القياسي العام للوقاية من SBP ويُحدد حسب البروتوكول المحلي.',
+      'بعد الشفاء (الوقاية الثانوية مع استشاري الكبد): **Norfloxacin 400mg** أو **Ciprofloxacin 500mg OD** (تُراجع المقاومة المحلية، QT، وظائف الكلى، خطر الأورطى، والتداخلات)؛ أما **Rifaximin** فليس البديل القياسي العام للوقاية من SBP ويُحدد حسب البروتوكول المحلي.',
     ],
     neverDo: [
       'ممنوع تأخير بزل الاستسقاء أو المضاد الحيوي بانتظار المزرعة أو بسبب تطاول INR المعتاد في التليف (لا يحتاج FFP روتينياً قبل البزل!).',
@@ -2217,7 +2217,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'both',
-    complaint: 'دوار دوراني مفاجئ مع غثيان — التمييز بين **نوبات ثوانٍ موضعية (BPPV)** وبين **دوار مستمر حاد (AVS)**؛ **فحص HINTS يُستخدم فقط في AVS المستمر مع Nystagmus وبيد طبيب مدرّب عليه** (لا يُستخدم لكل دوار ولا لـ BPPV، ولا يُعتمد على CT لاستبعاد جلطة المخيخ!)',
+    complaint: 'دوار دوراني مفاجئ مع غثيان — التمييز بين نوبات ثوانٍ موضعية (BPPV) وبين دوار مستمر حاد (AVS)؛ فحص HINTS يُستخدم فقط في AVS المستمر مع Nystagmus وبيد طبيب مدرّب عليه (لا يُستخدم لكل دوار ولا لـ BPPV، ولا يُعتمد على CT لاستبعاد جلطة المخيخ!)',
     prescription: [
       {
         drug: 'في BPPV (نوبات ثوانٍ مع تقليب الرأس): فحص Dix-Hallpike ← ثم مناورة Epley Maneuver بالعيادة!',
@@ -2233,7 +2233,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: 'اختياري (محدود الدليل في Vestibular Neuritis — دوره الأساسي في Meniere): Betaserc 16mg',
-        dose: 'قرص 16mg كل 8 ساعات بعد الأكل لفترة قصيرة (تجنّبه في قرحة المعدة والربو الشديد)',
+        dose: 'قرص 16mg q8h بعد الأكل لفترة قصيرة (تجنّبه في قرحة المعدة والربو الشديد)',
         duration: '7–14 يوماً',
         role: 'adjunct',
       },
@@ -2261,14 +2261,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'تورم وألم وسخونة بساق واحدة (DVT بـ Duplex) أو نهجان وألم جنب وتسرع نبض (PE بـ CTPA) — احسب الوزن الفعلي وCrCl والصفائح وخطر النزيف!',
     prescription: [
       {
-        drug: 'البدء بالمستشفى أو في الحمل: Clexane (Enoxaparin) 1 mg/kg SC كل 12 ساعة',
-        dose: '**1 mg/kg كل 12س** (المفضّل خاصةً في الحمل والجلطات الواسعة؛ جرعة 1.5mg/kg يومياً لا تناسب كل مريض!) — **وفي CrCl < 30: يُخفَّض لـ 1 mg/kg مرة واحدة يومياً!**',
+        drug: 'البدء بالمستشفى أو في الحمل: Clexane (Enoxaparin) 1 mg/kg SC q12h',
+        dose: '**1 mg/kg q12h** (المفضّل خاصةً في الحمل والجلطات الواسعة؛ جرعة 1.5mg/kg OD لا تناسب كل مريض!) — **وفي CrCl < 30: يُخفَّض لـ 1 mg/kg OD!**',
         duration: 'بدء فوري / طوال الحمل',
         role: 'er_stat',
       },
       {
         drug: 'للخروج والمنزل (غير حامل، CrCl ≥ 30): Xarelto (Rivaroxaban) أو Eliquis (Apixaban)',
-        dose: '**Rivaroxaban:** **15mg كل 12س × 21 يوماً ثم 20mg يومياً مع الأكل** · أو **Apixaban:** **10mg كل 12س × 7 أيام ثم 5mg كل 12س**. *(تُحدَّد المدة — 3 شهور أو أكثر/ممتدة — حسب Provoked/Unprovoked/السرطان/التكرار! وفي جلطات السرطان تُتجنّب DOACs مع أورام الجهاز الهضمي/البولي غير المستأصلة لخطر النزيف!)*',
+        dose: '**Rivaroxaban:** **15mg q12h × 21 يوماً ثم 20mg OD مع الأكل** · أو **Apixaban:** **10mg q12h × 7 أيام ثم 5mg q12h**. *(تُحدَّد المدة — 3 شهور أو أكثر/ممتدة — حسب Provoked/Unprovoked/السرطان/التكرار! وفي جلطات السرطان تُتجنّب DOACs مع أورام الجهاز الهضمي/البولي غير المستأصلة لخطر النزيف!)*',
         duration: '3 شهور فأكثر حسب السبب',
         role: 'first_line',
       },
@@ -2353,8 +2353,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '3) Folic Acid 1mg يومياً لدعم نخاع العظم',
-        dose: 'قرص **1mg يومياً** (كافٍ غالباً ولا تلزم جرعات أعلى تلقائياً)',
+        drug: '3) Folic Acid 1mg OD لدعم نخاع العظم',
+        dose: 'قرص **1mg OD** (كافٍ غالباً ولا تلزم جرعات أعلى تلقائياً)',
         duration: '2–4 أسابيع',
         role: 'adjunct',
       },
@@ -2379,23 +2379,23 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'تيفود: سخونية متدرجة > 5–7 أيام + ألم بطن (**مزرعة دم قبل المضاد — Widal لا يثبت التشخيص!**) · بروسيلا: حمى متموجة وتعرق ليلي وآلام مفاصل + لبن غير مبستر',
+    complaint: 'تيفود: سخونية متدرجة > 5–7 أيام + ألم بطن (مزرعة دم قبل المضاد — Widal لا يثبت التشخيص!) · بروسيلا: حمى متموجة وتعرق ليلي وآلام مفاصل + لبن غير مبستر',
     prescription: [
       {
         drug: '1) التيفود غير المضاعف (بعد مزرعة دم وحسب الحساسية المحلية): Azithromycin (Zithromax / Zisrocin)',
-        dose: '**بالغون:** 1g يوم 1 ثم 500mg يومياً × 6 أيام (**راجع QT ووظائف الكبد!**) · **أطفال:** 20 mg/kg/day × 7 أيام (أقصى 1g/يوم)',
+        dose: '**بالغون:** 1g يوم 1 ثم 500mg OD × 6 أيام (**راجع QT ووظائف الكبد!**) · **أطفال:** 20 mg/kg/day × 7 أيام (أقصى 1g/يوم)',
         duration: '7 أيام',
         role: 'first_line',
       },
       {
-        drug: '2) التيفود الشديد (حجز): Cefaxone (Ceftriaxone) 2g IV كل 24 ساعة (حسب الشدة والمزرعة)',
+        drug: '2) التيفود الشديد (حجز): Cefaxone (Ceftriaxone) 2g IV q24h (حسب الشدة والمزرعة)',
         dose: 'بالغون **2g IV q24h** · أطفال **75–100 mg/kg/day IV** (أقصى 2–4g). *(في XDR المثبت بالمزرعة فقط: Meropenem IV أو حسب الحساسية!)*',
         duration: '10–14 يوماً',
         role: 'alternative',
       },
       {
         drug: '3) البروسيلا غير المعقدة (بالغون): Doxycycline 100mg q12h + Rifampicin 600–900mg/يوم (أو + Gentamicin 5mg/kg/يوم أول 7–14 يوم)',
-        dose: '**6 أسابيع كاملة** (للأطفال `< 8 سنوات`: **Septrin 8–10 mg/kg/day TMP مقسمة كل 12س + Rifampicin 15–20 mg/kg/day** لمدة 6 أسابيع). **أما البروسيلا المعقدة (التهاب فقرات/قلب/سحايا — CDC):** إضافة **Aminoglycoside** ومدّ العلاج **4–6 شهور**! **وفي الحامل:** **حوّل لمتخصص** (لا يُعطى Rifampicin منفرداً، ويُتجنّب Doxycycline وSeptrin بالثلث الأول وقرب الولادة)!',
+        dose: '**6 أسابيع كاملة** (للأطفال `< 8 سنوات`: **Septrin 8–10 mg/kg/day TMP مقسمة q12h + Rifampicin 15–20 mg/kg/day** لمدة 6 أسابيع). **أما البروسيلا المعقدة (التهاب فقرات/قلب/سحايا — CDC):** إضافة **Aminoglycoside** ومدّ العلاج **4–6 شهور**! **وفي الحامل:** **حوّل لمتخصص** (لا يُعطى Rifampicin منفرداً، ويُتجنّب Doxycycline وSeptrin بالثلث الأول وقرب الولادة)!',
         duration: '6 أسابيع (غير معقدة) / 4–6 شهور (معقدة)',
         role: 'first_line',
       },
@@ -2444,7 +2444,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'عدل جرعات كل المضادات الحيوية ومضادات التجلط وفق تصفية الكرياتينين (مثلاً **Clexane العلاجي عند CrCl < 30: 1mg/kg مرة واحدة يومياً**!).',
+      'عدل جرعات كل المضادات الحيوية ومضادات التجلط وفق تصفية الكرياتينين (مثلاً **Clexane العلاجي عند CrCl < 30: 1mg/kg OD**!).',
     ],
     neverDo: [
       'ممنوع إعطاء Lasix كعلاج لـ Intrinsic AKI أو لمريض AKI جاف (يُستخدم فقط لإدارة فرط السوائل/الوذمة الرئوية!).',
@@ -2463,7 +2463,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'مسالك وكلى',
     rotation: 'surgery',
     setting: 'both',
-    complaint: 'ألم حاد فوق العانة وعدم قدرة على التبول مع مثانة ممتلئة — **قبل القسطرة تحقق فوراً من: أعراض Cauda Equina، صدمة الحوض/دم بفتحة البول، وحساسية اللاتكس!**',
+    complaint: 'ألم حاد فوق العانة وعدم قدرة على التبول مع مثانة ممتلئة — قبل القسطرة تحقق فوراً من: أعراض Cauda Equina، صدمة الحوض/دم بفتحة البول، وحساسية اللاتكس!',
     prescription: [
       {
         drug: '1) بالاستقبال (فقط بعد استبعاد إصابة الإحليل!): تركيب قسطرة فولي معقمة (16–18 Fr) بلطف وتفريغ المثانة',
@@ -2473,13 +2473,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) Tamsulin / Omnic OCAS 0.4mg (Tamsulosin — Alpha-1 Blocker)',
-        dose: 'كبسولة **0.4mg مرة واحدة مساءً بعد العشاء** (يحسّن نجاح محاولة إزالة القسطرة **TWOC** بعد فترة فردية — عادةً عدة أيام وليس بالضرورة اليوم 3 ثابتاً! نبّه لخطر **هبوط الضغط الانتصابي** وIFIS في جراحة المياه البيضاء)',
+        dose: 'كبسولة **0.4mg OD مساءً بعد العشاء** (يحسّن نجاح محاولة إزالة القسطرة **TWOC** بعد فترة فردية — عادةً عدة أيام وليس بالضرورة اليوم 3 ثابتاً! نبّه لخطر **هبوط الضغط الانتصابي** وIFIS في جراحة المياه البيضاء)',
         duration: 'مستمر (متابعة مسالك)',
         role: 'first_line',
       },
       {
         drug: '3) بالعيادة فقط للبروستاتا المتضخمة المؤكدة (> 40g — ليس علاجاً حاداً!): Proscar (Finasteride 5mg) — أو استبدل بـ Duodart',
-        dose: '**Finasteride 5mg (Proscar):** قرص يومياً **يُضاف** إلى Tamsulosin (يعمل خلال **3–6 شهور**؛ تحذير **EMA 2025**: تغيرات المزاج والاكتئاب والأفكار الانتحارية، يخفض **PSA للنصف**، وممنوع لمس الحامل للأقراص المكسورة!). **أما Duodart (Dutasteride 0.5mg + Tamsulosin 0.4mg) فيحل محل Tamsulosin تماماً — ممنوع الجمع بينهما!**',
+        dose: '**Finasteride 5mg (Proscar):** قرص OD **يُضاف** إلى Tamsulosin (يعمل خلال **3–6 شهور**؛ تحذير **EMA 2025**: تغيرات المزاج والاكتئاب والأفكار الانتحارية، يخفض **PSA للنصف**، وممنوع لمس الحامل للأقراص المكسورة!). **أما Duodart (Dutasteride 0.5mg + Tamsulosin 0.4mg) فيحل محل Tamsulosin تماماً — ممنوع الجمع بينهما!**',
         duration: 'مستمر (مفعول خلال شهور)',
         role: 'adjunct',
       },
@@ -2511,14 +2511,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'E-Mox / Biomox شراب 250mg/5ml (Amoxicillin — الخط الأول العالمي!)',
-        dose: '**50 mg/kg مرة واحدة يومياً** (أقصى **1,000 mg/day** — خيار AAP Red Book 2024/IDSA المكافئ والأعلى التزاماً!) **أو 25 mg/kg كل 12 ساعة** (أقصى **500mg/جرعة**) — مثال 12 كجم = **600mg مرة يومياً (12 سم)** أو **300mg (= 6 سم) كل 12 ساعة**',
+        dose: '**50 mg/kg OD** (أقصى **1,000 mg/day** — خيار AAP Red Book 2024/IDSA المكافئ والأعلى التزاماً!) **أو 25 mg/kg q12h** (أقصى **500mg/جرعة**) — مثال 12 كجم = **600mg OD (12 سم)** أو **300mg (= 6 سم) q12h**',
         duration: '10 أيام كاملة إلزامي',
         role: 'first_line',
-        egpNote: 'فخاخ مصر: افحص تركيز E-Mox / Biomox (125 vs 250mg/5ml)؛ وبديل الجرعة الواحدة IM عند صعوبة الالتزام: Benzathine Penicillin (Retarpen / Durapen S / Penicid LA — جميع فيالات مصر الـ 10 تركيزها 1.2M IU فقط — 0 فيال 600,000 IU! فـ < 27 كجم = نصف الفيال المُحل فقط عضلياً بعمق مع جاهزية rx-35، و ≥ 27 كجم = 1.2M IU كاملة!).',
+        egpNote: 'فخاخ مصر: افحص تركيز E-Mox / Biomox (125 vs 250mg/5ml)؛ وبديل الجرعة الواحدة IM عند صعوبة الالتزام: Benzathine Penicillin (Retarpen / Durapen S / Penicid LA — جميع فيالات مصر الـ 10 تركيزها 1.2M IU فقط — 0 فيال 600,000 IU! فـ < 27 كجم = نصف الفيال المُحل فقط IM بعمق مع جاهزية rx-35، و ≥ 27 كجم = 1.2M IU كاملة!).',
       },
       {
         drug: 'Cetal شراب 250mg/5ml (أو Brufen 100mg/5ml لعمر ≥ 6 شهور بدون جفاف)',
-        dose: '**Cetal 15 mg/kg/dose كل 6 ساعات** (أقصى 4–5 جرعات وسقف **60–75 mg/kg/day**؛ مثال 12 كجم = 180mg = **3.6 سم**)',
+        dose: '**Cetal 15 mg/kg/dose q6h** (أقصى 4–5 جرعات وسقف **60–75 mg/kg/day**؛ مثال 12 كجم = 180mg = **3.6 سم**)',
         duration: '3–5 أيام',
         role: 'adjunct',
       },
@@ -2549,14 +2549,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'عند استطباب المضاد الفوري: E-Mox / Biomox 250mg/5ml أو Ibiamox / Delpedox / Organomox 400mg/5ml (High-Dose Amoxicillin — الخط الأول!)',
-        dose: '**80–90 mg/kg/day مقسمة كل 12 ساعة** (**السقف: 1,000 mg/جرعة = 2–3 g/يوم**) — مثال 12 كجم = ~500mg كل 12س (**10 سم من 250mg/5ml** أو **6–6.5 سم من 400mg/5ml** أو نصف قرص **Ospamox 1g DT** مذاب!)',
+        dose: '**80–90 mg/kg/day مقسمة q12h** (**السقف: 1,000 mg/جرعة = 2–3 g/يوم**) — مثال 12 كجم = ~500mg q12h (**10 سم من 250mg/5ml** أو **6–6.5 سم من 400mg/5ml** أو نصف قرص **Ospamox 1g DT** مذاب!)',
         duration: '10 أيام (< سنتين/شديد) · 7 أيام (2–5س) · 5–7 أيام (≥ 6س)',
         role: 'first_line',
         egpNote: 'فخ 4 تركيزات Amoxicillin بمصر (125 / 200 / 250 / 400 mg/5ml) — راجع تركيز الزجاجة قبل الحساب! ومعايير المضاد الفوري (AAP): < 6 شهور، أو شديد (حرارة ≥ 39°م / ألم متوسط–شديد أو ≥ 48س / تسمم)، أو Otorrhea، أو ثنائي الجانب بعمر 6–23 شهراً؛ أما غير الشديد (أحادي 6–23م أو ≥ 24م) فتُقبل/تُفضَّل المراقبة 48–72س (Watchful Waiting) مع مسكنات وضمان المتابعة!',
       },
       {
         drug: 'لو أخذ Amoxicillin آخر 30 يوماً أو مع التهاب ملتحمة العين الصديدي أو فشل بعد 48–72س: Augmentin ES-600 (أو بدائل 14:1 بمصر)',
-        dose: '**90 mg/kg/day مقسمة كل 12 ساعة من تركيز 600mg/5ml (نسبة 14:1)** — مثال 12 كجم = **4.5 سم كل 12 ساعة** (البدائل المتوفرة بمصر بنسبة 14:1: **Curam 642.9mg/5ml** / **Megamox ES 642.9mg/5ml** / **Hibiotic N 600mg/5ml**)',
+        dose: '**90 mg/kg/day مقسمة q12h من تركيز 600mg/5ml (نسبة 14:1)** — مثال 12 كجم = **4.5 سم q12h** (البدائل المتوفرة بمصر بنسبة 14:1: **Curam 642.9mg/5ml** / **Megamox ES 642.9mg/5ml** / **Hibiotic N 600mg/5ml**)',
         duration: '7–10 أيام',
         role: 'alternative',
         egpNote: 'تحذير مهم: تركيز 457mg/5ml لا يصلح لجرعة 90 mg/kg/day لأنه يضاعف حمض الكلافولانيك ويسبب إسهالاً شديداً — استخدم تركيزات ES-600 / 642.9 (نسبة 14:1) فقط!',
@@ -2569,8 +2569,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'حساسية بنسلين غير شديدة: **Cefuroxime** (**Ceroxim 250mg/5ml** أو **Zimocefox 125 & 250mg/5ml** — **ملاحظة سوق مصر: Zinnat أقراص 500mg فقط ولا يوجد شراب Zinnat!**): **30 mg/kg/day مقسمة كل 12س** (أقصى **500mg/جرعة**) · أو **Cefdinir** (**Omnicef / Dinar / Cefdin 125mg/5ml** مع **فخ 2× لوجود Maxdinir / Rame-dinir / Torbener 250mg/5ml**!): **14 mg/kg/day مقسمة على 1–2 جرعة** (أقصى **600mg/يوم**).',
-      'حساسية بنسلين شديدة / فشل الفموي / قيء (توافق AAAAI 2022–2024 و rx-06): **Ceftriaxone 50 mg/kg IM/IV مرة يومياً (أقصى 1g/يوم) × 1–3 أيام** (سلسلة جانبية R1 مختلفة — آمن بأغلب حساسيات البنسلين عدا SJS/TEN/DRESS!)، أو **Clindamycin 30–40 mg/kg/day مقسمة كل 8س** (**كبسولات 150/300mg فقط لمن يبلع** — 0 شراب بمصر — يغطي المكورات الرئوية لا (H. influenzae)). **ترفض AAP الماكروليدات (Azithromycin) في AOM** لارتفاع مقاومة المكورات الرئوية وضعف تغطية (H. influenzae)!',
+      'حساسية بنسلين غير شديدة: **Cefuroxime** (**Ceroxim 250mg/5ml** أو **Zimocefox 125 & 250mg/5ml** — **ملاحظة سوق مصر: Zinnat أقراص 500mg فقط ولا يوجد شراب Zinnat!**): **30 mg/kg/day مقسمة q12h** (أقصى **500mg/جرعة**) · أو **Cefdinir** (**Omnicef / Dinar / Cefdin 125mg/5ml** مع **فخ 2× لوجود Maxdinir / Rame-dinir / Torbener 250mg/5ml**!): **14 mg/kg/day مقسمة على 1–2 جرعة** (أقصى **600mg/يوم**).',
+      'حساسية بنسلين شديدة / فشل الفموي / قيء (توافق AAAAI 2022–2024 و rx-06): **Ceftriaxone 50 mg/kg IM/IV OD (أقصى 1g/يوم) × 1–3 أيام** (سلسلة جانبية R1 مختلفة — آمن بأغلب حساسيات البنسلين عدا SJS/TEN/DRESS!)، أو **Clindamycin 30–40 mg/kg/day مقسمة q8h** (**كبسولات 150/300mg فقط لمن يبلع** — 0 شراب بمصر — يغطي المكورات الرئوية لا (H. influenzae)). **ترفض AAP الماكروليدات (Azithromycin) في AOM** لارتفاع مقاومة المكورات الرئوية وضعف تغطية (H. influenzae)!',
     ],
     neverDo: [
       'ممنوع حساب جرعة 90 mg/kg/day من **Augmentin 457** (استخدم ES-600 / Curam 642.9 / Megamox ES / Hibiotic N 600 فقط للجرعة العالية!).',
@@ -2594,27 +2594,27 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: 'علاج منزلي (مصحصح، يرضع، SpO2 ≥ 92%، بدون سحب ضلوع شديد): E-Mox / Biomox 250mg/5ml أو Ibiamox / Delpedox 400mg/5ml (Amoxicillin)',
-        dose: '**80–90 mg/kg/day مقسمة كل 12 ساعة** (**سقف 4g/يوم**) لمدة **5 أيام** (SAFER / CAP-IT / AAP 2024) — مثال 12 كجم = ~500mg كل 12س (**10 سم من 250/5** أو **6–6.5 سم من 400/5**)',
+        dose: '**80–90 mg/kg/day مقسمة q12h** (**سقف 4g/يوم**) لمدة **5 أيام** (SAFER / CAP-IT / AAP 2024) — مثال 12 كجم = ~500mg q12h (**10 سم من 250/5** أو **6–6.5 سم من 400/5**)',
         duration: '5 أيام',
         role: 'first_line',
       },
       {
         drug: 'أطفال ≥ 5 سنوات (اشتباه Atypical / Mycoplasma) أو رضّع 1–3 شهور بكحة بدون حرارة عالية (Chlamydia/Pertussis): Zithromax / Zithrokan 200mg/5ml',
-        dose: '**≥ 5 سنوات (Mycoplasma):** **10 mg/kg يوم 1** (أقصى 500mg) ثم **5 mg/kg أيام 2–5** (أقصى 250mg) · **رضّع 1–3 شهور (Chlamydia trachomatis / Pertussis):** **10 mg/kg/day مرة يومياً × 5 أيام** (**مع مراقبة علامات تضيق البواب IHPS في عمر < 6 أسابيع!**)',
+        dose: '**≥ 5 سنوات (Mycoplasma):** **10 mg/kg يوم 1** (أقصى 500mg) ثم **5 mg/kg أيام 2–5** (أقصى 250mg) · **رضّع 1–3 شهور (Chlamydia trachomatis / Pertussis):** **10 mg/kg/day OD × 5 أيام** (**مع مراقبة علامات تضيق البواب IHPS في عمر < 6 أسابيع!**)',
         duration: '5 أيام',
         role: 'adjunct',
         egpNote: 'فخ 2× بمصر: Zithrokan يتوفر بتركيزين (100mg/5ml و 200mg/5ml) — افحص العبوة قبل الحساب!',
       },
       {
         drug: 'حجز القسم (SpO2 < 90–92% أو سحب ضلوع شديد أو عمر < 3–6 شهور): أكسجين + Ampicillin IV (الخط الأول للمطعَّم!) أو Ceftriaxone IV',
-        dose: '**الخط الأول للمحجوز المُطعَّم بالكامل (PIDS/IDSA):** **Ampicillin (Epicocillin / Ampicillin-Nile) 150–200 mg/kg/day IV مقسمة كل 6 ساعات** (أقصى **2g/جرعة**) · **لغير المُطعَّمين أو الشديد أو PICU:** **Ceftriaxone 50–75 mg/kg/day IV** (أقصى **2g/يوم**؛ وحتى **100 mg/kg/day** بالشديد/المقاوم) · **حديثو الولادة ≤ 28 يوماً:** **Ampicillin + Cefotaxime/Gentamicin (انظر rx-95 — ممنوع Ceftriaxone!)**',
+        dose: '**الخط الأول للمحجوز المُطعَّم بالكامل (PIDS/IDSA):** **Ampicillin (Epicocillin / Ampicillin-Nile) 150–200 mg/kg/day IV مقسمة q6h** (أقصى **2g/جرعة**) · **لغير المُطعَّمين أو الشديد أو PICU:** **Ceftriaxone 50–75 mg/kg/day IV** (أقصى **2g/يوم**؛ وحتى **100 mg/kg/day** بالشديد/المقاوم) · **حديثو الولادة ≤ 28 يوماً:** **Ampicillin + Cefotaxime/Gentamicin (انظر rx-95 — ممنوع Ceftriaxone!)**',
         duration: 'أثناء الحجز ثم تحوّل فموي',
         role: 'er_stat',
-        egpNote: 'فخ قاتل بمصر (توافق rx-87 و rx-147): Cefaxone 250/500mg/1g IM vial يحتوي ليدوكايين وممنوع حقنه وريدياً — استخدم IV vial فقط!',
+        egpNote: 'فخ قاتل بمصر (توافق rx-87 و rx-147): Cefaxone 250/500mg/1g IM vial يحتوي ليدوكايين وممنوع حقنه IV — استخدم IV vial فقط!',
       },
     ],
     alternatives: [
-      'اشتباه **Staph / MRSA أو Empyema / خراج رئوي** بالمستشفى: أضف **Vancomycin 45–60 mg/kg/day IV كل 6–8 ساعات** (أقصى **4g/يوم**) أو **Clindamycin (Dalacin C / Alfaclindamycin) 30–40 mg/kg/day IV كل 6–8 ساعات** (أقصى **600mg/جرعة**) (وفي المنزلي لغير المطعّم لـ Hib: **Augmentin ES-600** بجرعة 90 mg/kg/day).',
+      'اشتباه **Staph / MRSA أو Empyema / خراج رئوي** بالمستشفى: أضف **Vancomycin 45–60 mg/kg/day IV q6–8h** (أقصى **4g/يوم**) أو **Clindamycin (Dalacin C / Alfaclindamycin) 30–40 mg/kg/day IV q6–8h** (أقصى **600mg/جرعة**) (وفي المنزلي لغير المطعّم لـ Hib: **Augmentin ES-600** بجرعة 90 mg/kg/day).',
       '**الأشعة (PIDS/IDSA):** **لا تُطلب أشعة صدر (CXR) روتينياً** في الالتهاب الرئوي المنزلي المستقر — تُطلب فقط عند الحجز، أو فشل التحسن بعد 48–72س، أو اشتباه انصباب بلوري (Effusion/Empyema) أو جسم غريب!',
     ],
     neverDo: [
@@ -2639,13 +2639,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) أكسجين (هدف SpO2 94–98%) + جلسات Farcolin (Salbutamol 5mg/ml) أو MDI + Spacer ± Atrovent (Ipratropium — للمتوسط–الشديد فقط!)',
-        dose: '**هدف الأكسجين (GINA 2025–2026):** معايرة للحفاظ على **SpO2 94–98%** (6–11س) و **≥ 94%** (≤ 5س) · **نيبولايزر:** **Farcolin 0.15 mg/kg** (أدنى **2.5mg = 0.5 سم**، أقصى **5mg = 1 سم**) — **وبالنوبة الخفيفة–المتوسطة يعادله بخاخ MDI + Spacer (4–10 بخات كل 20د)** · **للمتوسط–الشديد فقط يُضاف Atrovent:** **250mcg (< 20 كجم)** أو **500mcg (≥ 20 كجم)** كل 20د × 3 جلسات أول ساعة (**فخ مصر: يتوفر Atrovent بتركيزين 250mcg/2ml و 500mcg/2ml!**)',
+        dose: '**هدف الأكسجين (GINA 2025–2026):** معايرة للحفاظ على **SpO2 94–98%** (6–11س) و **≥ 94%** (≤ 5س) · **Neb:** **Farcolin 0.15 mg/kg** (أدنى **2.5mg = 0.5 سم**، أقصى **5mg = 1 سم**) — **وبالنوبة الخفيفة–المتوسطة يعادله بخاخ MDI + Spacer (4–10 بخات q20min)** · **للمتوسط–الشديد فقط يُضاف Atrovent:** **250mcg (< 20 كجم)** أو **500mcg (≥ 20 كجم)** q20min × 3 جلسات أول ساعة (**فخ مصر: يتوفر Atrovent بتركيزين 250mcg/2ml و 500mcg/2ml!**)',
         duration: 'أول ساعة بالاستقبال',
         role: 'er_stat',
       },
       {
         drug: '2) كورتيزون فموي مبكر (أول ساعة!): Predsol Forte شراب 15mg/5ml (Prednisolone) — أو بديل Dexamethasone',
-        dose: '**Prednisolone 1–2 mg/kg/day** مرة صباحاً (**سقوف GINA العمرية:** < 2س: أقصى **20mg** · 2–5س: أقصى **30mg** · 6–11س: أقصى **40mg** · ≥ 12س: أقصى **50mg/يوم**) — **مثال 15 كجم (1–2 mg/kg) = 15–30mg = 5–10 سم من Predsol Forte 15mg/5ml!** · **بديل فموي مكافئ عند القيء/الالتزام:** **Dexamethasone 0.3–0.6 mg/kg/day** (أقصى **16mg**) × 1–2 يوم',
+        dose: '**Prednisolone 1–2 mg/kg/day** OD صباحاً (**سقوف GINA العمرية:** < 2س: أقصى **20mg** · 2–5س: أقصى **30mg** · 6–11س: أقصى **40mg** · ≥ 12س: أقصى **50mg/يوم**) — **مثال 15 كجم (1–2 mg/kg) = 15–30mg = 5–10 سم من Predsol Forte 15mg/5ml!** · **بديل فموي مكافئ عند القيء/الالتزام:** **Dexamethasone 0.3–0.6 mg/kg/day** (أقصى **16mg**) × 1–2 يوم',
         duration: '3–5 أيام فقط',
         role: 'first_line',
         egpNote: 'فخ 3× بمصر: Predsol العادي 5mg/5ml بينما Predsol Forte = 15mg/5ml (3 أضعاف التركيز — احسب على العبوة الفعلية!)؛ وفي النوبة المهددة للحياة/القيء الشديد: Hydrocortisone 4 mg/kg IV q6h أو Methylprednisolone 1–2 mg/kg IV.',
@@ -2659,7 +2659,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      '**خطة الخروج الإلزامية (GINA 2025–2026 — توافق rx-08 و rx-132 — ممنوع خروج SABA وحده!):** بخاخ مسعف عبر Spacer (**Ventolin Evohaler / Vental / Aerolin / Viasalmol 100mcg** — **ملاحظة سوق مصر: لا يوجد بخاخ MDI باسم Farcolin! 0 أصناف!**) + **علاج واقٍ بالكورتيزون المستنشق:** لعمر **6–11 سنة**: ICS يومي (**Flixotide 50/125** أو **Pulmicort** بـ Spacer) أو ICS مع كل SABA أو نظام MART بـ **Symbicort 80/4.5** (متوفر بمصر!) · لعمر **≥ 12 سنة**: Track 1 (**Symbicort 160/4.5** عند اللزوم/يومي) · لعمر **≤ 5 سنوات**: تقييم ICS يومي عبر Spacer + قناع عند النوبات المتكررة.',
+      '**خطة الخروج الإلزامية (GINA 2025–2026 — توافق rx-08 و rx-132 — ممنوع خروج SABA وحده!):** بخاخ مسعف عبر Spacer (**Ventolin Evohaler / Vental / Aerolin / Viasalmol 100mcg** — **ملاحظة سوق مصر: لا يوجد بخاخ MDI باسم Farcolin! 0 أصناف!**) + **علاج واقٍ بالكورتيزون المستنشق:** لعمر **6–11 سنة**: ICS يومي (**Flixotide 50/125** أو **Pulmicort** بـ Spacer) أو ICS مع كل SABA أو نظام MART بـ **Symbicort 80/4.5** (متوفر بمصر!) · لعمر **≥ 12 سنة**: Track 1 (**Symbicort 160/4.5** PRN/يومي) · لعمر **≤ 5 سنوات**: تقييم ICS يومي عبر Spacer + قناع عند النوبات المتكررة.',
     ],
     neverDo: [
       'ممنوع تماماً **تأخير الكورتيزون الجهازي** في النوبة المتوسطة–الشديدة، وممنوع **خروج طفل الربو على SABA وحده** بدون خطة ICS واقية (GINA 2025–2026)، وممنوع وصف **شراب Farcolin/Ventolin الفموي** للربو (آثار جانبية وفعالية ضعيفة!).',
@@ -2683,23 +2683,23 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) سحب مزرعة بول قبل أول جرعة ← علاج منزلي لعمر ≥ 6 شهور (مستقر ويتحمل الفموي): Suprax / Ximacef شراب 100mg/5ml (Cefixime)',
-        dose: '**8 mg/kg/day مرة واحدة يومياً** (**سقف 400mg/يوم**؛ مثال 15 كجم = 120mg = **6 سم مرة يومياً** — وتُعدَّل الروشتة وفق نتيجة المزرعة بعد 48 ساعة!)',
+        dose: '**8 mg/kg/day OD** (**سقف 400mg/يوم**؛ مثال 15 كجم = 120mg = **6 سم OD** — وتُعدَّل الروشتة وفق نتيجة المزرعة بعد 48 ساعة!)',
         duration: '7–10 أيام (محموم/كلية) · 3–5 (مثانة)',
         role: 'first_line',
         egpNote: 'فخ 2× بمصر: يتوفر Biocefixim بتركيز 200mg/5ml (ضعف Suprax/Ximacef 100mg/5ml) — افحص التركيز قبل الحساب!',
       },
       {
         drug: '2) لعمر 3–6 شهور (أو بديل اقتصادي لـ ≥ 6 شهور): Augmentin 457mg/5ml أو Ceporex 250mg/5ml (افحص 125 vs 250!)',
-        dose: '**Augmentin 457:** **45 mg/kg/day مقسمة كل 12س** (مثال 15 كجم = ~4.2 سم كل 12س؛ سقف 875mg/جرعة) · أو **Ceporex (Cephalexin):** **50–100 mg/kg/day مقسمة على 3–4 جرعات** (الجرعة الأعلى للالتهاب المحموم/الكلية؛ سقف **2–4g/يوم**)',
+        dose: '**Augmentin 457:** **45 mg/kg/day مقسمة q12h** (مثال 15 كجم = ~4.2 سم q12h؛ سقف 875mg/جرعة) · أو **Ceporex (Cephalexin):** **50–100 mg/kg/day مقسمة على 3–4 جرعات** (الجرعة الأعلى للالتهاب المحموم/الكلية؛ سقف **2–4g/يوم**)',
         duration: '7–10 أيام (محموم) · 3 أيام (مثانة — NICE NG224)',
         role: 'alternative',
       },
       {
         drug: '3) حجز القسم (< 3 شهور أو قيء مستمر أو طفل مجهد): Ceftriaxone IV (Cefaxone IV vial فقط!) أو Cefotaxime',
-        dose: '**عمر 1–3 شهور أو حجز > 3 شهور:** **Ceftriaxone 50–75 mg/kg/day IV** (أقصى **2g/يوم** — **استخدم IV vial فقط!**) أو **Cefotaxime 150 mg/kg/day IV مقسمة كل 8 ساعات** (± **Ampicillin** عند اشتباه Enterococcus بعمر 1–3 شهور) · **حديثو الولادة ≤ 28 يوماً:** **Ampicillin + Cefotaxime/Gentamicin (انظر rx-95 — ممنوع Ceftriaxone!)**',
+        dose: '**عمر 1–3 شهور أو حجز > 3 شهور:** **Ceftriaxone 50–75 mg/kg/day IV** (أقصى **2g/يوم** — **استخدم IV vial فقط!**) أو **Cefotaxime 150 mg/kg/day IV مقسمة q8h** (± **Ampicillin** عند اشتباه Enterococcus بعمر 1–3 شهور) · **حديثو الولادة ≤ 28 يوماً:** **Ampicillin + Cefotaxime/Gentamicin (انظر rx-95 — ممنوع Ceftriaxone!)**',
         duration: 'حتى زوال الحرارة 24–48س ثم فموي حسب المزرعة',
         role: 'er_stat',
-        egpNote: 'فخ قاتل بمصر: ممنوع حقن Cefaxone IM vial (يحتوي ليدوكايين) وريدياً — استخدم IV vial فقط!',
+        egpNote: 'فخ قاتل بمصر: ممنوع حقن Cefaxone IM vial (يحتوي ليدوكايين) IV — استخدم IV vial فقط!',
       },
     ],
     alternatives: [
@@ -2728,14 +2728,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الجديري المائي (Chickenpox): Cetal (Paracetamol) فقط + Calamine 15% السادة + Zyrtec/Claritine للحكة ± Acyclovir بالاستطباب',
-        dose: '**Cetal 15 mg/kg كل 6س** (سقف 60–75 mg/kg/day) · **للحكة:** **Zyrtec** (6م–2س: **2.5mg** · 2–5س: **2.5–5mg** · ≥ 6س: **5–10mg** — **فخ 10×: شراب 1mg/ml مقابل نقط 10mg/ml!**) أو **Claritine 1mg/ml** (**≥ سنتين فقط**: 2–5س: **5ml** · ≥ 6س: **10ml**) · **Acyclovir فموي خلال أول 24 ساعة** (فقط لعمر > 12س / إكزيما / مرض رئوي مزمن / كورتيزون / حالة منزلية ثانوية): **20 mg/kg/dose (أقصى 800mg) × 4 مرات/يوم × 5 أيام** (**فخ 2×:** **(Zovirax 200mg/5ml)** مقابل **(Zovirax D.S. 400mg/5ml)**!)',
+        dose: '**Cetal 15 mg/kg q6h** (سقف 60–75 mg/kg/day) · **للحكة:** **Zyrtec** (6م–2س: **2.5mg** · 2–5س: **2.5–5mg** · ≥ 6س: **5–10mg** — **فخ 10×: شراب 1mg/ml مقابل نقط 10mg/ml!**) أو **Claritine 1mg/ml** (**≥ سنتين فقط**: 2–5س: **5ml** · ≥ 6س: **10ml**) · **Acyclovir فموي خلال أول 24 ساعة** (فقط لعمر > 12س / إكزيما / مرض رئوي مزمن / كورتيزون / حالة منزلية ثانوية): **20 mg/kg/dose (أقصى 800mg) QID × 5 أيام** (**فخ 2×:** **(Zovirax 200mg/5ml)** مقابل **(Zovirax D.S. 400mg/5ml)**!)',
         duration: 'حتى جفاف الحويصلات (7–10 أيام)',
         role: 'first_line',
         egpNote: 'فخاخ Calamine بمصر: استخدم Calamine 15% السادة فقط — ممنوع Calamidine (يحتوي Diphenhydramine الموضعي: سمّية كولينية على الطفح الواسع!) وممنوع Acnesone (كورتيزون) وممنوع Calamyl / Novex Calamine (بالكافور) / Sanova (تحتوي Camphor الممنوع < سنتين وعلى الحويصلات المفتوحة!).',
       },
       {
         drug: '2) الحصف الجلدي (Impetigo — قشور عسلية): Bactroban / Mupirocin 2% (المفضّل) أو Fucidin (Fusidic Acid 2%) — أو فموي للواسع/الفقاعي',
-        dose: '**الموضعي (للمحدود):** دهان **Mupirocin 2% (Bactroban)** أو **Fucidin** 3 مرات يومياً × 5–7 أيام (يُفضّل Mupirocin حيث ترتفع مقاومة Fucidin) · **الفموي (للواسع أو الفقاعي Bullous × 7 أيام):** **Ceporex 25–50 mg/kg/day مقسمة على 3–4 جرعات** (أقصى **500mg/جرعة**) أو **Augmentin 25–45 mg/kg/day مقسمة كل 12س** (ومع اشتباه **MRSA**: **Co-trimoxazole** — ممنوع في **G6PD rx-56** وعمر **< شهرين**! — أو **Clindamycin** كبسولات فقط لمن يبلع لأن 0 شراب بمصر!)',
+        dose: '**الموضعي (للمحدود):** دهان **Mupirocin 2% (Bactroban)** أو **Fucidin** TID × 5–7 أيام (يُفضّل Mupirocin حيث ترتفع مقاومة Fucidin) · **الفموي (للواسع أو الفقاعي Bullous × 7 أيام):** **Ceporex 25–50 mg/kg/day مقسمة على 3–4 جرعات** (أقصى **500mg/جرعة**) أو **Augmentin 25–45 mg/kg/day مقسمة q12h** (ومع اشتباه **MRSA**: **Co-trimoxazole** — ممنوع في **G6PD rx-56** وعمر **< شهرين**! — أو **Clindamycin** كبسولات فقط لمن يبلع لأن 0 شراب بمصر!)',
         duration: '5–7 أيام',
         role: 'first_line',
         egpNote: 'فخ مصر: اصرف Bactroban / Mupirocin السادة فقط — وليس Skinoprocin (يحتوي Mupirocin + Fluticasone كورتيزون يفاقم العدوى!).',
@@ -2775,7 +2775,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) تحضير الاستقبال الفوري: صيام NPO + كانيولا + Ringer Lactate (100–150 ml/hr) + Perfalgan IV + اختبار حمل β-hCG!',
-        dose: '**Paracetamol 1g IV** للبالغ > 50kg (وللأطفال أو وزن < 50kg: **15 mg/kg كل 4–6س** بسقف **60 mg/kg/day** — rx-98) أو Fentanyl بجرعة صغيرة (لا يُخفي علامات البطن الحادة!) + **اختبار حمل β-hCG إجباري لأي أنثى بسن الإنجاب!** + وقاية VTE للمحجوزين',
+        dose: '**Paracetamol 1g IV** للبالغ > 50kg (وللأطفال أو وزن < 50kg: **15 mg/kg q4–6h** بسقف **60 mg/kg/day** — rx-98) أو Fentanyl بجرعة صغيرة (لا يُخفي علامات البطن الحادة!) + **اختبار حمل β-hCG إجباري لأي أنثى بسن الإنجاب!** + وقاية VTE للمحجوزين',
         duration: 'قبل العمليات STAT',
         role: 'er_stat',
       },
@@ -2787,19 +2787,19 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '3) الزائدة المضاعفة (مثقوبة/غرغرينا/خراج): مضاد وريدي 3–5 أيام بعد السيطرة الجراحية (STOP-IT)',
-        dose: '**Ceftriaxone 1–2g IV كل 24س + Metronidazole 500mg IV كل 8س** — وفي الصدمة أو خطر ESBL/المستشفيات صعّد إلى **Tazocin 4.5g IV** أو **Meropenem 1g IV** (**مع تعديل CrCl إلزامياً** — rx-91/rx-148)!',
+        dose: '**Ceftriaxone 1–2g IV q24h + Metronidazole 500mg IV q8h** — وفي الصدمة أو خطر ESBL/المستشفيات صعّد إلى **Tazocin 4.5g IV** أو **Meropenem 1g IV** (**مع تعديل CrCl إلزامياً** — rx-91/rx-148)!',
         duration: '3–5 أيام بعد السيطرة الجراحية',
         role: 'alternative',
       },
       {
         drug: '4) روشتة الخروج بعد العملية: مسكن + غيار جاف + فك الغرز يوم 7–10',
-        dose: '**Cetal 1g كل 6–8س** (أقصى 4g/يوم؛ ≤ 2–3g بالكبد) أو **Brufen 400mg** كل 8س بعد الأكل × 3–5 أيام (فقط لو الكلى والمعدة سليمتان وبدون حمل ≥ 20w أو سيولة!) — **وبدون مضاد فموي للزائدة غير المضاعفة!**',
+        dose: '**Cetal 1g q6–8h** (أقصى 4g/يوم؛ ≤ 2–3g بالكبد) أو **Brufen 400mg** q8h بعد الأكل × 3–5 أيام (فقط لو الكلى والمعدة سليمتان وبدون حمل ≥ 20w أو سيولة!) — **وبدون مضاد فموي للزائدة غير المضاعفة!**',
         duration: '3–5 أيام تسكين',
         role: 'adjunct',
       },
     ],
     alternatives: [
-      'حساسية بنسلين/سيفالوسبورين شديدة (بالغ غير حامل فقط!): Ciprofloxacin 400mg IV كل 12س (فخ بمصر: أغلب فيالات Cipro 200mg/100ml ← يلزم فيالان أو Hectronin 400mg/200ml؛ تحذير QT/الأوتار!) + Metronidazole 500mg IV كل 8س. العلاج التحفظي بالمضاد (NOM) انتقائي فقط في الزائدة غير المضاعفة بدون Appendicolith تحت إشراف الجرّاح.',
+      'حساسية بنسلين/سيفالوسبورين شديدة (بالغ غير حامل فقط!): Ciprofloxacin 400mg IV q12h (فخ بمصر: أغلب فيالات Cipro 200mg/100ml ← يلزم فيالان أو Hectronin 400mg/200ml؛ تحذير QT/الأوتار!) + Metronidazole 500mg IV q8h. العلاج التحفظي بالمضاد (NOM) انتقائي فقط في الزائدة غير المضاعفة بدون Appendicolith تحت إشراف الجرّاح.',
     ],
     neverDo: [
       'ممنوع تماماً إغفال اختبار الحمل (β-hCG) لأي أنثى بسن الإنجاب (استبعاد Ectopic — rx-99)، وممنوع CT روتينياً للحوامل والأطفال قبل السونار/MRI بدون صبغة.',
@@ -2828,11 +2828,11 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'er_stat',
       },
       {
-        drug: '2) المضاد الوريدي (Tokyo 2018): Cefaxone 1–2g IV كل 24س (± Flagyl في الشديد/الغرغرينا/Grade II–III)',
-        dose: '**Grade I–II:** **Cefaxone 1–2g IV كل 24س** (أو Cefazolin لـ Grade I خفيف) + **Flagyl 500mg IV q8h** عند الشديد/الغرغرينا/التوصيلة المرارية-المعوية/المسنين · **Grade III / صدمة / مستشفيات:** **Tazocin 4.5g** أو **Meropenem 1g IV** (**مع تعديل CrCl** — rx-148)! — **يُوقف المضاد خلال 24س بعد الاستئصال المبكر في Grade I–II غير المضاعف!**',
+        drug: '2) المضاد الوريدي (Tokyo 2018): Cefaxone 1–2g IV q24h (± Flagyl في الشديد/الغرغرينا/Grade II–III)',
+        dose: '**Grade I–II:** **Cefaxone 1–2g IV q24h** (أو Cefazolin لـ Grade I خفيف) + **Flagyl 500mg IV q8h** عند الشديد/الغرغرينا/التوصيلة المرارية-المعوية/المسنين · **Grade III / صدمة / مستشفيات:** **Tazocin 4.5g** أو **Meropenem 1g IV** (**مع تعديل CrCl** — rx-148)! — **يُوقف المضاد خلال 24س بعد الاستئصال المبكر في Grade I–II غير المضاعف!**',
         duration: 'حتى الاستئصال (≤ 24س بعده لـ I–II)',
         role: 'first_line',
-        egpNote: 'فخ مميت بمصر: Cefaxone 1g IM يحتوي Lidocaine (ممنوع حقنه وريدياً!) — استخدم Cefaxone 1g/2g IV فقط ولا تخلطه مع Ringer Lactate بدون غسيل بـ Saline!',
+        egpNote: 'فخ مميت بمصر: Cefaxone 1g IM يحتوي Lidocaine (ممنوع حقنه IV!) — استخدم Cefaxone 1g/2g IV فقط ولا تخلطه مع Ringer Lactate بدون غسيل بـ Saline!',
       },
       {
         drug: '3) المغص المراري البسيط بالعيادة (< 6 ساعات بدون حرارة أو التهاب بالسونار): مسكن + حمية + حجز منظار مرارة',
@@ -2900,20 +2900,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الخط الأول الضيّق للنموذجي (Streptococcus/MSSA): Ceporex 500mg (Cephalexin)',
-        dose: '**Ceporex 500mg كل 6 ساعات** لمدة **5 أيام** (تُمدّد فقط عند بطء التحسن؛ مع تعديل CrCl بالقصور الكلوي) — ارسم حدود الاحمرار بقلم! (**تُحفظ Augmentin 1g q12h للعضّات أو الوجه أو القدم السكري أو تلوث الماء**)',
+        dose: '**Ceporex 500mg q6h** لمدة **5 أيام** (تُمدّد فقط عند بطء التحسن؛ مع تعديل CrCl بالقصور الكلوي) — ارسم حدود الاحمرار بقلم! (**تُحفظ Augmentin 1g q12h للعضّات أو الوجه أو القدم السكري أو تلوث الماء**)',
         duration: '5 أيام قياسياً',
         role: 'first_line',
         egpNote: 'فخ العبوة بمصر: Ceporex 500mg يحتوي 12 قرصاً فقط (= 3 أيام عند q6h) ← يلزم صرف علبتين لإكمال كورس 5 أيام!',
       },
       {
         drug: '2) حساسية بنسلين شديدة أو عوامل خطورة MRSA: Dalacin C / Clindam 300–450mg',
-        dose: '**Clindamycin 300–450mg كل 8 ساعات** (انتبه لمقاومة MRSA وخطر C. difficile؛ وإذا استُخدم TMP-SMX/Doxy لـ MRSA أضف بيتا-لاكتام لأن كلاهما لا يكفي وحده لـ Streptococcus!)',
+        dose: '**Clindamycin 300–450mg q8h** (انتبه لمقاومة MRSA وخطر C. difficile؛ وإذا استُخدم TMP-SMX/Doxy لـ MRSA أضف بيتا-لاكتام لأن كلاهما لا يكفي وحده لـ Streptococcus!)',
         duration: '5 أيام',
         role: 'alternative',
       },
       {
         drug: '3) رفع الطرف المصاب + Cetal 1g + علاج فطريات بين الأصابع (Tinea Pedis)',
-        dose: '**Cetal 1g كل 6–8س** (أقصى 4g/يوم؛ ≤ 2–3g بالكبد) + علاج تشققات بين الأصابع بكريم Terbinafine (Lamisil) لمنع تكرار Cellulitis الساق!',
+        dose: '**Cetal 1g q6–8h** (أقصى 4g/يوم؛ ≤ 2–3g بالكبد) + علاج تشققات بين الأصابع بكريم Terbinafine (Lamisil) لمنع تكرار Cellulitis الساق!',
         duration: 'يومي',
         role: 'adjunct',
       },
@@ -2941,7 +2941,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) عدوى خفيفة سطحية فقط (نبض سليم، احمرار < 2 سم، بدون سخونية): Augmentin 1g / Hibiotic 1g',
-        dose: '**Augmentin / Hibiotic 1g كل 12س** لمدة **7–14 يوماً** (Clindamycin 300–450mg q8h فقط لخفيف لم يأخذ مضاداً سابقاً — لا يغطي سالبات الجرام + خطر C. difficile!) + تنظيف وتفريغ الضغط (Offloading)!',
+        dose: '**Augmentin / Hibiotic 1g q12h** لمدة **7–14 يوماً** (Clindamycin 300–450mg q8h فقط لخفيف لم يأخذ مضاداً سابقاً — لا يغطي سالبات الجرام + خطر C. difficile!) + تنظيف وتفريغ الضغط (Offloading)!',
         duration: '1–2 أسبوع (خفيف سطحي)',
         role: 'first_line',
         egpNote: 'فخ العبوة: Augmentin 1g (14 قرصاً) تكفي 7 أيام فقط (تحتاج علبتين لو 14 يوماً)؛ Hibiotic 1g = 16 قرصاً.',
@@ -2983,7 +2983,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) للشرخ الشرجي (ASCRS 2023): Diltiazem 2% (Diltiarect 2% cream) خيار أول — أو GTN 0.25%–0.4%',
-        dose: '**Diltiarect 2% rectal cream** كل 12س (صداع أقل بكثير من GTN!) — أو **Glycerotone 0.4% / Sunnyrroids (GTN 0.4%+Lidocaine) / Fine Derm 0.25%** كل 12س (يسبب صداعاً قوياً في 20–50%؛ **ممنوع مع PDE-5i!**) + Lignocaine Gel قبل التبرز',
+        dose: '**Diltiarect 2% rectal cream** q12h (صداع أقل بكثير من GTN!) — أو **Glycerotone 0.4% / Sunnyrroids (GTN 0.4%+Lidocaine) / Fine Derm 0.25%** q12h (يسبب صداعاً قوياً في 20–50%؛ **ممنوع مع PDE-5i!**) + Lignocaine Gel قبل التبرز',
         duration: '6 أسابيع',
         role: 'first_line',
         egpNote: 'بالسوق المصري: Diltiarect 2% متوفر، ومرهم GTN يتوفر بتركيز 0.25%–0.4% (وليس 0.2%؛ و Rectogesic غير مسجل!). يُتجنب Diltiazem/GTN بالحمل لضعف البيانات.',
@@ -3019,13 +3019,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) البكتيري البسيط: Tobrex (Tobramycin ≥ شهرين) أو Fucithalmic — والعدسات اللاصقة: Ciprofloxacin / Ofloxacin + فحص رمد نفس اليوم!',
-        dose: '**غير مرتدي العدسات:** **Tobrex 0.3%** كل 4–6س (انتبه: **Tobrex 2x 0.3%** يُقطَّر **مرتين يومياً فقط!**) أو Fucithalmic (احفظ الكينولونات للعدسات!) · **مستخدمو العدسات:** **فحص مصباح شقي نفس اليوم** + **Ciloxan / Ciprocin 0.3%** أو **Ocuflox 0.3%** (أقوى ضد Pseudomonas؛ و **Vigamox** مقبول بتوافق rx-113!)',
+        dose: '**غير مرتدي العدسات:** **Tobrex 0.3%** q4–6h (انتبه: **Tobrex 2x 0.3%** يُقطَّر **BID فقط!**) أو Fucithalmic (احفظ الكينولونات للعدسات!) · **مستخدمو العدسات:** **فحص مصباح شقي نفس اليوم** + **Ciloxan / Ciprocin 0.3%** أو **Ocuflox 0.3%** (أقوى ضد Pseudomonas؛ و **Vigamox** مقبول بتوافق rx-113!)',
         duration: '5–7 أيام',
         role: 'first_line',
       },
       {
         drug: '2) التحسسي (حكة ودموع بدون صديد): Conjyclear / Patanol (Olopatadine ≥ 2–3س) + دموع صناعية SDU خالية من BAK',
-        dose: '**Conjyclear 0.1%** نقطة كل 12س (**انتبه لفخ التركيز بمصر: Conjyclear Forte 0.2% و 0.7% مرة واحدة يومياً فقط!**) + دموع صناعية **SDU خالية من المواد الحافظة** (**Refresh Plus / Systane / Optive / Polyfresh SDU**؛ زجاجة Tears Naturale بها BAK!) + كمادات باردة',
+        dose: '**Conjyclear 0.1%** نقطة q12h (**انتبه لفخ التركيز بمصر: Conjyclear Forte 0.2% و 0.7% OD فقط!**) + دموع صناعية **SDU خالية من المواد الحافظة** (**Refresh Plus / Systane / Optive / Polyfresh SDU**؛ زجاجة Tears Naturale بها BAK!) + كمادات باردة',
         duration: '7–14 يوم',
         role: 'first_line',
       },
@@ -3062,20 +3062,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
         egpNote: 'الترياق الجاهز بجانب السرير: 1 أمبول Calcium Gluconate 10% (10ml = 1g) IV ببطء خلال 3–10 دقائق عند السمية!',
       },
       {
-        drug: '2) خفض الضغط السريع لـ ≥ 160/110 (هدف 140–150/90–100): Labetalol IV أو Epilat IR فموياً أو Hydralazine IV',
-        dose: '**Labetalol IV** (**ممنوع تماماً مع الربو!**): `20→40→80→80→80mg` كل 10–20د (حد **300mg**) · **أو Nifedipine IR (Epilat 10mg) فموياً بالبلع** (آمن مع MgSO4؛ ممنوع تحت اللسان!): `10→20→20mg` كل 20د (حد **50mg** بأول ساعة) · **أو Hydralazine IV:** `5→5–10mg` كل 20د (حد **20–30mg**).',
+        drug: '2) خفض الضغط السريع لـ ≥ 160/110 (هدف 140–150/90–100): Labetalol IV أو Epilat IR PO أو Hydralazine IV',
+        dose: '**Labetalol IV** (**ممنوع تماماً مع الربو!**): `20→40→80→80→80mg` q10–20min (حد **300mg**) · **أو Nifedipine IR (Epilat 10mg) PO بالبلع** (آمن مع MgSO4؛ ممنوع SL!): `10→20→20mg` q20min (حد **50mg** بأول ساعة) · **أو Hydralazine IV:** `5→5–10mg` q20min (حد **20–30mg**).',
         duration: 'طوارئ حتى استقرار الضغط',
         role: 'er_stat',
       },
       {
         drug: '3) تحاليل HELLP + Dexamethasone لنضج الرئة فقط (24+0 إلى 33+6 أسبوعاً) + قرار التوليد المتزن!',
-        dose: '**Dexamethasone 6mg IM (= 1.5 سم من أمبول 8mg/2ml) كل 12س × 4 جرعات** عند عمر **24+0 إلى 33+6 أسبوعاً** لنضج الرئة فقط (ليس علاجاً لـ HELLP!). **التوليد:** فوري بعد التثبيت في التشنج أو ضغط غير منضبط أو وذمة رئوية أو DIC أو HELLP متدهور أو تدهور الجنين؛ ويمكن التدبير التحفظي (Expectant) بمركز متخصص لحالات مستقرة مختارة `< 34` أسبوعاً.',
+        dose: '**Dexamethasone 6mg IM (= 1.5 سم من أمبول 8mg/2ml) q12h × 4 جرعات** عند عمر **24+0 إلى 33+6 أسبوعاً** لنضج الرئة فقط (ليس علاجاً لـ HELLP!). **التوليد:** فوري بعد التثبيت في التشنج أو ضغط غير منضبط أو وذمة رئوية أو DIC أو HELLP متدهور أو تدهور الجنين؛ ويمكن التدبير التحفظي (Expectant) بمركز متخصص لحالات مستقرة مختارة `< 34` أسبوعاً.',
         duration: 'حجز عناية نسا',
         role: 'first_line',
       },
     ],
     alternatives: [
-      'مراقبة سمية MgSO4 كل ساعة: الوعي + **Patellar Reflex موجود + RR ≥ 12 (ليس 16!) + إدرار بول ≥ 30 ml/hr** (مع فحص Mg بالدم في AKI).',
+      'مراقبة سمية MgSO4 q1h: الوعي + **Patellar Reflex موجود + RR ≥ 12 (ليس 16!) + إدرار بول ≥ 30 ml/hr** (مع فحص Mg بالدم في AKI).',
     ],
     neverDo: [
       'ممنوع تجاوز إجمالي السوائل 80 ml/hr (خطر الوذمة الرئوية القاتلة!)، وممنوع Labetalol لمريضة الربو، وممنوع Diazepam/Phenytoin بدل جرعة MgSO4 الإضافية للتشنج المتكرر!',
@@ -3095,23 +3095,23 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'نساء وتوليد',
     rotation: 'obgyn',
     setting: 'both',
-    complaint: 'قيء شديد مستمر بالحمل — يُقيَّم بـ **مقياس PUQE** وفقدان الوزن والجفاف والشوارد ووظائف الكلى (الكيتونات بالبول **ليست** معياراً للتشخيص أو الشدة أو الحجز — RCOG 2024! واستبعد الحمل العنقودي/التوأم بالسونار)',
+    complaint: 'قيء شديد مستمر بالحمل — يُقيَّم بـ مقياس PUQE وفقدان الوزن والجفاف والشوارد ووظائف الكلى (الكيتونات بالبول ليست معياراً للتشخيص أو الشدة أو الحجز — RCOG 2024! واستبعد الحمل العنقودي/التوأم بالسونار)',
     prescription: [
       {
-        drug: '1) بالاستقبال (إلزامي قبل أي جلوكوز!): Thiamine 100mg IV + Normal Saline + تعويض KCl/Mg يومياً حسب الشوارد',
-        dose: '**Thiamine (Vit B1) 100mg IV يومياً × 3 أيام** قبل أي Dextrose (منع Wernicke!) + **Normal Saline** + **تعويض KCl وريدي حسب الشوارد اليومية** وبحقن بطيء ومخفف (لا يُحقن أبداً كدفعة سريعة!).',
+        drug: '1) بالاستقبال (إلزامي قبل أي جلوكوز!): Thiamine 100mg IV + Normal Saline + تعويض KCl/Mg OD حسب الشوارد',
+        dose: '**Thiamine (Vit B1) 100mg IV q24h × 3 أيام** قبل أي Dextrose (منع Wernicke!) + **Normal Saline** + **تعويض KCl IV حسب الشوارد اليومية** وبحقن بطيء ومخفف (لا يُحقن أبداً كدفعة سريعة!).',
         duration: 'أثناء المحاليل الوريدية',
         role: 'er_stat',
       },
       {
         drug: '2) خط أول للعيادة (أصناف مصرية مسجّلة): Vomibreak / Zetadidox (Doxylamine 10mg + B6 10mg) أو Dizirest-B6',
-        dose: '**Doxylamine/B6 (Vomibreak)** قرصان مساءً ويمكن رفعها حتى 4 أقراص مقسمة يومياً (أو **Meclizine/B6: Dizirest-B6 / Ezadoxine** — بدلاً من Navidoxine غير المسجّل بمصر!) + PPI للحموضة عند اللزوم',
+        dose: '**Doxylamine/B6 (Vomibreak)** قرصان مساءً ويمكن رفعها حتى 4 أقراص مقسمة يومياً (أو **Meclizine/B6: Dizirest-B6 / Ezadoxine** — بدلاً من Navidoxine غير المسجّل بمصر!) + PPI للحموضة PRN',
         duration: 'حسب الأعراض',
         role: 'first_line',
       },
       {
         drug: '3) خط ثانٍ: Primperan (Metoclopramide) أو Danset (Ondansetron) 4mg — مع ضوابط السلامة والاستشارة!',
-        dose: '**Metoclopramide:** **10mg IV ببطء (≥ 3 دقائق) أو PO كل 8س** بحد أقصى **30mg/يوم ولمدة ≤ 5 أيام** (حذر من EPS/Dystonia وقصور الكلى!). **Ondansetron:** **4mg كل 8س** (اشرح للأم الزيادة الضئيلة جداً في شق الشفة/الحنك عند استخدامه بالثلث الأول؛ وراجع **QT والإمساك**!).',
+        dose: '**Metoclopramide:** **10mg IV ببطء (≥ 3 دقائق) أو PO q8h** بحد أقصى **30mg/يوم ولمدة ≤ 5 أيام** (حذر من EPS/Dystonia وقصور الكلى!). **Ondansetron:** **4mg q8h** (اشرح للأم الزيادة الضئيلة جداً في شق الشفة/الحنك عند استخدامه بالثلث الأول؛ وراجع **QT والإمساك**!).',
         duration: 'أقصر مدة لازمة (≤ 5 أيام لـ Metoclopramide)',
         role: 'alternative',
       },
@@ -3141,19 +3141,19 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) العلاج الأولي المحافظ (ABM #36): رضاعة حسب طلب الطفل **بدون تفريغ زائد** + كمادات باردة + NSAIDs!',
-        dose: '**الرضاعة بالطلب الطبيعي بدون شفط مفرط أو "تفريغ الثدي"** (التفريغ الزائد يزيد فرط الإدرار والتورم!) + كمادات باردة بعد الرضاعة + **Brufen (Ibuprofen) 400mg كل 8س** (حد 1200–1600mg/يوم بعد مراجعة موانع NSAIDs) أو **Cetal 500mg–1g كل 6س** (حد 4g/يوم). إعادة تقييم خلال **24–48 ساعة**!',
+        dose: '**الرضاعة بالطلب الطبيعي بدون شفط مفرط أو "تفريغ الثدي"** (التفريغ الزائد يزيد فرط الإدرار والتورم!) + كمادات باردة بعد الرضاعة + **Brufen (Ibuprofen) 400mg q8h** (حد 1200–1600mg/يوم بعد مراجعة موانع NSAIDs) أو **Cetal 500mg–1g q6h** (حد 4g/يوم). إعادة تقييم خلال **24–48 ساعة**!',
         duration: 'تقييم خلال 24–48 ساعة',
         role: 'first_line',
       },
       {
         drug: '2) المضاد الحيوي (عند استمرار التدهور/عدم التحسن 24–48س أو مظهر سمّي): Ceporex / Flumox أو Augmentin',
-        dose: '**Cephalexin (Ceporex) 500mg كل 6 ساعات** أو **Flucloxacillin (Flumox) 500mg كل 6 ساعات** — أو **Augmentin 875/125mg (1g) كل 12 ساعة** (متوافقة غالباً مع الرضاعة — راقبي إسهال أو فطريات فم الرضيع!). **لو لا استجابة خلال 48 ساعة ← مزرعة لبن + سونار ثدي!**',
+        dose: '**Cephalexin (Ceporex) 500mg q6h** أو **Flucloxacillin (Flumox) 500mg q6h** — أو **Augmentin 875/125mg (1g) q12h** (متوافقة غالباً مع الرضاعة — راقبي إسهال أو فطريات فم الرضيع!). **لو لا استجابة خلال 48 ساعة ← مزرعة لبن + سونار ثدي!**',
         duration: '10–14 يوماً',
         role: 'first_line',
       },
     ],
     alternatives: [
-      'حساسية بنسلين أو اشتباه MRSA: **Clindamycin 300mg كل 6 ساعات** (4 مرات يومياً وفق ABM!) × 10 أيام.',
+      'حساسية بنسلين أو اشتباه MRSA: **Clindamycin 300mg q6h** (QID وفق ABM!) × 10 أيام.',
       'عند ظهور كتلة محددة متموجة أو عدم التحسن خلال 48 ساعة: **سونار ثدي لاستبعاد الخراج (Breast Abscess)** — العلاج تصريف بالإبرة تحت السونار وليس مجرد زيادة المضاد، مع استمرار الرضاعة!',
     ],
     neverDo: [
@@ -3177,19 +3177,19 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) علاج PID (غير حامل — منزلي مستقر): Cefaxone 500mg IM + Doxycycline 100mg + Flagyl 500mg',
-        dose: '**Ceftriaxone 500mg IM** جرعة واحدة STAT + **Doxycycline 100mg كل 12س + Metronidazole 500mg كل 12س لمدة 14 يوماً**. *(حجز PID وريدي عند TOA/حمل/قيء/Sepsis/فشل 72س: **Ceftriaxone 1–2g IV + Doxycycline 100mg + Metronidazole 500mg**؛ **وفي الحامل: Ceftriaxone أو Clindamycin 900mg IV q8h + Gentamicin بدون Doxycycline!**)*',
+        dose: '**Ceftriaxone 500mg IM** جرعة واحدة STAT + **Doxycycline 100mg q12h + Metronidazole 500mg q12h لمدة 14 يوماً**. *(حجز PID وريدي عند TOA/حمل/قيء/Sepsis/فشل 72س: **Ceftriaxone 1–2g IV + Doxycycline 100mg + Metronidazole 500mg**؛ **وفي الحامل: Ceftriaxone أو Clindamycin 900mg IV q8h + Gentamicin بدون Doxycycline!**)*',
         duration: '14 يوماً كاملة',
         role: 'first_line',
       },
       {
         drug: '2) حزمة PPROM (24+0 إلى 33+6 أسبوعاً بدون التهاب): ستيرويد + MgSO4 < 32 أسبوعاً + مضاد Latency + GBS!',
-        dose: '**نضج الرئة (24+0–33+6):** **Dexamethasone 6mg IM (= 1.5 سم من أمبول 8mg/2ml) كل 12س × 4 جرعات**. **حماية عصبية (< 32 أسبوعاً عند توقع الولادة):** **MgSO4 4g IV ثم 1g/hr**! **مضاد Latency (لا تستخدم Augmentin!):** نظام **ACOG (7 أيام):** `Ampicillin 2g IV q6h + Azithromycin 1g PO (أو Erythromycin IV)` × 48س ← ثم `Amoxicillin 250mg PO q8h` × 5 أيام — أو بديل **RCOG (10 أيام):** `Erythromycin 250mg PO q6h × 10 أيام`. (+ مسحة GBS، مراقبة CTG، وخطة توليد بين **34+0 و 36+6**!)',
+        dose: '**نضج الرئة (24+0–33+6):** **Dexamethasone 6mg IM (= 1.5 سم من أمبول 8mg/2ml) q12h × 4 جرعات**. **حماية عصبية (< 32 أسبوعاً عند توقع الولادة):** **MgSO4 4g IV ثم 1g/hr**! **مضاد Latency (لا تستخدم Augmentin!):** نظام **ACOG (7 أيام):** `Ampicillin 2g IV q6h + Azithromycin 1g PO (أو Erythromycin IV)` × 48س ← ثم `Amoxicillin 250mg PO q8h` × 5 أيام — أو بديل **RCOG (10 أيام):** `Erythromycin 250mg PO q6h × 10 أيام`. (+ مسحة GBS، مراقبة CTG، وخطة توليد بين **34+0 و 36+6**!)',
         duration: 'حجز نسا ومراقبة لصيقة',
         role: 'er_stat',
       },
     ],
     alternatives: [
-      'عند **Chorioamnionitis** (حرارة أم، تسرع نبض الأم/الجنين، ألم رحمي، إفراز كريه): **مضاد وريدي واسع فوراً** (**Ampicillin 2g IV كل 6س + Gentamicin 5mg/kg IV كل 24س**، وأضف **Metronidazole 500mg IV** عند القيصرية!) + **توليد عاجل**!',
+      'عند **Chorioamnionitis** (حرارة أم، تسرع نبض الأم/الجنين، ألم رحمي، إفراز كريه): **مضاد وريدي واسع فوراً** (**Ampicillin 2g IV q6h + Gentamicin 5mg/kg IV q24h**، وأضف **Metronidazole 500mg IV** عند القيصرية!) + **توليد عاجل**!',
     ],
     neverDo: [
       'ممنوع تماماً الفحص المهبلي اليدوي (Digital PV) في PPROM ما لم تكن الولادة وشيكة (يسبب Chorioamnionitis القاتل!) — استخدم Sterile Speculum فقط!',
@@ -3224,14 +3224,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) نظم قابل للصدمة (VF / Pulseless VT): صدمة 120–200J Biphasic + Adrenaline + Amiodarone IV',
-        dose: 'صدمة **120–200J** حسب توصية الجهاز (أو الطاقة القصوى) ← CPR دقيقتين ← **Adrenaline 1mg IV/IO (أمبول 1mg/1ml)** بعد الصدمة الثانية ثم كل **3–5 دقائق** ← **Amiodarone IV (Cardiomep / Amiron / Cardionorm / Farcodarone) 300mg IV** بعد الصدمة الثالثة ثم **150mg** بعد الرابعة',
+        dose: 'صدمة **120–200J** حسب توصية الجهاز (أو الطاقة القصوى) ← CPR دقيقتين ← **Adrenaline 1mg IV/IO (أمبول 1mg/1ml)** بعد الصدمة الثانية ثم **q3–5min** ← **Amiodarone IV (Cardiomep / Amiron / Cardionorm / Farcodarone) 300mg IV** بعد الصدمة الثالثة ثم **150mg** بعد الرابعة',
         duration: 'طوارئ ACLS',
         role: 'er_stat',
         egpNote: 'فخاخ مصر: Cordarone فموي فقط (استخدم Cardiomep / Amiron / Cardionorm 150mg/3ml أو Farcodarone 50mg/ml)، وتأكد أن Epinephrine هو 1mg/ml وليس 0.25mg/ml!',
       },
       {
-        drug: '3) نظم غير قابل للصدمة (Asystole / PEA): بدون صدمة! Adrenaline 1mg IV/IO فوراً + علاج 5Hs & 5Ts',
-        dose: '**Adrenaline 1mg IV/IO فوراً** ثم كل **3–5 دقائق** + علاج الأسباب القابلة للعكس (**Hypoxia, Hypovolemia, H+ acidosis, Hypo/Hyperkalemia, Hypothermia · Tension PTX, Tamponade, Toxins, Thrombosis MI/PE**)',
+        drug: '3) نظم غير قابل للصدمة (Asystole / PEA): بدون صدمة! Adrenaline 1mg IV/IO STAT + علاج 5Hs & 5Ts',
+        dose: '**Adrenaline 1mg IV/IO STAT** ثم **q3–5min** + علاج الأسباب القابلة للعكس (**Hypoxia, Hypovolemia, H+ acidosis, Hypo/Hyperkalemia, Hypothermia · Tension PTX, Tamponade, Toxins, Thrombosis MI/PE**)',
         duration: 'طوارئ ACLS',
         role: 'er_stat',
       },
@@ -3323,7 +3323,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) Atropine IV ببروتوكول مضاعفة الجرعة للبالغين والأطفال + مراقبة سمية الأتروبين!',
-        dose: '**بالغ:** ابدأ **1–2 mg IV** · **أطفال:** **0.02–0.05 mg/kg IV** ← ثم **ضاعف الجرعة كل 3–5 دقائق** حتى **جفاف الصدر تماماً (Clear Chest) + HR > 80 + SBP > 80** ← ثم تسريب مستمر **10–20% من إجمالي جرعة التحميل/ساعة**! **عند علامات سمية الأتروبين** (هذيان، حرارة > 38.5°م، غياب أصوات الأمعاء): **أوقف التسريب 30–60د ثم أعده بـ 70–80% من المعدل!**',
+        dose: '**بالغ:** ابدأ **1–2 mg IV** · **أطفال:** **0.02–0.05 mg/kg IV** ← ثم **ضاعف الجرعة q3–5min** حتى **جفاف الصدر تماماً (Clear Chest) + HR > 80 + SBP > 80** ← ثم تسريب مستمر **10–20% من إجمالي جرعة التحميل/ساعة**! **عند علامات سمية الأتروبين** (هذيان، حرارة > 38.5°م، غياب أصوات الأمعاء): **أوقف التسريب 30–60د ثم أعده بـ 70–80% من المعدل!**',
         duration: 'طوارئ STAT ثم 24–72س',
         role: 'er_stat',
         egpNote: 'المعيار الصحيح لإيقاف المضاعفة هو جفاف الرئة من الإفرازات وليس اتساع حدقة العين!',
@@ -3368,14 +3368,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) إنعاش القلب والصدمة: MgSO4 10% (تحميل + صيانة) + Noradrenaline / Dobutamine بحذر السوائل',
-        dose: '**MgSO4 10%:** **1–2 جم IV ببطء** ← ثم صيانة **1g IV كل 6 ساعات** (مع متابعة Patellar Reflex / Mg / الكلى) + **تجنّب إغراق المحاليل** (استرشد بالإيكو) + **Noradrenaline** (4 vs 8mg) + **Dobutamine** (250mg/5ml vs 20ml) + **Hydrocortisone 100mg IV**.',
+        dose: '**MgSO4 10%:** **1–2 جم IV ببطء** ← ثم صيانة **1g IV q6h** (مع متابعة Patellar Reflex / Mg / الكلى) + **تجنّب إغراق المحاليل** (استرشد بالإيكو) + **Noradrenaline** (4 vs 8mg) + **Dobutamine** (250mg/5ml vs 20ml) + **Hydrocortisone 100mg IV**.',
         duration: 'ICU طارئ',
         role: 'er_stat',
         egpNote: 'فخ تركيز مصر: MgSO4 EIPICO 10ml (= 1g) مقابل MgSO4 Otsuka 25ml (= 2.5g)!',
       },
       {
         drug: '3) تصحيح الحماض الشديد (NaHCO3) + مضادات الأكسدة (IV NAC) + حذر Danset مع QTc!',
-        dose: 'سحب ABG و K+ و ECG كل 1–2س · **NaHCO3** فقط لو pH < 7.1 مع تهوية كافية (**تحقق من تركيز الأمبول: 8.4% = 1 mEq/ml مقابل 4.2% و 5%!**) · **IV NAC** (**Hidonac / Rotacysteine / Sunnycysteine 200mg/ml**، تحميل 150 mg/kg — **فخ 2× بمصر: Fluimucil 300mg/3ml = 100mg/ml نصف التركيز!**) · **حذر شديد مع Danset** (يطيل QTc مع سمية قلبية شديدة!).',
+        dose: 'سحب ABG و K+ و ECG q1–2h · **NaHCO3** فقط لو pH < 7.1 مع تهوية كافية (**تحقق من تركيز الأمبول: 8.4% = 1 mEq/ml مقابل 4.2% و 5%!**) · **IV NAC** (**Hidonac / Rotacysteine / Sunnycysteine 200mg/ml**، تحميل 150 mg/kg — **فخ 2× بمصر: Fluimucil 300mg/3ml = 100mg/ml نصف التركيز!**) · **حذر شديد مع Danset** (يطيل QTc مع سمية قلبية شديدة!).',
         duration: 'ICU طارئ',
         role: 'first_line',
       },
@@ -3417,7 +3417,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '3) بلع البطارية (Button Battery): أشعة CXR فورية ← منظار خلال ساعتين بالمريء (أو 24–48س بالمعدة للخطرة!)',
-        dose: 'لو الطفل **> سنة** والبلع **< 12 ساعة**: أعطِ **10 مل عسل كل 10 دقائق** (حتى 6 جرعات) في الطريق للمنظار! **بالمريء = منظار طارئ خلال ساعتين!** **بالمعدة:** منظار خلال **24–48 ساعة** لو عمر الطفل **< 5 سنوات وقطر البطارية ≥ 20mm** أو وُجدت أعراض أو مغناطيس مصاحب!',
+        dose: 'لو الطفل **> سنة** والبلع **< 12 ساعة**: أعطِ **10 مل عسل q10min** (حتى 6 جرعات) في الطريق للمنظار! **بالمريء = منظار طارئ خلال ساعتين!** **بالمعدة:** منظار خلال **24–48 ساعة** لو عمر الطفل **< 5 سنوات وقطر البطارية ≥ 20mm** أو وُجدت أعراض أو مغناطيس مصاحب!',
         duration: 'طوارئ منظار < 2 ساعة',
         role: 'er_stat',
         egpNote: 'تحذير حاسم: ممنوع العسل تماماً للطفل أقل من سنة (خطر Infant Botulism)!',
@@ -3452,8 +3452,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'er_stat',
       },
       {
-        drug: '2) لدغة العقرب (درجة 2–3 أو أطفال): Scorpion Antivenom (1–5 أمبولات) + Prazosin فموياً',
-        dose: '**Scorpion Antivenom: 1–5 أمبولات IV** بالتنقيط في Saline خلال 30–60د (**نفس الجرعة للطفل والبالغ!**) + **Prazosin (Minipress 1–2mg):** **30 mcg/kg للطفل / 0.5–1 mg للبالغ** **تُكرر بعد 3 ساعات ثم كل 6 ساعات** لكسر عاصفة الكاتيكولامين (أوقفه/احذر لو **SBP < 90**)!',
+        drug: '2) لدغة العقرب (درجة 2–3 أو أطفال): Scorpion Antivenom (1–5 أمبولات) + Prazosin PO',
+        dose: '**Scorpion Antivenom: 1–5 أمبولات IV** بالتنقيط في Saline خلال 30–60د (**نفس الجرعة للطفل والبالغ!**) + **Prazosin (Minipress 1–2mg):** **30 mcg/kg للطفل / 0.5–1 mg للبالغ** **تُكرر بعد 3 ساعات ثم q6h** لكسر عاصفة الكاتيكولامين (أوقفه/احذر لو **SBP < 90**)!',
         duration: 'حجز ICU / ملاحظة 24س',
         role: 'er_stat',
         egpNote: 'سوق مصر: مصل العقرب غير مسجل بالصيدليات الخارجية ومتوفر بمستشفيات وزارة الصحة المركزية ومراكز السموم فقط — جهّز Adrenaline IM بجانب السرير!',
@@ -3535,20 +3535,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) مع تشنجات أو غيبوبة حادة فقط: Hypertonic Saline 3% IV بجرعة بولس (آمن طرفياً!)',
-        dose: '**بالغ:** **100–150 سم NaCl 3%** وريدياً خلال 20د · **أطفال:** **2–3 ml/kg (أقصى 100–150ml)** خلال 10–20د (تُكرر مرة أو مرتين فقط حتى تتوقف التشنجات أو يرتفع Na+ بـ **4–6 mEq/L** فقط!)',
+        dose: '**بالغ:** **100–150 سم NaCl 3%** IV خلال 20د · **أطفال:** **2–3 ml/kg (أقصى 100–150ml)** خلال 10–20د (تُكرر مرة أو مرتين فقط حتى تتوقف التشنجات أو يرتفع Na+ بـ **4–6 mEq/L** فقط!)',
         duration: 'طوارئ STAT',
         role: 'er_stat',
         egpNote: 'سوق مصر: Sodium Chloride 3% متوفر (250/500ml Otsuka / Ultimate / Mottahedoon) وآمن لإعطاء البولس عبر كانيولا طرفية!',
       },
       {
         drug: '2) بدون أعراض عصبية حادة: عالج حسب الحالة الحجمية واستبعد القصور الكظري والدرقي!',
-        dose: 'جفاف (Hypovolemic) ← Normal Saline بحذر · طبيعي الحجم (SIADH) ← تقييد سوائل بعد **استبعاد القصور الكظري (rx-86) وقصور الغدة الدرقية** · احتباس (قلب/كبد) ← تقييد سوائل ومدرات + قياس Na+ كل 4–6س.',
+        dose: 'جفاف (Hypovolemic) ← Normal Saline بحذر · طبيعي الحجم (SIADH) ← تقييد سوائل بعد **استبعاد القصور الكظري (rx-86) وقصور الغدة الدرقية** · احتباس (قلب/كبد) ← تقييد سوائل ومدرات + قياس Na+ q4–6h.',
         duration: 'أثناء الحجز',
         role: 'first_line',
       },
       {
-        drug: '3) مراقبة السقف القاتل وإدرار البول كل ساعة + إنقاذ التصحيح الزائد (D5W + Desmopressin)',
-        dose: 'الحد الأقصى العام: **≤ 10 mEq/L بأول 24س** (**≤ 8 mEq/L/يوم** بعدها)، و**سقف صارم ≤ 6–8 mEq/L لمرتفعي خطر ODS** (الكبد، سوء التغذية، الكحول، Na+ ≤ 105، نقص K+)! لو قفز البول > 100 ml/hr أو تسارع التصحيح ← **D5W** + **Desmopressin (Minirin 4mcg/ml): 1–2 mcg (= 0.25–0.5 ml) IV/SC كل 6–8 ساعات** فوراً!',
+        drug: '3) مراقبة السقف القاتل وإدرار البول q1h + إنقاذ التصحيح الزائد (D5W + Desmopressin)',
+        dose: 'الحد الأقصى العام: **≤ 10 mEq/L بأول 24س** (**≤ 8 mEq/L/يوم** بعدها)، و**سقف صارم ≤ 6–8 mEq/L لمرتفعي خطر ODS** (الكبد، سوء التغذية، الكحول، Na+ ≤ 105، نقص K+)! لو قفز البول > 100 ml/hr أو تسارع التصحيح ← **D5W** + **Desmopressin (Minirin 4mcg/ml): 1–2 mcg (= 0.25–0.5 ml) IV/SC q6–8h** فوراً!',
         duration: 'أول 48 ساعة',
         role: 'first_line',
         egpNote: 'سوق مصر: أمبول Minirin 4mcg/ml متوفر — احسب الجرعة بدقة (1–2 mcg = 0.25–0.5 ml فقط)!',
@@ -3578,34 +3578,34 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) تهدئة القلب وتثبيط تحول T4→T3: Propranolol (في غياب فشل القلب/الربو!) أو Esmolol IV بالـ ICU',
-        dose: '**Propranolol (Inderal) 60–80mg فموياً كل 4–6س** (أو **Mayestrotense 1mg/ml: 0.5–1mg IV ببطء خلال 10د** تحت مونيتور) · **وفي فشل القلب الدرقي الحاد أو الربو:** **ممنوع Propranolol** — استخدم **Esmolol IV (Brevibloc)** بحذر وتدرج شديد بالـ ICU!',
+        dose: '**Propranolol (Inderal) 60–80mg PO q4–6h** (أو **Mayestrotense 1mg/ml: 0.5–1mg IV ببطء خلال 10د** تحت مونيتور) · **وفي فشل القلب الدرقي الحاد أو الربو:** **ممنوع Propranolol** — استخدم **Esmolol IV (Brevibloc)** بحذر وتدرج شديد بالـ ICU!',
         duration: 'فوري STAT',
         role: 'er_stat',
       },
       {
         drug: '2) منع تصنيع الهرمون أولاً (قبل اليود بساعة!): PTU (Thyrocil) أو Carbimazole (Thyrocarbin)',
-        dose: '**PTU (Thyrocil 50mg): 500–1000mg تحميل** ثم **250mg كل 4س** (الأفضل بالعاصفة والثلث الأول للحمل — مع مراقبة الكبد!) أو **Carbimazole (Thyrocarbin 5/20mg): 20mg كل 4–6س** (سقف **≤ 120mg/يوم**) عبر الفم أو الرايل.',
+        dose: '**PTU (Thyrocil 50mg): 500–1000mg Loading** ثم **250mg q4h** (الأفضل بالعاصفة والثلث الأول للحمل — مع مراقبة الكبد!) أو **Carbimazole (Thyrocarbin 5/20mg): 20mg q4–6h** (سقف **≤ 120mg/يوم**) عبر الفم أو الرايل.',
         duration: 'فوري STAT',
         role: 'er_stat',
         egpNote: 'سوق مصر: Thyrocarbin 5/20mg متوفر كبديل متاح عند ندرة Neomercazole، و Thyrocil 50mg لـ PTU.',
       },
       {
         drug: '3) بعد ساعة كاملة على الأقل من PTU/Carbimazole: محلول Lugol\'s Iodine (تحضير مستشفى فقط!)',
-        dose: '**5–10 نقط Lugol\'s Iodine** كل 6–8 ساعات (**بعد ≥ 60 دقيقة من دواء الغدة** لمنع تفاقم العاصفة!). (تحضير مستشفيات مركزية فقط — غير مسجل بالصيدليات الخارجية!)',
+        dose: '**5–10 نقط Lugol\'s Iodine** q6–8h (**بعد ≥ 60 دقيقة من دواء الغدة** لمنع تفاقم العاصفة!). (تحضير مستشفيات مركزية فقط — غير مسجل بالصيدليات الخارجية!)',
         duration: 'بعد ساعة من الخطوة 2',
         role: 'first_line',
         egpNote: 'تحذير قاتل: ممنوع تماماً شرب مطهر Betadine فموياً كبديل عن Lugol\'s Iodine!',
       },
       {
         drug: '4) Hydrocortisone (تحميل 300mg IV ثم 100mg q8h!) + خفض الحرارة بـ Paracetamol + علاج السبب',
-        dose: '**Hydrocortisone (Solu-Cortef): 300mg IV تحميل فوري** ثم **100mg IV كل 8 ساعات** + كمادات باردة و **Perfalgan 1g IV** + محاليل وعلاج العدوى المحفزة.',
+        dose: '**Hydrocortisone (Solu-Cortef): 300mg IV Loading STAT** ثم **100mg IV q8h** + كمادات باردة و **Perfalgan 1g IV** + محاليل وعلاج العدوى المحفزة.',
         duration: 'حجز ICU',
         role: 'first_line',
         egpNote: 'فخ 5× بمصر: Solu-Cortef 100mg مقابل Sigmacortin 500mg — تحقق من التركيز قبل الحقن!',
       },
     ],
     alternatives: [
-      'يُضاف **Cholestyramine 4g** (**Cholestran / Quantamash 4g**) كل 6 ساعات لربط هرمونات الغدة بالأمعاء في الحالات المقاومة.',
+      'يُضاف **Cholestyramine 4g** (**Cholestran / Quantamash 4g**) q6h لربط هرمونات الغدة بالأمعاء في الحالات المقاومة.',
     ],
     neverDo: [
       'ممنوع تماماً إعطاء **Propranolol** في **فشل القلب الدرقي الحاد أو الصدمة أو الربو** (يسبب صدمة قلبية وانهياراً قاتلاً أو تشنجاً شعبياً عنيفاً — استخدم Esmolol IV بحذر بالـ ICU!).',
@@ -3629,14 +3629,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) Hydrocortisone (Solu-Cortef) 100mg IV/IM STAT للبالغ + جرعة الأطفال (لا تنتظر Cortisol!)',
-        dose: 'اسحب عينة دم سريعة (Cortisol / ACTH إن أمكن) ← ثم احقن فوراً **بالغ: 100mg IV STAT (أو 100mg IM فوراً لو تعذرت الكانيولا!)** يتبعه **50mg IV كل 6 ساعات** (أو 200mg/24س بالتنقيط) · **أطفال (50–100 mg/m²):** **< 3 سنوات: 25mg**، **3–12 سنة: 50mg**، **> 12 سنة: 100mg IV/IM**!',
+        dose: 'اسحب عينة دم سريعة (Cortisol / ACTH إن أمكن) ← ثم احقن فوراً **بالغ: 100mg IV STAT (أو 100mg IM STAT لو تعذرت الكانيولا!)** يتبعه **50mg IV q6h** (أو 200mg/24س بالتنقيط) · **أطفال (50–100 mg/m²):** **< 3 سنوات: 25mg**، **3–12 سنة: 50mg**، **> 12 سنة: 100mg IV/IM**!',
         duration: 'فوري STAT ثم 24–48س',
         role: 'er_stat',
         egpNote: 'فخ 5× بمصر: Solu-Cortef 100mg مقابل Sigmacortin 500mg — تحقق من العبوة قبل التحضير!',
       },
       {
-        drug: '2) إنعاش المحاليل والسكر: Normal Saline 0.9% (تجنّب D5W سادة!) + مراقبة Na+ والبول كل 4–6س',
-        dose: '**بالغ:** **1L Normal Saline 0.9%** أول ساعة ثم 2–3 لتر خلال 24س · **طفل:** **20 ml/kg Normal Saline 0.9%** + **D25% / D10%** عند هبوط RBS + علاج العدوى المحفزة + **مراقبة البول و Na+ كل 4–6 ساعات** لمنع قفزة الصوديوم السريعة (ODS)!',
+        drug: '2) إنعاش المحاليل والسكر: Normal Saline 0.9% (تجنّب D5W سادة!) + مراقبة Na+ والبول q4–6h',
+        dose: '**بالغ:** **1L Normal Saline 0.9%** أول ساعة ثم 2–3 لتر خلال 24س · **طفل:** **20 ml/kg Normal Saline 0.9%** + **D25% / D10%** عند هبوط RBS + علاج العدوى المحفزة + **مراقبة البول و Na+ q4–6h** لمنع قفزة الصوديوم السريعة (ODS)!',
         duration: 'أول 24 ساعة',
         role: 'er_stat',
       },
@@ -3665,26 +3665,26 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) عزل رذاذ + مزرعتا دم + Dexamethasone (فواصل NICE NG240 وفخ أمبول 8mg/2ml!)',
-        dose: '**روتيني لعمر > 3 شهور:** **بالغ: Dexamethasone 10mg IV كل 6س × 4 أيام** (**فخ مصر: في Epidron / Dexamethasone 8mg/2ml = 4mg/ml فإن 10mg = 2.5 ml وليس أمبولاً واحداً! وفي Sedico 5mg/1ml = أمبولان!**) · **أطفال > 3 شهور: 0.15 mg/kg IV q6h (أقصى 10mg/جرعة)** · لعمر **28 يوم–3 شهور:** باستشارة أخصائي؛ **وغير روتيني لحديثي الولادة ≤ 28 يوماً!** يُعطى قبل/مع أول مضاد (ويمكن بدؤه حتى **12 ساعة** بعد أول مضاد وفق NICE أو 4س ESCMID) **ويُوقف فوراً لو ثبتت Listeria!**',
-        duration: 'كل 6 ساعات × 4 أيام',
+        dose: '**روتيني لعمر > 3 شهور:** **بالغ: Dexamethasone 10mg IV q6h × 4 أيام** (**فخ مصر: في Epidron / Dexamethasone 8mg/2ml = 4mg/ml فإن 10mg = 2.5 ml وليس أمبولاً واحداً! وفي Sedico 5mg/1ml = أمبولان!**) · **أطفال > 3 شهور: 0.15 mg/kg IV q6h (أقصى 10mg/جرعة)** · لعمر **28 يوم–3 شهور:** باستشارة أخصائي؛ **وغير روتيني لحديثي الولادة ≤ 28 يوماً!** يُعطى قبل/مع أول مضاد (ويمكن بدؤه حتى **12 ساعة** بعد أول مضاد وفق NICE أو 4س ESCMID) **ويُوقف فوراً لو ثبتت Listeria!**',
+        duration: 'q6h × 4 أيام',
         role: 'er_stat',
       },
       {
         drug: '2) المضاد الوريدي بجرعة السحايا المضاعفة فوراً (< ساعة من الوصول — لا تنتظر CT أو LP!)',
-        dose: '**Ceftriaxone 2g IV كل 12 ساعة** (طفل: **100 mg/kg/day ÷ 2 بحد أقصى 4g/يوم** — **استخدم IV vial فقط!**) + **Vancomycin:** بالغ **تحميل 25–30 mg/kg IV (أقصى 3g)** ثم 15–20 mg/kg q8–12h · طفل **15 mg/kg IV q6h**.',
+        dose: '**Ceftriaxone 2g IV q12h** (طفل: **100 mg/kg/day ÷ 2 بحد أقصى 4g/يوم** — **استخدم IV vial فقط!**) + **Vancomycin:** بالغ **تحميل 25–30 mg/kg IV (أقصى 3g)** ثم 15–20 mg/kg q8–12h · طفل **15 mg/kg IV q6h**.',
         duration: '10–14 يوماً بالـ IV',
         role: 'er_stat',
-        egpNote: 'فخاخ مصر: Cefaxone 1g IM يحتوي ليدوكايين وممنوع وريدياً (استخدم IV vial فقط!)، وجرعة السحايا 4g/يوم وليس 1g!',
+        egpNote: 'فخاخ مصر: Cefaxone 1g IM يحتوي ليدوكايين وممنوع IV (استخدم IV vial فقط!)، وجرعة السحايا 4g/يوم وليس 1g!',
       },
       {
         drug: '3) تغطية Listeria (> 50 سنة / حامل / نقص مناعة / < 3 شهور): Ampicillin IV (Epicocillin / Ampicillin-Nile)',
-        dose: '**بالغ:** **Ampicillin 2g IV كل 4 ساعات** · **أطفال:** **50–75 mg/kg IV كل 6 ساعات** (وأضف **Acyclovir 10 mg/kg IV q8h** عند اشتباه HSV Encephalitis مع تغير سلوك أو تشنجات بؤرية).',
+        dose: '**بالغ:** **Ampicillin 2g IV q4h** · **أطفال:** **50–75 mg/kg IV q6h** (وأضف **Acyclovir 10 mg/kg IV q8h** عند اشتباه HSV Encephalitis مع تغير سلوك أو تشنجات بؤرية).',
         duration: '14–21 يوماً لو Listeria',
         role: 'first_line',
       },
     ],
     alternatives: [
-      'حساسية Beta-lactam شديدة (Anaphylaxis): **Meropenem 2g IV كل 8 ساعات** (تفاعل متصالب < 1% ويغطي Listeria!) — أو **Moxiflox 400mg IV + Vancomycin + TMP-SMX عبر الرايل لـ Listeria** (سوق مصر: TMP-SMX IV غير مسجل بمصر — 0!).',
+      'حساسية Beta-lactam شديدة (Anaphylaxis): **Meropenem 2g IV q8h** (تفاعل متصالب < 1% ويغطي Listeria!) — أو **Moxiflox 400mg IV + Vancomycin + TMP-SMX عبر الرايل لـ Listeria** (سوق مصر: TMP-SMX IV غير مسجل بمصر — 0!).',
       'متى نعمل CT Brain قبل LP؟ فقط لو: نقص مناعة، تاريخ مرض مخي، تشنجات حديثة، Papilledema، اضطراب وعي، أو علامة بؤرية — ونبدأ Dexamethasone + المضاد قبل الـ CT دائماً!',
       'وقاية المخالطين في Meningococcal: **بالغ غير حامل:** Ciprofloxacin 500mg جرعة واحدة · **الحوامل:** **Ceftriaxone 250mg IM** (تجنب Cipro و Rifampicin!) · **الأطفال:** **Ceftriaxone 125mg IM (< 15 سنة)** أو **Rifactine / Rimactane 2% شراب (10 mg/kg q12h × يومين)**!',
     ],
@@ -3751,7 +3751,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) القاعدة العامة (اعتلال دماغي / كلى): Labetalol IV المتوفر بمصر (Rotalabtal / Labipress 5mg/ml) — خفض MAP 15–25%!',
-        dose: '**Labetalol IV:** **20mg بولس** ثم **20–80mg كل 10د** أو تسريب **1–2 mg/min** (**الحد الأقصى 300mg!**) لخفض MAP بـ 15–25% بأول ساعة — **ممنوع تماماً في الربو، تباطؤ القلب، AV Block، أو فشل القلب الحاد!**',
+        dose: '**Labetalol IV:** **20mg بولس** ثم **20–80mg q10min** أو تسريب **1–2 mg/min** (**الحد الأقصى 300mg!**) لخفض MAP بـ 15–25% بأول ساعة — **ممنوع تماماً في الربو، تباطؤ القلب، AV Block، أو فشل القلب الحاد!**',
         duration: 'أول ساعة ثم تدريجياً',
         role: 'er_stat',
         egpNote: 'سوق مصر: Nicardipine IV غير مسجل نهائياً (0؛ المتوفر Pelcard SR كبسول فقط!) — بدائلنا الحقن الفعلية هي Labetalol (Rotalabtal/Labipress)، Nitroglycerin، Esmolol، و Nitroprusside آخر خيار بالـ ICU!',
@@ -3801,14 +3801,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) لقاح السعار (Verorab / Rabipur) بالكتف + مصل الأجسام المضادة (HRIG / ERIG) للدرجة III!',
-        dose: '**اللقاح (درجة II و III):** الافتراضي بوزارة الصحة المصرية **5 جرعات (أيام 0، 3، 7، 14، 28 — وإلزامي لمرضى نقص المناعة)** (ومع سليمي المناعة تقبل WHO جدول 4 جرعات: 0، 3، 7، 14) بالكتف (**Deltoid**؛ والفخذ الأمامي للرضع **< سنتين**). **المُطعَّم سابقاً بالكامل:** **جرعتا تنشيط فقط (يوم 0 و 3) وبدون RIG!** · **مصل الدرجة III:** **HRIG = 20 IU/kg** (**Berirab P 150 IU/ml**: أمبولات 300/750/1500 IU) أو **ERIG = 40 IU/kg كحد أقصى لا يُتجاوز** (تُخفف 2–3× بـ Saline للجروح المتعددة؛ **تحديث WHO: يُحقن كامل الممكن داخل وحول الجروح فقط دون إلزام بحقن المتبقي عضلياً بمكان بعيد!** متاح حتى **اليوم 7** من أول لقاح!).',
+        dose: '**اللقاح (درجة II و III):** الافتراضي بوزارة الصحة المصرية **5 جرعات (أيام 0، 3، 7، 14، 28 — وإلزامي لمرضى نقص المناعة)** (ومع سليمي المناعة تقبل WHO جدول 4 جرعات: 0، 3، 7، 14) بالكتف (**Deltoid**؛ والفخذ الأمامي للرضع **< سنتين**). **المُطعَّم سابقاً بالكامل:** **جرعتا تنشيط فقط (يوم 0 و 3) وبدون RIG!** · **مصل الدرجة III:** **HRIG = 20 IU/kg** (**Berirab P 150 IU/ml**: أمبولات 300/750/1500 IU) أو **ERIG = 40 IU/kg كحد أقصى لا يُتجاوز** (تُخفف 2–3× بـ Saline للجروح المتعددة؛ **تحديث WHO: يُحقن كامل الممكن داخل وحول الجروح فقط دون إلزام بحقن المتبقي IM بمكان بعيد!** متاح حتى **اليوم 7** من أول لقاح!).',
         duration: 'جدول مصر 5 جرعات (0–28)',
         role: 'er_stat',
         egpNote: 'لو المصل (ERIG/HRIG) غير متاح بالاستقبال: حوّل المريض فوراً لمركز عقر الكلاب / مستشفى الحميات في نفس اليوم! وممنوع حقن المصل واللقاح بنفس السرنجة أو بنفس الطرف!',
       },
       {
         drug: '3) مضاد وقائي ضد Pasteurella واللاهوائيات (Augmentin) + تطعيم التيتانوس (TT/TIG)',
-        dose: '**بالغ:** **Augmentin 1g كل 12 ساعة** · **أطفال:** **Augmentin 45 mg/kg/day محسوبة على Amoxicillin ÷ 2** (شراب 457/600) — **3–5 أيام للوقاية** (عقر القطط/اليد/الوجه/العميق/نقص المناعة) و **7–10 أيام لعلاج عدوى قائمة** + تقييم التيتانوس (rx-37).',
+        dose: '**بالغ:** **Augmentin 1g q12h** · **أطفال:** **Augmentin 45 mg/kg/day محسوبة على Amoxicillin ÷ 2** (شراب 457/600) — **3–5 أيام للوقاية** (عقر القطط/اليد/الوجه/العميق/نقص المناعة) و **7–10 أيام لعلاج عدوى قائمة** + تقييم التيتانوس (rx-37).',
         duration: '3–5 أيام وقاية (7–10 لعلاج)',
         role: 'first_line',
       },
@@ -3847,7 +3847,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) مضاد حيوي واسع الطيف لالتهاب البريتون ± Controloc (Pantoprazole) IV',
-        dose: '**Community-acquired مستقرة:** **Cefaxone 2g IV + Flagyl 500mg IV** (تغطية Gram-negative + Anaerobes). **صدمة إنتانية / عدوى مستشفيات / خطر ESBL:** **Tazocin 4.5g** أو **Meropenem 1g** (بالتعديل الكلوي! وتغطية فطرية فقط لعوامل خطورة مختارة، ليس روتينياً). + **Controloc 80mg IV** ثم 40mg كل 12س (دون تأخير الجراحة؛ وليس بديلاً عن High-dose infusion للقرحة النازفة!).',
+        dose: '**Community-acquired مستقرة:** **Cefaxone 2g IV + Flagyl 500mg IV** (تغطية Gram-negative + Anaerobes). **صدمة إنتانية / عدوى مستشفيات / خطر ESBL:** **Tazocin 4.5g** أو **Meropenem 1g** (بالتعديل الكلوي! وتغطية فطرية فقط لعوامل خطورة مختارة، ليس روتينياً). + **Controloc 80mg IV** ثم 40mg q12h (دون تأخير الجراحة؛ وليس بديلاً عن High-dose infusion للقرحة النازفة!).',
         duration: 'قبل العمليات STAT',
         role: 'er_stat',
       },
@@ -3924,28 +3924,28 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'طفل يتشنج حالياً بالاستقبال أو أتى بعد تشنج مصاحب لحرارة — تأمين مجرى الهواء و RBS فوري ووقف التشنج > 5 دقائق بالوزن',
     prescription: [
       {
-        drug: '1) الدقائق 0–5: ABC + أكسجين + قياس RBS فوري! (توافق rx-26: D10W وريدياً عند هبوط السكر!)',
+        drug: '1) الدقائق 0–5: ABC + أكسجين + قياس RBS فوري! (توافق rx-26: D10W IV عند هبوط السكر!)',
         dose: 'وضع الإفاقة على الجانب + حماية الرأس — **لا تضع أي شيء داخل فم الطفل أبداً!** لو **RBS < 60** (أو < 45 بأول 48س للوليد): **D10W 2 ml/kg IV** ببطء (APLS/حديثي الولادة؛ أو **2–5 ml/kg** بـ PALS للأطفال > شهر في الهبوط الشديد؛ أقصى **25g**) + بدء تسريب صيانة D10W وإعادة RBS بعد 15 دقيقة!',
         duration: 'فوري 0–5 دقائق',
         role: 'er_stat',
       },
       {
         drug: '2) الدقائق 5–10 (خط أول — أقصى جرعتين): Midazolam (Dormicum / Midathetic) أو Diazepam IV (Neuril / Epival / Valpam)',
-        dose: '**مع كانيولا:** **Midazolam 0.15–0.2 mg/kg IV** (أقصى **5–10mg**) أو **Diazepam IV (Neuril / Epival 10mg/2ml · Valpam 5mg/ml) 0.15–0.2 mg/kg** (وليس 0.3! أقصى **5mg لعمر < 5س** و **10mg لعمر ≥ 5س**) ببطء **≤ 2 mg/min** · **بدون كانيولا:** **Midazolam IM 0.2 mg/kg** (5mg لـ 13–40 كجم · 10mg لـ > 40 كجم) أو **أنفي 0.2 mg/kg** أو **شدقي (Buccal) 0.3–0.5 mg/kg** (أقصى **10mg**) — أو عند تعذر Midazolam: **Diazepam شرجي** (0.5 mg/kg لـ 2–5س · 0.3 لـ 6–11س · 0.2 لـ ≥ 12س، أقصى 10mg) بأمبول وريدي عبر سرنجة بلا سن!',
+        dose: '**مع كانيولا:** **Midazolam 0.15–0.2 mg/kg IV** (أقصى **5–10mg**) أو **Diazepam IV (Neuril / Epival 10mg/2ml · Valpam 5mg/ml) 0.15–0.2 mg/kg** (وليس 0.3! أقصى **5mg لعمر < 5س** و **10mg لعمر ≥ 5س**) ببطء **≤ 2 mg/min** · **بدون كانيولا:** **Midazolam IM 0.2 mg/kg** (5mg لـ 13–40 كجم · 10mg لـ > 40 كجم) أو **أنفي 0.2 mg/kg** أو **شدقي (Buccal) 0.3–0.5 mg/kg** (أقصى **10mg**) — أو عند تعذر Midazolam: **Diazepam PR** (0.5 mg/kg لـ 2–5س · 0.3 لـ 6–11س · 0.2 لـ ≥ 12س، أقصى 10mg) بأمبول وريدي عبر سرنجة بلا سن!',
         duration: 'تُكرر مرة واحدة بعد 5 د فقط',
         role: 'er_stat',
-        egpNote: 'فخاخ قاتلة بمصر (توافق rx-46): فخ 5× بين Dormicum 5mg/5ml (= 1mg/ml) مقابل Midathetic 5mg/ml و Dormicum 15mg/3ml (= 5mg/ml)! و Valium فموي فقط ولا يوجد Stesolid شرجي بمصر (0)!',
+        egpNote: 'فخاخ قاتلة بمصر (توافق rx-46): فخ 5× بين Dormicum 5mg/5ml (= 1mg/ml) مقابل Midathetic 5mg/ml و Dormicum 15mg/3ml (= 5mg/ml)! و Valium فموي فقط ولا يوجد Stesolid PR بمصر (0)!',
       },
       {
         drug: '3) الدقائق 10–20 (خط ثانٍ): Tiratam IV (Levetiracetam) أو Phenytin IV (Phenytoin) أو Depalept IV (Valproate)',
         dose: '**Levetiracetam (Tiratam 500mg/5ml): 60 mg/kg IV (أقصى 4,500mg)** خلال 10–15د (الأكثر أماناً!) · أو **Phenytoin (Phenytin 100mg/2ml أو 250mg/5ml / Epilog / Phentolept): 20 mg/kg IV (أقصى 1,500mg)** في **Normal Saline فقط** بمعدل **≤ 1 mg/kg/min (أقصى 50 mg/min)** تحت ECG وضغط! · أو **Valproate (Depalept 500mg/5ml): 40 mg/kg IV (أقصى 3,000mg)** خلال 10د (**فقط لـ ≥ سنتين وبدون مرض كبدي/ميتوكوندريا/حمل!**)',
         duration: 'جرعة تحميل STAT',
         role: 'first_line',
-        egpNote: 'فخاخ مصر (توافق rx-46): Epanutin فموي فقط (0 أمبول)، و Phenytin يتوفر بتركيزين (100/2ml و 250/5ml)؛ وممنوع حقن Phenytoin عضلياً نهائياً حتى لو كُتب IM على Phentolept!',
+        egpNote: 'فخاخ مصر (توافق rx-46): Epanutin فموي فقط (0 أمبول)، و Phenytin يتوفر بتركيزين (100/2ml و 250/5ml)؛ وممنوع حقن Phenytoin IM نهائياً حتى لو كُتب IM على Phentolept!',
       },
     ],
     alternatives: [
-      '**تشنجات حديثي الولادة (≤ 28 يوماً):** **Phenobarbital 20 mg/kg IV** ببطء بعد استبعاد هبوط السكر (D10W) والكالسيوم (ملاحظة سوق مصر: Phenobarbital IV بالحضّانات فقط، أما **Sominaletta** بالصيدليات فعضلي IM فقط — rx-46!).',
+      '**تشنجات حديثي الولادة (≤ 28 يوماً):** **Phenobarbital 20 mg/kg IV** ببطء بعد استبعاد هبوط السكر (D10W) والكالسيوم (ملاحظة سوق مصر: Phenobarbital IV بالحضّانات فقط، أما **Sominaletta** بالصيدليات IM فقط — rx-46!).',
       '**التشنج الحراري البسيط** (6 شهور – 5 سنوات، معمم، < 15 دقيقة، مرة واحدة بـ 24س، عاد طبيعياً تماماً): لا يحتاج EEG ولا CT ولا أدوية صرع مزمنة — عالج مصدر الحرارة (rx-30) وطمئن الأهل!',
     ],
     neverDo: [
@@ -3989,8 +3989,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'متابعة عصبية (GCS، حدقتين، نبض وضغط) كل ساعة + قياس RBS كل ساعة + شوارد/غازات دم كل 2–4 ساعات، مع **حساب الصوديوم المصحح دائماً (Na + 1.6 × [Glucose − 100] / 100)** (توافق rx-84): **عدم ارتفاع الصوديوم المقاس مع هبوط السكر علامة إنذار مبكرة للوذمة المخية!**',
-      'عند تحقق معايير الحل (**pH ≥ 7.30** و **HCO3 ≥ 15–18** وتحمّل الفموي): أعطِ **الإنسولين تحت الجلد (SC) بتداخل 15–30 دقيقة (للسريع) أو 1–2 ساعة (للقاعدي/Actrapid)** قبل إيقاف التسريب الوريدي!',
+      'متابعة عصبية (GCS، حدقتين، نبض وضغط) q1h + قياس RBS q1h + شوارد/غازات دم q2–4h، مع **حساب الصوديوم المصحح دائماً (Na + 1.6 × [Glucose − 100] / 100)** (توافق rx-84): **عدم ارتفاع الصوديوم المقاس مع هبوط السكر علامة إنذار مبكرة للوذمة المخية!**',
+      'عند تحقق معايير الحل (**pH ≥ 7.30** و **HCO3 ≥ 15–18** وتحمّل الفموي): أعطِ **الإنسولين SC بتداخل 15–30 دقيقة (للسريع) أو 1–2 ساعة (للقاعدي/Actrapid)** قبل إيقاف التسريب الوريدي!',
     ],
     neverDo: [
       'ممنوع تماماً إعطاء **IV Bolus Insulin** في الأطفال، وممنوع بدء الإنسولين عند **K+ < 3.5 mmol/L** (أجّله وعوّض K+ أولاً!)، وممنوع حقن KCl وريدياً مباشراً (IV Push)!',
@@ -4014,7 +4014,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) تسمم الدم وسحايا وهربس الوليد (≤ 28 يوماً): Full Sepsis Workup + مضادات وريدية بالوزن والعمر بالحضّانة',
-        dose: '**تسمم دم (بدون سحايا):** **Ampicillin 50 mg/kg/dose IV** (q12h ≤ 7d أو < 2kg؛ q8h > 7d ≥ 2kg) + **Gentamicin 4–5 mg/kg IV** (كل 24س مكتمل؛ كل 36–48س مبتسر < 35w) أو **Cefotaxime 50 mg/kg/dose IV** (q12h ≤ 7d؛ q8h > 7d) · **اشتباه سحايا الوليد (NICE NG240 / rx-87):** **Ampicillin 100 mg/kg/dose IV q8h (= 300 mg/kg/day)** + **Cefotaxime 50 mg/kg/dose IV q8h (≤ 7d) أو q6h (> 7d = 200 mg/kg/day)**! · **اشتباه Neonatal HSV** (حويصلات/تشنجات/ارتفاع إنزيمات كبد/خلايا CSF/صدمة/تاريخ HSV للأم): أضف **IV Acyclovir (Zovirax / Aciclovir Mylan / Supraviran 250mg vial) 20 mg/kg/dose IV q8h (= 60 mg/kg/day)**!',
+        dose: '**تسمم دم (بدون سحايا):** **Ampicillin 50 mg/kg/dose IV** (q12h ≤ 7d أو < 2kg؛ q8h > 7d ≥ 2kg) + **Gentamicin 4–5 mg/kg IV** (q24h مكتمل؛ q36–48h مبتسر < 35w) أو **Cefotaxime 50 mg/kg/dose IV** (q12h ≤ 7d؛ q8h > 7d) · **اشتباه سحايا الوليد (NICE NG240 / rx-87):** **Ampicillin 100 mg/kg/dose IV q8h (= 300 mg/kg/day)** + **Cefotaxime 50 mg/kg/dose IV q8h (≤ 7d) أو q6h (> 7d = 200 mg/kg/day)**! · **اشتباه Neonatal HSV** (حويصلات/تشنجات/ارتفاع إنزيمات كبد/خلايا CSF/صدمة/تاريخ HSV للأم): أضف **IV Acyclovir (Zovirax / Aciclovir Mylan / Supraviran 250mg vial) 20 mg/kg/dose IV q8h (= 60 mg/kg/day)**!',
         duration: 'حجز NICU فوري',
         role: 'er_stat',
         egpNote: 'فخ 4× لـ Gentamicin بمصر: أمبول الأطفال 20mg/2ml (= 10mg/ml) مقابل 80mg/2ml و 40mg/ml وأمبول (20mg/0.5ml) (= 40mg/ml — 4 أضعاف!). وقياس RBS فوري (توافق rx-26): < 45–47 بأول 48س (< 60 بعدها) ← D10W 2 ml/kg IV + صيانة GIR 6–8 mg/kg/min!',
@@ -4024,7 +4024,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         dose: '**علامات مرضية:** ظهور أول **24 ساعة**، أو ارتفاع **≥ 0.3 mg/dL/hr (أول 24س)** أو **≥ 0.2 mg/dL/hr (بعدها)** (تكسير قوي ← **DAT فوري!**)، أو **Direct Bilirubin > 1.0 mg/dL** (مرضي دائماً — استبعد رتق القنوات المرارية وتسمم الدم، **ولا يُطرح Direct من TSB على منحنيات AAP!**) · اسحب **TSB + Direct + CBC + Retics + فصيلة الأم والطفل + Coombs (DAT) + فحص G6PD (شائع بمصر — rx-56!)** ← **علاج ضوئي مكثف (Intensive Phototherapy)** فوراً!',
         duration: 'حجز حضّانة NICU',
         role: 'er_stat',
-        egpNote: 'مسار Escalation of Care (عند اقتراب TSB ضمن 2 mg/dL من عتبة التبادل): نقل فوري NICU + ضوئي مكثف متعدد المصادر + محاليل IV + Albumin + توافق دم + TSB كل ساعتين + IVIG (0.5–1 g/kg IV خلال ساعتين، يُعاد بعد 12س) لحالات التكسير المناعي DAT+ (ABO/Rh)؛ وتغيير دم عند عتبة التبادل أو أعراض Kernicterus!',
+        egpNote: 'مسار Escalation of Care (عند اقتراب TSB ضمن 2 mg/dL من عتبة التبادل): نقل فوري NICU + ضوئي مكثف متعدد المصادر + محاليل IV + Albumin + توافق دم + TSB q2h + IVIG (0.5–1 g/kg IV خلال ساعتين، يُعاد بعد 12س) لحالات التكسير المناعي DAT+ (ABO/Rh)؛ وتغيير دم عند عتبة التبادل أو أعراض Kernicterus!',
       },
     ],
     alternatives: [
@@ -4088,10 +4088,10 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الأمر المنقذ للطرف فوراً: Unfractionated Heparin (UFH) IV STAT (بعد استبعاد نزيف نشط وتسلخ الأورطى و HIT!)',
-        dose: '**Heparin 5,000 IU** ثابتة أو **70–80 IU/kg IV Bolus (أقصى 10,000 IU)** ثم تسريب **18 IU/kg/hr** مع متابعة **aPTT كل 6س (1.5–2.5×)** + سحب STAT: **CBC (الصفائح!)، PT/INR، aPTT، Cr، K+، CK، Lactate وتوافق دم**',
+        dose: '**Heparin 5,000 IU** ثابتة أو **70–80 IU/kg IV Bolus (أقصى 10,000 IU)** ثم تسريب **18 IU/kg/hr** مع متابعة **aPTT q6h (1.5–2.5×)** + سحب STAT: **CBC (الصفائح!)، PT/INR، aPTT، Cr، K+، CK، Lactate وتوافق دم**',
         duration: 'فوري STAT قبل الأشعة',
         role: 'er_stat',
-        egpNote: 'فخ 5× بمصر (توافق rx-150): فيال Heparin Leo/Nile/CID/Allmed = 5,000 IU/ml × 5ml = 25,000 IU بالفيال! و Cal-Heparine 5,000 IU تحت الجلد SC فقط! والترياق المسجل: Protam 10mg/ml (1mg يعادل ~100 IU، أقصى 50mg وريدي بطيء).',
+        egpNote: 'فخ 5× بمصر (توافق rx-150): فيال Heparin Leo/Nile/CID/Allmed = 5,000 IU/ml × 5ml = 25,000 IU بالفيال! و Cal-Heparine 5,000 IU SC فقط! والترياق المسجل: Protam 10mg/ml (1mg يعادل ~100 IU، أقصى 50mg IV بطيء).',
       },
       {
         drug: '2) صيام NPO + تسكين وريدي قوي + إبقاء الطرف أفقياً/مائلاً للأسفل قليلاً + استدعاء أوعية دموية فوراً!',
@@ -4131,7 +4131,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) تسكين وريدي ومضاد قيء بجرعات دقيقة حسب الوزن (BNFc / FDA) حتى دخول العمليات',
-        dose: '**Paracetamol IV:** وزن `< 10kg`: **7.5 mg/kg** كل 4–6س (حد **30 mg/kg/يوم**) · وزن `10–50kg`: **15 mg/kg** كل 4–6س (حد **60 mg/kg/يوم**، أقصى 2–3g) · بالغ `> 50kg`: **1g** (حد 4g/يوم). + **Morphine 0.05–0.1 mg/kg IV** أو **Fentanyl 1 mcg/kg IV** ببطء مع مراقبة التنفس! + **Ondansetron (Danset) 0.1–0.15 mg/kg IV** (بحد أقصى **4mg** ومراجعة QT!).',
+        dose: '**Paracetamol IV:** وزن `< 10kg`: **7.5 mg/kg** q4–6h (حد **30 mg/kg/يوم**) · وزن `10–50kg`: **15 mg/kg** q4–6h (حد **60 mg/kg/يوم**، أقصى 2–3g) · بالغ `> 50kg`: **1g** (حد 4g/يوم). + **Morphine 0.05–0.1 mg/kg IV** أو **Fentanyl 1 mcg/kg IV** ببطء مع مراقبة التنفس! + **Ondansetron (Danset) 0.1–0.15 mg/kg IV** (بحد أقصى **4mg** ومراجعة QT!).',
         duration: 'قبل العمليات STAT',
         role: 'first_line',
       },
@@ -4180,7 +4180,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'الإجهاض المهدد المستقر: المتابعة حسب التشخيص (**الراحة التامة بالسرير لا تمنع الإجهاض!**). الإجهاض غير المكتمل **بعد تأكيد الحمل داخل الرحم واستبعاد Ectopic**: **Misoprostol (Misotac) 600mcg فموياً أو 400mcg تحت اللسان** (أو تفريغ تحت إشراف النسا — وOxytocin ليس علاجاً روتينياً للإجهاض غير المكتمل!).',
+      'الإجهاض المهدد المستقر: المتابعة حسب التشخيص (**الراحة التامة بالسرير لا تمنع الإجهاض!**). الإجهاض غير المكتمل **بعد تأكيد الحمل داخل الرحم واستبعاد Ectopic**: **Misoprostol (Misotac) 600mcg PO أو 400mcg SL** (أو تفريغ تحت إشراف النسا — وOxytocin ليس علاجاً روتينياً للإجهاض غير المكتمل!).',
     ],
     neverDo: [
       'ممنوع تماماً إعطاء Methotrexate أو Misoprostol قبل تأكيد التشخيص واستبعاد الحمل السليم داخل الرحم أو Ectopic (على التوالي)!',
@@ -4199,7 +4199,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'نساء وتوليد',
     rotation: 'obgyn',
     setting: 'er',
-    complaint: 'نزيف مهبلي بحامل ≥ 20 أسبوعاً: غير مؤلم ودم أحمر فاتح (Placenta Previa) مقابل مؤلم ورحم متحجّر كالخشب (Placental Abruption) — وقيّم خطر **Placenta Accreta** مع أي قيصرية سابقة ومشيمة منخفضة!',
+    complaint: 'نزيف مهبلي بحامل ≥ 20 أسبوعاً: غير مؤلم ودم أحمر فاتح (Placenta Previa) مقابل مؤلم ورحم متحجّر كالخشب (Placental Abruption) — وقيّم خطر Placenta Accreta مع أي قيصرية سابقة ومشيمة منخفضة!',
     prescription: [
       {
         drug: '1) إنعاش الأم وتقييم الجنين حسب شدة النزيف والاستقرار + تحاليل DIC / MTP!',
@@ -4306,7 +4306,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '3) مضاد فيروسي (فقط مع الشلل الشديد التام أو Ramsay Hunt — مع الكورتيزون وبالتعديل الكلوي!): Valacyclovir / Acyclovir',
-        dose: 'لا يُعطى روتينياً لكل Bell\'s Palsy! عند الشلل الشديد/التام أو **Ramsay Hunt**: **Valacyclovir 1000mg كل 8س × 7 أيام** (أو Acyclovir 800mg × 5 مرات لـ Ramsay Hunt / 400mg × 5 لـ Bell\'s) — **إلزامي تعديل الجرعة حسب CrCl في قصور الكلى وكبار السن!**',
+        dose: 'لا يُعطى روتينياً لكل Bell\'s Palsy! عند الشلل الشديد/التام أو **Ramsay Hunt**: **Valacyclovir 1000mg q8h × 7 أيام** (أو Acyclovir 800mg × 5 مرات لـ Ramsay Hunt / 400mg × 5 لـ Bell\'s) — **إلزامي تعديل الجرعة حسب CrCl في قصور الكلى وكبار السن!**',
         duration: '7 أيام (بالتعديل الكلوي)',
         role: 'adjunct',
       },
@@ -4338,13 +4338,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) تينيا الجسم والفخذ والقدم (Tinea Corporis / Cruris / Pedis): Terbinafine 1% كريم (Lamisil / Lamifen)',
-        dose: 'دهان موضعي **مرتين يومياً** على البقعة وحولها بـ 2 سم لمدة **1–2 أسبوع** للجسم/الفخذ (**2–4 أسابيع** للقدم؛ ولاحظ السلالات المقاومة (T. indotineae) عند الفشل!)',
+        dose: 'دهان موضعي **BID** على البقعة وحولها بـ 2 سم لمدة **1–2 أسبوع** للجسم/الفخذ (**2–4 أسابيع** للقدم؛ ولاحظ السلالات المقاومة (T. indotineae) عند الفشل!)',
         duration: '1–4 أسابيع حسب المكان',
         role: 'first_line',
       },
       {
         drug: '2) التينيا الملونة (Pityriasis Versicolor — شائعة بصيف مصر): شامبو Ketoconazole 2% (Nizoral / Nizapex)',
-        dose: 'يُرغى الشامبو ويُترك **5–10 دقائق** قبل الشطف يومياً × **5–7 أيام** (وللمنتشرة فقط: **Itraconazole 200mg يومياً × 5–7 أيام** مع طعام وبدون PPIs — **ممنوع بـ HFrEF!** — أو **Fluconazole 300mg = كبسولتان 150mg** أسبوعياً × أسبوعين مع فحص QT وتداخلات Warfarin/السلفونيل يوريا!)',
+        dose: 'يُرغى الشامبو ويُترك **5–10 دقائق** قبل الشطف يومياً × **5–7 أيام** (وللمنتشرة فقط: **Itraconazole 200mg OD × 5–7 أيام** مع طعام وبدون PPIs — **ممنوع بـ HFrEF!** — أو **Fluconazole 300mg = كبسولتان 150mg** أسبوعياً × أسبوعين مع فحص QT وتداخلات Warfarin/السلفونيل يوريا!)',
         duration: '5–7 أيام (واللون يعود تدريجياً)',
         role: 'first_line',
         egpNote: 'طمئن المريض: البقع الفاتحة تستغرق شهوراً ليعود لون الجلد؛ و Fluconazole بمصر لا يتوفر منه كبسولة 300mg (الجرعة = 2 × 150mg مثل Diflucan/Flucoral/Alkanazole)!',
@@ -4357,7 +4357,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'بدائل موضعية اقتصادية وآمنة بالحمل: Clotrimazole (Canesten / Dermatin 1% السادة فقط — ممنوع Dermatin Cort!) أو Miconazole 2% كريم مرتين يومياً × 4 أسابيع.',
+      'بدائل موضعية اقتصادية وآمنة بالحمل: Clotrimazole (Canesten / Dermatin 1% السادة فقط — ممنوع Dermatin Cort!) أو Miconazole 2% كريم BID × 4 أسابيع.',
     ],
     neverDo: [
       'أكبر خطأ شائع بمصر: ممنوع تماماً صرف كريمات الكورتيزون المركّبة (Kenacomb / Quadriderm / Pandermal / Dermovate / Dermatin Cort / Elica-M / Daktacort / Borgasone Trio / Momenta) للتينيا (تُغرق الفطر وتسبب Tinea Incognito وضمور الجلد!).',
@@ -4380,13 +4380,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) نصف العلاج الحقيقي (لجميع الحالات): مرطّب ثقيل خالٍ من العطور (Vaseline / Bepanthen / Panthenol / Cetaphil)',
-        dose: 'دهان **3–4 مرات يومياً** وبشكل فوري خلال 3 دقائق بعد الاستحمام بماء فاتر (قاعدة Soak & Seal لإصلاح حاجز الجلد!)',
+        dose: 'دهان **TID–QID** وبشكل فوري خلال 3 دقائق بعد الاستحمام بماء فاتر (قاعدة Soak & Seal لإصلاح حاجز الجلد!)',
         duration: 'يومي ومستمر',
         role: 'first_line',
       },
       {
         drug: '2) كورتيزون موضعي متناسب مع المكان — للوجه والثنيات والرضّع: Alfacort / Micort 1% / Novacortin 1% فقط!',
-        dose: '**الوجه/الرقبة/الثنيات/الرضّع:** **Alfacort / Micort 1% / Novacortin 1% / Hydrocortisone 1% oint.** مرتين × **5–7 أيام** · **الجذع والأطراف (بالغين):** **Elocon / Metaz / Allerzone / Elocortin / Borgasone 0.1% السادة** مرة يومياً × **7–14 يوماً**',
+        dose: '**الوجه/الرقبة/الثنيات/الرضّع:** **Alfacort / Micort 1% / Novacortin 1% / Hydrocortisone 1% oint.** BID × **5–7 أيام** · **الجذع والأطراف (بالغين):** **Elocon / Metaz / Allerzone / Elocortin / Borgasone 0.1% السادة** OD × **7–14 يوماً**',
         duration: '5–14 يوماً ثم إيقاف/تخفيض',
         role: 'first_line',
         egpNote: 'فخاخ مصر (توافق rx-106): Cortiderm غير مسجل، و Elica السادة غير مسجل (فقط Elica-M و Elicasal الحارق!)، و Hydrocort 0.1% هو Butyrate متوسط القوة ممنوع للوجه والرضّع، واحذر Borgasone Plus/Trio و Betnovate-C/N و Fucicort! احسب الكمية بـ FTU.',
@@ -4394,7 +4394,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       {
         drug: '3) العدوى الثانوية والحكة الليلية (AAD 2023–2024: لا هيستامين روتينياً لحكة الإكزيما!)',
         dose: '**عند قشور عسلية/صديد محدود فقط:** **Bactroban / Mupirocin 2%** (أفضل من Fucidin لمقاومته؛ تجنب Skinoprocin المركب!) · وللأرق الليلي الشديد قصيراً فقط: **Atarax (Hydroxyzine 10mg)** ليلاً (**تحذير EMA/MHRA: إطالة QT، وتجنبه بالمسنين [Beers] والثلث الأول للحمل!**)',
-        duration: '5–7 أيام عند اللزوم',
+        duration: '5–7 أيام PRN',
         role: 'adjunct',
       },
     ],
@@ -4429,7 +4429,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) تسكين الألم العصبي الحارق (توافق rx-116): Cetal 1g + Gabapentin أو Pregabalin بضوابط FDA والقانون المصري',
-        dose: '**Cetal 1g كل 6–8س** (أقصى 4g/يوم؛ وتجنب NSAIDs مع Acyclovir بالمسنين لخطر AKI!) + للألم العصبي الشديد: **Gabapentin (Gaptin/Conventin)** تدريجياً أو **Pregabalin 75mg** ليلاً (أو Amitriptyline لغير المسنين بعد ECG) + لوشن **Calamine 15% السادة فقط** (rx-65)!',
+        dose: '**Cetal 1g q6–8h** (أقصى 4g/يوم؛ وتجنب NSAIDs مع Acyclovir بالمسنين لخطر AKI!) + للألم العصبي الشديد: **Gabapentin (Gaptin/Conventin)** تدريجياً أو **Pregabalin 75mg** ليلاً (أو Amitriptyline لغير المسنين بعد ECG) + لوشن **Calamine 15% السادة فقط** (rx-65)!',
         duration: '1–4 أسابيع مع تدرج',
         role: 'adjunct',
         egpNote: 'تحذير FDA والقانون المصري (rx-116): Pregabalin/Gabapentin قد تسبب تثبيط تنفس مميت مع الأفيونات/المهدئات/COPD/المسنين وتلزم تعديل CrCl ومنع الإيقاف المفاجئ/الحمل؛ ومستحضرات Pregabalin (Lyrica/Kemirica) جدول أول مؤثرات نفسية بمصر (قرار 172/2011) والمادة الخام جدول ثالث مخدرات (قرار 475/2019)!',
@@ -4466,8 +4466,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         egpNote: 'فخ بمصر: Voltaren / Olfen / Declophen Gel كلها تركيز 1% فقط بمصر (0 تركيز 2%!)؛ والجيل الموضعي فعال للركبة واليد ولا يصل لمفصل الفخذ العميق.',
       },
       {
-        drug: '2) الخط الثاني (عند اللزوم بأقل جرعة وأقصر مدة وبعد استبعاد الموانع!): NSAID فموي مُختار حسب الخطورة + PPI',
-        dose: '**Naproxen 500mg q12h** (أقل خطورة قلبية) · أو **Celebrex 200mg يومياً** (أقل معدية لكن يحمل خطراً قلبياً/كلوياً!) · أو **Mobic (Meloxicam) 7.5mg** بالمسنين + **إلزامي Controloc / Omeprazole 20–40mg** (ممنوع مع السيولة أو الحمل ≥ 20w أو CKD/HF!)',
+        drug: '2) الخط الثاني (PRN بأقل جرعة وأقصر مدة وبعد استبعاد الموانع!): NSAID فموي مُختار حسب الخطورة + PPI',
+        dose: '**Naproxen 500mg q12h** (أقل خطورة قلبية) · أو **Celebrex 200mg OD** (أقل معدية لكن يحمل خطراً قلبياً/كلوياً!) · أو **Mobic (Meloxicam) 7.5mg** بالمسنين + **إلزامي Controloc / Omeprazole 20–40mg** (ممنوع مع السيولة أو الحمل ≥ 20w أو CKD/HF!)',
         duration: '5–10 أيام عند النوبة فقط',
         role: 'alternative',
       },
@@ -4479,7 +4479,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'لمرضى الألم المزمن الذين لا يتحملون NSAIDs: Duloxetine 30–60mg يومياً (بضوابط rx-116: ممنوع مع eGFR < 30 أو مرض كبدي أو MAOI، واحذر Serotonin Syndrome! أما Glucosamine ففائدته محدودة جداً).',
+      'لمرضى الألم المزمن الذين لا يتحملون NSAIDs: Duloxetine 30–60mg OD (بضوابط rx-116: ممنوع مع eGFR < 30 أو مرض كبدي أو MAOI، واحذر Serotonin Syndrome! أما Glucosamine ففائدته محدودة جداً).',
     ],
     neverDo: [
       'ممنوع تماماً صرف NSAIDs فموية أو حقن بشكل مزمن يومي لمسنين أو مرضى كلى أو ضغط أو فشل قلب أو سيولة أو قرحة معدة أو حمل ≥ 20 أسبوعاً.',
@@ -4510,7 +4510,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) لو التسلخ أحمر قاني بالثنيات مع حبوب متفرقة حوله (Candida): كريم Nystatin (Nocandida) أو Miconazole (Miconaz / Micoban 2% cream)',
-        dose: 'دهان **Miconaz / Micoban 2% كريم** (أو **Nocandida cream**) مرتين إلى 3 مرات يومياً لمدة **7–10 أيام** تحت طبقة Zinc Oxide — ومع التهاب شديد جداً فقط: **Hydrocortisone 1% ضعيف القوة (Alfacort / Micort 1% / Novacortin 1%)** طبقة رقيقة جداً × 3–5 أيام فقط!',
+        dose: 'دهان **Miconaz / Micoban 2% كريم** (أو **Nocandida cream**) BID–TID لمدة **7–10 أيام** تحت طبقة Zinc Oxide — ومع التهاب شديد جداً فقط: **Hydrocortisone 1% ضعيف القوة (Alfacort / Micort 1% / Novacortin 1%)** طبقة رقيقة جداً × 3–5 أيام فقط!',
         duration: '7–10 أيام',
         role: 'alternative',
         egpNote: 'فخاخ مصر الحاسمة: Hydrocort 0.1% و Texacort 0.1% يحتويان Hydrocortisone Butyrate (متوسط القوة — ممنوع للحفاض!)، وممنوع Miconaz-H (كورتيزون مركب) و Vioderm (Clioquinol)؛ وانتبه أن Micoban 2% كريم آمن للحفاض بعكس Micoban Oral Gel المحتوي على Lidocaine!',
@@ -4550,14 +4550,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) أنيميا نقص الحديد بالأطفال (IDA): الحديد الثنائي (Ferronil / Ferramino / Ferabrom — الأعلى فعالية) أو Sytron (Sodium Feredetate) أو IPC (Ferose / Haemojet / Hydroferrin)',
-        dose: '**3–6 mg/kg/day حديد عنصري** — يُفضّل **3 mg/kg مرة واحدة يومياً** (توافق JAMA BESTIRON و rx-25؛ **أملاح الحديد الثنائي Ferrous تتفوق على IPC في سرعة رفع Hb!**). **الحديد الثنائي بمصر (0 شراب Ferrous Sulfate سادة!):** **Ferronil 125mg/5ml** (Ferrous Fumarate ≈ **41mg عنصري/5ml**) أو **Ferramino / Ferabrom** (Ferrous Bisglycinate) · **بديل مخلّب عالي التحمل (حديد ثلاثي EDTA):** **Sytron (Sodium Feredetate = 27.5mg عنصري/5ml)** · **وعند استخدام IPC (Ferose/Haemojet/Hydroferrin):** مثال 10 كجم = **30mg عنصري/يوم** (= **3 سم من شراب 50mg/5ml** أو **0.6 سم من نقط 50mg/ml**) لمدة **3 شهور بعد تصحيح Hb!**',
+        dose: '**3–6 mg/kg/day حديد عنصري** — يُفضّل **3 mg/kg OD** (توافق JAMA BESTIRON و rx-25؛ **أملاح الحديد الثنائي Ferrous تتفوق على IPC في سرعة رفع Hb!**). **الحديد الثنائي بمصر (0 شراب Ferrous Sulfate سادة!):** **Ferronil 125mg/5ml** (Ferrous Fumarate ≈ **41mg عنصري/5ml**) أو **Ferramino / Ferabrom** (Ferrous Bisglycinate) · **بديل مخلّب عالي التحمل (حديد ثلاثي EDTA):** **Sytron (Sodium Feredetate = 27.5mg عنصري/5ml)** · **وعند استخدام IPC (Ferose/Haemojet/Hydroferrin):** مثال 10 كجم = **30mg عنصري/يوم** (= **3 سم من شراب 50mg/5ml** أو **0.6 سم من نقط 50mg/ml**) لمدة **3 شهور بعد تصحيح Hb!**',
         duration: '3 شهور بعد تصحيح Hb',
         role: 'first_line',
         egpNote: 'فخاخ تركيز الحديد بمصر: فخ 10× في Hydroferrin و Haemopower (شراب 50mg/5ml مقابل نقط 50mg/ml!) وفخ 2× في Polysacc (100mg/5ml) — احسب على الحديد العنصري للعبوة الفعلية!',
       },
       {
         drug: '2) الوقاية اليومية من لين العظام (لكل طفل مصري): Vidrop نقط (Vitamin D3 — 2,800 IU/ml ≈ 100 IU/نقطة — افحص تركيز النقط!)',
-        dose: 'عمر **0–12 شهراً: 400 IU يومياً** (= **4 نقط من Vidrop**) · عمر **≥ سنة: 600 IU يومياً** (= **6 نقط من Vidrop**) طوال العام',
+        dose: 'عمر **0–12 شهراً: 400 IU OD** (= **4 نقط من Vidrop**) · عمر **≥ سنة: 600 IU OD** (= **6 نقط من Vidrop**) طوال العام',
         duration: 'يومي وقائي',
         role: 'first_line',
         egpNote: 'فخ قاتل بمصر (تفاوت حتى 25× بنقط فيتامين D3!): حساب 4/6 نقط ينطبق على Vidrop (2,800 IU/ml) فقط! بينما توجد Devarol-S drops (4,500 IU/ml)، و Diviton-D Forte / Bonefit (10,000 IU/ml — 3.5×!)، و For Kids D3 / Lingazym (400 IU/نقطة — 4×!)، مقابل Life D / Sanso D3 (400 IU/ml — سُبع Vidrop!).',
@@ -4598,13 +4598,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) أكسجين مُعاير فقط لو SpO2 < 92% (هدف 92–95% — بحد أقصى 95%) + جلسات Farcolin + Atrovent أول ساعة!',
-        dose: '**لو اشتباه Anaphylaxis مع الربو: Epinephrine IM أولاً!** — ثم **Farcolin (Salbutamol) 2.5–5mg (= 0.5–1 سم من 5mg/ml)** + **Atrovent (Ipratropium) 500mcg** في 3ml Saline بالنيبولايزر **كل 20 دقيقة × 3 جلسات** في أول ساعة (مع متابعة البوتاسيوم K+ عند الجلسات المكثفة!)',
+        dose: '**لو اشتباه Anaphylaxis مع الربو: Epinephrine IM أولاً!** — ثم **Farcolin (Salbutamol) 2.5–5mg (= 0.5–1 سم من 5mg/ml)** + **Atrovent (Ipratropium) 500mcg** في 3ml Saline Neb **q20min × 3 جلسات** في أول ساعة (مع متابعة البوتاسيوم K+ عند الجلسات المكثفة!)',
         duration: 'أول ساعة بالاستقبال STAT',
         role: 'er_stat',
       },
       {
         drug: '2) كورتيزون جهازي مبكر خلال أول ساعة (الفموي = الوريدي في الفعالية إذا كان المريض يبلع!)',
-        dose: '**Solupred / Prednisolone 40–50mg فموياً STAT** (أو **Hydrocortisone / Solu-Cortef 100–200mg IV** أو **Solu-Medrol 40–60mg IV** لو لا يستطيع البلع أو نوبة شديدة!) — مفعوله يبدأ بعد 4 ساعات فلا تؤخره!',
+        dose: '**Solupred / Prednisolone 40–50mg PO STAT** (أو **Hydrocortisone / Solu-Cortef 100–200mg IV** أو **Solu-Medrol 40–60mg IV** لو لا يستطيع البلع أو نوبة شديدة!) — مفعوله يبدأ بعد 4 ساعات فلا تؤخره!',
         duration: 'جرعة STAT ثم 5 أيام (rx-08)',
         role: 'er_stat',
       },
@@ -4649,7 +4649,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) تسمم الأفيونات/الترامادول: BVM أولاً ← ثم ترياق Naloxone (Rescuerix / Xeropium 0.4mg/ml)',
-        dose: '**بالغ:** **Naloxone 0.4mg IV** (أو معايرة صغيرة **0.04–0.1mg IV** في المدمنين والترامادول؛ أو **0.4–2mg IM/SC** بدون كانيولا) · **أطفال (< 20 كجم):** **0.1 mg/kg IV/IM (أقصى 2mg)** — تُكرر كل 2–3د حتى **عودة التنفس (RR ≥ 12)** (**سقف التجربة التشخيصية الإجمالي 10mg!**).',
+        dose: '**بالغ:** **Naloxone 0.4mg IV** (أو معايرة صغيرة **0.04–0.1mg IV** في المدمنين والترامادول؛ أو **0.4–2mg IM/SC** بدون كانيولا) · **أطفال (< 20 كجم):** **0.1 mg/kg IV/IM (أقصى 2mg)** — تُكرر q2–3min حتى **عودة التنفس (RR ≥ 12)** (**سقف التجربة التشخيصية الإجمالي 10mg!**).',
         duration: 'طوارئ STAT + مراقبة 4–6س',
         role: 'er_stat',
         egpNote: 'سوق مصر: Narcan والبخاخ الأنفي غير مسجلين (0) — المتوفر حقن Rescuerix / Xeropium 0.4mg/ml IV/IM/SC.',
@@ -4685,7 +4685,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الخط الأول للبالغين (غير زارعي القلب!): Atropine 1mg IV Bolus (أمبول مصر 1mg/1ml)',
-        dose: '**1mg وريدي سريع** (تُكرر كل **3–5 دقائق** حتى حد أقصى إجمالي **3mg**) مع تأمين الأكسجين والكانيولا و 12-Lead ECG وسحب **K+**! (وفي الأطفال HR < 60 بضعف تروية: أكسجة/تهوية + CPR + **Epinephrine 0.01 mg/kg** أولاً — لا Atropine إلا للتسمم الكوليني/التحفيز المبهمي!)',
+        dose: '**1mg IV سريع** (تُكرر **q3–5min** حتى حد أقصى إجمالي **3mg**) مع تأمين الأكسجين والكانيولا و 12-Lead ECG وسحب **K+**! (وفي الأطفال HR < 60 بضعف تروية: أكسجة/تهوية + CPR + **Epinephrine 0.01 mg/kg** أولاً — لا Atropine إلا للتسمم الكوليني/التحفيز المبهمي!)',
         duration: 'فوري STAT (أقصى 3mg)',
         role: 'er_stat',
       },
@@ -4729,13 +4729,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
       {
         drug: '1) هبوط البوتاسيوم الشديد (< 2.5 أو تغيرات ECG أو NPO): KCl IV مخفف بـ Normal Saline بعد التأكد من إدرار البول!',
         dose: '**كانيولا طرفية:** **40 mEq (مثل أمبولين KCl 15% 10ml) في 1000 ml Normal Saline** بمعدل **≤ 10 mEq/ساعة = 250 مل/ساعة (اللتر خلال 4 ساعات!)** · **خط مركزي بالـ ICU:** حتى **≤ 20 mEq/ساعة** تحت مونيتور ECG مستمر · **الخفيف/المتوسط (2.5–3.4):** الفموي أكثر أماناً (**Geo Pota-K 600 SR / Slow K 600mg = 8 mEq** أو **Sanso Potassium 200mg ~5 mEq / شراب**).',
-        duration: 'مع إعادة K+ كل 2–4 ساعات',
+        duration: 'مع إعادة K+ q2–4h',
         role: 'er_stat',
         egpNote: 'فخ 4 تركيزات KCl بمصر: 15% 5ml (10 mEq)، 15% 10ml (20 mEq)، 1.5% Otsuka 25ml (5 mEq)، 3% Otsuka 25ml (10 mEq) — واحذر أكياس KCl + D5% الجاهزة (استخدم Normal Saline أو KCl 0.3% + NS 0.9% فقط!).',
       },
       {
         drug: '2) هبوط الكالسيوم الحاد / التكزّز (Tetany / QTc طويل): Calcium Gluconate 10% بولس بطيء ← ثم تسريب مستمر!',
-        dose: '**1–2 أمبول (= 10–20 سم = 1–2g) Calcium Gluconate 10%** في 50–100ml D5%/Saline **وريدياً ببطء خلال 10–20 دقيقة** تحت ECG ← ثم **تسريب مستمر بالرعاية (0.5–1.5 mg/kg/hr كالسيوم عنصري)** مع متابعة Ca كل 4–6س (**حذر شديد مع مرضى Digoxin!**) + كالسيوم فموي و One Alpha عند اللزوم.',
+        dose: '**1–2 أمبول (= 10–20 سم = 1–2g) Calcium Gluconate 10%** في 50–100ml D5%/Saline **IV ببطء خلال 10–20 دقيقة** تحت ECG ← ثم **تسريب مستمر بالرعاية (0.5–1.5 mg/kg/hr كالسيوم عنصري)** مع متابعة Ca q4–6h (**حذر شديد مع مرضى Digoxin!**) + كالسيوم فموي و One Alpha PRN.',
         duration: 'فوري STAT ثم تسريب ومتابعة',
         role: 'er_stat',
         egpNote: 'فخ مصر: ممنوع تماماً استخدام Cal-D B12 (به فيتامين D2/B12) — استخدم أمبول Calcium Gluconate 10% السادة فقط!',
@@ -4779,7 +4779,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) خدش القرنية البسيط (بعد استبعاد ثقب العين والجسم الغريب): قطرة مضاد حيوي بدون كورتيزون!',
-        dose: '**Vigamox (Moxifloxacin 0.5%)** أو **Ofloxacin** (و**إلزامي مضاد ضد Pseudomonas مثل Moxifloxacin / Ciprofloxacin لمرضى العدسات اللاصقة!**) نقطة كل 4–6س × 5 أيام + مسكن **Cetal** (تجنّب **Brufen / NSAIDs** لو وُجد **نزيف أمامي Hyphema!**) ومراجعة رمد خلال 24–48س.',
+        dose: '**Vigamox (Moxifloxacin 0.5%)** أو **Ofloxacin** (و**إلزامي مضاد ضد Pseudomonas مثل Moxifloxacin / Ciprofloxacin لمرضى العدسات اللاصقة!**) نقطة q4–6h × 5 أيام + مسكن **Cetal** (تجنّب **Brufen / NSAIDs** لو وُجد **نزيف أمامي Hyphema!**) ومراجعة رمد خلال 24–48س.',
         duration: '5 أيام',
         role: 'first_line',
       },
@@ -4821,19 +4821,19 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الخط الأول (ستاتين حسب فئة الخطورة وCrCl): Ator / Lipitor 40–80mg أو Crestor (Rosuvastatin) 20–40mg',
-        dose: 'قرص يومياً (هدف **LDL < 55** لـ Very-High-Risk ASCVD فقط، و**< 70–100** للخطورة العالية/المتوسطة). **تعديل كلوي قاتل:** مع **CrCl < 30** ابدأ **Rosuvastatin 5mg ولا تتجاوز 10mg**! واحذر تداخلات الستاتين مع **Clarithromycin و Azoles و Cyclosporine**!',
+        dose: 'قرص OD (هدف **LDL < 55** لـ Very-High-Risk ASCVD فقط، و**< 70–100** للخطورة العالية/المتوسطة). **تعديل كلوي قاتل:** مع **CrCl < 30** ابدأ **Rosuvastatin 5mg ولا تتجاوز 10mg**! واحذر تداخلات الستاتين مع **Clarithromycin و Azoles و Cyclosporine**!',
         duration: 'مستمر مدى الحياة',
         role: 'first_line',
       },
       {
         drug: '2) عند عدم بلوغ هدف LDL رغم أقصى ستاتين محتمل: إضافة Ezetrol / Choletimb 10mg (Ezetimibe)',
-        dose: 'قرص **10mg يومياً** مع الستاتين (يُخفض LDL بنسبة إضافية ~20% بأمان ممتاز)',
+        dose: 'قرص **10mg OD** مع الستاتين (يُخفض LDL بنسبة إضافية ~20% بأمان ممتاز)',
         duration: 'مستمر',
         role: 'adjunct',
       },
       {
         drug: '3) لارتفاع TG ≥ 500 mg/dL (مع ضبط السكري والكحول والوزن): Fenofibrate بضبط الكلى الصارم!',
-        dose: '**eGFR ≥ 60:** **Lipanthyl Supra 160mg** يومياً مع الوجبة · **eGFR 30–59:** **لا يصلح Lipanthyl 160mg!** الحد الأقصى **100mg عادي (Finorate 100mg بمصر)** أو **67mg ميكرونيزد** · **eGFR < 30: ممنوع تماماً!** *(ولفئة مختارة بـ TG 135–499 رغم الستاتين مع ASCVD/سكري عالي الخطورة: Icosapent Ethyl EPA نقي — Vascepa غير مسجل بمصر)*',
+        dose: '**eGFR ≥ 60:** **Lipanthyl Supra 160mg** OD مع الوجبة · **eGFR 30–59:** **لا يصلح Lipanthyl 160mg!** الحد الأقصى **100mg عادي (Finorate 100mg بمصر)** أو **67mg ميكرونيزد** · **eGFR < 30: ممنوع تماماً!** *(ولفئة مختارة بـ TG 135–499 رغم الستاتين مع ASCVD/سكري عالي الخطورة: Icosapent Ethyl EPA نقي — Vascepa غير مسجل بمصر)*',
         duration: 'مستمر مع متابعة Cr والدهون',
         role: 'first_line',
       },
@@ -4859,18 +4859,18 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'نقص فيتامين D مثبت (**25(OH)D < 20 ng/mL**؛ والنقص الشديد `< 10–12`) مع فحص Ca/كلى — أو نقص B12 (**< 200 pg/mL**) مع تنميل/أنيميا MCV > 100 أو Metformin مزمن',
+    complaint: 'نقص فيتامين D مثبت (25(OH)D < 20 ng/mL؛ والنقص الشديد < 10–12) مع فحص Ca/كلى — أو نقص B12 (< 200 pg/mL) مع تنميل/أنيميا MCV > 100 أو Metformin مزمن',
     prescription: [
       {
         drug: '1) نقص فيتامين D (< 20 ng/mL): Cholecalciferol (Vitamin D3) 50,000 IU أسبوعياً × 8 أسابيع',
-        dose: '**50,000 IU أسبوعياً (Breva D3 / Cholecalcital / Ossofortin 50,000 IU) مع وجبة دسمة × 8 أسابيع** (أو **Davalindi 5,000 IU يومياً × 8 أسابيع**) ← ثم صيانة **1,000–2,000 IU يومياً** مع إعادة التقييم!',
+        dose: '**50,000 IU أسبوعياً (Breva D3 / Cholecalcital / Ossofortin 50,000 IU) مع وجبة دسمة × 8 أسابيع** (أو **Davalindi 5,000 IU OD × 8 أسابيع**) ← ثم صيانة **1,000–2,000 IU OD** مع إعادة التقييم!',
         duration: '8 أسابيع تحميل ثم صيانة',
         role: 'first_line',
         egpNote: 'افحص الكالسيوم ووظائف الكلى وأعد 25(OH)D بعد 3 شهور (ولا تكرر التحميل بدون إعادة فحص!).',
       },
       {
         drug: '2) نقص B12: Depovit B12 (Hydroxocobalamin) أو Betolvex (Cyanocobalamin) 1000mcg IM',
-        dose: '**مع أعراض عصبية (بروتوكول Hydroxocobalamin — Depovit B12):** **1000mcg IM يوماً بعد يوم حتى يتوقف التحسن العصبي** (وليس 6 حقن فقط!) ثم **1mg كل شهرين مدى الحياة**! **بدون أعراض عصبية:** 1000mcg IM 3 مرات/أسبوع × أسبوعين ثم كل 2–3 شهور (أو شهرياً مع Betolvex؛ أو فموي **1000–2000mcg يومياً** عند غياب سوء الامتصاص). *(**تابع البوتاسيوم K+ في الأنيميا الشديدة** أول 48س لخطر هبوط K+ المفاجئ!)*',
+        dose: '**مع أعراض عصبية (بروتوكول Hydroxocobalamin — Depovit B12):** **1000mcg IM يوماً بعد يوم حتى يتوقف التحسن العصبي** (وليس 6 حقن فقط!) ثم **1mg كل شهرين مدى الحياة**! **بدون أعراض عصبية:** 1000mcg IM 3 مرات/أسبوع × أسبوعين ثم كل 2–3 شهور (أو شهرياً مع Betolvex؛ أو فموي **1000–2000mcg OD** عند غياب سوء الامتصاص). *(**تابع البوتاسيوم K+ في الأنيميا الشديدة** أول 48س لخطر هبوط K+ المفاجئ!)*',
         duration: 'حسب السبب (مدى الحياة لو Pernicious)',
         role: 'first_line',
       },
@@ -4899,13 +4899,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) خيار 1 (مناسب مع اكتئاب/ألم مزمن): Cymbalta / Duloxeprin (Duloxetine)',
-        dose: 'ابدأ **30mg صباحاً × أسبوع** ثم **60mg يومياً** (**يُتجنّب لو eGFR < 30 أو مرض كبدي هام**؛ راقب الضغط والآثار النفسية؛ و**ممنوع مع MAOI واحذر Serotonin Syndrome مع Tramadol/SSRIs!**)',
+        dose: 'ابدأ **30mg صباحاً × أسبوع** ثم **60mg OD** (**يُتجنّب لو eGFR < 30 أو مرض كبدي هام**؛ راقب الضغط والآثار النفسية؛ و**ممنوع مع MAOI واحذر Serotonin Syndrome مع Tramadol/SSRIs!**)',
         duration: 'تقييم الاستجابة بعد 4–8 أسابيع',
         role: 'first_line',
       },
       {
         drug: '2) خيار 2 (مع تعديل كلوي صارم وتحذير تنفسي FDA!): Pregabalin (Lyrica/Kemirica) أو Gabapentin',
-        dose: '**Pregabalin:** بداية 75mg مساءً ← 75–150mg كل 12س (**تعديل CrCl:** `30–60`: حد 300mg/يوم؛ `15–30`: حد 150mg/يوم؛ `< 15`: حد 75mg/يوم!). **Gabapentin:** بداية 300mg مساءً ← 300–600mg × 3 (**تعديل CrCl:** `30–59`: 200–700mg/يوم؛ `15–29`: 200–300mg/يوم!). **تحذير FDA:** خطر **تثبيط تنفس مميت** مع الأفيونات ومهدئات CNS وفي COPD والمسنين!',
+        dose: '**Pregabalin:** بداية 75mg مساءً ← 75–150mg q12h (**تعديل CrCl:** `30–60`: حد 300mg/يوم؛ `15–30`: حد 150mg/يوم؛ `< 15`: حد 75mg/يوم!). **Gabapentin:** بداية 300mg مساءً ← 300–600mg × 3 (**تعديل CrCl:** `30–59`: 200–700mg/يوم؛ `15–29`: 200–300mg/يوم!). **تحذير FDA:** خطر **تثبيط تنفس مميت** مع الأفيونات ومهدئات CNS وفي COPD والمسنين!',
         duration: 'مستمر عند التحسن',
         role: 'alternative',
       },
@@ -4940,14 +4940,14 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'صداع التوتر: شد عاصر كالطوق بدون غثيان/نبض · العصب الخامس: صعق كهربائي خاطف لثوانٍ بالخد/الفك مع الأكل أو غسل الوجه',
     prescription: [
       {
-        drug: '1) صداع التوتر: مسكن عند النوبة (بحدود MOH!) — والوقاية اليومية بالـ Amitriptyline (وليس عند اللزوم!)',
-        dose: '**النوبة:** Paracetamol 1g أو Ibuprofen 400mg أو Naproxen 500mg (**تجنّب ≥ 15 يوماً/شهر** للمسكنات البسيطة و**≥ 10 أيام/شهر** للمركبة/التريبتان!). **للصداع المزمن المتكرر:** **Amitriptyline 10–25mg يومياً مساءً** (يحتاج أسابيع — ليس PRN!).',
+        drug: '1) صداع التوتر: مسكن عند النوبة (بحدود MOH!) — والوقاية اليومية بالـ Amitriptyline (وليس PRN!)',
+        dose: '**النوبة:** Paracetamol 1g أو Ibuprofen 400mg أو Naproxen 500mg (**تجنّب ≥ 15 يوماً/شهر** للمسكنات البسيطة و**≥ 10 أيام/شهر** للمركبة/التريبتان!). **للصداع المزمن المتكرر:** **Amitriptyline 10–25mg OD مساءً** (يحتاج أسابيع — ليس PRN!).',
         duration: 'عند النوبة / يومياً للوقاية',
         role: 'first_line',
       },
       {
         drug: '2) ألم العصب الخامس (الخط الأول العالمي): Tegretol (Carbamazepine) — مع تحذير SJS/TEN والحمل والتداخلات!',
-        dose: 'ابدأ **100mg كل 12س** وارفع تدريجياً حتى السيطرة (**200–400mg كل 12س**؛ البديل الألطف: **Trileptal / Oxcarbazepine 300mg q12h**). **مراقبة:** CBC، Na+، LFTs. **تحذير FDA قاتل:** أوقف فوراً عند أي طفح جلدي (**خطر SJS/TEN**؛ فحص HLA-B*1502 للفئات الآسيوية المعرضة!). **ماسخ للأجنة، ويُفشل منع الحمل الهرموني، ويُضعف Warfarin و DOACs!**',
+        dose: 'ابدأ **100mg q12h** وارفع تدريجياً حتى السيطرة (**200–400mg q12h**؛ البديل الألطف: **Trileptal / Oxcarbazepine 300mg q12h**). **مراقبة:** CBC، Na+، LFTs. **تحذير FDA قاتل:** أوقف فوراً عند أي طفح جلدي (**خطر SJS/TEN**؛ فحص HLA-B*1502 للفئات الآسيوية المعرضة!). **ماسخ للأجنة، ويُفشل منع الحمل الهرموني، ويُضعف Warfarin و DOACs!**',
         duration: 'مستمر مع متابعة CBC و Na+ و LFTs',
         role: 'first_line',
         egpNote: 'MRI Brain مناسب لتقييم الأسباب الثانوية (خاصة عمر < 40 سنة، إصابة بالجانبين، أو تنميل/خلل حسي!).',
@@ -4978,13 +4978,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) العمود 1 + العمود 2: Entresto (بتركيزاته الدقيقة!) أو ACEi + Beta-blocker نوعي (بعد زوال الاحتقان!)',
-        dose: '**Entresto (Sacubitril/Valsartan):** **24/26mg ← 49/51mg ← 97/103mg كل 12س** (بعد إيقاف ACEi بـ **36 ساعة**؛ **ممنوع مع تاريخ Angioedema!**) أو **Tritace 2.5→10mg** + **Concor (Bisoprolol) 1.25→10mg** أو **Dilatrend (Carvedilol) 3.125→25mg q12h** (**Carvedilol ممنوع مع الربو!** خفّض/أوقف عند نبض `< 60` أو ضغط `< 90` أو AKI!).',
+        dose: '**Entresto (Sacubitril/Valsartan):** **24/26mg ← 49/51mg ← 97/103mg q12h** (بعد إيقاف ACEi بـ **36 ساعة**؛ **ممنوع مع تاريخ Angioedema!**) أو **Tritace 2.5→10mg** + **Concor (Bisoprolol) 1.25→10mg** أو **Dilatrend (Carvedilol) 3.125→25mg q12h** (**Carvedilol ممنوع مع الربو!** خفّض/أوقف عند نبض `< 60` أو ضغط `< 90` أو AKI!).',
         duration: 'مدى الحياة',
         role: 'first_line',
       },
       {
         drug: '2) العمود 3 + العمود 4: SGLT2i (Jardiance / Forxiga 10mg) + MRA (Spironolactone 25mg)',
-        dose: '**Jardiance / Empacoza أو Forxiga 10mg صباحاً** (حتى لغير السكريين حسب eGFR المعتمد — **أوقفه أثناء المرض الحاد/القيء/الجراحة لمنع DKA!**) + **Spironolactone 25mg يومياً** (فقط لو K+ < 5.0 و eGFR > 30؛ **افحص K+ و Cr بعد 3–7 أيام ثم شهرياً أثناء المعايرة** — لا تنتظر أسبوعين!).',
+        dose: '**Jardiance / Empacoza أو Forxiga 10mg صباحاً** (حتى لغير السكريين حسب eGFR المعتمد — **أوقفه أثناء المرض الحاد/القيء/الجراحة لمنع DKA!**) + **Spironolactone 25mg OD** (فقط لو K+ < 5.0 و eGFR > 30؛ **افحص K+ و Cr بعد 3–7 أيام ثم شهرياً أثناء المعايرة** — لا تنتظر أسبوعين!).',
         duration: 'مدى الحياة',
         role: 'first_line',
       },
@@ -5016,7 +5016,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'للبالغين **≥ 18 سنة فقط** (`< 18 سنة ← تحويل متخصص!`) — قلق مزمن أو اكتئاب أو أرق، مع تقييم أفكار الانتحار وتاريخ الهوس واستبعاد الأسباب العضوية عند الاستطباب!',
+    complaint: 'للبالغين ≥ 18 سنة فقط (< 18 سنة ← تحويل متخصص!) — قلق مزمن أو اكتئاب أو أرق، مع تقييم أفكار الانتحار وتاريخ الهوس واستبعاد الأسباب العضوية عند الاستطباب!',
     prescription: [
       {
         drug: '1) العلاج النفسي (CBT) كخيار أول في الاكتئاب/القلق الخفيف + SSRI حسب الشدة وتفضيل المريض (NICE NG222!)',
@@ -5064,8 +5064,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '2) للمتوسط الالتهابي: Clindasol 1% موضعي (مع BP دائماً!) أو Doxycycline فموياً (أو هرموني للإناث)',
-        dose: '**موضعي:** **Clindasol 1% / Dalacin T** مع BP (**تجنب Clindagram/Clindanoid بهما Tretinoin!**) · **فموي (> 8س وغير حامل):** **Doxycycline 100mg** مرة (أو مرتين بالشديد) **بوضع قائم مع كوب ماء كبير وعدم الاستلقاء 30–60د وفصل الألبان/الحديد ساعتين** بحد أقصى 3–4 شهور مع BP+Retinoid! · **للإناث (AAD 2024):** **Spironolactone 50–100mg/يوم** (مع منع حمل صارم!) أو **COCs** (خاصة مع PCOS — rx-128)',
+        drug: '2) للمتوسط الالتهابي: Clindasol 1% موضعي (مع BP دائماً!) أو Doxycycline PO (أو هرموني للإناث)',
+        dose: '**موضعي:** **Clindasol 1% / Dalacin T** مع BP (**تجنب Clindagram/Clindanoid بهما Tretinoin!**) · **فموي (> 8س وغير حامل):** **Doxycycline 100mg** OD (أو BID بالشديد) **بوضع قائم مع كوب ماء كبير وعدم الاستلقاء 30–60د وفصل الألبان/الحديد ساعتين** بحد أقصى 3–4 شهور مع BP+Retinoid! · **للإناث (AAD 2024):** **Spironolactone 50–100mg/يوم** (مع منع حمل صارم!) أو **COCs** (خاصة مع PCOS — rx-128)',
         duration: '8–12 أسبوعاً (أقصى 3–4 شهور لـ Doxy)',
         role: 'first_line',
         egpNote: 'للحامل: Azaderm / Skinoren 20% (المتوفر بمصر 20% لا 15%!) أو Aknemycin 2% / Acne Benz فقط — فخ قاتل للحامل: تجنب Erytin / Isoromyderm / Isotretoderm لاحتوائها على ريتينويد!',
@@ -5102,7 +5102,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) للوجه والحواجب وجانبي الأنف: كريم Ketoconazole 2% + Alfacort / Micort 1% لأيام قصيرة فقط عند التهيج',
-        dose: '**Ketoconazole 2% كريم** مرتين يومياً × 2–4 أسابيع (وعند احمرار وحكة شديدة فقط: **Alfacort / Micort 1% / Novacortin 1%** مرتين × **3–5 أيام فقط** — وليس Hydrocort 0.1% Butyrate! — أو **Elidel 1% / Tarolimus 0.03%** للمتكرر!)',
+        dose: '**Ketoconazole 2% كريم** BID × 2–4 أسابيع (وعند احمرار وحكة شديدة فقط: **Alfacort / Micort 1% / Novacortin 1%** BID × **3–5 أيام فقط** — وليس Hydrocort 0.1% Butyrate! — أو **Elidel 1% / Tarolimus 0.03%** للمتكرر!)',
         duration: '2–4 أسابيع',
         role: 'first_line',
       },
@@ -5131,7 +5131,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الخط الأول بالعيادة (للأصحاء بدون سكر أو قصور شرياني و ≥ سنتين!): Collomak / Cornide (Salicylic Acid)',
-        dose: 'نقع المكان بماء دافئ **5–10 دقائق** ← برد سطحي لطيف ← حماية الجلد السليم حولها بفازلين ← **نقطة Collomak (20% Salicylic + 5% Lactic + 2% Polidocanol)** على الثؤلول فقط مساءً يومياً لمدة **6–12 أسبوعاً** (**قابل للاشتعال لاحتوائه على Acetone؛ تجنب المساحات الواسعة!**)',
+        dose: 'نقع المكان بماء دافئ **5–10 دقائق** ← برد سطحي لطيف ← حماية الجلد السليم حولها بفازلين ← **نقطة Collomak (20% Salicylic + 5% Lactic + 2% Polidocanol)** على الثؤلول فقط OD مساءً لمدة **6–12 أسبوعاً** (**قابل للاشتعال لاحتوائه على Acetone؛ تجنب المساحات الواسعة!**)',
         duration: '6–12 أسبوعاً بصبر وانتظام',
         role: 'first_line',
       },
@@ -5173,7 +5173,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       {
         drug: '2) مسكن موضعي وفموي قصير (بعد استبعاد الحمل ≥ 20w وموانع NSAIDs!): Diclofenac Gel 1% + Naproxen / Brufen قصير',
         dose: '**Voltaren / Olfen Gel 1%** موضعياً 3×/يوم (تجنب Adwiflam والموضعي بأواخر الحمل!) + كورس قصير **Naproxen 500mg q12h** أو **Brufen 400mg q8h × 5–7 أيام** مع PPI (ممنوع بالحمل ≥ 20w والسيولة و HF/IHD والكلى/القرحة ← البديل **Cetal 1g** بسقف ≤ 4g/يوم!)',
-        duration: '5–7 أيام عند اللزوم',
+        duration: '5–7 أيام PRN',
         role: 'adjunct',
       },
     ],
@@ -5236,13 +5236,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) شعيرة العين (Stye) والتهاب الجفون (Blepharitis): كمادات دافئة + منظفات الجفون (AAO 2024)',
-        dose: '**كمادات ماء دافئ نظيف 10–15د × 3–4 مرات/يوم** + مساج لطيف + تنظيف حافة الرموش بـ **منظفات الجفون / Hypochlorous acid 0.01%** (شامبو الأطفال قد يُهيج العين ويُخلّ بطبقة الدهون؛ وزيت شجرة الشاي لـ Demodex!)',
+        dose: '**كمادات ماء دافئ نظيف 10–15د TID–QID** + مساج لطيف + تنظيف حافة الرموش بـ **منظفات الجفون / Hypochlorous acid 0.01%** (شامبو الأطفال قد يُهيج العين ويُخلّ بطبقة الدهون؛ وزيت شجرة الشاي لـ Demodex!)',
         duration: '7–14 يوماً (تُصرّف تلقائياً)',
         role: 'first_line',
       },
       {
         drug: '2) مضاد موضعي (عند صديد/التهاب جفن بكتيري فقط) + ضوابط Preseptal Cellulitis!',
-        dose: 'الشعيرة البسيطة غالباً لا تحتاج مضاداً موضعياً؛ وعند الصديد: **Tobrex / Tobrin / Avazir 0.3% مرهم عين** (بينما **Fucithalmic 1% قطرة لزجة** لا مرهم!) مرتين × 5–7 أيام · **انتشار التورم والاحمرار للجفن (Preseptal Cellulitis):** **Augmentin 1g** (أفضل من Ceporex + أضف تغطية MRSA عند صديد/شعيرة) مع **مراجعة إلزامية خلال 24–48س وحجز وريدي إلزامي لأي رضيع < سنة أو حالة شديدة!**',
+        dose: 'الشعيرة البسيطة غالباً لا تحتاج مضاداً موضعياً؛ وعند الصديد: **Tobrex / Tobrin / Avazir 0.3% مرهم عين** (بينما **Fucithalmic 1% قطرة لزجة** لا مرهم!) BID × 5–7 أيام · **انتشار التورم والاحمرار للجفن (Preseptal Cellulitis):** **Augmentin 1g** (أفضل من Ceporex + أضف تغطية MRSA عند صديد/شعيرة) مع **مراجعة إلزامية خلال 24–48س وحجز وريدي إلزامي لأي رضيع < سنة أو حالة شديدة!**',
         duration: '5–7 أيام (مراجعة 24–48س لـ Preseptal)',
         role: 'adjunct',
       },
@@ -5280,7 +5280,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) الفولات والحديد والكالسيوم (حسب المدخول وHb/Ferritin) + Aspirin فقط لعاليات خطورة تسمم الحمل',
-        dose: '**Folic Acid 400–800mcg يومياً** (500mcg شائع بمصر، و**5mg يومياً** للسكري/أدوية الصرع/سابقة NTD — ويستمر الفولات مع الحديد طوال الحمل!) + **حديد عنصري 30–60mg يومياً** (والعلاج حسب Hb/Ferritin) + **كالسيوم (1.5–2g/يوم حسب WHO لمنخفضات المدخول الغذائي — بفاصل ≥ ساعتين عن الحديد!)** + **Aspocid 75–150mg مساءً** لعاليات خطورة تسمم الحمل (يُبدأ 12–28 أسبوعاً ويفضل `< 16`).',
+        dose: '**Folic Acid 400–800mcg OD** (500mcg شائع بمصر، و**5mg OD** للسكري/أدوية الصرع/سابقة NTD — ويستمر الفولات مع الحديد طوال الحمل!) + **حديد عنصري 30–60mg OD** (والعلاج حسب Hb/Ferritin) + **كالسيوم (1.5–2g/يوم حسب WHO لمنخفضات المدخول الغذائي — بفاصل ≥ ساعتين عن الحديد!)** + **Aspocid 75–150mg مساءً** لعاليات خطورة تسمم الحمل (يُبدأ 12–28 أسبوعاً ويفضل `< 16`).',
         duration: 'طوال الحمل والرضاعة',
         role: 'first_line',
       },
@@ -5298,7 +5298,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
     ],
     alternatives: [
-      'Vitamin D3 (600–1000 IU يومياً) بأمان؛ ويُقاس الضغط والوزن وزلال البول ونمو وحركة الجنين في كل زيارة وتُفصّل الزيارات حسب الخطورة.',
+      'Vitamin D3 (600–1000 IU OD) بأمان؛ ويُقاس الضغط والوزن وزلال البول ونمو وحركة الجنين في كل زيارة وتُفصّل الزيارات حسب الخطورة.',
     ],
     neverDo: [
       'ممنوع تماماً التطعيمات الحية أثناء الحمل (**MMR الحصبة الألماني / Varicella الجديري** — تُعطى بعد الولادة فقط لغير المحصّنات!)، وممنوع Vitamin A العالي، Retinoids، ACEi/ARBs، Statins، Doxycycline، والكينولونات!',
@@ -5318,17 +5318,17 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'نساء وتوليد',
     rotation: 'obgyn',
     setting: 'clinic',
-    complaint: 'مغص دورة شديد في شابة بدون مرض عضوي — أو نزيف دورة غزير/غير منتظم في سيدة مستقرة (إجباري **β-hCG وفحص حوض و CBC أولاً** — وTSH/سونار عند الاستطباب!)',
+    complaint: 'مغص دورة شديد في شابة بدون مرض عضوي — أو نزيف دورة غزير/غير منتظم في سيدة مستقرة (إجباري β-hCG وفحص حوض و CBC أولاً — وTSH/سونار عند الاستطباب!)',
     prescription: [
       {
         drug: '1) عسر الطمث الأولي: NSAIDs بجرعات محددة وموانع واضحة (تُبدأ عند أول نقطة دم!)',
-        dose: '**Naproxen 500mg ثم 250mg كل 6–8س** (حد **1250mg/يوم**) أو **Brufen 400–600mg كل 6–8س** (حد **2400mg/يوم**) أو **Ponstan (Mefenamic Acid) 500mg كل 8س** (حد 1500mg/يوم × 2–3 أيام فقط) بعد الأكل. **الموانع:** قرحة/نزيف، قصور كلى، مضادات تجلط، ربو NSAIDs، والحمل!',
+        dose: '**Naproxen 500mg ثم 250mg q6–8h** (حد **1250mg/يوم**) أو **Brufen 400–600mg q6–8h** (حد **2400mg/يوم**) أو **Ponstan (Mefenamic Acid) 500mg q8h** (حد 1500mg/يوم × 2–3 أيام فقط) بعد الأكل. **الموانع:** قرحة/نزيف، قصور كلى، مضادات تجلط، ربو NSAIDs، والحمل!',
         duration: 'أول 2–3 أيام من الدورة فقط',
         role: 'first_line',
       },
       {
         drug: '2) نزيف الدورة الغزير (HMB — بعد سلبية β-hCG!): Mirena (خط أول طويل المدى — NICE NG88) أو Kapron (TXA)',
-        dose: '**اللولب الهرموني Mirena (LNG-IUS):** الخط الأول الدوائي طويل المدى لخفض النزيف (NICE NG88)! **للعلاج غير الهرموني وقت النزيف:** **Kapron (Tranexamic Acid) 1g كل 8س** (حسب تركيز المستحضر والسقف اليومي **3–4g/يوم** مع **التعديل الكلوي!**) × 3–5 أيام + تعويض الحديد (rx-25)!',
+        dose: '**اللولب الهرموني Mirena (LNG-IUS):** الخط الأول الدوائي طويل المدى لخفض النزيف (NICE NG88)! **للعلاج غير الهرموني وقت النزيف:** **Kapron (Tranexamic Acid) 1g q8h** (حسب تركيز المستحضر والسقف اليومي **3–4g/يوم** مع **التعديل الكلوي!**) × 3–5 أيام + تعويض الحديد (rx-25)!',
         duration: 'أول 3–5 أيام (TXA) / طويل المدى (Mirena)',
         role: 'first_line',
         egpNote: 'تحذير قاتل: ممنوع Kapron (TXA) مع تاريخ أو خطر جلطات (DVT/PE) ومع حبوب منع الحمل المركبة (COCs) حسب النشرة — مع ضبط الجرعة في القصور الكلوي!',
@@ -5435,19 +5435,19 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) التهاب البروستاتا البكتيري الحاد (مزرعة بول قبل المضاد + مزرعة دم مع الحرارة/التسمم!)',
-        dose: '**حالة شديدة/حرارة عالية/تسمم/عدم تحمّل فموي (EAU 2026):** ابدأ وريدياً **Ceftriaxone 2g IV كل 24س** (± **Gentamicin 5mg/kg IV** أو **Amikacin 15mg/kg IV** بضبط الكلى) ثم حوّل لفموي مخترق للبروستاتا **حسب نتيجة المزرعة**. **حالة خفيفة مستقرة:** لا تصرف كينولوناً أعمى في بيئة مقاومة عالية — اختر مضاداً حساساً (**Ciprofloxacin 500mg q12h** أو **Levofloxacin 500mg q24h** أو **Septrin DS 800/160mg q12h** بضبط الكلى!). المدة: **2–4 أسابيع** (IDSA 2025: 10–14 يوماً فأكثر حسب الاستجابة).',
+        dose: '**حالة شديدة/حرارة عالية/تسمم/عدم تحمّل فموي (EAU 2026):** ابدأ بـ **Ceftriaxone 2g IV q24h** (± **Gentamicin 5mg/kg IV** أو **Amikacin 15mg/kg IV** بضبط الكلى) ثم حوّل لفموي مخترق للبروستاتا **حسب نتيجة المزرعة**. **حالة خفيفة مستقرة:** لا تصرف كينولوناً أعمى في بيئة مقاومة عالية — اختر مضاداً حساساً (**Ciprofloxacin 500mg q12h** أو **Levofloxacin 500mg q24h** أو **Septrin DS 800/160mg q12h** بضبط الكلى!). المدة: **2–4 أسابيع** (IDSA 2025: 10–14 يوماً فأكثر حسب الاستجابة).',
         duration: '2–4 أسابيع (10–14 يوماً فأكثر)',
         role: 'first_line',
       },
       {
         drug: '2) التهاب البربخ والخصية (حسب التاريخ الجنسي و NAAT + مزرعة بول — وليس سن 35 كفاصل!)',
-        dose: '**اشتباه STI:** **Ceftriaxone** جرعة واحدة (**500mg IM** حسب CDC و**1g** لو `≥ 150kg`، أو **1g IM/IV** حسب **EAU 2026**) + **Doxycycline 100mg كل 12س × 10–14 يوماً**. **ممارس للجنس الشرجي الإيجابي:** **Ceftriaxone + Levofloxacin 500mg يومياً × 10 أيام**. **بكتيريا أمعاء (بعد استبعاد السيلان وحسب الحساسية):** **Levofloxacin 500mg يومياً × 10–14 يوماً** (بالتعديل الكلوي وموانع FQ!).',
+        dose: '**اشتباه STI:** **Ceftriaxone** جرعة واحدة (**500mg IM** حسب CDC و**1g** لو `≥ 150kg`، أو **1g IM/IV** حسب **EAU 2026**) + **Doxycycline 100mg q12h × 10–14 يوماً**. **ممارس للجنس الشرجي الإيجابي:** **Ceftriaxone + Levofloxacin 500mg OD × 10 أيام**. **بكتيريا أمعاء (بعد استبعاد السيلان وحسب الحساسية):** **Levofloxacin 500mg OD × 10–14 يوماً** (بالتعديل الكلوي وموانع FQ!).',
         duration: '10–14 يوماً',
         role: 'first_line',
       },
       {
         drug: '3) داعم: مسكن بالجرعة الكاملة + رفع الصفن وكمادات باردة (+ Tamsulosin عند الاحتباس الجزئي فقط)',
-        dose: '**Brufen (Ibuprofen) 400mg كل 8س** بعد الأكل (فقط لو لا توجد موانع NSAIDs: كلى/قرحة/قلب) أو **Cetal (Paracetamol) 500mg–1g كل 6س** (حد إجمالي **≤ 4g/يوم**!) + رفع الصفن وكمادات باردة (Tamsulosin 0.4mg ليس إلزامياً لكل مريض!).',
+        dose: '**Brufen (Ibuprofen) 400mg q8h** بعد الأكل (فقط لو لا توجد موانع NSAIDs: كلى/قرحة/قلب) أو **Cetal (Paracetamol) 500mg–1g q6h** (حد إجمالي **≤ 4g/يوم**!) + رفع الصفن وكمادات باردة (Tamsulosin 0.4mg ليس إلزامياً لكل مريض!).',
         duration: '5–7 أيام',
         role: 'adjunct',
       },
@@ -5478,12 +5478,12 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) تليين شمع الأذن المتصلب (فقط لو الطبلة سليمة تماماً وليس مريض سكر أو نقص مناعة!): Remowax 5% / Wax Out / Glycerin Bicarbonate نقط',
-        dose: '**3–5 نقط بالأذن المصابة مرتين يومياً لمدة 3–5 أيام** لتليين الشمع ← ثم غسيل أذن لطيف بماء فاتر (37°م) أو شفط جاف بعيادة ENT عند اللزوم!',
+        dose: '**3–5 نقط بالأذن المصابة BID لمدة 3–5 أيام** لتليين الشمع ← ثم غسيل أذن لطيف بماء فاتر (37°م) أو شفط جاف بعيادة ENT PRN!',
         duration: '3–5 أيام قبل الغسيل',
         role: 'first_line',
       },
       {
-        drug: '2) التهاب الحنجرة الفيروسي الحاد وبحة الصوت: راحة صوتية تامة + ترطيب وسوائل + Cetal عند اللزوم',
+        drug: '2) التهاب الحنجرة الفيروسي الحاد وبحة الصوت: راحة صوتية تامة + ترطيب وسوائل + Cetal PRN',
         dose: '**راحة صوتية حقيقية** (تجنّب الصراخ و**تجنّب الهمس** لأنه يُجهد الأحبال الصوتية أكثر من الكلام الهادئ!) + سوائل وترطيب هواء بارد/معتدل (تجنّب البخار الساخن لخطر الحروق وضعف الدليل!) وعلاج الارتجاع إن وُجد',
         duration: '7–14 يوماً (يتعافى تلقائياً)',
         role: 'first_line',
@@ -5513,20 +5513,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     complaint: 'مريض ربو بالغ بمتابعة العيادة (أعراض نهارية/ليلية أو استخدام متكرر لبخاخة Ventolin) — تطبيق المسار الأول الحديث GINA 2025/2026!',
     prescription: [
       {
-        drug: '1) المسار الأول المفضل عالمياً (GINA Track 1 — Steps 1–2 الخفيف): ICS-Formoterol عند اللزوم فقط!',
+        drug: '1) المسار الأول المفضل عالمياً (GINA Track 1 — Steps 1–2 الخفيف): ICS-Formoterol PRN فقط!',
         dose: '**Symbicort Turbuhaler 160/4.5 (Budesonide-Formoterol)** أو **Foster 100/6 (Beclometasone-Formoterol)**: **بخة واحدة عند الحاجة** (اطلب مراجعة طبية في نفس اليوم لو احتجت **> 12 بخة/يوم** من Symbicort 160/4.5 أو **> 8 بخات/يوم** من Foster 100/6!)',
-        duration: 'مستمر عند اللزوم',
+        duration: 'مستمر PRN',
         role: 'first_line',
-        egpNote: 'GINA 2025–2026: حتى الربو الخفيف يأخذ ICS-Formoterol عند اللزوم، وممنوع Ventolin وحده!',
+        egpNote: 'GINA 2025–2026: حتى الربو الخفيف يأخذ ICS-Formoterol PRN، وممنوع Ventolin وحده!',
       },
       {
-        drug: '2) الربو المتوسط (GINA Steps 3–4 — أعراض معظم الأيام أو استيقاظ ليلي): ICS-Formoterol يومياً + عند اللزوم (MART)',
-        dose: '**Symbicort 160/4.5**: بخة (Step 3) أو بختان (Step 4) مرتين يومياً + عند اللزوم (راجع الطبيب لو > **12 بخة/يوم**) — أو **Foster 100/6 (Beclometasone-Formoterol)**: بخة مرتين يومياً + عند اللزوم (راجع الطبيب لو > **8 بخات/يوم**) + **المضمضة والبصق** (في MART يكون هو المريح ولا يُضاف Ventolin بالتوازي!)',
+        drug: '2) الربو المتوسط (GINA Steps 3–4 — أعراض معظم الأيام أو استيقاظ ليلي): ICS-Formoterol يومياً + PRN (MART)',
+        dose: '**Symbicort 160/4.5**: بخة (Step 3) أو بختان (Step 4) BID + PRN (راجع الطبيب لو > **12 بخة/يوم**) — أو **Foster 100/6 (Beclometasone-Formoterol)**: بخة BID + PRN (راجع الطبيب لو > **8 بخات/يوم**) + **المضمضة والبصق** (في MART يكون هو المريح ولا يُضاف Ventolin بالتوازي!)',
         duration: 'مستمر مع مراجعة كل 1–3 شهور',
         role: 'first_line',
       },
       {
-        drug: '3) بديل اقتصادي (Track 2): بخاخة كورتيزون منتظمة (Flixotide / Pulmicort) + Ventolin عند اللزوم',
+        drug: '3) بديل اقتصادي (Track 2): بخاخة كورتيزون منتظمة (Flixotide / Pulmicort) + Ventolin PRN',
         dose: 'مع البخاخات المضغوطة (MDI) استخدم **Spacer** لتحسين وصول الدواء للرئة وتقليل ترسّبه بالفم (الفائدة تعتمد على الجهاز والتقنية)؛ و**Montelukast (Singulair 10mg مساءً)** خيار مساعد فقط بعد فحص البدائل (**تحذير FDA: راقب الأعراض النفسية والسلوكية واضطرابات النوم** — وليس بديلاً مساوياً لبخاخ الكورتيزون الأنفي في حساسية الأنف!)',
         duration: 'مستمر',
         role: 'alternative',
@@ -5611,8 +5611,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '3) الدواء المعتمد للتبول اللاإرادي الليلي (≥ 6 سنوات FDA/ICCS، أو ≥ 5 سنوات NICE CG111 للضبط المؤقت): Minirin / Desmodjust / Omegapress فموي أو تحت اللسان فقط!',
-        dose: '**أقراص فموية (Minirin / Desmodjust / Omegapress):** **0.2mg** قبل النوم بساعة (أقصى **0.4mg**) · **أو أقراص تحت اللسان (Minirin Melt):** **120mcg** (أقصى **240mcg** — **فخ التكافؤ: 120mcg Melt = 0.2mg قرص!**) **مع منع شرب السوائل من قبل الجرعة بساعة وحتى 8 ساعات صباحاً** + **قاعدة Sick-Day Hold: يُوقف الدواء فوراً عند القيء أو الإسهال أو أي مرض يختل فيه توازن السوائل!**',
+        drug: '3) الدواء المعتمد للتبول اللاإرادي الليلي (≥ 6 سنوات FDA/ICCS، أو ≥ 5 سنوات NICE CG111 للضبط المؤقت): Minirin / Desmodjust / Omegapress PO أو SL فقط!',
+        dose: '**أقراص فموية (Minirin / Desmodjust / Omegapress):** **0.2mg** قبل النوم بساعة (أقصى **0.4mg**) · **أو أقراص SL (Minirin Melt):** **120mcg** (أقصى **240mcg** — **فخ التكافؤ: 120mcg Melt = 0.2mg قرص!**) **مع منع شرب السوائل من قبل الجرعة بساعة وحتى 8 ساعات صباحاً** + **قاعدة Sick-Day Hold: يُوقف الدواء فوراً عند القيء أو الإسهال أو أي مرض يختل فيه توازن السوائل!**',
         duration: '3 شهور ثم أسبوع إيقاف للتقييم',
         role: 'alternative',
         egpNote: 'فخ قاتل بمصر: لا تزال 3 بخاخات أنف Desmopressin مسجلة بمصر (Minirin nasal spray / Apo-Desmopressin / Egypress 10mcg) — ممنوعة قاطعاً للتبول الليلي (تحذير FDA/ICCS/MHRA: تشنجات هبوط صوديوم مميتة!).',
@@ -5649,8 +5649,8 @@ export const RX_TEMPLATES: RxTemplate[] = [
         egpNote: 'تُراجع بطاقة التطعيمات المحلية بمكتب الصحة دائماً للتحقق من أي تحديثات دورية تصدرها وزارة الصحة المصرية.',
       },
       {
-        drug: '2) التعامل الصحيح مع السخونية أو ألم مكان الحقنة بعد التطعيم: Cetal فقط عند اللزوم + كمادات باردة',
-        dose: '**Cetal (Paracetamol) 15 mg/kg/dose كل 6س** (سقف **60–75 mg/kg/day**) **فقط لو ارتفعت الحرارة أو بكى من الألم** (وليس قبل التطعيم وقائياً لأنه قد يضعف استجابة الأجسام المضادة قليلاً!) + كمادة باردة/مبللة بمكان الحقنة!',
+        drug: '2) التعامل الصحيح مع السخونية أو ألم مكان الحقنة بعد التطعيم: Cetal فقط PRN + كمادات باردة',
+        dose: '**Cetal (Paracetamol) 15 mg/kg/dose q6h** (سقف **60–75 mg/kg/day**) **فقط لو ارتفعت الحرارة أو بكى من الألم** (وليس قبل التطعيم وقائياً لأنه قد يضعف استجابة الأجسام المضادة قليلاً!) + كمادة باردة/مبللة بمكان الحقنة!',
         duration: '24–48 ساعة بعد التطعيم',
         role: 'adjunct',
       },
@@ -5690,17 +5690,17 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'both',
-    complaint: 'مريض صمام ميكانيكي أو AF على Marevan بـ INR > 4.5 — **وأي خبطة رأس على Warfarin تستوجب CT Brain فوراً حتى بدون أعراض!**',
+    complaint: 'مريض صمام ميكانيكي أو AF على Marevan بـ INR > 4.5 — وأي خبطة رأس على Warfarin تستوجب CT Brain فوراً حتى بدون أعراض!',
     prescription: [
       {
         drug: '1) INR من 4.5 إلى 10 بدون نزيف: حجب 1–2 جرعة Marevan + إعادة INR بعد 24–48س (ومراجعة السبب!)',
-        dose: 'لا يُعطى Vitamin K روتينياً (فقط **1–2.5mg فموياً** عند خطورة نزيف عالية جداً)؛ وتُضبط الجرعة عند الاستئناف وفق السبب والجرعة السابقة والتداخلات الدوائية!',
+        dose: 'لا يُعطى Vitamin K روتينياً (فقط **1–2.5mg PO** عند خطورة نزيف عالية جداً)؛ وتُضبط الجرعة عند الاستئناف وفق السبب والجرعة السابقة والتداخلات الدوائية!',
         duration: 'متابعة خلال 24–48س',
         role: 'first_line',
       },
       {
-        drug: '2) INR > 10 بدون نزيف: إيقاف Marevan + Konakion MM (Vitamin K1) 2.5–5mg فموياً!',
-        dose: '**Konakion MM 10mg/1ml** مسجّل رسمياً للاستخدام **الوريدي والفموي** بمصر ← اسحب **0.25–0.5 مل فموياً** (للـ INR المرتفع بدون نزيف فقط، وليس للنزيف الخطير!) + إعادة INR بعد 24 ساعة',
+        drug: '2) INR > 10 بدون نزيف: إيقاف Marevan + Konakion MM (Vitamin K1) 2.5–5mg PO!',
+        dose: '**Konakion MM 10mg/1ml** مسجّل رسمياً للاستخدام **الوريدي والفموي** بمصر ← اسحب **0.25–0.5 مل PO** (للـ INR المرتفع بدون نزيف فقط، وليس للنزيف الخطير!) + إعادة INR بعد 24 ساعة',
         duration: 'جرعة واحدة + متابعة 24س',
         role: 'first_line',
       },
@@ -5721,7 +5721,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     ],
     disposition: 'بدون نزيف: متابعة دقيقة خلال 24–48س؛ مع أي نزيف داخلي أو Hb هابط أو خبطة رأس: حجز فوري وطوارئ وعكس!',
     patientAdvice: [
-      'ثبّت كمية الخضروات الورقية يومياً، ولا تستخدم أي مضاد حيوي أو مسكن أو حتى **جيل فم للفطريات (Daktarin/Miconaz)** قبل إبلاغ طبيبك أنك على Marevan!',
+      'ثبّت كمية الخضروات الورقية يومياً، ولا تستخدم أي مضاد حيوي أو مسكن أو حتى جيل فم للفطريات (Daktarin/Miconaz) قبل إبلاغ طبيبك أنك على Marevan!',
     ],
     redFlags: ['أي خبطة بالرأس على Warfarin (CT Brain فوري حتى بدون أعراض!) أو صداع/تلعثم/ضعف طرف (ICH!)', 'قيء دموي أو براز أسود Melena أو بول دموي غزير', 'تسرع نبض وهبوط ضغط أو هبوط Hb'],
     evidenceSource: 'ASH / CHEST Anticoagulation / Konakion MM SmPC',
@@ -5732,7 +5732,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     category: 'باطنة وقلب وغدد',
     rotation: 'internal',
     setting: 'clinic',
-    complaint: 'خفقان، فقدان وزن، عرق وحرارة، رعشة، وجحوظ عينين (Graves\') مع TSH مكبوت وارتفاع FT4 / FT3 — **افحص Baseline CBC و LFT قبل البدء!**',
+    complaint: 'خفقان، فقدان وزن، عرق وحرارة، رعشة، وجحوظ عينين (Graves\') مع TSH مكبوت وارتفاع FT4 / FT3 — افحص Baseline CBC و LFT قبل البدء!',
     prescription: [
       {
         drug: '1) الخط الأول بالعيادة (غير حامل — مع منع حمل فعال طوال العلاج!): Carbimazole (Neomercazole 5mg / Thyrocarbin 20mg)',
@@ -5742,13 +5742,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) تهدئة الخفقان والرعشة: Inderal (Propranolol) 10–40mg',
-        dose: '**20–40mg كل 8 ساعات** (حذر شديد/تجنّب في **الربو الشعبي، بطء القلب، فشل القلب، والسكري** — وحتى حاصرات بيتا الانتقائية تحتاج حذراً في الربو!)',
+        dose: '**20–40mg q8h** (حذر شديد/تجنّب في **الربو الشعبي، بطء القلب، فشل القلب، والسكري** — وحتى حاصرات بيتا الانتقائية تحتاج حذراً في الربو!)',
         duration: 'أول 4–8 أسابيع حتى اعتدال FT4',
         role: 'adjunct',
       },
       {
         drug: '3) في الحامل (بأقل جرعة تُبقي FT4 عند الحد الأعلى — ممنوع Block-and-Replace!): PTU بالثلث الأول ثم Carbimazole',
-        dose: '**الثلث الأول (حتى أسبوع 16):** **PTU (Thyrocil 50mg): 50–150mg مقسمة كل 8 ساعات** (أقل جرعة فعالة!) ← **الثلث الثاني والثالث:** حوّل لـ **Carbimazole** بأقل جرعة تحافظ على FT4 عند الحد الأعلى للطبيعي!',
+        dose: '**الثلث الأول (حتى أسبوع 16):** **PTU (Thyrocil 50mg): 50–150mg مقسمة q8h** (أقل جرعة فعالة!) ← **الثلث الثاني والثالث:** حوّل لـ **Carbimazole** بأقل جرعة تحافظ على FT4 عند الحد الأعلى للطبيعي!',
         duration: 'بمتابعة غدد ونسا',
         role: 'alternative',
       },
@@ -5782,7 +5782,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         role: 'first_line',
       },
       {
-        drug: '2) الخط الدوائي الأول المفضل عالمياً (ADA/ACOG): الإنسولين تحت الجلد مع ضبط الجرعة أسبوعياً!',
+        drug: '2) الخط الدوائي الأول المفضل عالمياً (ADA/ACOG): الإنسولين SC مع ضبط الجرعة أسبوعياً!',
         dose: 'قاعدي (**NPH / Glargine / Degludec** — تنبيه: **Insulin Detemir / Levemir قيد السحب العالمي!**) لضبط الصائم + سريع (**Actrapid / NovoRapid**) قبل الوجبات لضبط ما بعد الأكل — مع خطة جرعات ومتابعة أسبوعية!',
         duration: 'حتى الولادة ثم يُعاد التقييم',
         role: 'first_line',
@@ -5807,7 +5807,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     patientAdvice: [
       'تقسيم الوجبات إلى 3 وجبات + 2–3 سناكس بالحبوب الكاملة والبروتين؛ والرضاعة الطبيعية بعد الولادة تخفض خطر السكري الدائم بشدة.',
     ],
-    redFlags: ['قيء أو مرض حاد مع كيتون موجب **حتى لو السكر < 200 mg/dL** (Euglycemic DKA بالحمل — طوارئ فورية!)', 'نقص حركة الجنين أو ارتفاع ضغط ≥ 140/90', 'هبوط سكر < 70 mg/dL متكرر مع الإنسولين (عالج فوراً بـ 15g سكر!)'],
+    redFlags: ['قيء أو مرض حاد مع كيتون موجب حتى لو السكر < 200 mg/dL (Euglycemic DKA بالحمل — طوارئ فورية!)', 'نقص حركة الجنين أو ارتفاع ضغط ≥ 140/90', 'هبوط سكر < 70 mg/dL متكرر مع الإنسولين (عالج فوراً بـ 15g سكر!)'],
     evidenceSource: 'ADA 2026 Standards of Care / ACOG GDM',
   },
   {
@@ -5820,19 +5820,19 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) قرح الفم البسيطة (Aphthous Ulcers): دهان موضعي Kenalog in Orabase (Triamcinolone) أو Oracure / Jogel',
-        dose: 'دهان **3–4 مرات يومياً بعد الأكل وقبل النوم** + مضمضة ماء دافئ بملح (وإذا كانت متكررة بشدة افحص **CBC، Ferritin، B12، Folate** واستبعد مرض بهجت!)',
+        dose: 'دهان **TID–QID بعد الأكل وقبل النوم** + مضمضة ماء دافئ بملح (وإذا كانت متكررة بشدة افحص **CBC، Ferritin، B12، Folate** واستبعد مرض بهجت!)',
         duration: '5–7 أيام',
         role: 'first_line',
       },
       {
         drug: '2) هربس الشفاه المتكرر (Herpes Labialis — خلال أول 24–48 ساعة فقط!): Valtrex (Valacyclovir) أو Acyclovir',
-        dose: '**Valacyclovir 2g كل 12 ساعة ليوم واحد فقط** (مع **تعديل الجرعة إلزامياً في قصور الكلى وكبار السن** لتجنّب السمّية العصبية/الكلوية!) — أو **Acyclovir 400mg خمس مرات يومياً × 5 أيام** (الكريم الموضعي فائدته ضعيفة جداً مقارنة بالفموي!)',
+        dose: '**Valacyclovir 2g q12h ليوم واحد فقط** (مع **تعديل الجرعة إلزامياً في قصور الكلى وكبار السن** لتجنّب السمّية العصبية/الكلوية!) — أو **Acyclovir 400mg 5×/day × 5 أيام** (الكريم الموضعي فائدته ضعيفة جداً مقارنة بالفموي!)',
         duration: 'يوم واحد (Valacyclovir) أو 5 أيام',
         role: 'first_line',
       },
       {
         drug: '3) خراج الأسنان الحاد (Dental Abscess): التصريف/علاج السن هو الأساس — المضاد فقط مع انتشار العدوى أو أعراض جهازية أو تعذّر التدخل الفوري!',
-        dose: '**الخط الأول: Amoxicillin (E-Mox 500mg) كل 8 ساعات × 5 أيام**؛ وعند فشل الاستجابة أو التورم المنتشر: **أضف Metronidazole (Flagyl 500mg q8h) إلى Amoxicillin** أو **حوّل إلى Augmentin 875/125mg (1g) كل 12 ساعة** (لا تجمع Augmentin + Flagyl روتينياً لتكرار تغطية اللاهوائيات!) + مسكن **Paracetamol و/أو Brufen** فقط بعد فحص الكلى والقرحة والحمل ومضادات التخثر وضبط حد الكبد!',
+        dose: '**الخط الأول: Amoxicillin (E-Mox 500mg) q8h × 5 أيام**؛ وعند فشل الاستجابة أو التورم المنتشر: **أضف Metronidazole (Flagyl 500mg q8h) إلى Amoxicillin** أو **حوّل إلى Augmentin 875/125mg (1g) q12h** (لا تجمع Augmentin + Flagyl روتينياً لتكرار تغطية اللاهوائيات!) + مسكن **Paracetamol و/أو Brufen** فقط بعد فحص الكلى والقرحة والحمل ومضادات التخثر وضبط حد الكبد!',
         duration: '5 أيام + طبيب أسنان فوراً',
         role: 'first_line',
       },
@@ -5863,13 +5863,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) التهاب المسالك في الرجال (مزرعة بول قبل المضاد — واختيار حسب الحساسية والمقاومة المحلية!)',
-        dose: 'لا تصرف كينولوناً أعمى عند ارتفاع المقاومة! حسب المزرعة وCrCl: **Ciprofloxacin 500mg كل 12س** أو **Levofloxacin 500–750mg يومياً** أو **Septrin DS (TMP-SMX 800/160mg) قرص كل 12س** *(راقب **K+ و Cr**، واحذر تداخل Septrin مع **Warfarin و Methotrexate** وفرط K+ مع **ACEi/ARB**!)*. **المدة:** مع تحسن سريع وبدون اشتباه بروستاتا تسمح **IDSA 2025** بـ **5–7 أيام** (FQ) و**7 أيام** (غير FQ)؛ أما **مع حرارة أو اشتباه بروستاتا ← 10–14 يوماً** (EAU 2026: 14 يوماً)!',
+        dose: 'لا تصرف كينولوناً أعمى عند ارتفاع المقاومة! حسب المزرعة وCrCl: **Ciprofloxacin 500mg q12h** أو **Levofloxacin 500–750mg OD** أو **Septrin DS (TMP-SMX 800/160mg) قرص q12h** *(راقب **K+ و Cr**، واحذر تداخل Septrin مع **Warfarin و Methotrexate** وفرط K+ مع **ACEi/ARB**!)*. **المدة:** مع تحسن سريع وبدون اشتباه بروستاتا تسمح **IDSA 2025** بـ **5–7 أيام** (FQ) و**7 أيام** (غير FQ)؛ أما **مع حرارة أو اشتباه بروستاتا ← 10–14 يوماً** (EAU 2026: 14 يوماً)!',
         duration: '5–7 أيام (مستجيب بدون بروستاتا) / 14 يوماً (حرارة/بروستاتا)',
         role: 'first_line',
       },
       {
         drug: '2) عدوى القسطرة العرضية فقط (CAUTI): استبدل القسطرة إن لزم ← مزرعة من الجديدة ← مضاد حسب الشدة والـ CrCl!',
-        dose: 'تغيير القسطرة قبل المزرعة إذا طالت مدتها لتراكم الـ Biofilm (ولا يُستخدم Augmentin تجريبياً!). **حالة غير شديدة وحساسة:** **Levofloxacin 500–750mg يومياً** أو مضاد فموي حساس (5–7 أيام مع استجابة سريعة). **شديدة/حجز (بالتعديل الكلوي CrCl وحسب المقاومة/المزارع السابقة):** **Ceftriaxone 2g IV q24h** أو **Tazocin 4.5g IV q8h** أو **Meropenem 1g IV q8h** لمدة **7 أيام** مع تحسن سريع (**10–14 يوماً** مع تأخر الاستجابة).',
+        dose: 'تغيير القسطرة قبل المزرعة إذا طالت مدتها لتراكم الـ Biofilm (ولا يُستخدم Augmentin تجريبياً!). **حالة غير شديدة وحساسة:** **Levofloxacin 500–750mg OD** أو مضاد فموي حساس (5–7 أيام مع استجابة سريعة). **شديدة/حجز (بالتعديل الكلوي CrCl وحسب المقاومة/المزارع السابقة):** **Ceftriaxone 2g IV q24h** أو **Tazocin 4.5g IV q8h** أو **Meropenem 1g IV q8h** لمدة **7 أيام** مع تحسن سريع (**10–14 يوماً** مع تأخر الاستجابة).',
         duration: '7 أيام (استجابة سريعة) / 10–14 يوماً (متأخرة)',
         role: 'first_line',
       },
@@ -5906,7 +5906,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
       },
       {
         drug: '2) الانزلاق العنقي مع ألم عصبي صريح فقط (Cervical Radiculopathy): Cetal 1g + تجربة قصيرة حذرة لـ Gabapentin / Pregabalin',
-        dose: '**Cetal 1g كل 6–8س** (أقصى 4g/يوم؛ ≤ 2–3g بالكبد/المسنين) + **دليل Gabapentinoids ضعيف (NICE)** فيُحفظ لتجربة قصيرة حذرة فقط (**Gabapentin 300mg** أولاً أو **Pregabalin 75mg** ليلاً بضوابط **rx-116**: تحذير FDA التنفسي وتعديل CrCl ومنع الإيقاف المفاجئ/الحمل!)',
+        dose: '**Cetal 1g q6–8h** (أقصى 4g/يوم؛ ≤ 2–3g بالكبد/المسنين) + **دليل Gabapentinoids ضعيف (NICE)** فيُحفظ لتجربة قصيرة حذرة فقط (**Gabapentin 300mg** أولاً أو **Pregabalin 75mg** ليلاً بضوابط **rx-116**: تحذير FDA التنفسي وتعديل CrCl ومنع الإيقاف المفاجئ/الحمل!)',
         duration: '2–6 أسابيع مع تقييم الاستجابة',
         role: 'alternative',
         egpNote: 'القانون المصري (rx-116): مستحضرات Pregabalin (Lyrica/Kemirica) جدول أول مؤثرات نفسية (قرار 172/2011) والمادة الخام جدول ثالث مخدرات (قرار 475/2019)! وبأوتار الكتف: حقنة كورتيزون تحت الأخرم فقط (1–2 حقنة كحد أقصى؛ تجنبها ~3 شهور قبل جراحة إصلاح الوتر!).',
@@ -5937,20 +5937,20 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) فطريات الأظافر (إلزام التأكيد المخبري KOH / PAS / Culture أولاً!): Terbinafine 250mg (Lamisil / Lamifen)',
-        dose: '**250mg قرص يومياً** (بعد LFTs مبدئياً وإعادة عند 4–6 أسابيع؛ تفاعلات CYP2D6): **6 أسابيع لليد · 12 أسبوعاً للقدم** · البديل: **Itraconazole نبضي 200mg q12h × أسبوع شهرياً** (2 لليد / 3 للقدم؛ **تحذير FDA المربع: ممنوع في HFrEF!** + CYP3A4 + مع طعام وبدون PPIs) · وللسطحية < 50% بدون جذر الظفر: **Amorolfine 5%** 1–2×/أسبوع × 6–12 شهراً',
+        dose: '**250mg قرص OD** (بعد LFTs مبدئياً وإعادة عند 4–6 أسابيع؛ تفاعلات CYP2D6): **6 أسابيع لليد · 12 أسبوعاً للقدم** · البديل: **Itraconazole نبضي 200mg q12h × أسبوع شهرياً** (2 لليد / 3 للقدم؛ **تحذير FDA المربع: ممنوع في HFrEF!** + CYP3A4 + مع طعام وبدون PPIs) · وللسطحية < 50% بدون جذر الظفر: **Amorolfine 5%** 1–2×/أسبوع × 6–12 شهراً',
         duration: '6 أسابيع (يد) · 12 أسبوعاً (قدم)',
         role: 'first_line',
         egpNote: 'فخ العبوة بمصر: Lamisil / Lamifen 250mg = 14 قرصاً (= أسبوعان فقط؛ كورس القدم 12 أسبوعاً يحتاج 6 علب = 84 قرصاً)! ~50% من الأظافر المشوهة ليست فطرية فالتأكيد المخبري إلزامي (AAD Choosing Wisely).',
       },
       {
         drug: '2) الصدفية اللويحية البسيطة: مرهم أو جيل Daivobet / مرهم Calcipoheal-Cort (Calcipotriol + Betamethasone)',
-        dose: 'دهان **مرة مساءً** (مرهم 4 أسابيع / جيل حتى 8 أسابيع؛ **سقف صارم ≤ 15g/يوم و ≤ 100g/أسبوع و ≤ 30% BSA** منعاً لفرط الكالسيوم وتثبيط الكظر!) + مرطب **Vaseline / Carbamide -Memphis 10% / Urecare 10%** (**احذر Carbamide Nutrinourish cream فخالٍ تماماً من اليوريا!**) — للوجه والثنايا: **Alfacort / Micort 1%** أو **Tarolimus / Elidel**!',
+        dose: 'دهان **OD مساءً** (مرهم 4 أسابيع / جيل حتى 8 أسابيع؛ **سقف صارم ≤ 15g/يوم و ≤ 100g/أسبوع و ≤ 30% BSA** منعاً لفرط الكالسيوم وتثبيط الكظر!) + مرطب **Vaseline / Carbamide -Memphis 10% / Urecare 10%** (**احذر Carbamide Nutrinourish cream فخالٍ تماماً من اليوريا!**) — للوجه والثنايا: **Alfacort / Micort 1%** أو **Tarolimus / Elidel**!',
         duration: '4–8 أسابيع ثم صيانة مرتين/أسبوع',
         role: 'first_line',
       },
       {
         drug: '3) تساقط الشعر: الكربي (Ferritin/CBC/TSH/Vit D وطمأنة!) · الوراثي: Performa 5% / Hair Plus-Back 5% / Regaine 5% (Minoxidil)',
-        dose: '**Minoxidil 5%** (رجال 6 بخات مرتين/يوم؛ سيدات 5% فوم مرة أو 2% مرتين) — النتيجة بعد 4–6 شهور مع تساقط مؤقت أول 4–8 أسابيع (**سُمّي قاتل للقطط والكلاب!**) · **للرجال فقط:** خيار **Finasteride 1mg/يوم (Nopecia / Prohair 1mg)** — فخ 5× مقابل Proscar/Prostec/Fincar 5mg! (يُنصّف قيمة PSA + توعية الآثار الجنسية/النفسية النادرة)',
+        dose: '**Minoxidil 5%** (رجال 6 بخات BID؛ سيدات 5% فوم OD أو 2% BID) — النتيجة بعد 4–6 شهور مع تساقط مؤقت أول 4–8 أسابيع (**سُمّي قاتل للقطط والكلاب!**) · **للرجال فقط:** خيار **Finasteride 1mg/يوم (Nopecia / Prohair 1mg)** — فخ 5× مقابل Proscar/Prostec/Fincar 5mg! (يُنصّف قيمة PSA + توعية الآثار الجنسية/النفسية النادرة)',
         duration: 'مستمر للوراثي (وليس للـ Telogen)',
         role: 'first_line',
         egpNote: 'فخ اسم تجاري بمصر: Perform top. gel هو جيل مسكن عضلات (Menthol+Camphor) وليس Minoxidil! والأسماء الصحيحة المسجلة: Performa Extra Strength 5% / Hair Plus-Back 2%–5% / Regaine 5% / Minoxidil-MUP 5% / AIG Minoxidil!',
@@ -5980,7 +5980,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) بالاستقبال (خلال 30–60 دقيقة بجرعات العمر/الوزن ووظائف الكلى!): Morphine IV + Paracetamol ± Ketorolac',
-        dose: '**Morphine 0.05–0.1 mg/kg IV** (أو Fentanyl 1 mcg/kg) مع إعادة تقييم كل 15–30د و**مراقبة التنفس والوعي وتجهيز Naloxone!** + **Paracetamol** (أطفال: **15 mg/kg** بحد 60mg/kg/يوم؛ بالغون: **1g** بحد إجمالي ≤ 4g/يوم!) + **Ketorolac** (فقط لو الكلى سليمة ≤ 5 أيام) + **تدفئة المريض + Incentive Spirometry** (وقاية من ACS!).',
+        dose: '**Morphine 0.05–0.1 mg/kg IV** (أو Fentanyl 1 mcg/kg) مع إعادة تقييم q15–30min و**مراقبة التنفس والوعي وتجهيز Naloxone!** + **Paracetamol** (أطفال: **15 mg/kg** بحد 60mg/kg/يوم؛ بالغون: **1g** بحد إجمالي ≤ 4g/يوم!) + **Ketorolac** (فقط لو الكلى سليمة ≤ 5 أيام) + **تدفئة المريض + Incentive Spirometry** (وقاية من ACS!).',
         duration: 'فوري خلال 30 دقيقة STAT',
         role: 'er_stat',
       },
@@ -6009,7 +6009,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
     patientAdvice: [
       'التزم بدوبلر المخ السنوي (TCD) للأطفال، وشرب الماء وتجنب البرد، وتوجه فوراً للطوارئ عند أي حرارة أو ألم صدر أو انتصاب مؤلم مستمر > ساعتين.',
     ],
-    redFlags: ['ألم صدر + حرارة + هبوط SpO2 أو ارتشاح في CXR (Acute Chest Syndrome — أكسجين + مضاد + Incentive Spirometry + نقل/تغيير دم!)', 'انتصاب مؤلم: **الحضور للطوارئ عند > ساعتين** لتدخل المسالك قبل حد الطوارئ الجراحية العاجلة (**≥ 4 ساعات** — Priapism!)', 'صداع شديد أو ضعف طرف (جلطة مخية) أو تضخم مفاجئ بالطحال بطفل (Splenic Sequestration)'],
+    redFlags: ['ألم صدر + حرارة + هبوط SpO2 أو ارتشاح في CXR (Acute Chest Syndrome — أكسجين + مضاد + Incentive Spirometry + نقل/تغيير دم!)', 'انتصاب مؤلم: الحضور للطوارئ عند > ساعتين لتدخل المسالك قبل حد الطوارئ الجراحية العاجلة (≥ 4 ساعات — Priapism!)', 'صداع شديد أو ضعف طرف (جلطة مخية) أو تضخم مفاجئ بالطحال بطفل (Splenic Sequestration)'],
     evidenceSource: 'ASH 2020 / NHLBI Sickle Cell Disease Guidelines',
   },
   {
@@ -6022,13 +6022,13 @@ export const RX_TEMPLATES: RxTemplate[] = [
     prescription: [
       {
         drug: '1) تشقق وألم الحلمات: تصحيح الالتقام العميق + Pure Lanolin — والفطريات فقط بعد تأكيد التشخيص!',
-        dose: 'دهان **Pure Lanolin** بكمية قليلة بعد الرضعة + فحص سبب الألم والالتقام أولاً. **عند تأكيد فطريات الحلمة/فم الرضيع:** **Miconazole 2% كريم (Daktarin/Miconaz)** طبقة رقيقة للحلمة بعد الرضعة (تُمسح أي بقايا قبل الرضعة التالية) + **Mycostatin (Nystatin 100,000 IU/mL)** للرضيع: **1mL** (نصف بكل خد) **4 مرات يومياً × 7–14 يوماً**!',
+        dose: 'دهان **Pure Lanolin** بكمية قليلة بعد الرضعة + فحص سبب الألم والالتقام أولاً. **عند تأكيد فطريات الحلمة/فم الرضيع:** **Miconazole 2% كريم (Daktarin/Miconaz)** طبقة رقيقة للحلمة بعد الرضعة (تُمسح أي بقايا قبل الرضعة التالية) + **Mycostatin (Nystatin 100,000 IU/mL)** للرضيع: **1mL** (نصف بكل خد) **QID × 7–14 يوماً**!',
         duration: '5–7 أيام (تشقق) / 7–14 يوماً (فطريات مؤكدة)',
         role: 'first_line',
       },
       {
         drug: '2) احتقان الثدي المؤلم (Engorgement): رضاعة بالطلب + كمادات باردة + مسكن متوافق بجرعته وسقفه',
-        dose: '**Ibuprofen (Brufen) 400mg كل 8س** (حد 1200–1600mg/يوم مع مراجعة موانع الكلى/القرحة) أو **Paracetamol 500mg–1g كل 6س** (حد إجمالي **≤ 4g/يوم**!) + تليين لطيف للهالة قبل الالتقام وكمادات باردة بعد الرضاعة.',
+        dose: '**Ibuprofen (Brufen) 400mg q8h** (حد 1200–1600mg/يوم مع مراجعة موانع الكلى/القرحة) أو **Paracetamol 500mg–1g q6h** (حد إجمالي **≤ 4g/يوم**!) + تليين لطيف للهالة قبل الالتقام وكمادات باردة بعد الرضاعة.',
         duration: '2–4 أيام',
         role: 'first_line',
       },
@@ -6143,7 +6143,7 @@ export const RX_TEMPLATES: RxTemplate[] = [
         dose: '**استدعاء تخدير و ENT فوراً لتنبيب آمن بغرفة العمليات** ← وبعد تأمين مجرى الهواء فقط: **Ceftriaxone IV (Cefaxone IV vial فقط!)**: طفل **50–100 mg/kg/day (أقصى 2g/يوم)** / بالغ **2g IV** + **Vancomycin** (**15–20 mg/kg IV** بالغ / **15 mg/kg IV q6h** طفل) + إمكانية **Dexamethasone IV بعد تأمين مجرى الهواء**!',
         duration: 'طوارئ مجرى هواء فورية STAT',
         role: 'er_stat',
-        egpNote: 'فخ مصر: استخدم Cefaxone IV vial فقط (ممنوع حقن IM vial بالليدوكايين وريدياً!)؛ وانتبه لـ Epiglottitis البالغين (ألم حلق شديد لا يتناسب مع فحص حلق طبيعي + عسر بلع!).',
+        egpNote: 'فخ مصر: استخدم Cefaxone IV vial فقط (ممنوع حقن IM vial بالليدوكايين IV!)؛ وانتبه لـ Epiglottitis البالغين (ألم حلق شديد لا يتناسب مع فحص حلق طبيعي + عسر بلع!).',
       },
       {
         drug: '2) الشرقة الكاملة (تحديث AHA 2025 الإلزامي!): 5-and-5 للبالغ و ≥ سنة · وكعب يد واحدة للرضيع < سنة!',

@@ -5,7 +5,7 @@
 @layer properties, theme, base, components, app-components, utilities;
 
 @theme {
-  --font-sans: "IBM Plex Sans Arabic", "Cairo", -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Inter", "Cairo", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Arabic", "Segoe UI", Tahoma, sans-serif;
 
   --color-calm-50: #ecfeff;
   --color-calm-100: #cffafe;
@@ -210,13 +210,22 @@ html.night-shift[data-liquid-glass='off'] {
 
 @layer base {
   html {
-    direction: rtl;
-    font-family: 'IBM Plex Sans Arabic', 'Cairo', -apple-system, BlinkMacSystemFont, 'SF Pro Arabic', 'Segoe UI', Tahoma, sans-serif;
+    font-family: 'IBM Plex Sans Arabic', 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Arabic', 'Segoe UI', Tahoma, sans-serif;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     scroll-behavior: smooth;
     font-size: 16px;
     accent-color: var(--accent-primary);
+  }
+
+  html[dir='rtl'] {
+    direction: rtl;
+    font-family: 'IBM Plex Sans Arabic', 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, 'SF Pro Arabic', 'Segoe UI', Tahoma, sans-serif;
+  }
+
+  html[dir='ltr'] {
+    direction: ltr;
+    font-family: 'Inter', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
   }
 
   /* Instant iOS Safari tap response without 300ms double-tap delay or grey flash */
@@ -570,11 +579,21 @@ html.night-shift[data-liquid-glass='off'] {
     border-radius: inherit;
   }
 
-  /* Soft crimson pulse accent for Red Flags card */
+  html[dir='ltr'] .unlock-shimmer::after {
+    transform: translateX(-120%);
+    animation: unlock-sweep-ltr 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* Soft crimson pulse accent for Red Flags card (logical inline-start for seamless RTL/LTR) */
   .red-flags-glow {
-    border-right: 4px solid rgba(244, 63, 94, 0.85);
+    border-inline-start: 4px solid rgba(244, 63, 94, 0.85);
     box-shadow: 0 0 28px -8px rgba(244, 63, 94, 0.30);
     animation: red-flag-breathe 3.2s ease-in-out infinite;
+  }
+
+  /* Directional icon helper for RTL-oriented chevrons/arrows */
+  html[dir='ltr'] .rtl-flip-icon {
+    transform: scaleX(-1);
   }
 
   .ios-btn-primary {
@@ -666,6 +685,15 @@ html.night-shift[data-liquid-glass='off'] {
   }
   100% {
     transform: translateX(-120%);
+  }
+}
+
+@keyframes unlock-sweep-ltr {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
   }
 }
 

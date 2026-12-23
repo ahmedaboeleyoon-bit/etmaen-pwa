@@ -8,6 +8,7 @@ import {
   Cloud,
   Edit3,
   KeyRound,
+  Languages,
   LogIn,
   LogOut,
   Moon,
@@ -27,6 +28,12 @@ import {
   Wand2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage, type AppLanguage } from '../i18n';
+import {
+  getRotationDisplay,
+  translateKnownAlarmStatus,
+  translateKnownRedeemMessage,
+} from '../i18n/translations';
 import { ROTATIONS } from '../types';
 import { SnowDrift } from './SnowDrift';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -64,6 +71,8 @@ export const SettingsTab: React.FC = () => {
     reopenOnboarding,
   } = useApp();
 
+  const { lang, isEn, dir, setLang, t } = useLanguage();
+
   const isIosDevice = useMemo(() => {
     if (typeof navigator === 'undefined') return false;
     return (
@@ -93,6 +102,10 @@ export const SettingsTab: React.FC = () => {
 
   const isGlassEnabled = prefs.liquidGlass !== false;
   const currentRot = ROTATIONS.find((r) => r.id === prefs.currentRotation) || ROTATIONS[0];
+  const currentRotDisplay = getRotationDisplay(currentRot, lang);
+  const displayProfileName =
+    isEn && profile.fullName === 'دكتور امتياز' ? 'Medical Intern' : profile.fullName;
+  const localizedAlarmStatus = translateKnownAlarmStatus(alarmStatusMsg, lang);
 
   const renderToggleSwitch = (
     checked: boolean,
@@ -123,6 +136,7 @@ export const SettingsTab: React.FC = () => {
     return (
       <button
         type="button"
+        dir="ltr"
         role="switch"
         aria-label={ariaLabel}
         aria-checked={checked}
@@ -133,8 +147,8 @@ export const SettingsTab: React.FC = () => {
         }}
         className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
           checked
-            ? `${fallbackBgClass} justify-start`
-            : 'bg-slate-300 dark:bg-slate-700 justify-end'
+            ? `${fallbackBgClass} justify-end`
+            : 'bg-slate-300 dark:bg-slate-700 justify-start'
         }`}
       >
         <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
@@ -161,20 +175,35 @@ export const SettingsTab: React.FC = () => {
     setAuthMsg(null);
     try {
       if (authMode === 'signup') {
-        await handleSignUp(email, password, fullName || 'دكتور امتياز');
+        await handleSignUp(email, password, fullName || t('دكتور امتياز', 'Medical Intern'));
         setAuthMsg({
           ok: true,
-          text: 'تم إنشاء الحساب وبدء فترة التجربة المجانية 7 أيام تلقائياً!',
+          text: t(
+            'تم إنشاء الحساب وبدء فترة التجربة المجانية 7 أيام تلقائياً!',
+            'Account created and your 7-day free trial has started!'
+          ),
         });
       } else {
         await handleSignIn(email, password);
-        setAuthMsg({ ok: true, text: 'تم تسجيل الدخول ومزامنة بياناتك بنجاح ✨' });
+        setAuthMsg({
+          ok: true,
+          text: t(
+            'تم تسجيل الدخول ومزامنة بياناتك بنجاح ✨',
+            'Signed in and synced your data successfully ✨'
+          ),
+        });
       }
       setPassword('');
     } catch (err) {
       setAuthMsg({
         ok: false,
-        text: err instanceof Error ? err.message : 'تعذر إتمام العملية، تأكد من البيانات.',
+        text:
+          err instanceof Error
+            ? err.message
+            : t(
+                'تعذر إتمام العملية، تأكد من البيانات.',
+                'Could not complete the request. Please check your credentials.'
+              ),
       });
     }
   };
@@ -186,7 +215,7 @@ export const SettingsTab: React.FC = () => {
     setCodeMsg(null);
     try {
       const res = await handleRedeemCode(activationCode);
-      setCodeMsg({ ok: res.success, text: res.message });
+      setCodeMsg({ ok: res.success, text: translateKnownRedeemMessage(res.message, lang) });
       if (res.success) setActivationCode('');
     } finally {
       setRedeeming(false);
@@ -200,10 +229,13 @@ export const SettingsTab: React.FC = () => {
           <BellRing className="w-4 h-4 text-teal-500 shrink-0" />
           <div>
             <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-              منبه التطبيق الفعلي (صوت عالي للأندرويد)
+              {t('منبه التطبيق الفعلي (صوت عالي للأندرويد)', 'Built-In Loud Study Alarm (Android)')}
             </div>
             <div className="text-[10px] text-slate-500 dark:text-slate-400">
-              يعمل بصوت منبه عالي (Alarm Stream) حتى في الخلفية
+              {t(
+                'يعمل بصوت منبه عالي (Alarm Stream) حتى في الخلفية',
+                'Rings on the high-priority Alarm Stream even in the background'
+              )}
             </div>
           </div>
         </div>
@@ -212,14 +244,14 @@ export const SettingsTab: React.FC = () => {
           toggleAlarmEnabled,
           '#0d9488',
           'bg-teal-600',
-          'تفعيل أو إيقاف منبه التطبيق الفعلي'
+          t('تفعيل أو إيقاف منبه التطبيق الفعلي', 'Toggle built-in loud study alarm')
         )}
       </div>
 
       <div className="flex items-center gap-2.5">
         <input
           type="time"
-          aria-label="ميعاد المذاكرة اليومي"
+          aria-label={t('ميعاد المذاكرة اليومي', 'Daily study alarm time')}
           value={prefs.alarmTime}
           onChange={(e) => setAlarmTime(e.target.value)}
           className="flex-1 rounded-2xl bg-slate-100/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-700/70 px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white"
@@ -234,7 +266,7 @@ export const SettingsTab: React.FC = () => {
             onClick={() => testLoudAlarmNow()}
             className="!px-3.5 text-xs font-bold text-teal-700 dark:text-teal-200 shrink-0"
           >
-            جرّب الصوت
+            {t('جرّب الصوت', 'Test Sound')}
           </GlassButton>
         ) : (
           <button
@@ -243,14 +275,14 @@ export const SettingsTab: React.FC = () => {
             className="ios-btn-subtle px-3.5 py-2.5 text-xs shrink-0 border border-teal-500/25 text-teal-700 dark:text-teal-300"
           >
             <Volume2 className="w-3.5 h-3.5" />
-            <span>جرّب الصوت</span>
+            <span>{t('جرّب الصوت', 'Test Sound')}</span>
           </button>
         )}
       </div>
 
-      {alarmStatusMsg && (
+      {localizedAlarmStatus && (
         <p className="text-[11px] text-teal-700 dark:text-teal-300 leading-5">
-          {alarmStatusMsg}
+          {localizedAlarmStatus}
         </p>
       )}
     </div>
@@ -261,7 +293,7 @@ export const SettingsTab: React.FC = () => {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
           <Smartphone className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>منبه الآيفون (Apple Shortcuts)</span>
+          <span>{t('منبه الآيفون (Apple Shortcuts)', 'iPhone Alarm (Apple Shortcuts)')}</span>
         </div>
         {isGlassEnabled ? (
           <GlassButton
@@ -271,7 +303,7 @@ export const SettingsTab: React.FC = () => {
             className="bg-cyan-600 text-white text-[11px] font-bold !px-3.5 shrink-0"
           >
             <a href={shortcutsUrl} data-sound="soft-tap">
-              ضبط على الآيفون
+              {t('ضبط على الآيفون', 'Set on iPhone')}
             </a>
           </GlassButton>
         ) : (
@@ -280,17 +312,19 @@ export const SettingsTab: React.FC = () => {
             data-sound="soft-tap"
             className="ios-btn-primary px-3 py-2 text-[11px] shrink-0"
           >
-            ضبط على الآيفون
+            {t('ضبط على الآيفون', 'Set on iPhone')}
           </a>
         )}
       </div>
 
       {isIosDevice && !showOtherAlarmPlatform && (
         <div className="flex items-center gap-2 pt-1">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">ميعاد الاختصار:</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            {t('ميعاد الاختصار:', 'Shortcut time:')}
+          </span>
           <input
             type="time"
-            aria-label="ميعاد منبه الآيفون"
+            aria-label={t('ميعاد منبه الآيفون', 'iPhone alarm time')}
             value={prefs.alarmTime}
             onChange={(e) => setAlarmTime(e.target.value)}
             className="flex-1 rounded-xl bg-slate-100/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-700/70 px-3 py-1.5 text-xs font-bold text-slate-900 dark:text-white"
@@ -304,7 +338,9 @@ export const SettingsTab: React.FC = () => {
         onClick={() => setShowShortcutGuide((s) => !s)}
         className="w-full text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between pt-0.5"
       >
-        <span>خطوات إعداد اختصار SetStudyAlarm</span>
+        <span>
+          {t('خطوات إعداد اختصار SetStudyAlarm', 'How to set up the SetStudyAlarm shortcut')}
+        </span>
         {showShortcutGuide ? (
           <ChevronUp className="w-3.5 h-3.5" />
         ) : (
@@ -315,17 +351,35 @@ export const SettingsTab: React.FC = () => {
       {showShortcutGuide && (
         <div className="rounded-xl bg-amber-50/75 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/40 p-3 text-[11px] text-slate-700 dark:text-slate-300 leading-6 animate-fade-in">
           <ol className="list-decimal list-inside space-y-1">
-            <li>
-              افتح تطبيق <strong>Shortcuts</strong> على الآيفون وأنشئ اختصاراً باسم{' '}
-              <code dir="ltr" className="font-bold">
-                SetStudyAlarm
-              </code>
-              .
-            </li>
-            <li>
-              أضف <strong>Get Dates from Input</strong> (من <strong>Shortcut Input</strong>) ثم{' '}
-              <strong>Add Alarm</strong> بالتكرار اليومي.
-            </li>
+            {isEn ? (
+              <>
+                <li>
+                  Open the <strong>Shortcuts</strong> app on iPhone and create a shortcut named{' '}
+                  <code dir="ltr" className="font-bold">
+                    SetStudyAlarm
+                  </code>
+                  .
+                </li>
+                <li>
+                  Add <strong>Get Dates from Input</strong> (from <strong>Shortcut Input</strong>),
+                  then add <strong>Add Alarm</strong> set to repeat daily.
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  افتح تطبيق <strong>Shortcuts</strong> على الآيفون وأنشئ اختصاراً باسم{' '}
+                  <code dir="ltr" className="font-bold">
+                    SetStudyAlarm
+                  </code>
+                  .
+                </li>
+                <li>
+                  أضف <strong>Get Dates from Input</strong> (من <strong>Shortcut Input</strong>) ثم{' '}
+                  <strong>Add Alarm</strong> بالتكرار اليومي.
+                </li>
+              </>
+            )}
           </ol>
         </div>
       )}
@@ -340,7 +394,7 @@ export const SettingsTab: React.FC = () => {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-violet-500/25 border border-cyan-400/35 flex items-center justify-center text-cyan-700 dark:text-cyan-300 shrink-0 font-bold text-sm">
-              د.
+              {t('د.', 'Dr.')}
             </div>
             <div className="min-w-0 flex-1">
               {editingName ? (
@@ -349,12 +403,12 @@ export const SettingsTab: React.FC = () => {
                     type="text"
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
-                    placeholder="اكتب اسمك..."
+                    placeholder={t('اكتب اسمك...', 'Enter your name...')}
                     className="flex-1 min-w-0 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-cyan-400/50 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-white"
                   />
                   <button
                     type="submit"
-                    aria-label="حفظ الاسم"
+                    aria-label={t('حفظ الاسم', 'Save name')}
                     className="w-7 h-7 rounded-xl bg-cyan-600 text-white flex items-center justify-center shrink-0"
                   >
                     <Check className="w-3.5 h-3.5" />
@@ -363,14 +417,14 @@ export const SettingsTab: React.FC = () => {
               ) : (
                 <div className="flex items-center gap-1.5">
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                    {profile.fullName}
+                    {displayProfileName}
                   </h2>
                   <button
                     type="button"
                     data-sound="soft-tap"
-                    aria-label="تعديل الاسم"
+                    aria-label={t('تعديل الاسم', 'Edit name')}
                     onClick={() => {
-                      setNameDraft(profile.fullName);
+                      setNameDraft(displayProfileName);
                       setEditingName(true);
                     }}
                     className="text-slate-400 hover:text-cyan-500 p-1 shrink-0"
@@ -380,7 +434,10 @@ export const SettingsTab: React.FC = () => {
                 </div>
               )}
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                الراوند الحالي: <strong className="text-cyan-700 dark:text-cyan-300">{currentRot.label}</strong>
+                {t('الراوند الحالي:', 'Current rotation:')}{' '}
+                <strong className="text-cyan-700 dark:text-cyan-300">
+                  {currentRotDisplay.label}
+                </strong>
               </div>
             </div>
           </div>
@@ -395,12 +452,89 @@ export const SettingsTab: React.FC = () => {
             }`}
           >
             {profile.isSubscribed
-              ? 'مشترك ✨'
+              ? t('مشترك ✨', 'Subscribed ✨')
               : isPremiumUnlocked
-                ? `تجربة (${trialDaysLeft}ي)`
-                : 'منتهية'}
+                ? t(`تجربة (${trialDaysLeft}ي)`, `Trial (${trialDaysLeft}d)`)
+                : t('منتهية', 'Expired')}
           </span>
         </div>
+      </section>
+
+      {/* Dedicated Full App Language Selector Card (Arabic / English) */}
+      <section className="ios-card-quiet p-4 space-y-3 overflow-visible">
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
+            <Languages className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">
+              {t('لغة التطبيق (App Language)', 'App Language (لغة التطبيق)')}
+            </div>
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              {t(
+                'بدّل فوراً بين العربية والإنجليزية لكل الواجهة والمحتوى الطبي',
+                'Switch instantly between Arabic & English across UI and clinical content'
+              )}
+            </div>
+          </div>
+        </div>
+
+        {isGlassEnabled ? (
+          <GlassTabs<AppLanguage>
+            key={`lang-tabs-${dir}`}
+            aria-label={t('اختيار لغة التطبيق', 'Choose app language')}
+            size="sm"
+            value={lang}
+            onValueChange={(next) => setLang(next)}
+            highlightClassName="bg-sky-500/20 dark:bg-sky-500/30 ring-1 ring-inset ring-sky-500/45"
+            className="w-full [&_button]:flex-1"
+            options={[
+              {
+                value: 'ar',
+                label: (
+                  <span className={lang === 'ar' ? 'text-sky-800 dark:text-sky-100 font-extrabold' : ''}>
+                    العربية (AR)
+                  </span>
+                ),
+              },
+              {
+                value: 'en',
+                label: (
+                  <span className={lang === 'en' ? 'text-sky-800 dark:text-sky-100 font-extrabold' : ''}>
+                    English (EN)
+                  </span>
+                ),
+              },
+            ]}
+          />
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { id: 'ar' as const, label: 'العربية (AR)' },
+                { id: 'en' as const, label: 'English (EN)' },
+              ] as const
+            ).map((opt) => {
+              const selected = lang === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-sound="soft-tap"
+                  aria-pressed={selected}
+                  onClick={() => setLang(opt.id)}
+                  className={`py-2.5 px-3 rounded-full text-xs font-bold transition active:scale-95 ${
+                    selected
+                      ? 'bg-gradient-to-l from-cyan-600 to-sky-600 text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Accordion 1: Rotation & Smart Study Alarm */}
@@ -410,7 +544,7 @@ export const SettingsTab: React.FC = () => {
           data-sound="soft-tap"
           aria-expanded={openSection === 'rotation_alarm'}
           onClick={() => toggleSection('rotation_alarm')}
-          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right"
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-start"
         >
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-300 flex items-center justify-center">
@@ -418,10 +552,13 @@ export const SettingsTab: React.FC = () => {
             </span>
             <div>
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                الراوند ومنبه المذاكرة
+                {t('الراوند ومنبه المذاكرة', 'Rotation & Study Alarm')}
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                {currentRot.shortLabel} · {prefs.alarmEnabled ? `المنبه مفعّل (${prefs.alarmTime})` : `الساعة ${prefs.alarmTime}`}
+                {currentRotDisplay.shortLabel} ·{' '}
+                {prefs.alarmEnabled
+                  ? t(`المنبه مفعّل (${prefs.alarmTime})`, `Alarm on (${prefs.alarmTime})`)
+                  : t(`الساعة ${prefs.alarmTime}`, `Time ${prefs.alarmTime}`)}
               </div>
             </div>
           </div>
@@ -437,11 +574,12 @@ export const SettingsTab: React.FC = () => {
             {/* Rotation Picker */}
             <div className="p-3.5 space-y-2">
               <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                تغيير الراوند الحالي
+                {t('تغيير الراوند الحالي', 'Change Current Rotation')}
               </div>
               {isGlassEnabled ? (
                 <GlassTabs
-                  aria-label="تغيير الراوند الحالي"
+                  key={`rot-tabs-${dir}`}
+                  aria-label={t('تغيير الراوند الحالي', 'Change current rotation')}
                   size="sm"
                   value={prefs.currentRotation}
                   onValueChange={(next) => setRotation(next)}
@@ -457,7 +595,7 @@ export const SettingsTab: React.FC = () => {
                             : ''
                         }
                       >
-                        {rot.shortLabel}
+                        {getRotationDisplay(rot, lang).shortLabel}
                       </span>
                     ),
                   }))}
@@ -478,7 +616,7 @@ export const SettingsTab: React.FC = () => {
                             : 'text-slate-600 dark:text-slate-300 bg-slate-100/70 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800'
                         }`}
                       >
-                        {rot.shortLabel}
+                        {getRotationDisplay(rot, lang).shortLabel}
                       </button>
                     );
                   })}
@@ -503,8 +641,14 @@ export const SettingsTab: React.FC = () => {
               >
                 <span>
                   {isIosDevice
-                    ? 'عرض منبه التطبيق الداخلي (للأندرويد والويب)'
-                    : 'عرض منبه الآيفون (Apple Shortcuts)'}
+                    ? t(
+                        'عرض منبه التطبيق الداخلي (للأندرويد والويب)',
+                        'Show built-in app alarm (Android & Web)'
+                      )
+                    : t(
+                        'عرض منبه الآيفون (Apple Shortcuts)',
+                        'Show iPhone alarm (Apple Shortcuts)'
+                      )}
                 </span>
                 {showOtherAlarmPlatform ? (
                   <ChevronUp className="w-3.5 h-3.5" />
@@ -527,7 +671,7 @@ export const SettingsTab: React.FC = () => {
           data-sound="soft-tap"
           aria-expanded={openSection === 'comfort'}
           onClick={() => toggleSection('comfort')}
-          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right"
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-start"
         >
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
@@ -535,10 +679,13 @@ export const SettingsTab: React.FC = () => {
             </span>
             <div>
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                المظهر والراحة النفسية
+                {t('المظهر والراحة النفسية', 'Appearance & Comfort')}
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                الزجاج السائل، الثلج، الوضع الليلي، الأصوات، الخط
+                {t(
+                  'الزجاج السائل، الثلج، الوضع الليلي، الأصوات، الخط',
+                  'Liquid Glass, snow, dark themes, sounds, font size'
+                )}
               </div>
             </div>
           </div>
@@ -557,12 +704,18 @@ export const SettingsTab: React.FC = () => {
                 <Sparkles className="w-4 h-4 text-cyan-500 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                    الزجاج السائل (Apple Liquid Glass)
+                    {t('الزجاج السائل (Apple Liquid Glass)', 'Apple Liquid Glass')}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400">
                     {prefs.liquidGlass !== false
-                      ? 'مفعّل — شفافية وانعكاس زجاجي فائق السلاسة'
-                      : 'هادئ — أسطح معتمة عالية التباين لتوفير البطارية'}
+                      ? t(
+                          'مفعّل — شفافية وانعكاس زجاجي فائق السلاسة',
+                          'On — ultra-smooth optical glass translucency'
+                        )
+                      : t(
+                          'هادئ — أسطح معتمة عالية التباين لتوفير البطارية',
+                          'Calm — high-contrast matte surfaces for battery saving'
+                        )}
                   </div>
                 </div>
               </div>
@@ -571,7 +724,7 @@ export const SettingsTab: React.FC = () => {
                 toggleLiquidGlass,
                 '#0891b2',
                 'bg-cyan-600',
-                'تفعيل أو إيقاف الزجاج السائل Apple Liquid Glass'
+                t('تفعيل أو إيقاف الزجاج السائل Apple Liquid Glass', 'Toggle Apple Liquid Glass')
               )}
             </div>
 
@@ -580,7 +733,7 @@ export const SettingsTab: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Snowflake className="w-4 h-4 text-sky-500 shrink-0" />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  خلفية الثلج والتراكم الثلجي
+                  {t('خلفية الثلج والتراكم الثلجي', 'Snowfall & Snowdrift Background')}
                 </span>
               </div>
               {renderToggleSwitch(
@@ -588,7 +741,7 @@ export const SettingsTab: React.FC = () => {
                 toggleSnow,
                 '#0284c7',
                 'bg-cyan-600',
-                'تفعيل أو إيقاف خلفية الثلج والتراكم الثلجي'
+                t('تفعيل أو إيقاف خلفية الثلج والتراكم الثلجي', 'Toggle snowfall background')
               )}
             </div>
 
@@ -596,15 +749,19 @@ export const SettingsTab: React.FC = () => {
             <div className="px-4 py-3.5 space-y-2.5">
               <div>
                 <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  مظهر الإضاءة
+                  {t('مظهر الإضاءة', 'Lighting Theme')}
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  وضع النبطشية يقلل الضوء الأزرق لراحة العين في شيفتات الفجر
+                  {t(
+                    'وضع النبطشية يقلل الضوء الأزرق لراحة العين في شيفتات الفجر',
+                    'Night Shift reduces blue light for eye comfort during 3 AM shifts'
+                  )}
                 </div>
               </div>
               {isGlassEnabled ? (
                 <GlassTabs
-                  aria-label="مظهر الإضاءة"
+                  key={`theme-tabs-${dir}`}
+                  aria-label={t('مظهر الإضاءة', 'Lighting theme')}
                   size="sm"
                   value={prefs.theme}
                   onValueChange={(next) => setThemeMode(next)}
@@ -619,17 +776,17 @@ export const SettingsTab: React.FC = () => {
                   options={[
                     {
                       value: 'light',
-                      label: <span>نهاري</span>,
+                      label: <span>{t('نهاري', 'Light')}</span>,
                       icon: <Sun className="text-amber-500" aria-hidden="true" />,
                     },
                     {
                       value: 'dark',
-                      label: <span>ليلي</span>,
+                      label: <span>{t('ليلي', 'Dark')}</span>,
                       icon: <Moon className="text-indigo-400" aria-hidden="true" />,
                     },
                     {
                       value: 'night-shift',
-                      label: <span>نبطشية</span>,
+                      label: <span>{t('نبطشية', 'Night Shift')}</span>,
                       icon: <Sunset className="text-amber-400" aria-hidden="true" />,
                     },
                   ]}
@@ -637,9 +794,9 @@ export const SettingsTab: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { id: 'light' as const, label: 'نهاري', Icon: Sun },
-                    { id: 'dark' as const, label: 'ليلي', Icon: Moon },
-                    { id: 'night-shift' as const, label: 'نبطشية', Icon: Sunset },
+                    { id: 'light' as const, label: t('نهاري', 'Light'), Icon: Sun },
+                    { id: 'dark' as const, label: t('ليلي', 'Dark'), Icon: Moon },
+                    { id: 'night-shift' as const, label: t('نبطشية', 'Night Shift'), Icon: Sunset },
                   ].map(({ id, label, Icon }) => {
                     const selected = prefs.theme === id;
                     return (
@@ -676,7 +833,7 @@ export const SettingsTab: React.FC = () => {
                   <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
                 )}
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  الأصوات النفسية المريحة
+                  {t('الأصوات النفسية المريحة', 'Calming UI Sounds')}
                 </span>
               </div>
               {renderToggleSwitch(
@@ -684,7 +841,7 @@ export const SettingsTab: React.FC = () => {
                 toggleSound,
                 '#0891b2',
                 'bg-cyan-600',
-                'تفعيل أو إيقاف الأصوات النفسية المريحة'
+                t('تفعيل أو إيقاف الأصوات النفسية المريحة', 'Toggle calming UI sounds')
               )}
             </div>
 
@@ -693,7 +850,7 @@ export const SettingsTab: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Vibrate className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  الاهتزاز اللمسي الخفيف
+                  {t('الاهتزاز اللمسي الخفيف', 'Gentle Haptic Feedback')}
                 </span>
               </div>
               {renderToggleSwitch(
@@ -701,7 +858,7 @@ export const SettingsTab: React.FC = () => {
                 toggleHaptics,
                 '#059669',
                 'bg-emerald-600',
-                'تفعيل أو إيقاف الاهتزاز اللمسي الخفيف'
+                t('تفعيل أو إيقاف الاهتزاز اللمسي الخفيف', 'Toggle haptic feedback')
               )}
             </div>
 
@@ -710,19 +867,20 @@ export const SettingsTab: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Type className="w-4 h-4 text-violet-500 shrink-0" />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  حجم خط القراءة
+                  {t('حجم خط القراءة', 'Reading Font Size')}
                 </span>
               </div>
               {isGlassEnabled ? (
                 <GlassTabs<'normal' | 'large'>
-                  aria-label="حجم خط القراءة"
+                  key={`font-tabs-${dir}`}
+                  aria-label={t('حجم خط القراءة', 'Reading font size')}
                   size="sm"
                   value={prefs.fontScale}
                   onValueChange={(next) => setFontScale(next)}
                   className="shrink-0"
                   options={[
-                    { value: 'normal', label: 'عادي' },
-                    { value: 'large', label: 'كبير' },
+                    { value: 'normal', label: t('عادي', 'Normal') },
+                    { value: 'large', label: t('كبير', 'Large') },
                   ]}
                 />
               ) : (
@@ -737,7 +895,7 @@ export const SettingsTab: React.FC = () => {
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
-                    عادي
+                    {t('عادي', 'Normal')}
                   </button>
                   <button
                     type="button"
@@ -749,7 +907,7 @@ export const SettingsTab: React.FC = () => {
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
-                    كبير
+                    {t('كبير', 'Large')}
                   </button>
                 </div>
               )}
@@ -760,7 +918,7 @@ export const SettingsTab: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Wand2 className="w-4 h-4 text-cyan-500 shrink-0" />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  جولة الإعداد الشخصي السريع
+                  {t('جولة الإعداد الشخصي السريع', 'Quick Personal Setup Tour')}
                 </span>
               </div>
               {isGlassEnabled ? (
@@ -771,7 +929,7 @@ export const SettingsTab: React.FC = () => {
                   onClick={reopenOnboarding}
                   className="!px-3.5 text-[11px] font-bold shrink-0"
                 >
-                  إعادة الجولة
+                  {t('إعادة الجولة', 'Restart Tour')}
                 </GlassButton>
               ) : (
                 <button
@@ -780,7 +938,7 @@ export const SettingsTab: React.FC = () => {
                   onClick={reopenOnboarding}
                   className="ios-btn-subtle px-3.5 py-1.5 text-[11px]"
                 >
-                  إعادة الجولة
+                  {t('إعادة الجولة', 'Restart Tour')}
                 </button>
               )}
             </div>
@@ -795,7 +953,7 @@ export const SettingsTab: React.FC = () => {
           data-sound="soft-tap"
           aria-expanded={openSection === 'account'}
           onClick={() => toggleSection('account')}
-          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right"
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-start"
         >
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
@@ -803,10 +961,13 @@ export const SettingsTab: React.FC = () => {
             </span>
             <div>
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                الحساب والاشتراك والمزامنة
+                {t('الحساب والاشتراك والمزامنة', 'Account, Subscription & Sync')}
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                تفعيل الكود، حساب السحابة، المزامنة الأوفلاين
+                {t(
+                  'تفعيل الكود، حساب السحابة، المزامنة الأوفلاين',
+                  'Activation code, cloud account, offline sync'
+                )}
               </div>
             </div>
           </div>
@@ -822,7 +983,7 @@ export const SettingsTab: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
                 <Cloud className="w-4 h-4 text-cyan-500" />
-                <span>المزامنة السحابية</span>
+                <span>{t('المزامنة السحابية', 'Cloud Sync')}</span>
               </div>
               <button
                 type="button"
@@ -831,7 +992,11 @@ export const SettingsTab: React.FC = () => {
                 className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 inline-flex items-center gap-1"
               >
                 <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-                <span>{syncStatus === 'synced' ? 'متزامن ✓' : 'مزامنة الآن'}</span>
+                <span>
+                  {syncStatus === 'synced'
+                    ? t('متزامن ✓', 'Synced ✓')
+                    : t('مزامنة الآن', 'Sync Now')}
+                </span>
               </button>
             </div>
 
@@ -848,7 +1013,7 @@ export const SettingsTab: React.FC = () => {
                           : 'text-slate-500'
                       }`}
                     >
-                      تسجيل الدخول
+                      {t('تسجيل الدخول', 'Sign In')}
                     </button>
                     <button
                       type="button"
@@ -859,7 +1024,7 @@ export const SettingsTab: React.FC = () => {
                           : 'text-slate-500'
                       }`}
                     >
-                      حساب جديد (7 أيام)
+                      {t('حساب جديد (7 أيام)', 'New Account (7d)')}
                     </button>
                   </div>
 
@@ -868,7 +1033,7 @@ export const SettingsTab: React.FC = () => {
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="الاسم (مثلاً: د. أحمد)"
+                      placeholder={t('الاسم (مثلاً: د. أحمد)', 'Name (e.g., Dr. Ahmed)')}
                       className="w-full rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs"
                     />
                   )}
@@ -888,7 +1053,7 @@ export const SettingsTab: React.FC = () => {
                     dir="ltr"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="كلمة المرور"
+                    placeholder={t('كلمة المرور', 'Password')}
                     className="w-full rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs"
                   />
                   <button
@@ -900,10 +1065,10 @@ export const SettingsTab: React.FC = () => {
                     <LogIn className="w-3.5 h-3.5" />
                     <span>
                       {authLoading
-                        ? 'جاري المعالجة...'
+                        ? t('جاري المعالجة...', 'Processing...')
                         : authMode === 'signup'
-                          ? 'إنشاء حساب'
-                          : 'دخول'}
+                          ? t('إنشاء حساب', 'Create Account')
+                          : t('دخول', 'Sign In')}
                     </span>
                   </button>
                   {authMsg && (
@@ -927,13 +1092,13 @@ export const SettingsTab: React.FC = () => {
                     className="text-rose-600 dark:text-rose-400 font-bold inline-flex items-center gap-1 shrink-0"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>خروج</span>
+                    <span>{t('خروج', 'Sign Out')}</span>
                   </button>
                 </div>
               )
             ) : (
               <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                <span>الوضع المحلي أوفلاين مفعّل</span>
+                <span>{t('الوضع المحلي أوفلاين مفعّل', 'Local offline mode active')}</span>
                 <button
                   type="button"
                   data-sound="soft-tap"
@@ -941,8 +1106,8 @@ export const SettingsTab: React.FC = () => {
                   className="font-bold text-cyan-700 dark:text-cyan-300 underline shrink-0"
                 >
                   {isPremiumUnlocked && !profile.isSubscribed
-                    ? 'معاينة انتهاء التجربة'
-                    : 'إعادة 7 أيام للمعاينة'}
+                    ? t('معاينة انتهاء التجربة', 'Preview Trial Expiry')
+                    : t('إعادة 7 أيام للمعاينة', 'Reset 7-Day Preview')}
                 </button>
               </div>
             )}
@@ -954,14 +1119,17 @@ export const SettingsTab: React.FC = () => {
               >
                 <div className="flex gap-2">
                   <div className="relative flex-1">
-                    <KeyRound className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                    <KeyRound className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       dir="auto"
                       value={activationCode}
                       onChange={(e) => setActivationCode(e.target.value.toUpperCase())}
-                      placeholder="كود التفعيل (InstaPay / فودافون كاش)"
-                      className="w-full rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 pr-8 pl-3 py-2 text-xs font-mono"
+                      placeholder={t(
+                        'كود التفعيل (InstaPay / فودافون كاش)',
+                        'Activation code (InstaPay / Vodafone Cash)'
+                      )}
+                      className="w-full rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 ps-8 pe-3 py-2 text-xs font-mono"
                     />
                   </div>
                   <button
@@ -970,7 +1138,7 @@ export const SettingsTab: React.FC = () => {
                     data-sound="soft-tap"
                     className="ios-btn-primary px-4 py-2 text-xs shrink-0 disabled:opacity-45"
                   >
-                    تفعيل
+                    {t('تفعيل', 'Activate')}
                   </button>
                 </div>
                 {codeMsg && (

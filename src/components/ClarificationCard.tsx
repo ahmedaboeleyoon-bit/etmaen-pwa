@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, SlidersHorizontal } from 'lucide-react';
+import { useLanguage } from '../i18n';
 import type {
   ChatMessageRecord,
   ClarificationAnswerSelection,
@@ -20,20 +21,20 @@ interface ClarificationCardProps {
   onSkip?: (messageId: string) => void;
 }
 
-const NONE_OPTION_RE = /^(?:لا\s*توجد|لا\s*يوجد|بدون)/;
+const NONE_OPTION_RE = /^(?:لا\s*توجد|لا\s*يوجد|بدون|none\b|no\s+)/i;
 
-function formatCustomInputValue(q: ClarificationQuestionItem, raw: string): string {
+function formatCustomInputValue(q: ClarificationQuestionItem, raw: string, isEn: boolean): string {
   const clean = raw.trim();
   if (!clean) return '';
-  if (/وزن/i.test(q.label) && /^\d+(?:[.,]\d+)?$/.test(clean)) {
-    return `${clean.replace(',', '.')} كجم`;
+  if (/وزن|weight/i.test(q.label) && /^\d+(?:[.,]\d+)?$/.test(clean)) {
+    return `${clean.replace(',', '.')} ${isEn ? 'kg' : 'كجم'}`;
   }
   return clean;
 }
 
-function formatSummaryChip(q: ClarificationQuestionItem, val: string): string {
-  if (/^لا\s*توجد$/i.test(val) && /علامات\s*خطر|خطورة/i.test(q.label)) {
-    return 'لا توجد علامات خطرة';
+function formatSummaryChip(q: ClarificationQuestionItem, val: string, isEn: boolean): string {
+  if (/^(?:لا\s*توجد|none)$/i.test(val) && /علامات\s*خطر|خطورة|red\s*flag/i.test(q.label)) {
+    return isEn ? 'No red flags' : 'لا توجد علامات خطرة';
   }
   return val;
 }
@@ -46,6 +47,7 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
   onSubmit,
   onSkip,
 }) => {
+  const { isEn, t } = useLanguage();
   const questions = answer.questions || [];
   const status = answer.clarification_status || 'pending';
 
@@ -56,7 +58,7 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
       const q = questions.find((item) => item.id === saved.id);
       if (!q || !saved.value) continue;
       if (q.type === 'multi_select') {
-        pills[q.id] = saved.value.split('،').map((s) => s.trim()).filter(Boolean);
+        pills[q.id] = saved.value.split(/[،,]/).map((s) => s.trim()).filter(Boolean);
       } else if (q.type === 'pills_with_input' && !q.options.includes(saved.value)) {
         inputs[q.id] = saved.value;
       } else {
@@ -83,8 +85,8 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
             aria-hidden="true"
           />
           <div dir="auto" className="min-w-0">
-            <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
-              البيانات المحددة:
+            <span className={`font-semibold text-[#0F172A] dark:text-[#F1F5F9] ${isEn ? 'mr-1.5' : 'ml-1.5'}`}>
+              {t('البيانات المحددة:', 'Selected details:')}
             </span>
             <span>{summaryItems.join(' • ')}</span>
           </div>
@@ -97,7 +99,10 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
         data-response-type="clarification_summary"
         className="rounded-xl bg-[#F8FAFC] dark:bg-[#1E293B]/50 border border-[#E2E8F0] dark:border-[#334155] px-3.5 py-1.5 text-[12px] text-[#64748B] dark:text-[#94A3B8] animate-fade-in"
       >
-        تم التخطي — عرض خطة عامة بناءً على المعطيات المتاحة
+        {t(
+          'تم التخطي — عرض خطة عامة بناءً على المعطيات المتاحة',
+          'Skipped — showing a general plan based on available details'
+        )}
       </div>
     );
   }
@@ -152,16 +157,16 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
     const summaryLabels: string[] = [];
 
     for (const q of questions) {
-      const customVal = formatCustomInputValue(q, inputMap[q.id] || '');
+      const customVal = formatCustomInputValue(q, inputMap[q.id] || '', isEn);
       const picked = selectedMap[q.id] || [];
 
       if (q.type === 'pills_with_input' && customVal) {
         selections.push({ id: q.id, label: q.label, value: customVal });
-        summaryLabels.push(formatSummaryChip(q, customVal));
+        summaryLabels.push(formatSummaryChip(q, customVal, isEn));
       } else if (picked.length > 0) {
-        const joined = picked.join('، ');
+        const joined = picked.join(isEn ? ', ' : '، ');
         selections.push({ id: q.id, label: q.label, value: joined });
-        summaryLabels.push(formatSummaryChip(q, joined));
+        summaryLabels.push(formatSummaryChip(q, joined, isEn));
       }
     }
 
@@ -172,7 +177,7 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
   return (
     <section
       data-response-type="clarification_card"
-      aria-label="توضيح بيانات الحالة"
+      aria-label={t('توضيح بيانات الحالة', 'Clarify case details')}
       className="rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] p-4 space-y-4 shadow-xs animate-fade-in"
     >
       {/* Header */}
@@ -185,7 +190,11 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
           dir="auto"
           className="text-[14px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.6]"
         >
-          {answer.intro || 'لتدقيق الجرعة والخطة بأعلى دقة، حدد التالي:'}
+          {answer.intro ||
+            t(
+              'لتدقيق الجرعة والخطة بأعلى دقة، حدد التالي:',
+              'To tailor the dose & plan accurately, please specify:'
+            )}
         </p>
       </div>
 
@@ -206,7 +215,7 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
                 </span>
                 {q.type === 'multi_select' && (
                   <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                    (اختيار متعدد)
+                    {t('(اختيار متعدد)', '(Multi-select)')}
                   </span>
                 )}
               </div>
@@ -238,7 +247,12 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
                 <div className="pt-0.5">
                   <input
                     type="text"
-                    inputMode={/وزن|سكر|rbs/i.test(q.label) && !/ضغط/i.test(q.label) ? 'decimal' : 'text'}
+                    inputMode={
+                      /وزن|سكر|rbs|weight|glucose/i.test(q.label) &&
+                      !/ضغط|bp|blood\s*pressure/i.test(q.label)
+                        ? 'decimal'
+                        : 'text'
+                    }
                     disabled={disabled}
                     value={customInput}
                     onChange={(e) => handleInputChange(q, e.target.value)}
@@ -248,7 +262,10 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
                         handleConfirmSubmit();
                       }
                     }}
-                    placeholder={q.input_placeholder || 'أو اكتب القيمة الدقيقة...'}
+                    placeholder={
+                      q.input_placeholder ||
+                      t('أو اكتب القيمة الدقيقة...', 'Or enter exact value...')
+                    }
                     aria-label={q.label}
                     className="w-full sm:max-w-[260px] rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#CBD5E1] dark:border-[#475569] px-3 py-1.5 text-[12.5px] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#475569] dark:focus:border-[#94A3B8] transition-colors"
                   />
@@ -268,7 +285,7 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
           onClick={handleConfirmSubmit}
           className="px-4 py-2 rounded-xl bg-[#0F172A] dark:bg-[#F1F5F9] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white dark:text-[#0F172A] text-[13px] font-bold transition-opacity cursor-pointer"
         >
-          تأكيد وعرض الخطة الدقيقة
+          {t('تأكيد وعرض الخطة الدقيقة', 'Confirm & Show Tailored Plan')}
         </button>
 
         <button
@@ -278,7 +295,7 @@ export const ClarificationCard: React.FC<ClarificationCardProps> = ({
           onClick={() => onSkip?.(message.id)}
           className="px-2 py-1.5 text-[12.5px] font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-4 transition-colors cursor-pointer disabled:opacity-50"
         >
-          تخطي وجاوب بشكل عام
+          {t('تخطي وجاوب بشكل عام', 'Skip & answer generally')}
         </button>
       </div>
     </section>

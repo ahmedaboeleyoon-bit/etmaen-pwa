@@ -2,23 +2,26 @@ import React from 'react';
 import { Layers, LayoutGrid, Settings, Sun, type LucideIcon } from 'lucide-react';
 import type { SoundType, TabId } from '../types';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import { SnowDrift } from './SnowDrift';
 import { GlassLens } from '@/components/liquid-glass';
 
 const DOCK_ITEMS: Array<{
   id: TabId;
-  label: string;
+  labelAr: string;
+  labelEn: string;
   sound: SoundType;
   Icon: LucideIcon;
 }> = [
-  { id: 'today', label: 'اليوم', sound: 'dock-today', Icon: Sun },
-  { id: 'ask', label: 'أدواتي', sound: 'dock-ask', Icon: LayoutGrid },
-  { id: 'review', label: 'المراجعة', sound: 'dock-review', Icon: Layers },
-  { id: 'settings', label: 'الإعدادات', sound: 'dock-settings', Icon: Settings },
+  { id: 'today', labelAr: 'اليوم', labelEn: 'Today', sound: 'dock-today', Icon: Sun },
+  { id: 'ask', labelAr: 'أدواتي', labelEn: 'Tools', sound: 'dock-ask', Icon: LayoutGrid },
+  { id: 'review', labelAr: 'المراجعة', labelEn: 'Review', sound: 'dock-review', Icon: Layers },
+  { id: 'settings', labelAr: 'الإعدادات', labelEn: 'Settings', sound: 'dock-settings', Icon: Settings },
 ];
 
 export const FloatingDock: React.FC = () => {
   const { activeTab, setActiveTab, setActiveTool, prefs, dueReviews, isPremiumUnlocked } = useApp();
+  const { isEn, dir, t } = useLanguage();
   const dueCount = isPremiumUnlocked ? dueReviews.length : 0;
   const liquidEnabled = prefs.liquidGlass !== false;
   const activeIndex = Math.max(
@@ -35,7 +38,7 @@ export const FloatingDock: React.FC = () => {
       />
 
       <nav
-        aria-label="التنقل الرئيسي"
+        aria-label={t('التنقل الرئيسي', 'Main navigation')}
         className="fixed bottom-0 inset-x-0 z-30 pointer-events-none px-4 safe-bottom"
       >
         <div className="max-w-sm mx-auto pb-2 pointer-events-auto">
@@ -45,27 +48,36 @@ export const FloatingDock: React.FC = () => {
 
             <div
               role="radiogroup"
-              aria-label="أقسام التطبيق"
+              aria-label={t('أقسام التطبيق', 'App sections')}
               data-glass-host={liquidEnabled ? '' : undefined}
               className="relative isolate grid grid-cols-4 gap-1 z-10"
             >
               {/* Official WebGL2 Traveling Optical Magnifying Lens (or CSS fallback when Liquid Glass is OFF) */}
               {liquidEnabled ? (
-                <GlassLens value={activeTab} orientation="horizontal" />
+                <GlassLens key={dir} value={activeTab} orientation="horizontal" />
               ) : (
                 <div
                   aria-hidden="true"
-                  style={{
-                    width: 'calc((100% - 12px) / 4)',
-                    right: '0px',
-                    transform: `translate3d(calc(-${activeIndex} * (100% + 4px)), 0, 0)`,
-                  }}
+                  style={
+                    isEn
+                      ? {
+                          width: 'calc((100% - 12px) / 4)',
+                          left: '0px',
+                          transform: `translate3d(calc(${activeIndex} * (100% + 4px)), 0, 0)`,
+                        }
+                      : {
+                          width: 'calc((100% - 12px) / 4)',
+                          right: '0px',
+                          transform: `translate3d(calc(-${activeIndex} * (100% + 4px)), 0, 0)`,
+                        }
+                  }
                   className="pointer-events-none absolute top-0 bottom-0 rounded-full lg-dock-lens"
                 />
               )}
 
-              {DOCK_ITEMS.map(({ id, label, sound, Icon }) => {
+              {DOCK_ITEMS.map(({ id, labelAr, labelEn, sound, Icon }) => {
                 const isActive = activeTab === id;
+                const label = t(labelAr, labelEn);
                 return (
                   <button
                     key={id}
@@ -102,7 +114,7 @@ export const FloatingDock: React.FC = () => {
                         }`}
                       />
                       {id === 'review' && dueCount > 0 && (
-                        <span className="absolute -top-1.5 -left-2 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm tabular-nums">
+                        <span className="absolute -top-1.5 -end-2 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm tabular-nums">
                           {dueCount}
                         </span>
                       )}

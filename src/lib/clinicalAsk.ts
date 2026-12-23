@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { getStoredLanguage, type AppLanguage } from '../i18n';
 import type {
   ChatMessageRecord,
   ChatUserContent,
@@ -35,6 +36,7 @@ export interface AskClinicalQuestionParams {
   question: string;
   originalQuestion?: string;
   rotation: RotationId;
+  language?: AppLanguage;
   sessionId?: string;
   history?: ChatHistoryTurn[];
   patientContext?: ClinicalPatientContext;
@@ -48,7 +50,12 @@ export interface AskClinicalQuestionParams {
  * Extracts the last 8–10 conversation turns as concise clinical context
  * so multi-turn follow-ups and missing-info chips keep full case continuity.
  */
-export function buildHistoryPayload(messages: ChatMessageRecord[], maxTurns = 10): ChatHistoryTurn[] {
+export function buildHistoryPayload(
+  messages: ChatMessageRecord[],
+  maxTurns = 10,
+  language?: AppLanguage
+): ChatHistoryTurn[] {
+  const isEn = (language ?? getStoredLanguage()) === 'en';
   const out: ChatHistoryTurn[] = [];
   for (const m of messages.slice(-maxTurns)) {
     if (m.role === 'user') {
@@ -61,9 +68,10 @@ export function buildHistoryPayload(messages: ChatMessageRecord[], maxTurns = 10
       m.response_type === 'clarification_card' || a.response_type === 'clarification_card';
     if (isClarification) {
       if (a.clarification_status === 'submitted' && a.clarification_summary && a.clarification_summary.length > 0) {
+        const prefix = isEn ? 'Selected details: ' : 'البيانات المحددة: ';
         out.push({
           role: 'user',
-          text: `البيانات المحددة: ${a.clarification_summary.join(' • ')}`.slice(0, 400),
+          text: `${prefix}${a.clarification_summary.join(' • ')}`.slice(0, 400),
         });
       }
       continue;
@@ -100,25 +108,39 @@ export function buildHistoryPayload(messages: ChatMessageRecord[], maxTurns = 10
  * Compresses an uploaded Lab or ECG image cleanly on the client before sending
  * so mobile uploads stay fast and lightweight.
  */
-export async function compressClinicalImageFile(file: File): Promise<ClinicalImagePayload> {
+export async function compressClinicalImageFile(
+  file: File,
+  language?: AppLanguage
+): Promise<ClinicalImagePayload> {
+  const isEn = (language ?? getStoredLanguage()) === 'en';
   if (!file.type.startsWith('image/')) {
-    throw new Error('اختر صورة صالحة (JPG / PNG / WebP) لورقة التحليل أو رسم القلب.');
+    throw new Error(
+      isEn
+        ? 'Please select a valid image (JPG / PNG / WebP) of the lab report or ECG.'
+        : 'اختر صورة صالحة (JPG / PNG / WebP) لورقة التحليل أو رسم القلب.'
+    );
   }
   if (file.size > 15 * 1024 * 1024) {
-    throw new Error('حجم الصورة كبير جداً (الحد الأقصى 15 ميجابايت).');
+    throw new Error(
+      isEn
+        ? 'Image file is too large (maximum 15 MB).'
+        : 'حجم الصورة كبير جداً (الحد الأقصى 15 ميجابايت).'
+    );
   }
 
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+    reader.onerror = () =>
+      reject(new Error(isEn ? 'Failed to read image.' : 'تعذر قراءة الصورة.'));
     reader.readAsDataURL(file);
   });
 
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
     el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error('تعذر معالجة الصورة.'));
+    el.onerror = () =>
+      reject(new Error(isEn ? 'Failed to process image.' : 'تعذر معالجة الصورة.'));
     el.src = dataUrl;
   });
 
@@ -130,6 +152,7 @@ export async function compressClinicalImageFile(file: File): Promise<ClinicalIma
     height = Math.max(1, Math.round(height * ratio));
   }
 
+  const defaultImageName = isEn ? 'Clinical image' : 'صورة طبية';
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -139,13 +162,17 @@ export async function compressClinicalImageFile(file: File): Promise<ClinicalIma
       file.type === 'image/png' || file.type === 'image/webp' ? file.type : 'image/jpeg';
     const base64 = dataUrl.replace(/^data:image\/[^;]+;base64,/i, '');
     if (base64.length > 3_400_000) {
-      throw new Error('حجم الصورة أكبر من الحد المسموح. التقط صورة أصغر أو أقل دقة.');
+      throw new Error(
+        isEn
+          ? 'Image exceeds the maximum allowed size. Try a smaller or lower-resolution photo.'
+          : 'حجم الصورة أكبر من الحد المسموح. التقط صورة أصغر أو أقل دقة.'
+      );
     }
     return {
       data: base64,
       mimeType: safeMime,
       previewUrl: dataUrl,
-      name: file.name || 'صورة طبية',
+      name: file.name || defaultImageName,
     };
   }
   // Fill solid white background so transparent PNG lab/ECG captures don't turn black in JPEG
@@ -159,14 +186,18 @@ export async function compressClinicalImageFile(file: File): Promise<ClinicalIma
     base64 = compressedDataUrl.replace(/^data:image\/[^;]+;base64,/i, '');
   }
   if (base64.length > 3_400_000) {
-    throw new Error('حجم الصورة بعد الضغط ما زال كبيراً جداً. جرّب قص الصورة على الأرقام فقط.');
+    throw new Error(
+      isEn
+        ? 'Compressed image is still too large. Try cropping closer to the lab values.'
+        : 'حجم الصورة بعد الضغط ما زال كبيراً جداً. جرّب قص الصورة على الأرقام فقط.'
+    );
   }
 
   return {
     data: base64,
     mimeType: 'image/jpeg',
     previewUrl: compressedDataUrl,
-    name: file.name || 'صورة طبية',
+    name: file.name || defaultImageName,
   };
 }
 
@@ -179,19 +210,32 @@ class HttpApiError extends Error {
   }
 }
 
-export function formatHttpErrorMessage(status: number, serverMessage?: string): string {
+export function formatHttpErrorMessage(
+  status: number,
+  serverMessage?: string,
+  language?: AppLanguage
+): string {
+  const isEn = (language ?? getStoredLanguage()) === 'en';
   const cleanServerMsg = typeof serverMessage === 'string' ? serverMessage.trim() : '';
   if (cleanServerMsg) return cleanServerMsg;
   if (status === 401 || status === 403) {
-    return `خطأ في صلاحية الاتصال بالخادم (${status}). يرجى مراجعة إعدادات الخدمة.`;
+    return isEn
+      ? `Server authorization error (${status}). Please check service configuration.`
+      : `خطأ في صلاحية الاتصال بالخادم (${status}). يرجى مراجعة إعدادات الخدمة.`;
   }
   if (status === 429) {
-    return 'تم الوصول مؤقتاً للحد الأقصى للطلبات (429). انتظر لحظات وأعد المحاولة.';
+    return isEn
+      ? 'Rate limit temporarily reached (429). Wait a moment and try again.'
+      : 'تم الوصول مؤقتاً للحد الأقصى للطلبات (429). انتظر لحظات وأعد المحاولة.';
   }
   if (status >= 500) {
-    return `تعذر الحصول على رد من الخادم حالياً (${status}). أعد المحاولة بعد لحظات.`;
+    return isEn
+      ? `Could not get a response from the server right now (${status}). Please try again shortly.`
+      : `تعذر الحصول على رد من الخادم حالياً (${status}). أعد المحاولة بعد لحظات.`;
   }
-  return `تعذر إتمام الطلب (${status}). أعد المحاولة بعد لحظات.`;
+  return isEn
+    ? `Request failed (${status}). Please try again shortly.`
+    : `تعذر إتمام الطلب (${status}). أعد المحاولة بعد لحظات.`;
 }
 
 /**
@@ -202,6 +246,7 @@ export async function askClinicalQuestion({
   question,
   originalQuestion,
   rotation,
+  language,
   sessionId,
   history,
   patientContext,
@@ -210,14 +255,22 @@ export async function askClinicalQuestion({
   clarificationAnswers,
   signal,
 }: AskClinicalQuestionParams): Promise<GeneralMedicalAnswer> {
+  const resolvedLang: AppLanguage = language ?? getStoredLanguage();
+  const isEn = resolvedLang === 'en';
   const clean = question.trim();
   if (clean.length < 1 && !image?.data) {
-    throw new Error('اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب أولاً.');
+    throw new Error(
+      isEn
+        ? 'Enter a clear clinical question or attach a lab/ECG image first.'
+        : 'اكتب سؤالاً طبياً واضحاً أو أرفق صورة تحليل/رسم قلب أولاً.'
+    );
   }
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new Error(
-      'يبدو أنك غير متصل بالإنترنت حالياً. أعد الاتصال أو استخدم أرشيف الروشتات وحاسبات الشفت الأوفلاين.'
+      isEn
+        ? 'You appear to be offline. Reconnect or use the offline Rx Templates and Shift Calculators.'
+        : 'يبدو أنك غير متصل بالإنترنت حالياً. أعد الاتصال أو استخدم أرشيف الروشتات وحاسبات الشفت الأوفلاين.'
     );
   }
 
@@ -245,6 +298,7 @@ export async function askClinicalQuestion({
         question: clean,
         original_question: originalQuestion?.trim() || undefined,
         rotation,
+        language: resolvedLang,
         session_id: sessionId,
         history: history?.slice(-10),
         patientContext,
@@ -260,7 +314,10 @@ export async function askClinicalQuestion({
       | null;
 
     if (!res.ok) {
-      throw new HttpApiError(res.status, formatHttpErrorMessage(res.status, data?.message));
+      throw new HttpApiError(
+        res.status,
+        formatHttpErrorMessage(res.status, data?.message, resolvedLang)
+      );
     }
 
     const isClarificationCard = Boolean(
@@ -277,7 +334,12 @@ export async function askClinicalQuestion({
             (data.summary_points && data.summary_points.length > 0)))
     );
     if (!hasValidContent || !data) {
-      throw new HttpApiError(502, 'وصلت استجابة غير مكتملة من الخادم (502). أعد المحاولة بعد لحظات.');
+      throw new HttpApiError(
+        502,
+        isEn
+          ? 'Received an incomplete response from the server (502). Please try again shortly.'
+          : 'وصلت استجابة غير مكتملة من الخادم (502). أعد المحاولة بعد لحظات.'
+      );
     }
 
     return data;
@@ -291,19 +353,33 @@ export async function askClinicalQuestion({
         cancelErr.name = 'AbortError';
         throw cancelErr;
       }
-      throw new Error('استغرق الرد وقتاً أطول من المعتاد. جرّب إعادة المحاولة.');
+      throw new Error(
+        isEn
+          ? 'The response took longer than usual. Please try again.'
+          : 'استغرق الرد وقتاً أطول من المعتاد. جرّب إعادة المحاولة.'
+      );
     }
     // Only show offline message when browser reports offline or a true network fetch failure occurs
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       throw new Error(
-        'يبدو أنك غير متصل بالإنترنت حالياً. أعد الاتصال أو استخدم أرشيف الروشتات وحاسبات الشفت الأوفلاين.'
+        isEn
+          ? 'You appear to be offline. Reconnect or use the offline Rx Templates and Shift Calculators.'
+          : 'يبدو أنك غير متصل بالإنترنت حالياً. أعد الاتصال أو استخدم أرشيف الروشتات وحاسبات الشفت الأوفلاين.'
       );
     }
     if (err instanceof TypeError) {
-      throw new Error('تعذر الوصول إلى الخادم بسبب مشكلة في الشبكة. تحقق من اتصال الإنترنت وأعد المحاولة.');
+      throw new Error(
+        isEn
+          ? 'Could not reach the server due to a network issue. Check your connection and try again.'
+          : 'تعذر الوصول إلى الخادم بسبب مشكلة في الشبكة. تحقق من اتصال الإنترنت وأعد المحاولة.'
+      );
     }
     if (err instanceof Error) throw err;
-    throw new Error('حدث خطأ غير متوقع أثناء الاتصال بمحرك البحث الطبي.');
+    throw new Error(
+      isEn
+        ? 'An unexpected error occurred while contacting the clinical search engine.'
+        : 'حدث خطأ غير متوقع أثناء الاتصال بمحرك البحث الطبي.'
+    );
   } finally {
     window.clearTimeout(timeoutId);
     if (signal) {

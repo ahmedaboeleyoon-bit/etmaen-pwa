@@ -176,7 +176,7 @@ function rxFullText(id) {
 
 // Rule 10: rx-25 IDA -> Modern once-daily / alternate-day iron
 {
-  assert(/مرة يومياً|مرة واحدة|يوماً بعد يوم|يوم بعد يوم/.test(rxDrugsText('rx-25')), 'Rule 10 FAIL: rx-25 must use modern once-daily/alternate-day elemental iron');
+  assert(/مرة يومياً|مرة واحدة|يوماً بعد يوم|يوم بعد يوم|\bOD\b|\bq24h\b/.test(rxDrugsText('rx-25')), 'Rule 10 FAIL: rx-25 must use modern once-daily/alternate-day elemental iron');
 }
 
 // Rule 11: rx-26 Hypoglycemia -> Egyptian D25%/D10% + Thiamine + Peds D10% 2ml/kg
@@ -316,7 +316,7 @@ function rxFullText(id) {
 // Rule 32: rx-87 Bacterial Meningitis -> Dexamethasone before/with Ceftriaxone 2g q12h + Ampicillin > 50y
 {
   const full = rxFullText('rx-87');
-  assert(/Dexamethasone/i.test(full) && /2g IV كل 12 ساعة/i.test(full) && /Ampicillin/i.test(full) && /50 سنة/i.test(full), 'Rule 32 FAIL: rx-87 Meningitis missing Dexamethasone timing, 2g q12h Ceftriaxone, or Ampicillin > 50y');
+  assert(/Dexamethasone/i.test(full) && /2g IV (?:كل 12 ساعة|q12h)/i.test(full) && /Ampicillin/i.test(full) && /50 سنة/i.test(full), 'Rule 32 FAIL: rx-87 Meningitis missing Dexamethasone timing, 2g q12h Ceftriaxone, or Ampicillin > 50y');
 }
 
 // Rule 33: rx-90 Dog Bite Rabies PEP -> 15 min soap/water + Deltoid (NO Gluteal) + ERIG/HRIG Cat III
@@ -619,13 +619,24 @@ function rxFullText(id) {
   }
 }
 
-// Rule 80: Zero unbalanced ** markdown bold markers across all 150 Rx + zero non-Egyptian/misspelled legacy brands
+// Rule 80: Zero unbalanced ** markdown bold markers across all 150 Rx + zero raw ** in plain-text fields + zero non-Egyptian/misspelled legacy brands
 {
   for (const rx of RX_TEMPLATES) {
     const fields = [rx.title, rx.complaint, rx.disposition, ...(rx.alternatives||[]), ...(rx.neverDo||[]), ...(rx.patientAdvice||[]), ...(rx.redFlags||[]), ...rx.prescription.flatMap((p) => [p.drug, p.dose, p.duration, p.egpNote||''])];
     for (const f of fields) {
       const cnt = (String(f||'').match(/\*\*/g) || []).length;
       assert(cnt % 2 === 0, `Rule 80a FAIL: ${rx.id} has unbalanced ** bold markers in "${String(f).slice(0, 60)}"`);
+    }
+    const plainFields = [
+      rx.title,
+      rx.complaint,
+      rx.evidenceSource,
+      ...(rx.redFlags || []),
+      ...(rx.patientAdvice || []),
+      ...rx.prescription.map((p) => p.duration),
+    ];
+    for (const pf of plainFields) {
+      assert(!/\*\*/.test(String(pf || '')), `Rule 80c FAIL: ${rx.id} has raw ** in plain-text field "${String(pf).slice(0, 60)}"`);
     }
   }
   const bannedLegacy = /\b(Lohidran|Monurol|Trencidia|Dramamine|Factu|Levophed|Dentnox|Mycoheal|Ezoleta|Biodal|Valavir|Dewax|Waxol|Dovobet|Duratears|Ciprodex|Gyno-Canesten)\b/g;

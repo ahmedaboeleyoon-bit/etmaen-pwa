@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   ChevronLeft,
+  ChevronRight,
   HelpCircle,
   Layers,
   RotateCcw,
@@ -13,7 +15,9 @@ import {
 } from 'lucide-react';
 import type { SrsProgress, Topic } from '../types';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import { getStageMeta, getUpcomingStageNumber } from '../lib/srs';
+import { getLocalizedTopic } from '../lib/localizedContent';
 import { MedicalText } from './MedicalText';
 import { FrostSparkles } from './FrostSparkles';
 import { soundEngine } from '../lib/soundEngine';
@@ -24,8 +28,45 @@ interface ReviewSessionModalProps {
   onClose: () => void;
 }
 
+function getLocalizedStageMeta(stage: 1 | 2 | 3 | 4 | 5, isEn: boolean) {
+  if (!isEn) return getStageMeta(stage);
+  switch (stage) {
+    case 1:
+      return {
+        title: 'Stage 2: Common ER Pitfalls',
+        dayBadge: 'Day 1',
+        description: 'Common ER pitfalls + advanced clinical question',
+      };
+    case 2:
+      return {
+        title: 'Stage 3: Differential Diagnosis (DDx)',
+        dayBadge: 'Day 3',
+        description: 'Differential diagnosis + clinical twist case',
+      };
+    case 3:
+      return {
+        title: 'Stage 4: Alternatives & Complications',
+        dayBadge: 'Day 7',
+        description: 'Economic alternatives, complications & advanced question',
+      };
+    case 4:
+      return {
+        title: 'Final Mastery Review (Day 21)',
+        dayBadge: 'Day 21',
+        description: 'Quick consolidation review to unlock Mastered',
+      };
+    case 5:
+      return {
+        title: 'Mastered',
+        dayBadge: 'Mastered',
+        description: 'Completed the full spaced-repetition curve',
+      };
+  }
+}
+
 export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session, onClose }) => {
   const { prefs, openGlossaryTerm, recordMistake, submitSrsEvaluation, registerModalOpen } = useApp();
+  const { lang, isEn, dir, t } = useLanguage();
   const liquidEnabled = prefs.liquidGlass !== false;
   const [step, setStep] = useState<'content' | 'question' | 'rate'>('content');
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -55,9 +96,10 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
 
   if (!session) return null;
 
-  const { progress, topic } = session;
+  const { progress } = session;
+  const topic = getLocalizedTopic(session.topic, lang);
   const upcomingStage = getUpcomingStageNumber(progress);
-  const stageMeta = getStageMeta(progress.stage);
+  const stageMeta = getLocalizedStageMeta(progress.stage, isEn);
 
   const stageContent =
     upcomingStage === 2
@@ -85,12 +127,15 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
     onClose();
   };
 
+  const ForwardIcon = isEn ? ChevronRight : ChevronLeft;
+
   return createPortal(
     <div
+      dir={dir}
       className="fixed inset-0 z-40 bg-[#F8FAFC] dark:bg-[#0B1220] flex flex-col overflow-hidden animate-fade-in"
       role="dialog"
       aria-modal="true"
-      aria-label={`مراجعة موضوع ${topic.title}`}
+      aria-label={t(`مراجعة موضوع ${topic.title}`, `Review topic: ${topic.title}`)}
     >
       {/* Full-Page Top Navigation Header */}
       <header className="shrink-0 bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/80 dark:border-slate-800/80 safe-top">
@@ -102,8 +147,12 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
               onClick={onClose}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/85 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-bold transition active:scale-95"
             >
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>رجوع</span>
+              {isEn ? (
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{t('رجوع', 'Back')}</span>
             </button>
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/50 text-[11.5px] font-bold text-indigo-700 dark:text-indigo-300">
@@ -129,15 +178,26 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                 <div className="rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 p-4 flex items-center gap-3 text-[13.5px] text-amber-950 dark:text-amber-100 leading-7">
                   <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
                   <span>
-                    مراجعة <strong>اليوم 21 (التثبيت النهائي)</strong>! بعد هذه المراجعة ينتقل الموضوع إلى قائمة{' '}
-                    <strong>Mastered</strong>.
+                    {isEn ? (
+                      <>
+                        <strong>Day 21 Final Mastery Review!</strong> After completing this session,
+                        this topic moves to <strong>Mastered</strong>.
+                      </>
+                    ) : (
+                      <>
+                        مراجعة <strong>اليوم 21 (التثبيت النهائي)</strong>! بعد هذه المراجعة ينتقل
+                        الموضوع إلى قائمة <strong>Mastered</strong>.
+                      </>
+                    )}
                   </span>
                 </div>
               )}
 
               <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2.5">
                 <h2 className="text-[17px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                  {isFinalMasteryCheck ? 'مراجعة التثبيت الشاملة (يوم 21)' : stageContent.title}
+                  {isFinalMasteryCheck
+                    ? t('مراجعة التثبيت الشاملة (يوم 21)', 'Comprehensive Mastery Recap (Day 21)')
+                    : stageContent.title}
                 </h2>
                 <p className="text-[15px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85]">
                   <MedicalText
@@ -174,7 +234,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
             <div className="space-y-4 animate-fade-in">
               <div className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
                 <div className="text-[12px] font-bold text-indigo-700 dark:text-indigo-300">
-                  سؤال المرحلة المتقدم
+                  {t('سؤال المرحلة المتقدم', 'Advanced Stage Question')}
                 </div>
                 <p className="text-[15.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
                   <MedicalText
@@ -218,7 +278,9 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                           handleAnswer(idx);
                         }
                       }}
-                      className={`w-full text-right rounded-2xl border p-4 text-[14.5px] leading-[1.8] flex items-start gap-3 transition ${
+                      className={`w-full rounded-2xl border p-4 text-[14.5px] leading-[1.8] flex items-start gap-3 transition ${
+                        isEn ? 'text-left' : 'text-right'
+                      } ${
                         answered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
                       } ${style}`}
                     >
@@ -261,7 +323,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                       className="w-full py-3 rounded-full bg-white dark:bg-[#131D31] hover:bg-slate-100 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-300 border border-slate-200/90 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition"
                     >
                       <HelpCircle className="w-4 h-4" />
-                      <span>فهمني أكتر</span>
+                      <span>{t('فهمني أكتر', 'Explain Deeper')}</span>
                     </button>
                   ) : (
                     <div className="rounded-2xl bg-white dark:bg-[#131D31] border border-sky-200 dark:border-sky-800/60 p-4 sm:p-5 text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85]">
@@ -286,10 +348,13 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
 
               <div className="relative z-10 space-y-1.5">
                 <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9]">
-                  قيّم ثبات المعلومة في ذهنك الآن
+                  {t('قيّم ثبات المعلومة في ذهنك الآن', 'Rate your recall confidence now')}
                 </h2>
                 <p className="text-[14px] text-[#64748B] dark:text-[#94A3B8] leading-7">
-                  خوارزمية المراجعة المتباعدة (SM-2) ستحدد موعد المرحلة التالية بناءً على اختيارك الصادق.
+                  {t(
+                    'خوارزمية المراجعة المتباعدة (SM-2) ستحدد موعد المرحلة التالية بناءً على اختيارك الصادق.',
+                    'The SM-2 spaced repetition algorithm will schedule your next stage based on your honest rating.'
+                  )}
                 </p>
               </div>
 
@@ -303,8 +368,8 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                   <CheckCircle2 className="w-5 h-5" />
                   <span>
                     {isFinalMasteryCheck
-                      ? 'ثبتت تماماً (انقل لـ Mastered 🏆)'
-                      : 'ثبتت (انقل للمرحلة الجاية)'}
+                      ? t('ثبتت تماماً (انقل لـ Mastered 🏆)', 'Locked in! (Move to Mastered 🏆)')
+                      : t('ثبتت (انقل للمرحلة الجاية)', 'Solid Recall (Advance to Next Stage)')}
                   </span>
                 </button>
 
@@ -315,7 +380,7 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                   className="w-full py-4 px-5 rounded-full bg-amber-50 hover:bg-amber-100/80 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-300/70 dark:border-amber-400/40 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>نسيتها (عيدها بكرة)</span>
+                  <span>{t('نسيتها (عيدها بكرة)', 'Needs Review (Repeat Tomorrow)')}</span>
                 </button>
               </div>
             </div>
@@ -332,13 +397,13 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                 <GlassButton
                   material="tinted"
                   size="lg"
-                  icon={<ChevronLeft aria-hidden="true" />}
+                  icon={<ForwardIcon aria-hidden="true" />}
                   iconPosition="end"
                   data-sound="card-nav"
                   onClick={() => setStep('question')}
                   className="w-full rounded-full bg-sky-600 text-white text-sm font-bold"
                 >
-                  انتقل للسؤال المتقدم
+                  {t('انتقل للسؤال المتقدم', 'Continue to Advanced Question')}
                 </GlassButton>
               ) : (
                 <button
@@ -347,22 +412,22 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                   onClick={() => setStep('question')}
                   className="ios-btn-primary w-full py-3.5 text-sm"
                 >
-                  <span>انتقل للسؤال المتقدم</span>
-                  <ChevronLeft className="w-4 h-4" />
+                  <span>{t('انتقل للسؤال المتقدم', 'Continue to Advanced Question')}</span>
+                  <ForwardIcon className="w-4 h-4" />
                 </button>
               )
             ) : liquidEnabled ? (
               <GlassButton
                 material="tinted"
                 size="lg"
-                icon={<ChevronLeft aria-hidden="true" />}
+                icon={<ForwardIcon aria-hidden="true" />}
                 iconPosition="end"
                 data-sound="card-nav"
                 disabled={selectedOption === null}
                 onClick={() => setStep('rate')}
                 className="w-full rounded-full bg-sky-600 text-white text-sm font-bold disabled:opacity-45"
               >
-                تقييم الحفظ والانتقال للمرحلة
+                {t('تقييم الحفظ والانتقال للمرحلة', 'Rate Recall & Continue')}
               </GlassButton>
             ) : (
               <button
@@ -372,8 +437,8 @@ export const ReviewSessionModal: React.FC<ReviewSessionModalProps> = ({ session,
                 onClick={() => setStep('rate')}
                 className="ios-btn-primary w-full py-3.5 text-sm disabled:opacity-45"
               >
-                <span>تقييم الحفظ والانتقال للمرحلة</span>
-                <ChevronLeft className="w-4 h-4" />
+                <span>{t('تقييم الحفظ والانتقال للمرحلة', 'Rate Recall & Continue')}</span>
+                <ForwardIcon className="w-4 h-4" />
               </button>
             )}
           </div>

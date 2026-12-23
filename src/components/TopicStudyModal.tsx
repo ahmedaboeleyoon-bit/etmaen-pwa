@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   Activity,
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Award,
   CheckCircle2,
@@ -20,10 +21,11 @@ import {
 } from 'lucide-react';
 import type { Topic } from '../types';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
+import { getLocalizedTopic, resolveLocalizedTopicStations } from '../lib/localizedContent';
 import { Ltr, MedicalText } from './MedicalText';
 import { FrostSparkles } from './FrostSparkles';
 import { soundEngine } from '../lib/soundEngine';
-import { resolveTopicStations } from '../lib/stationsBuilder';
 import { GlassButton } from '@/components/liquid-glass';
 
 interface TopicStudyModalProps {
@@ -32,11 +34,11 @@ interface TopicStudyModalProps {
 }
 
 const STATION_META = [
-  { label: 'حالة حقيقية جايالك دلوقتي', Icon: Activity },
-  { label: 'شرح عام للموضوع', Icon: Stethoscope },
-  { label: 'التحاليل والفحوصات', Icon: FlaskConical },
-  { label: 'بطاقة الروشتة وأسعار مصر', Icon: Pill },
-  { label: 'اختبار الحالات والقاعدة الذهبية', Icon: CheckCircle2 },
+  { labelAr: 'حالة حقيقية جايالك دلوقتي', labelEn: 'Real ER Case Coming In Now', Icon: Activity },
+  { labelAr: 'شرح عام للموضوع', labelEn: 'Clinical Overview', Icon: Stethoscope },
+  { labelAr: 'التحاليل والفحوصات', labelEn: 'Labs & Diagnostics', Icon: FlaskConical },
+  { labelAr: 'بطاقة الروشتة وأسعار مصر', labelEn: 'ER & Home Rx + Egypt Prices', Icon: Pill },
+  { labelAr: 'اختبار الحالات والقاعدة الذهبية', labelEn: 'Clinical Cases & Golden Rule', Icon: CheckCircle2 },
 ];
 
 interface WhyDisclosureProps {
@@ -50,10 +52,12 @@ const WhyDisclosure: React.FC<WhyDisclosureProps> = ({
   note,
   extraGlossary,
   onSelectTerm,
-  label = 'ليه؟',
+  label,
 }) => {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   if (!note || !note.trim()) return null;
+  const resolvedLabel = label ?? t('ليه؟', 'Why?');
 
   return (
     <div className="mt-2">
@@ -68,7 +72,7 @@ const WhyDisclosure: React.FC<WhyDisclosureProps> = ({
         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/85 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-[12px] font-semibold transition active:scale-95"
       >
         <HelpCircle className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-        <span>{label}</span>
+        <span>{resolvedLabel}</span>
         <ChevronDown
           aria-hidden="true"
           className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
@@ -88,9 +92,15 @@ const WhyDisclosure: React.FC<WhyDisclosureProps> = ({
   );
 };
 
-export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose }) => {
+export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic: rawTopic, onClose }) => {
   const { prefs, openGlossaryTerm, recordMistake, completeTopicFoundation, registerModalOpen } = useApp();
+  const { lang, isEn, dir, t } = useLanguage();
   const liquidEnabled = prefs.liquidGlass !== false;
+
+  const topic = useMemo(
+    () => (rawTopic ? getLocalizedTopic(rawTopic, lang) : null),
+    [rawTopic, lang]
+  );
 
   const [stationIndex, setStationIndex] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [completedDone, setCompletedDone] = useState(false);
@@ -123,8 +133,10 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
   const [isSwipingCard, setIsSwipingCard] = useState(false);
   const [hasNavigated, setHasNavigated] = useState(false);
 
+  const topicId = rawTopic?.id ?? null;
+
   useEffect(() => {
-    if (topic) {
+    if (topicId) {
       setStationIndex(0);
       setCompletedDone(false);
       setS1Choice(null);
@@ -137,7 +149,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
       setCardDragX(0);
       setHasNavigated(false);
     }
-  }, [topic]);
+  }, [topicId]);
 
   // Reset vertical scroll position cleanly when switching stations or quiz questions
   useEffect(() => {
@@ -147,29 +159,33 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
   }, [stationIndex, questionIndex, completedDone]);
 
   useEffect(() => {
-    if (!topic) return;
+    if (!topicId) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [topic, onClose]);
+  }, [topicId, onClose]);
 
   useEffect(() => {
-    if (!topic) return;
+    if (!topicId) return;
     return registerModalOpen();
-  }, [topic, registerModalOpen]);
+  }, [topicId, registerModalOpen]);
 
   const stations = useMemo(
-    () => (topic ? resolveTopicStations(topic) : null),
-    [topic]
+    () => (topic ? resolveLocalizedTopicStations(topic, lang) : null),
+    [topic, lang]
   );
 
   if (!topic || !stations) return null;
 
   const activeMeta = STATION_META[stationIndex];
   const StationIcon = activeMeta.Icon;
+  const activeStationLabel = isEn ? activeMeta.labelEn : activeMeta.labelAr;
   const currentQuestion = topic.questions[questionIndex];
+  const BackArrowIcon = isEn ? ArrowLeft : ArrowRight;
+  const PrevChevron = isEn ? ChevronLeft : ChevronRight;
+  const NextChevron = isEn ? ChevronRight : ChevronLeft;
 
   const goNextStation = () => {
     if (stationIndex < 4) {
@@ -206,8 +222,8 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     const dy = e.touches[0].clientY - touchStartY.current;
     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 14) {
       setIsSwipingCard(true);
-      const hittingStartEdge = stationIndex === 0 && dx < 0;
-      const hittingEndEdge = stationIndex === 4 && dx > 0;
+      const hittingStartEdge = stationIndex === 0 && (isEn ? dx > 0 : dx < 0);
+      const hittingEndEdge = stationIndex === 4 && (isEn ? dx < 0 : dx > 0);
       const factor = hittingStartEdge || hittingEndEdge ? 0.22 : 0.65;
       setCardDragX(Math.max(-95, Math.min(95, dx * factor)));
     }
@@ -225,10 +241,12 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
     setCardDragX(0);
     setIsSwipingCard(false);
     if (!wasHorizontalSwipe) return;
-    if (dx > 62 && stationIndex < 4) {
+    const swipedForward = isEn ? dx < -62 : dx > 62;
+    const swipedBack = isEn ? dx > 62 : dx < -62;
+    if (swipedForward && stationIndex < 4) {
       soundEngine.play('card-nav');
       goNextStation();
-    } else if (dx < -62 && stationIndex > 0) {
+    } else if (swipedBack && stationIndex > 0) {
       soundEngine.play('card-nav');
       goPrevStation();
     }
@@ -276,45 +294,49 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
   return createPortal(
     <div
+      dir={dir}
       className="fixed inset-0 z-40 bg-[#F8FAFC] dark:bg-[#0B1220] etmaen-focused-surface flex flex-col overflow-hidden animate-fade-in"
       role="dialog"
       aria-modal="true"
-      aria-label={`دراسة موضوع ${topic.title}`}
+      aria-label={t(`دراسة موضوع ${topic.title}`, `Study topic: ${topic.title}`)}
     >
       {/* Full-Page Native Top Navigation Header */}
       <header className="shrink-0 bg-white/95 dark:bg-[#0F172A]/95 etmaen-focused-surface border-b border-slate-200/80 dark:border-slate-800/80 safe-top">
         <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 pt-2 pb-3.5 space-y-2.5">
           {/* Apple Stories-style 5-Station Segmented Progress Track at very top */}
-          <div className="flex gap-1.5" aria-label="شريط تقدم المحطات">
-            {STATION_META.map((m, idx) => (
-              <button
-                key={m.label}
-                type="button"
-                aria-label={m.label}
-                title={m.label}
-                onClick={() => {
-                  if (!completedDone) {
-                    setHasNavigated(true);
-                    setStationIndex(idx as 0 | 1 | 2 | 3 | 4);
-                  }
-                }}
-                className="flex-1 py-2 -my-1.5 group cursor-pointer"
-              >
-                <span
-                  className={`block h-[3px] w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800`}
+          <div className="flex gap-1.5" aria-label={t('شريط تقدم المحطات', 'Station progress bar')}>
+            {STATION_META.map((m, idx) => {
+              const mLabel = isEn ? m.labelEn : m.labelAr;
+              return (
+                <button
+                  key={m.labelEn}
+                  type="button"
+                  aria-label={mLabel}
+                  title={mLabel}
+                  onClick={() => {
+                    if (!completedDone) {
+                      setHasNavigated(true);
+                      setStationIndex(idx as 0 | 1 | 2 | 3 | 4);
+                    }
+                  }}
+                  className="flex-1 py-2 -my-1.5 group cursor-pointer"
                 >
                   <span
-                    className={`block h-full rounded-full transition-all duration-300 ease-out ${
-                      completedDone || idx < stationIndex
-                        ? 'w-full bg-emerald-500'
-                        : idx === stationIndex
-                          ? 'w-full bg-sky-600 dark:bg-sky-400'
-                          : 'w-0 bg-sky-600 dark:bg-sky-400'
-                    }`}
-                  />
-                </span>
-              </button>
-            ))}
+                    className={`block h-[3px] w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800`}
+                  >
+                    <span
+                      className={`block h-full rounded-full transition-all duration-300 ease-out ${
+                        completedDone || idx < stationIndex
+                          ? 'w-full bg-emerald-500'
+                          : idx === stationIndex
+                            ? 'w-full bg-sky-600 dark:bg-sky-400'
+                            : 'w-0 bg-sky-600 dark:bg-sky-400'
+                      }`}
+                    />
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Top bar: Back pill + Station pill */}
@@ -325,8 +347,8 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
               onClick={onClose}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/85 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-bold transition active:scale-95"
             >
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>رجوع</span>
+              <BackArrowIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('رجوع', 'Back')}</span>
             </button>
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/50 border border-sky-200/70 dark:border-sky-800/50 text-[11.5px] font-bold text-sky-800 dark:text-sky-300">
@@ -334,13 +356,18 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                 <>
                   <StationIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>
-                    {topic.dayNumber ? `اليوم ${topic.dayNumber} · ` : ''}المحطة {stationIndex + 1} من 5
+                    {topic.dayNumber
+                      ? t(`اليوم ${topic.dayNumber} · `, `Day ${topic.dayNumber} · `)
+                      : ''}
+                    {t(`المحطة ${stationIndex + 1} من 5`, `Station ${stationIndex + 1} of 5`)}
                   </span>
                 </>
               ) : (
                 <>
                   <Award className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                  <span className="text-emerald-700 dark:text-emerald-300">تم إتمام الـ 5 محطات</span>
+                  <span className="text-emerald-700 dark:text-emerald-300">
+                    {t('تم إتمام الـ 5 محطات', 'All 5 Stations Completed')}
+                  </span>
                 </>
               )}
             </div>
@@ -357,7 +384,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
             </h1>
             {!completedDone && (
               <p className="text-[12.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                {activeMeta.label}
+                {activeStationLabel}
               </p>
             )}
           </div>
@@ -392,7 +419,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                 <div className="space-y-5 animate-fade-in">
                   {/* Eye-Comfort Clinical Vitals Strip (Calm Soft Slate in Light, Deep Slate in Dark) */}
                   <section
-                    aria-label="شاشة العلامات الحيوية"
+                    aria-label={t('شاشة العلامات الحيوية', 'ER Vitals Monitor')}
                     className="rounded-[24px] bg-[#EEF3F8] dark:bg-[#111C30] border border-slate-200/90 dark:border-slate-700/70 p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex items-center justify-between text-[11.5px] font-bold text-slate-600 dark:text-slate-300">
@@ -400,7 +427,9 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                         <Ltr className="tracking-wide text-slate-700 dark:text-sky-300">ER VITALS</Ltr>
                       </span>
-                      <span className="text-slate-500 dark:text-slate-400 font-semibold">عند الوصول للاستقبال</span>
+                      <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                        {t('عند الوصول للاستقبال', 'On ER Arrival')}
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
@@ -432,12 +461,18 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                               <span className={`w-2 h-2 rounded-full shrink-0 ${statusStyles.dot}`} />
                               <Ltr className="text-[12px] font-bold text-slate-600 dark:text-slate-300">{v.label}</Ltr>
                             </div>
-                            <div className="text-left">
+                            <div className={isEn ? 'text-right' : 'text-left'}>
                               <Ltr className={`text-[15px] font-extrabold tabular-nums ${statusStyles.val}`}>
                                 {v.value}
                               </Ltr>
                               {v.unit && (
-                                <Ltr className="text-[11px] text-slate-500 dark:text-slate-400 mr-1">{v.unit}</Ltr>
+                                <Ltr
+                                  className={`text-[11px] text-slate-500 dark:text-slate-400 ${
+                                    isEn ? 'ml-1' : 'mr-1'
+                                  }`}
+                                >
+                                  {v.unit}
+                                </Ltr>
                               )}
                             </div>
                           </div>
@@ -447,16 +482,24 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   </section>
 
                   {/* Colloquial Patient/Family Quote */}
-                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 border-r-[3.5px] border-r-sky-600 dark:border-r-sky-400 p-5 space-y-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)]">
+                  <section
+                    className={`rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)] ${
+                      isEn
+                        ? 'border-l-[3.5px] border-l-sky-600 dark:border-l-sky-400'
+                        : 'border-r-[3.5px] border-r-sky-600 dark:border-r-sky-400'
+                    }`}
+                  >
                     <div className="text-[12px] font-bold text-sky-700 dark:text-sky-300">
-                      الكلمة الأولى على باب الاستقبال
+                      {t('الكلمة الأولى على باب الاستقبال', 'First Words at the ER Door')}
                     </div>
                     <p className="text-[15.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
-                      «<MedicalText
+                      {isEn ? '“' : '«'}
+                      <MedicalText
                         text={stations.station1.patientQuote}
                         extraGlossary={topic.glossary}
                         onSelectTerm={openGlossaryTerm}
-                      />»
+                      />
+                      {isEn ? '”' : '»'}
                     </p>
                   </section>
 
@@ -506,7 +549,9 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                                 handlePickStation1(idx as 0 | 1);
                               }
                             }}
-                            className={`w-full text-right rounded-2xl border p-4 text-[14.5px] font-medium leading-[1.8] flex items-start gap-3 transition ${
+                            className={`w-full rounded-2xl border p-4 text-[14.5px] font-medium leading-[1.8] flex items-start gap-3 transition ${
+                              isEn ? 'text-left' : 'text-right'
+                            } ${
                               picked ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
                             } ${cls}`}
                           >
@@ -551,7 +596,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
                   {!hasNavigated && (
                     <p className="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-                      اسحب للتنقل بين المحطات
+                      {t('اسحب للتنقل بين المحطات', 'Swipe to move between stations')}
                     </p>
                   )}
                 </div>
@@ -562,7 +607,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                 <div className="space-y-5 animate-fade-in">
                   <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
                     <h2 className="text-[14px] font-bold text-sky-700 dark:text-sky-300">
-                      1. إيه اللي بيحصل في الجسم؟
+                      {t('1. إيه اللي بيحصل في الجسم؟', '1. Pathophysiology — What Is Happening?')}
                     </h2>
                     <p className="text-[15px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85]">
                       <MedicalText
@@ -575,7 +620,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
                   <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
                     <h2 className="text-[14px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                      2. أشهر الأسباب في الاستقبال
+                      {t('2. أشهر الأسباب في الاستقبال', '2. Most Common ER Causes')}
                     </h2>
                     <ul className="space-y-2.5 text-[14.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8]">
                       {stations.station2.commonCauses.map((cause, idx) => (
@@ -593,10 +638,14 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     </ul>
                   </section>
 
-                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 border-r-[3.5px] border-r-rose-600 p-5 space-y-3">
+                  <section
+                    className={`rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3 ${
+                      isEn ? 'border-l-[3.5px] border-l-rose-600' : 'border-r-[3.5px] border-r-rose-600'
+                    }`}
+                  >
                     <h2 className="text-[14px] font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>3. أهم Red Flags تخلي عينك عليها</span>
+                      <span>{t('3. أهم Red Flags تخلي عينك عليها', '3. Critical Red Flags to Watch For')}</span>
                     </h2>
                     <div className="space-y-3">
                       {stations.station2.redFlags.map((rf, idx) => (
@@ -682,7 +731,9 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                             </h3>
                             {isCritical && (
                               <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 shrink-0">
-                                {isRevealed ? 'تم الكشف ✓' : 'اضغط للاكتشاف · Red Flag'}
+                                {isRevealed
+                                  ? t('تم الكشف ✓', 'Revealed ✓')
+                                  : t('اضغط للاكتشاف · Red Flag', 'Tap to Reveal · Red Flag')}
                               </span>
                             )}
                           </div>
@@ -690,7 +741,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           <div className="grid grid-cols-2 gap-4 text-[13.5px] leading-6">
                             <div>
                               <div className="text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                                الطبيعي (النورمال)
+                                {t('الطبيعي (النورمال)', 'Normal Range')}
                               </div>
                               <div className="text-[#475569] dark:text-slate-300 mt-0.5">
                                 <MedicalText
@@ -703,7 +754,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
                             <div>
                               <div className="text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                                المتوقع هنا
+                                {t('المتوقع هنا', 'Expected Here')}
                               </div>
                               <div
                                 className={`font-semibold mt-0.5 ${
@@ -724,11 +775,13 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           {isCritical && isRevealed && lab.redFlagReveal && (
                             <div
                               onClick={(e) => e.stopPropagation()}
-                              className="mt-3.5 rounded-2xl bg-white dark:bg-[#192338] border border-rose-200/90 dark:border-rose-800/50 border-r-[3px] border-r-rose-600 p-3.5 text-[13.5px] text-[#1E293B] dark:text-[#E2E8F0] leading-[1.8] animate-fade-in"
+                              className={`mt-3.5 rounded-2xl bg-white dark:bg-[#192338] border border-rose-200/90 dark:border-rose-800/50 p-3.5 text-[13.5px] text-[#1E293B] dark:text-[#E2E8F0] leading-[1.8] animate-fade-in ${
+                                isEn ? 'border-l-[3px] border-l-rose-600' : 'border-r-[3px] border-r-rose-600'
+                              }`}
                             >
                               <div className="font-bold text-[12px] text-rose-700 dark:text-rose-300 mb-1 flex items-center gap-1.5">
                                 <ShieldAlert className="w-4 h-4 shrink-0" />
-                                <span>ليه القيمة دي أخطر نقطة؟</span>
+                                <span>{t('ليه القيمة دي أخطر نقطة؟', 'Why is this the most critical value?')}</span>
                               </div>
                               <MedicalText
                                 text={lab.redFlagReveal}
@@ -739,7 +792,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                                 note={lab.whyNote}
                                 extraGlossary={topic.glossary}
                                 onSelectTerm={openGlossaryTerm}
-                                label="تفصيل إضافي؟"
+                                label={t('تفصيل إضافي؟', 'More detail?')}
                               />
                             </div>
                           )}
@@ -765,10 +818,10 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/90 overflow-hidden shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)]">
                     <div className="px-5 py-3.5 bg-[#F1F5F9]/80 dark:bg-slate-800/55 flex items-center justify-between gap-2">
                       <span className="text-[13.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                        ℞ روشتة الاستقبال (ER Rx)
+                        {t('℞ روشتة الاستقبال (ER Rx)', '℞ Emergency Orders (ER Rx)')}
                       </span>
                       <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
-                        علّم على الدواء اللي جهزته
+                        {t('علّم على الدواء اللي جهزته', 'Check off prepared orders')}
                       </span>
                     </div>
 
@@ -780,7 +833,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           <div className="flex items-start gap-3">
                             <button
                               type="button"
-                              aria-label="تحديد خطوة العلاج"
+                              aria-label={t('تحديد خطوة العلاج', 'Toggle ER order')}
                               onClick={() => toggleRxItem(key)}
                               className="mt-0.5 shrink-0 rounded-full"
                             >
@@ -832,10 +885,10 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/90 overflow-hidden shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)]">
                     <div className="px-5 py-3.5 bg-[#F1F5F9]/80 dark:bg-slate-800/55 flex items-center justify-between gap-2">
                       <span className="text-[13.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                        ℞ روشتة البيت / الخروج (Home Rx)
+                        {t('℞ روشتة البيت / الخروج (Home Rx)', '℞ Discharge / Home Rx')}
                       </span>
                       <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
-                        أسعار تقريبية بمصر
+                        {t('أسعار تقريبية بمصر', 'Approx. Egypt prices')}
                       </span>
                     </div>
 
@@ -847,7 +900,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           <div className="flex items-start gap-3">
                             <button
                               type="button"
-                              aria-label="تحديد دواء الخروج"
+                              aria-label={t('تحديد دواء الخروج', 'Toggle discharge drug')}
                               onClick={() => toggleRxItem(key)}
                               className="mt-0.5 shrink-0 rounded-full"
                             >
@@ -895,11 +948,15 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     })}
                   </section>
 
-                  {/* Calm Red Forbidden Box: إوعى تعمل كده */}
-                  <section className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 border-r-[3.5px] border-r-rose-600 p-5 space-y-3">
+                  {/* Calm Red Forbidden Box: Never Do */}
+                  <section
+                    className={`rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3 ${
+                      isEn ? 'border-l-[3.5px] border-l-rose-600' : 'border-r-[3.5px] border-r-rose-600'
+                    }`}
+                  >
                     <div className="text-[14px] font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>إوعى تعمل كده (ممنوعات قاتلة)</span>
+                      <span>{t('إوعى تعمل كده (ممنوعات قاتلة)', 'Never Do (Fatal Pitfalls)')}</span>
                     </div>
                     <div className="space-y-2.5">
                       {stations.station4.neverDo.map((nd, idx) => (
@@ -932,9 +989,14 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   <div className="rounded-[24px] bg-white dark:bg-[#131D31] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
                     <div className="flex items-center justify-between text-[12px] font-bold text-sky-700 dark:text-sky-300">
                       <span>
-                        حالة إكلينيكية {questionIndex + 1} من {topic.questions.length}
+                        {t(
+                          `حالة إكلينيكية ${questionIndex + 1} من ${topic.questions.length}`,
+                          `Clinical Case ${questionIndex + 1} of ${topic.questions.length}`
+                        )}
                       </span>
-                      <span className="text-[#64748B] dark:text-[#94A3B8] font-medium">تُحفظ الأخطاء في «خلي بالك»</span>
+                      <span className="text-[#64748B] dark:text-[#94A3B8] font-medium">
+                        {t('تُحفظ الأخطاء في «خلي بالك»', 'Missed cases save to Watch Out')}
+                      </span>
                     </div>
                     <p className="text-[15.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
                       <MedicalText
@@ -979,7 +1041,9 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                               handleSelectOption(idx);
                             }
                           }}
-                          className={`w-full text-right rounded-2xl border p-4 text-[14.5px] leading-[1.8] flex items-start gap-3 transition ${
+                          className={`w-full rounded-2xl border p-4 text-[14.5px] leading-[1.8] flex items-start gap-3 transition ${
+                            isEn ? 'text-left' : 'text-right'
+                          } ${
                             answered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
                           } ${style}`}
                         >
@@ -1015,8 +1079,11 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                       >
                         <div className="font-bold text-[13px] mb-1.5">
                           {selectedOption === currentQuestion.correctIndex
-                            ? 'إجابة ممتازة يا دكتور!'
-                            : 'ولا يهمك — تم حفظ السؤال تلقائياً في قائمة «خلي بالك»'}
+                            ? t('إجابة ممتازة يا دكتور!', 'Spot on, Doctor!')
+                            : t(
+                                'ولا يهمك — تم حفظ السؤال تلقائياً في قائمة «خلي بالك»',
+                                'No worries — saved automatically to your "Watch Out" list'
+                              )}
                         </div>
                         <MedicalText
                           text={currentQuestion.explanation}
@@ -1033,13 +1100,13 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                           className="w-full py-3 px-4 rounded-full bg-white dark:bg-[#131D31] hover:bg-slate-100 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-300 border border-slate-200/90 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]"
                         >
                           <HelpCircle className="w-4 h-4" />
-                          <span>فهمني أكتر</span>
+                          <span>{t('فهمني أكتر', 'Explain Deeper')}</span>
                         </button>
                       ) : (
                         <div className="rounded-2xl bg-white dark:bg-[#131D31] border border-sky-200/80 dark:border-sky-800/50 p-4 sm:p-5 text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85] space-y-2 animate-fade-in">
                           <div className="flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-300 text-xs">
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>شرح أعمق (فهمني أكتر)</span>
+                            <span>{t('شرح أعمق (فهمني أكتر)', 'Deeper Explanation')}</span>
                           </div>
                           <p>
                             <MedicalText
@@ -1067,22 +1134,40 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
 
               <div className="relative z-10 space-y-1">
                 <h2 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9]">
-                  أتممت الـ 5 محطات بنجاح!
+                  {t('أتممت الـ 5 محطات بنجاح!', 'All 5 Stations Completed!')}
                 </h2>
                 <p className="text-[15px] text-[#475569] dark:text-[#94A3B8] leading-7">
-                  أجبت بشكل صحيح على{' '}
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                    {correctCount} من {topic.questions.length}
-                  </span>{' '}
-                  حالات إكلينيكية.
+                  {isEn ? (
+                    <>
+                      You answered{' '}
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        {correctCount} of {topic.questions.length}
+                      </span>{' '}
+                      clinical cases correctly.
+                    </>
+                  ) : (
+                    <>
+                      أجبت بشكل صحيح على{' '}
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        {correctCount} من {topic.questions.length}
+                      </span>{' '}
+                      حالات إكلينيكية.
+                    </>
+                  )}
                 </p>
               </div>
 
               {/* Golden Rule in One Line */}
-              <div className="relative z-10 rounded-[24px] bg-white dark:bg-[#131D31] border border-amber-300/60 dark:border-amber-700/50 border-r-[3.5px] border-r-amber-500 p-5 text-right space-y-2">
+              <div
+                className={`relative z-10 rounded-[24px] bg-white dark:bg-[#131D31] border border-amber-300/60 dark:border-amber-700/50 p-5 space-y-2 ${
+                  isEn
+                    ? 'border-l-[3.5px] border-l-amber-500 text-left'
+                    : 'border-r-[3.5px] border-r-amber-500 text-right'
+                }`}
+              >
                 <div className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 shrink-0" />
-                  <span>القاعدة الذهبية في سطر واحد</span>
+                  <span>{t('القاعدة الذهبية في سطر واحد', 'One-Line Golden Rule')}</span>
                 </div>
                 <p className="text-[15.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.85]">
                   <MedicalText
@@ -1094,7 +1179,17 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
               </div>
 
               <div className="relative z-10 rounded-2xl bg-[#EFF4F9] dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 p-4 text-[13px] text-[#334155] dark:text-[#CBD5E1] leading-7">
-                تمت إضافة <strong>«{topic.title}»</strong> تلقائياً لجدول المراجعة المتباعدة (يوم 1 ← 3 ← 7 ← 21).
+                {isEn ? (
+                  <>
+                    <strong>&ldquo;{topic.title}&rdquo;</strong> has been automatically added to
+                    your Spaced Repetition schedule (Day 1 → 3 → 7 → 21).
+                  </>
+                ) : (
+                  <>
+                    تمت إضافة <strong>«{topic.title}»</strong> تلقائياً لجدول المراجعة المتباعدة
+                    (يوم 1 ← 3 ← 7 ← 21).
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -1111,28 +1206,28 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   <GlassButton
                     material="clear"
                     size="lg"
-                    icon={<ChevronRight aria-hidden="true" />}
+                    icon={<PrevChevron aria-hidden="true" />}
                     iconPosition="start"
                     data-sound="card-nav"
                     disabled={stationIndex === 0}
                     onClick={goPrevStation}
                     className="!px-4 rounded-full text-sm font-bold shrink-0 disabled:opacity-40"
                   >
-                    السابق
+                    {t('السابق', 'Back')}
                   </GlassButton>
 
                   <GlassButton
                     material="tinted"
                     size="lg"
-                    icon={<ChevronLeft aria-hidden="true" />}
+                    icon={<NextChevron aria-hidden="true" />}
                     iconPosition="end"
                     data-sound="card-nav"
                     onClick={goNextStation}
                     className="flex-1 rounded-full bg-sky-600 text-white text-sm font-bold"
                   >
                     {stationIndex < 3
-                      ? `المحطة التالية (${stationIndex + 2}/5)`
-                      : `ابدأ اختبار الـ ${topic.questions.length} حالات`}
+                      ? t(`المحطة التالية (${stationIndex + 2}/5)`, `Next Station (${stationIndex + 2}/5)`)
+                      : t(`ابدأ اختبار الـ ${topic.questions.length} حالات`, `Start ${topic.questions.length}-Case Quiz`)}
                   </GlassButton>
                 </>
               ) : (
@@ -1144,8 +1239,8 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     onClick={goPrevStation}
                     className="ios-btn-subtle px-5 py-3 text-sm disabled:opacity-40 shrink-0"
                   >
-                    <ChevronRight className="w-4 h-4" />
-                    <span>السابق</span>
+                    <PrevChevron className="w-4 h-4" />
+                    <span>{t('السابق', 'Back')}</span>
                   </button>
 
                   <button
@@ -1156,10 +1251,10 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   >
                     <span>
                       {stationIndex < 3
-                        ? `المحطة التالية (${stationIndex + 2}/5)`
-                        : `ابدأ اختبار الـ ${topic.questions.length} حالات`}
+                        ? t(`المحطة التالية (${stationIndex + 2}/5)`, `Next Station (${stationIndex + 2}/5)`)
+                        : t(`ابدأ اختبار الـ ${topic.questions.length} حالات`, `Start ${topic.questions.length}-Case Quiz`)}
                     </span>
-                    <ChevronLeft className="w-4 h-4" />
+                    <NextChevron className="w-4 h-4" />
                   </button>
                 </>
               )}
@@ -1173,19 +1268,19 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   <GlassButton
                     material="clear"
                     size="lg"
-                    icon={<ChevronRight aria-hidden="true" />}
+                    icon={<PrevChevron aria-hidden="true" />}
                     iconPosition="start"
                     data-sound="card-nav"
                     onClick={goPrevStation}
                     className="!px-4 rounded-full text-sm font-bold shrink-0"
                   >
-                    الروشتة
+                    {t('الروشتة', 'Rx Card')}
                   </GlassButton>
 
                   <GlassButton
                     material="tinted"
                     size="lg"
-                    icon={<ChevronLeft aria-hidden="true" />}
+                    icon={<NextChevron aria-hidden="true" />}
                     iconPosition="end"
                     data-sound="card-nav"
                     disabled={selectedOption === null}
@@ -1193,8 +1288,8 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     className="flex-1 rounded-full bg-sky-600 text-white text-sm font-bold disabled:opacity-45"
                   >
                     {questionIndex < topic.questions.length - 1
-                      ? 'الحالة التالية'
-                      : 'إنهاء المحطات والقاعدة الذهبية'}
+                      ? t('الحالة التالية', 'Next Case')
+                      : t('إنهاء المحطات والقاعدة الذهبية', 'Finish & See Golden Rule')}
                   </GlassButton>
                 </>
               ) : (
@@ -1205,8 +1300,8 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                     onClick={goPrevStation}
                     className="ios-btn-subtle px-5 py-3 text-sm shrink-0"
                   >
-                    <ChevronRight className="w-4 h-4" />
-                    <span>الروشتة</span>
+                    <PrevChevron className="w-4 h-4" />
+                    <span>{t('الروشتة', 'Rx Card')}</span>
                   </button>
 
                   <button
@@ -1218,10 +1313,10 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                   >
                     <span>
                       {questionIndex < topic.questions.length - 1
-                        ? 'الحالة التالية'
-                        : 'إنهاء المحطات والقاعدة الذهبية'}
+                        ? t('الحالة التالية', 'Next Case')
+                        : t('إنهاء المحطات والقاعدة الذهبية', 'Finish & See Golden Rule')}
                     </span>
-                    <ChevronLeft className="w-4 h-4" />
+                    <NextChevron className="w-4 h-4" />
                   </button>
                 </>
               )}
@@ -1237,7 +1332,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                 onClick={onClose}
                 className="w-full rounded-full bg-sky-600 text-white text-sm font-bold"
               >
-                العودة للشاشة الرئيسية
+                {t('العودة للشاشة الرئيسية', 'Back to Home')}
               </GlassButton>
             ) : (
               <button
@@ -1246,7 +1341,7 @@ export const TopicStudyModal: React.FC<TopicStudyModalProps> = ({ topic, onClose
                 onClick={onClose}
                 className="ios-btn-primary w-full py-3.5 text-sm"
               >
-                العودة للشاشة الرئيسية
+                {t('العودة للشاشة الرئيسية', 'Back to Home')}
               </button>
             ))}
         </div>

@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import type { BookmarkedClinicalReply, ChatSessionRecord } from '../types';
 
 interface ChatHistorySidebarProps {
@@ -24,15 +25,18 @@ interface ChatHistorySidebarProps {
   onOpenBookmark: (bookmark: BookmarkedClinicalReply) => void;
 }
 
-function formatShortRelative(iso: string): string {
+function formatShortRelative(iso: string, isEn: boolean): string {
   const diffMin = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
-  if (diffMin < 1) return 'الآن';
-  if (diffMin < 60) return `منذ ${diffMin} د`;
+  if (diffMin < 1) return isEn ? 'Just now' : 'الآن';
+  if (diffMin < 60) return isEn ? `${diffMin}m ago` : `منذ ${diffMin} د`;
   const hrs = Math.floor(diffMin / 60);
-  if (hrs < 24) return `منذ ${hrs} س`;
+  if (hrs < 24) return isEn ? `${hrs}h ago` : `منذ ${hrs} س`;
   const days = Math.floor(hrs / 24);
-  if (days < 7) return `منذ ${days} ي`;
-  return new Date(iso).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
+  if (days < 7) return isEn ? `${days}d ago` : `منذ ${days} ي`;
+  return new Date(iso).toLocaleDateString(isEn ? 'en-US' : 'ar-EG', {
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 const SidebarBody: React.FC<{
@@ -54,6 +58,7 @@ const SidebarBody: React.FC<{
   onOpenBookmark,
   onClose,
 }) => {
+  const { isEn, t } = useLanguage();
   const [tab, setTab] = useState<'chats' | 'saved'>('chats');
 
   return (
@@ -62,14 +67,14 @@ const SidebarBody: React.FC<{
       <div className="px-4 py-3.5 border-b border-slate-200/75 dark:border-slate-800/80 flex items-center justify-between gap-2">
         <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
           <MessageSquare className="w-4 h-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
-          <span>الشاتات القديمة</span>
+          <span>{t('الشاتات القديمة', 'Chat History')}</span>
         </div>
         {onClose && (
           <button
             type="button"
             data-sound="soft-tap"
             onClick={onClose}
-            aria-label="إغلاق قائمة المحادثات"
+            aria-label={t('إغلاق قائمة المحادثات', 'Close chat history')}
             className="w-8 h-8 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -89,7 +94,7 @@ const SidebarBody: React.FC<{
           className="w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-l from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform duration-150"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>+ محادثة جديدة</span>
+          <span>{t('+ محادثة جديدة', '+ New Chat')}</span>
         </button>
 
         {/* Sub-switcher: Chats vs Saved Replies */}
@@ -103,7 +108,7 @@ const SidebarBody: React.FC<{
                 : 'text-slate-500 dark:text-slate-400'
             }`}
           >
-            المحادثات ({sessions.length})
+            {t(`المحادثات (${sessions.length})`, `Chats (${sessions.length})`)}
           </button>
           <button
             type="button"
@@ -115,7 +120,7 @@ const SidebarBody: React.FC<{
             }`}
           >
             <Bookmark className="w-3 h-3" aria-hidden="true" />
-            <span>المحفوظ ({bookmarks.length})</span>
+            <span>{t(`المحفوظ (${bookmarks.length})`, `Saved (${bookmarks.length})`)}</span>
           </button>
         </div>
       </div>
@@ -125,7 +130,10 @@ const SidebarBody: React.FC<{
         {tab === 'chats' ? (
           sessions.length === 0 ? (
             <div className="text-center py-8 px-3 text-[11px] text-slate-500 dark:text-slate-400 leading-6">
-              لا توجد محادثات محفوظة بعد. ابدأ بسؤال طبي أو حالة استقبال الآن.
+              {t(
+                'لا توجد محادثات محفوظة بعد. ابدأ بسؤال طبي أو حالة استقبال الآن.',
+                'No saved conversations yet. Ask a clinical question or ER case to begin.'
+              )}
             </div>
           ) : (
             sessions.map((session) => {
@@ -146,20 +154,22 @@ const SidebarBody: React.FC<{
                       onSelectSession(session.id);
                       onClose?.();
                     }}
-                    className="flex-1 min-w-0 text-right space-y-0.5"
+                    className={`flex-1 min-w-0 space-y-0.5 ${isEn ? 'text-left' : 'text-right'}`}
                   >
                     <div className="text-xs font-bold truncate">{session.title}</div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                      <span>{formatShortRelative(session.updated_at)}</span>
+                      <span>{formatShortRelative(session.updated_at, isEn)}</span>
                       <span>·</span>
-                      <span className="tabular-nums">{session.messages.length} رسائل</span>
+                      <span className="tabular-nums">
+                        {t(`${session.messages.length} رسائل`, `${session.messages.length} msgs`)}
+                      </span>
                       {session.is_public && (
                         <span
-                          title="رابط مشاركة عام مُفعّل"
+                          title={t('رابط مشاركة عام مُفعّل', 'Public share link enabled')}
                           className="inline-flex items-center gap-0.5 text-cyan-600 dark:text-cyan-300 font-bold"
                         >
                           <Globe2 className="w-2.5 h-2.5" aria-hidden="true" />
-                          <span>مُشارك</span>
+                          <span>{t('مُشارك', 'Shared')}</span>
                         </span>
                       )}
                     </div>
@@ -168,7 +178,7 @@ const SidebarBody: React.FC<{
                   <button
                     type="button"
                     data-sound="soft-tap"
-                    aria-label={`حذف محادثة ${session.title}`}
+                    aria-label={t(`حذف محادثة ${session.title}`, `Delete chat ${session.title}`)}
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteSession(session.id);
@@ -183,7 +193,10 @@ const SidebarBody: React.FC<{
           )
         ) : bookmarks.length === 0 ? (
           <div className="text-center py-8 px-3 text-[11px] text-slate-500 dark:text-slate-400 leading-6">
-            اضغط «حفظ» أسفل أي إجابة سريرية لحفظها هنا للرجوع السريع في الشفت.
+            {t(
+              'اضغط «حفظ» أسفل أي إجابة سريرية لحفظها هنا للرجوع السريع في الشفت.',
+              'Tap "Save" below any clinical reply to bookmark it here for quick shift reference.'
+            )}
           </div>
         ) : (
           bookmarks.map((bm) => (
@@ -195,7 +208,9 @@ const SidebarBody: React.FC<{
                 onOpenBookmark(bm);
                 onClose?.();
               }}
-              className="w-full text-right rounded-2xl bg-amber-500/8 hover:bg-amber-500/15 border border-amber-400/25 px-3 py-2.5 space-y-0.5 transition-colors"
+              className={`w-full rounded-2xl bg-amber-500/8 hover:bg-amber-500/15 border border-amber-400/25 px-3 py-2.5 space-y-0.5 transition-colors ${
+                isEn ? 'text-left' : 'text-right'
+              }`}
             >
               <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                 {bm.title}
@@ -224,6 +239,7 @@ export const ChatHistorySidebar: React.FC<ChatHistorySidebarProps> = ({
   onOpenBookmark,
 }) => {
   const { registerModalOpen } = useApp();
+  const { isEn, dir, t } = useLanguage();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -241,10 +257,10 @@ export const ChatHistorySidebar: React.FC<ChatHistorySidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Collapsible RTL Right Sidebar */}
+      {/* Desktop Collapsible Sidebar */}
       {desktopOpen && (
         <aside
-          aria-label="سجل المحادثات الطبية"
+          aria-label={t('سجل المحادثات الطبية', 'Clinical chat history')}
           className="hidden lg:flex flex-col w-72 shrink-0 h-[calc(100dvh-120px)] sticky top-[88px] rounded-[26px] lg-card-quiet overflow-hidden"
         >
           <SidebarBody
@@ -259,19 +275,22 @@ export const ChatHistorySidebar: React.FC<ChatHistorySidebarProps> = ({
         </aside>
       )}
 
-      {/* Mobile RTL Slide-Over Drawer (Right Edge) */}
+      {/* Mobile Slide-Over Drawer (Start Edge: Right in RTL, Left in LTR) */}
       {mobileOpen &&
         createPortal(
           <div
+            dir={dir}
             role="dialog"
             aria-modal="true"
-            aria-label="الشاتات القديمة"
+            aria-label={t('الشاتات القديمة', 'Chat History')}
             onClick={onCloseMobile}
             className="lg:hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md lg-backdrop flex justify-start overscroll-contain"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-[82vw] max-w-[310px] h-full lg-sheet rounded-l-[28px] border-l border-slate-200/80 dark:border-white/15 safe-top safe-bottom shadow-2xl animate-fade-in overscroll-contain"
+              className={`w-[82vw] max-w-[310px] h-full lg-sheet border-slate-200/80 dark:border-white/15 safe-top safe-bottom shadow-2xl animate-fade-in overscroll-contain ${
+                isEn ? 'rounded-r-[28px] border-r' : 'rounded-l-[28px] border-l'
+              }`}
             >
               <SidebarBody
                 sessions={sessions}

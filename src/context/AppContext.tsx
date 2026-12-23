@@ -21,15 +21,15 @@ import type {
 } from '../types';
 import { SEED_TOPICS } from '../data/seedTopics';
 import { SEED_DID_YOU_KNOW } from '../data/didYouKnow';
-import { EGYPTIAN_DRUG_FORMULARY, findDrugInFormulary } from '../data/egyptianDrugFormulary';
+import { EGYPTIAN_DRUG_FORMULARY } from '../data/egyptianDrugFormulary';
 import {
   buildFormularyEntryFromMarketDrug,
-  findMarketAlternativesForCuratedEntry,
-  findMarketDrugByName,
   getCachedEgyptianDrugsIndex,
   loadDrugUsesById,
   loadEgyptianDrugsIndex,
+  resolveDrugSheetEntry,
 } from '../lib/egyptianDrugsDb';
+import { useLanguage } from '../i18n';
 import { soundEngine } from '../lib/soundEngine';
 import { alarmEngine } from '../lib/alarmEngine';
 import { clearLocalChatSessions } from '../lib/chatStore';
@@ -130,7 +130,8 @@ interface AppContextValue {
 
   // Drug Safety & Economic Alternatives Bottom Sheet (#2 & #4 + 27,617 Egyptian Market DB)
   activeDrug: DrugFormularyEntry | null;
-  openDrugByName: (name: string) => void;
+  activeDrugContext: string | null;
+  openDrugByName: (name: string, contextText?: string) => void;
   openMarketDrugById: (marketId: number) => void;
   closeDrugSheet: () => void;
 
@@ -203,6 +204,9 @@ function mergeTopics(seed: Topic[], custom: Topic[]): Topic[] {
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { lang, t } = useLanguage();
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const [activeTab, setActiveTab] = useState<TabId>('today');
   const [activeTool, setActiveTool] = useState<ToolId>('hub');
   const [selectedRxId, setSelectedRxId] = useState<string | null>(null);
@@ -225,6 +229,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
   const [activeDrug, setActiveDrug] = useState<DrugFormularyEntry | null>(null);
+  const [activeDrugContext, setActiveDrugContext] = useState<string | null>(null);
   const [askGeminiDraft, setAskGeminiDraft] = useState<string | null>(null);
   const [drugDirectorySearchPreset, setDrugDirectorySearchPreset] = useState<string | null>(null);
   const drugRequestTokenRef = useRef(0);
@@ -581,12 +586,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const next: ThemeMode =
       current === 'light' ? 'dark' : current === 'dark' ? 'night-shift' : 'light';
     setPrefs((p) => ({ ...p, theme: next }));
+    const en = langRef.current === 'en';
     showToast(
       next === 'dark'
-        ? 'الوضع الليلي'
+        ? en
+          ? 'Dark mode'
+          : 'الوضع الليلي'
         : next === 'night-shift'
-          ? 'وضع النبطشية الدافئ مفعّل'
-          : 'الوضع النهاري',
+          ? en
+            ? 'Warm Night Shift mode enabled'
+            : 'وضع النبطشية الدافئ مفعّل'
+          : en
+            ? 'Light mode'
+            : 'الوضع النهاري',
       'info'
     );
   }, [showToast]);
@@ -594,12 +606,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setThemeMode = useCallback(
     (theme: ThemeMode) => {
       setPrefs((p) => ({ ...p, theme }));
+      const en = langRef.current === 'en';
       showToast(
         theme === 'dark'
-          ? 'الوضع الليلي'
+          ? en
+            ? 'Dark mode'
+            : 'الوضع الليلي'
           : theme === 'night-shift'
-            ? 'وضع النبطشية الدافئ مفعّل'
-            : 'الوضع النهاري',
+            ? en
+              ? 'Warm Night Shift mode enabled'
+              : 'وضع النبطشية الدافئ مفعّل'
+            : en
+              ? 'Light mode'
+              : 'الوضع النهاري',
         'info'
       );
     },
@@ -667,7 +686,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await alarmEngine.cancelDailyAlarm();
       setSnoozeUntilMs(null);
       setAlarmRinging(false);
-      setAlarmStatusMsg('تم إيقاف المنبه اليومي.');
+      setAlarmStatusMsg(
+        langRef.current === 'en' ? 'Daily alarm turned off.' : 'تم إيقاف المنبه اليومي.'
+      );
     }
   }, [prefs.alarmEnabled, prefs.alarmTime]);
 
@@ -687,7 +708,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await alarmEngine.stopLoudAlarm();
     setAlarmRinging(false);
     setSnoozeUntilMs(Date.now() + 5 * 60 * 1000);
-    setAlarmStatusMsg('تم ضبط غفوة لمدة 5 دقائق.');
+    setAlarmStatusMsg(
+      langRef.current === 'en' ? 'Snoozed for 5 minutes.' : 'تم ضبط غفوة لمدة 5 دقائق.'
+    );
   }, []);
 
   // In-app active alarm clock watcher (fires loud alarm right on HH:MM or snooze expiry)
@@ -720,7 +743,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const completeTopicFoundation = useCallback((topicId: string) => {
     setCompletedDoseTopicIds((prev) => (prev.includes(topicId) ? prev : [...prev, topicId]));
-    showToast('أتممت جرعة اليوم بنجاح', 'success');
+    showToast(
+      langRef.current === 'en' ? "Today's dose completed!" : 'أتممت جرعة اليوم بنجاح',
+      'success'
+    );
     const existing = srsListRef.current.find((item) => item.topicId === topicId);
     if (existing) return;
     const fresh = createInitialSrsProgress(topicId);
@@ -736,7 +762,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!existing) return;
     const next = evaluateSrsReview(existing, outcome);
     setSrsList((prev) => prev.map((item) => (item.topicId === topicId ? next : item)));
-    showToast('تم حفظ المراجعة المتباعدة', 'success');
+    showToast(
+      langRef.current === 'en' ? 'Spaced review saved' : 'تم حفظ المراجعة المتباعدة',
+      'success'
+    );
     const cur = profileRef.current;
     if (!cur.isLocalGuest && isSupabaseConfigured) {
       upsertRemoteSrs(cur.id, next).catch(() => {});
@@ -787,7 +816,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       m.id === mistakeId ? { ...m, resolved: true } : m
     );
     setMistakes(updatedList);
-    showToast('تم تجاوز النقطة بنجاح', 'success');
+    showToast(
+      langRef.current === 'en' ? 'Cleared from Watch Out list' : 'تم تجاوز النقطة بنجاح',
+      'success'
+    );
     const cur = profileRef.current;
     if (!cur.isLocalGuest && isSupabaseConfigured) {
       updateRemoteProfile(cur.id, { mistakes_json: updatedList }).catch(() => {});
@@ -989,109 +1021,101 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { importedTopicsCount: parsed.topics.length };
   }, []);
 
-  const openDrugByName = useCallback((rawName: string) => {
-    const token = ++drugRequestTokenRef.current;
-    const found = findDrugInFormulary(rawName);
-    if (found) {
-      const enrichFromIndex = (idx: NonNullable<ReturnType<typeof getCachedEgyptianDrugsIndex>>) => {
+  const openDrugByName = useCallback(
+    (rawName: string, contextText?: string) => {
+      const token = ++drugRequestTokenRef.current;
+      const trimmedCtx = contextText?.trim() || null;
+      setActiveDrugContext(trimmedCtx);
+
+      const resolveWithIndex = (idx: ReturnType<typeof getCachedEgyptianDrugsIndex>) => {
         if (drugRequestTokenRef.current !== token) return;
-        const { marketMatch, liveAlternatives } = findMarketAlternativesForCuratedEntry(idx, found);
-        const enriched: DrugFormularyEntry = {
-          ...found,
-          isSafetyCurated: true,
-          arabicName: marketMatch?.arabic || undefined,
-          priceEgp: marketMatch && marketMatch.price > 0 ? marketMatch.price : undefined,
-          oldPriceEgp: marketMatch && marketMatch.oldprice > 0 ? marketMatch.oldprice : undefined,
-          units: marketMatch?.units,
-          company: marketMatch?.company || undefined,
-          dosageFormLabel: marketMatch?.formLabel,
-          marketId: marketMatch?.id,
-          liveAlternatives,
-        };
-        setActiveDrug(enriched);
-        if (marketMatch?.hasUses) {
-          loadDrugUsesById(marketMatch.id)
-            .then((usesText) => {
-              if (usesText && drugRequestTokenRef.current === token) {
-                setActiveDrug((prev) => (prev ? { ...prev, usesArabic: usesText } : prev));
+        if (idx) {
+          const resolved = resolveDrugSheetEntry(idx, rawName, trimmedCtx ?? undefined);
+          if (resolved) {
+            setActiveDrug(resolved);
+            if (resolved.marketId) {
+              const marketDrug = idx.byId.get(resolved.marketId);
+              if (marketDrug?.hasUses) {
+                loadDrugUsesById(marketDrug.id)
+                  .then((usesText) => {
+                    if (usesText && drugRequestTokenRef.current === token) {
+                      setActiveDrug((prev) =>
+                        prev && prev.marketId === marketDrug.id
+                          ? { ...prev, usesArabic: usesText }
+                          : prev
+                      );
+                    }
+                  })
+                  .catch(() => {});
               }
-            })
-            .catch(() => {});
+            }
+            return;
+          }
         }
+
+        const clean = rawName.trim();
+        const en = langRef.current === 'en';
+        const fallback: DrugFormularyEntry = {
+          id: `fallback-${clean}`,
+          name: clean,
+          aliases: [],
+          activeIngredient: en
+            ? `${clean} — Clinical drug used in Egyptian ERs`
+            : `${clean} — دواء متداول في الاستقبال المصري`,
+          category: en ? 'ER Formulary' : 'أدوية الاستقبال',
+          standardDose: en
+            ? 'Verify standard dose by patient weight, age, and clinical protocol.'
+            : 'راجع الجرعة القياسية في كارت العلاج حسب وزن وعمر المريض.',
+          economicAlternatives: EGYPTIAN_DRUG_FORMULARY[0]
+            ? [
+                {
+                  name: en
+                    ? `Ask pharmacy for Egyptian generic equivalent of ${clean}`
+                    : `اسأل الصيدلية عن البديل المصري لـ ${clean}`,
+                  note: en
+                    ? 'Local bioequivalent brands with the same active ingredient and strength may be available.'
+                    : 'متاح بدائل محلية بنفس المادة الفعالة بسعر اقتصادي.',
+                },
+              ]
+            : [],
+          safety: {
+            pregnancy: {
+              level: 'caution',
+              note: en ? 'Verify pregnancy safety before prescribing' : 'تأكد من أمانه في الحمل قبل الوصف',
+            },
+            lactation: {
+              level: 'caution',
+              note: en ? 'Verify safety during breastfeeding' : 'راجع أمانه أثناء الرضاعة',
+            },
+            renal: {
+              level: 'caution',
+              note: en ? 'Adjust dose in renal impairment if indicated' : 'عدّل الجرعة في القصور الكلوي إذا لزم',
+            },
+            hypertension: {
+              level: 'safe',
+              note: en ? 'Monitor blood pressure with emergency therapies' : 'راقب الضغط مع الأدوية الطارئة',
+            },
+          },
+          isSafetyCurated: false,
+        };
+        setActiveDrug(fallback);
       };
 
       const cached = getCachedEgyptianDrugsIndex();
       if (cached) {
-        enrichFromIndex(cached);
+        resolveWithIndex(cached);
       } else {
-        setActiveDrug({ ...found, isSafetyCurated: true });
         loadEgyptianDrugsIndex()
-          .then((idx) => enrichFromIndex(idx))
-          .catch(() => {});
+          .then((idx) => resolveWithIndex(idx))
+          .catch(() => resolveWithIndex(null));
       }
-      return;
-    }
-
-    const openMarketMatchOrFallback = (idx: ReturnType<typeof getCachedEgyptianDrugsIndex>) => {
-      if (drugRequestTokenRef.current !== token) return;
-      if (idx) {
-        const marketDrug = findMarketDrugByName(idx, rawName);
-        if (marketDrug) {
-          const entry = buildFormularyEntryFromMarketDrug(marketDrug, idx);
-          setActiveDrug(entry);
-          if (marketDrug.hasUses) {
-            loadDrugUsesById(marketDrug.id)
-              .then((usesText) => {
-                if (usesText && drugRequestTokenRef.current === token) {
-                  setActiveDrug((prev) =>
-                    prev && prev.marketId === marketDrug.id ? { ...prev, usesArabic: usesText } : prev
-                  );
-                }
-              })
-              .catch(() => {});
-          }
-          return;
-        }
-      }
-      const clean = rawName.trim();
-      const fallback: DrugFormularyEntry = {
-        id: `fallback-${clean}`,
-        name: clean,
-        aliases: [],
-        activeIngredient: `${clean} — دواء متداول في الاستقبال المصري`,
-        category: 'أدوية الاستقبال',
-        standardDose: 'راجع الجرعة القياسية في كارت العلاج حسب وزن وعمر المريض.',
-        economicAlternatives: EGYPTIAN_DRUG_FORMULARY[0]
-          ? [
-              {
-                name: `اسأل الصيدلية عن البديل المصري لـ ${clean}`,
-                note: 'متاح بدائل محلية بنفس المادة الفعالة بسعر اقتصادي.',
-              },
-            ]
-          : [],
-        safety: {
-          pregnancy: { level: 'caution', note: 'تأكد من أمانه في الحمل قبل الوصف' },
-          lactation: { level: 'caution', note: 'راجع أمانه أثناء الرضاعة' },
-          renal: { level: 'caution', note: 'عدّل الجرعة في القصور الكلوي إذا لزم' },
-          hypertension: { level: 'safe', note: 'راقب الضغط مع الأدوية الطارئة' },
-        },
-        isSafetyCurated: false,
-      };
-      setActiveDrug(fallback);
-    };
-
-    const cached = getCachedEgyptianDrugsIndex();
-    if (cached) {
-      openMarketMatchOrFallback(cached);
-    } else {
-      loadEgyptianDrugsIndex()
-        .then((idx) => openMarketMatchOrFallback(idx))
-        .catch(() => openMarketMatchOrFallback(null));
-    }
-  }, []);
+    },
+    []
+  );
 
   const openMarketDrugById = useCallback((marketId: number) => {
     const token = ++drugRequestTokenRef.current;
+    setActiveDrugContext(null);
     const handleIndex = (idx: NonNullable<ReturnType<typeof getCachedEgyptianDrugsIndex>>) => {
       if (drugRequestTokenRef.current !== token) return;
       const marketDrug = idx.byId.get(marketId);
@@ -1124,11 +1148,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const closeDrugSheet = useCallback(() => {
     drugRequestTokenRef.current++;
     setActiveDrug(null);
+    setActiveDrugContext(null);
   }, []);
 
   const askGeminiWithPrompt = useCallback((question: string) => {
     drugRequestTokenRef.current++;
     setActiveDrug(null);
+    setActiveDrugContext(null);
     setAskGeminiDraft(question);
     setActiveTab('ask');
     setActiveTool('gemini');
@@ -1173,8 +1199,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const nextBucket = exists ? current.filter((item) => item !== id) : [id, ...current];
       return { ...prev, [bucket]: nextBucket };
     });
+    const en = langRef.current === 'en';
     showToast(
-      wasFavorite ? 'تمت الإزالة من شنطة الشفت' : 'أُضيف إلى شنطة الشفت',
+      wasFavorite
+        ? en
+          ? 'Removed from Shift Bag'
+          : 'تمت الإزالة من شنطة الشفت'
+        : en
+          ? 'Added to Shift Bag'
+          : 'أُضيف إلى شنطة الشفت',
       wasFavorite ? 'info' : 'star'
     );
   }, [showToast]);
@@ -1205,17 +1238,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
-  const updateDisplayName = useCallback((name: string) => {
-    const trimmed = name.trim() || 'دكتور امتياز';
-    const cur = profileRef.current;
-    const updated = { ...cur, fullName: trimmed };
-    setProfile(updated);
-    if (cur.isLocalGuest) {
-      saveGuestProfile(updated);
-    } else if (isSupabaseConfigured) {
-      updateRemoteProfile(cur.id, { full_name: trimmed }).catch(() => {});
-    }
-  }, []);
+  const updateDisplayName = useCallback(
+    (name: string) => {
+      const trimmed = name.trim() || t('دكتور امتياز', 'Medical Intern');
+      const cur = profileRef.current;
+      const updated = { ...cur, fullName: trimmed };
+      setProfile(updated);
+      if (cur.isLocalGuest) {
+        saveGuestProfile(updated);
+      } else if (isSupabaseConfigured) {
+        updateRemoteProfile(cur.id, { full_name: trimmed }).catch(() => {});
+      }
+    },
+    [t]
+  );
 
   const completeOnboarding = useCallback(
     (payload?: { fullName?: string; rotation?: RotationId; alarmTime?: string }) => {
@@ -1297,6 +1333,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       openGlossaryTerm: setActiveGlossaryTerm,
       closeGlossaryTerm,
       activeDrug,
+      activeDrugContext,
       openDrugByName,
       openMarketDrugById,
       closeDrugSheet,
@@ -1380,6 +1417,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeGlossaryTerm,
       closeGlossaryTerm,
       activeDrug,
+      activeDrugContext,
       openDrugByName,
       openMarketDrugById,
       closeDrugSheet,

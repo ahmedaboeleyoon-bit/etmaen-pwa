@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, CheckCircle2, ChevronLeft, Layers, Lock, Sparkles, X } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Layers, Lock, Sparkles, X } from 'lucide-react';
 import type { RotationMeta, Topic } from '../types';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
+import { getLocalizedRotationName, getLocalizedTopic } from '../lib/localizedContent';
 
 interface RotationCurriculumSheetProps {
   open: boolean;
@@ -34,6 +36,8 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
   onLockedTap,
 }) => {
   const { registerModalOpen } = useApp();
+  const { lang, isEn, dir, t } = useLanguage();
+  const rotationLabel = getLocalizedRotationName(rotationMeta.id, lang, 'full');
 
   useEffect(() => {
     if (!open) return;
@@ -54,19 +58,20 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
     const extras: Topic[] = [];
     let done = 0;
 
-    for (const t of topics) {
-      if (completedTopicIds.includes(t.id)) done += 1;
-      if (typeof t.dayNumber === 'number') {
-        const sNum = t.stageNumber ?? 1;
-        const sTitle = t.stageTitle || `المرحلة ${sNum}`;
+    for (const rawTopic of topics) {
+      const topic = getLocalizedTopic(rawTopic, lang);
+      if (completedTopicIds.includes(topic.id)) done += 1;
+      if (typeof topic.dayNumber === 'number') {
+        const sNum = topic.stageNumber ?? 1;
+        const sTitle = topic.stageTitle || (isEn ? `Stage ${sNum}` : `المرحلة ${sNum}`);
         const existing = groupsMap.get(sNum);
         if (existing) {
-          existing.items.push(t);
+          existing.items.push(topic);
         } else {
-          groupsMap.set(sNum, { stageNumber: sNum, stageTitle: sTitle, items: [t] });
+          groupsMap.set(sNum, { stageNumber: sNum, stageTitle: sTitle, items: [topic] });
         }
       } else {
-        extras.push(t);
+        extras.push(topic);
       }
     }
 
@@ -82,19 +87,21 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
       extraTopics: extras,
       completedCount: done,
     };
-  }, [topics, completedTopicIds]);
+  }, [topics, completedTopicIds, lang, isEn]);
 
   if (!open) return null;
 
   const pct = Math.round((completedCount / Math.max(1, topics.length)) * 100);
+  const ForwardChevron = isEn ? ChevronRight : ChevronLeft;
 
   return createPortal(
     <div
+      dir={dir}
       className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`خريطة منهج ${rotationMeta.label}`}
+      aria-label={t(`خريطة منهج ${rotationLabel}`, `${rotationLabel} Curriculum Map`)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -107,10 +114,12 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>خريطة منهج راوند {rotationMeta.label}</span>
+                <span>
+                  {t(`خريطة منهج راوند ${rotationLabel}`, `${rotationLabel} Rotation Curriculum`)}
+                </span>
               </div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white truncate mt-0.5">
-                اختر أي يوم لمذاكرته فوراً في الشفت
+                {t('اختر أي يوم لمذاكرته فوراً في الشفت', 'Pick any day to study immediately on shift')}
               </h2>
             </div>
 
@@ -118,7 +127,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
               type="button"
               data-sound="soft-tap"
               onClick={onClose}
-              aria-label="إغلاق"
+              aria-label={t('إغلاق', 'Close')}
               className="w-10 h-10 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -128,7 +137,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
           {/* Progress bar */}
           <div className="mt-3 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">
-              <span>إنجازك في الراوند</span>
+              <span>{t('إنجازك في الراوند', 'Rotation progress')}</span>
               <span>
                 {completedCount} / {topics.length} ({pct}%)
               </span>
@@ -136,7 +145,9 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
             <div className="h-2 rounded-full bg-slate-200/85 dark:bg-slate-800 overflow-hidden">
               <div
                 style={{ width: `${pct}%` }}
-                className="h-full rounded-full bg-gradient-to-l from-amber-500 to-cyan-500 transition-[width] duration-300 ease-out"
+                className={`h-full rounded-full ${
+                  isEn ? 'bg-gradient-to-r' : 'bg-gradient-to-l'
+                } from-amber-500 to-cyan-500 transition-[width] duration-300 ease-out`}
               />
             </div>
           </div>
@@ -150,16 +161,16 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
             const rangeText =
               firstDay && lastDay
                 ? firstDay === lastDay
-                  ? `اليوم ${firstDay}`
-                  : `أيام ${firstDay} – ${lastDay}`
-                : `${group.items.length} مواضيع`;
+                  ? t(`اليوم ${firstDay}`, `Day ${firstDay}`)
+                  : t(`أيام ${firstDay} – ${lastDay}`, `Days ${firstDay} – ${lastDay}`)
+                : t(`${group.items.length} مواضيع`, `${group.items.length} topics`);
 
             return (
               <section key={group.stageNumber} className="space-y-2">
                 <div className="flex items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30 text-[10px] font-extrabold shrink-0">
-                      المرحلة {group.stageNumber}
+                      {t(`المرحلة ${group.stageNumber}`, `Stage ${group.stageNumber}`)}
                     </span>
                     <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
                       {group.stageTitle}
@@ -188,7 +199,9 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                             onSelectTopic(topic);
                           }
                         }}
-                        className={`w-full text-right rounded-2xl p-3 border transition-[transform,opacity] duration-150 ease-out active:scale-[0.985] flex items-center gap-3 ${
+                        className={`w-full rounded-2xl p-3 border transition-[transform,opacity] duration-150 ease-out active:scale-[0.985] flex items-center gap-3 ${
+                          isEn ? 'text-left' : 'text-right'
+                        } ${
                           isToday
                             ? 'bg-cyan-500/12 dark:bg-cyan-500/15 border-cyan-400/50'
                             : isDone
@@ -209,7 +222,9 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                             <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                           ) : (
                             <>
-                              <span className="text-[9px] leading-none opacity-75">يوم</span>
+                              <span className="text-[9px] leading-none opacity-75">
+                                {t('يوم', 'Day')}
+                              </span>
                               <span className="text-sm leading-tight">{topic.dayNumber}</span>
                             </>
                           )}
@@ -223,7 +238,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                             {isToday && (
                               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-cyan-500 text-white text-[9px] font-extrabold shrink-0">
                                 <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
-                                <span>جرعة اليوم</span>
+                                <span>{t('جرعة اليوم', "Today's Dose")}</span>
                               </span>
                             )}
                           </div>
@@ -235,7 +250,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                         {!isPremiumUnlocked ? (
                           <Lock className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                         ) : (
-                          <ChevronLeft
+                          <ForwardChevron
                             className="w-4 h-4 text-slate-400 shrink-0"
                             aria-hidden="true"
                           />
@@ -253,7 +268,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
               <div className="flex items-center justify-between gap-2 px-1">
                 <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-violet-500" aria-hidden="true" />
-                  <span>مواضيع أساسية إضافية في الراوند</span>
+                  <span>{t('مواضيع أساسية إضافية في الراوند', 'Additional Core Rotation Topics')}</span>
                 </h3>
                 <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 tabular-nums">
                   {extraTopics.length}
@@ -276,7 +291,9 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                           onSelectTopic(topic);
                         }
                       }}
-                      className="w-full text-right rounded-2xl p-3 border bg-white/70 dark:bg-slate-900/60 border-slate-200/75 dark:border-slate-800 hover:border-violet-400/45 transition-[transform,opacity] duration-150 ease-out active:scale-[0.985] flex items-center gap-3"
+                      className={`w-full rounded-2xl p-3 border bg-white/70 dark:bg-slate-900/60 border-slate-200/75 dark:border-slate-800 hover:border-violet-400/45 transition-[transform,opacity] duration-150 ease-out active:scale-[0.985] flex items-center gap-3 ${
+                        isEn ? 'text-left' : 'text-right'
+                      }`}
                     >
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
@@ -302,7 +319,7 @@ export const RotationCurriculumSheet: React.FC<RotationCurriculumSheetProps> = (
                       {!isPremiumUnlocked ? (
                         <Lock className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                       ) : (
-                        <ChevronLeft className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                        <ForwardChevron className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                       )}
                     </button>
                   );

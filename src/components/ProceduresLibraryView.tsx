@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,23 +10,29 @@ import {
   Stethoscope,
   StickyNote,
 } from 'lucide-react';
-import { PROCEDURES_DATA } from '../data/proceduresData';
 import type { ProcedureItem } from '../types';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
+import { getLocalizedProcedures } from '../lib/localizedContent';
 import { MedicalText } from './MedicalText';
 
 const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ diagram }) => {
+  const { isEn, t } = useLanguage();
+
   if (diagram === 'ecg') {
     return (
       <div className="space-y-2.5">
         <div className="text-[11px] font-bold text-cyan-700 dark:text-cyan-300">
-          أمثلة بصرية لموجات الـ ECG الأساسية في الاستقبال:
+          {t(
+            'أمثلة بصرية لموجات الـ ECG الأساسية في الاستقبال:',
+            'Visual reference for essential ER ECG patterns:'
+          )}
         </div>
         <div className="grid grid-cols-2 gap-2">
           {/* 1. Normal Sinus Rhythm */}
           <div className="rounded-xl bg-[#071526] border border-slate-700/70 p-2.5">
             <div className="text-[10px] font-bold text-emerald-300 mb-1">
-              1. Normal Sinus (طبيعي)
+              {t('1. Normal Sinus (طبيعي)', '1. Normal Sinus Rhythm')}
             </div>
             <svg viewBox="0 0 180 60" className="w-full h-14">
               <path
@@ -38,13 +44,15 @@ const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ dia
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="text-[9px] text-slate-300">P قبل كل QRS · R–R منتظمة</div>
+            <div className="text-[9px] text-slate-300">
+              {t('P قبل كل QRS · R–R منتظمة', 'P before every QRS · Regular R–R')}
+            </div>
           </div>
 
           {/* 2. Acute STEMI */}
           <div className="rounded-xl bg-[#071526] border border-rose-500/40 p-2.5">
             <div className="text-[10px] font-bold text-rose-300 mb-1">
-              2. STEMI (ارتفاع ST حاد)
+              {t('2. STEMI (ارتفاع ST حاد)', '2. Acute STEMI (ST Elevation)')}
             </div>
             <svg viewBox="0 0 180 60" className="w-full h-14">
               <line x1="0" y1="40" x2="180" y2="40" stroke="#334155" strokeDasharray="3 3" strokeWidth="1" />
@@ -57,13 +65,15 @@ const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ dia
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="text-[9px] text-rose-200">J-point صاعد فوق الخط! ← PCI</div>
+            <div className="text-[9px] text-rose-200">
+              {t('J-point صاعد فوق الخط! ← PCI', 'Elevated J-point above baseline → PCI')}
+            </div>
           </div>
 
           {/* 3. Atrial Fibrillation (AF) */}
           <div className="rounded-xl bg-[#071526] border border-amber-500/40 p-2.5">
             <div className="text-[10px] font-bold text-amber-300 mb-1">
-              3. AF (غير منتظم تماماً)
+              {t('3. AF (غير منتظم تماماً)', '3. Atrial Fibrillation (Irregular)')}
             </div>
             <svg viewBox="0 0 180 60" className="w-full h-14">
               <path
@@ -75,13 +85,15 @@ const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ dia
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="text-[9px] text-amber-200">لا توجد P واضحة + R–R غير منتظم</div>
+            <div className="text-[9px] text-amber-200">
+              {t('لا توجد P واضحة + R–R غير منتظم', 'No distinct P waves + irregularly irregular R–R')}
+            </div>
           </div>
 
           {/* 4. Hyperkalemia (Peaked T) */}
           <div className="rounded-xl bg-[#071526] border border-cyan-500/40 p-2.5">
             <div className="text-[10px] font-bold text-cyan-300 mb-1">
-              4. Hyperkalemia (موجة T حادة)
+              {t('4. Hyperkalemia (موجة T حادة)', '4. Hyperkalemia (Peaked T)')}
             </div>
             <svg viewBox="0 0 180 60" className="w-full h-14">
               <path
@@ -93,7 +105,9 @@ const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ dia
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="text-[9px] text-cyan-200">Tall Tent-like T ← Ca Gluconate</div>
+            <div className="text-[9px] text-cyan-200">
+              {t('Tall Tent-like T ← Ca Gluconate', 'Tall tented T waves → Ca Gluconate')}
+            </div>
           </div>
         </div>
       </div>
@@ -104,7 +118,10 @@ const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ dia
     return (
       <div className="rounded-xl bg-[#071526] border border-slate-700/70 p-3">
         <div className="text-[10px] font-bold text-cyan-300 mb-2">
-          توضيح زاوية سحب الشريان الكعبري (45° عكس تيار الدم)
+          {t(
+            'توضيح زاوية سحب الشريان الكعبري (45° عكس تيار الدم)',
+            'Radial artery puncture angle (45° against blood flow)'
+          )}
         </div>
         <svg viewBox="0 0 260 80" className="w-full h-20">
           <path d="M15,58 Q130,52 245,58" fill="none" stroke="#94a3b8" strokeWidth="2" />
@@ -122,16 +139,16 @@ const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ dia
 
   if (diagram === 'cannula') {
     const gauges = [
-      { label: '16G رمادي', color: 'bg-slate-400 text-slate-950', width: 'w-full' },
-      { label: '18G خضراء', color: 'bg-emerald-500 text-white', width: 'w-5/6' },
-      { label: '20G وردي', color: 'bg-pink-400 text-slate-950', width: 'w-4/6' },
-      { label: '22G زرقاء', color: 'bg-sky-400 text-slate-950', width: 'w-3/6' },
-      { label: '24G صفراء', color: 'bg-amber-300 text-slate-950', width: 'w-2/6' },
+      { label: t('16G رمادي', '16G Grey'), color: 'bg-slate-400 text-slate-950', width: 'w-full' },
+      { label: t('18G خضراء', '18G Green'), color: 'bg-emerald-500 text-white', width: 'w-5/6' },
+      { label: t('20G وردي', '20G Pink'), color: 'bg-pink-400 text-slate-950', width: 'w-4/6' },
+      { label: t('22G زرقاء', '22G Blue'), color: 'bg-sky-400 text-slate-950', width: 'w-3/6' },
+      { label: t('24G صفراء', '24G Yellow'), color: 'bg-amber-300 text-slate-950', width: 'w-2/6' },
     ];
     return (
       <div className="rounded-xl bg-[#071526] border border-slate-700/70 p-3 space-y-1.5">
         <div className="text-[10px] font-bold text-cyan-300 mb-1">
-          مقارنة سرعة التدفق حسب لون الكانيولا:
+          {t('مقارنة سرعة التدفق حسب لون الكانيولا:', 'Flow rate comparison by IV cannula gauge:')}
         </div>
         {gauges.map((g) => (
           <div key={g.label} className="flex items-center gap-2 text-[10px]">
@@ -149,15 +166,30 @@ const ProcedureDiagram: React.FC<{ diagram: ProcedureItem['diagram'] }> = ({ dia
     return (
       <div className="rounded-xl bg-[#071526] border border-slate-700/70 p-3 text-[11px] text-slate-200 space-y-1.5">
         <div className="text-[10px] font-bold text-amber-300">
-          قاعدة التسعات السريعة للبالغين (Rule of 9s) + Parkland:
+          {t(
+            'قاعدة التسعات السريعة للبالغين (Rule of 9s) + Parkland:',
+            'Adult Rule of 9s (TBSA) + Parkland Reference:'
+          )}
         </div>
         <div className="grid grid-cols-3 gap-1.5 text-center text-[10px]">
-          <div className="rounded-lg bg-slate-800/80 p-1.5">الرأس: <strong className="text-cyan-300">9%</strong></div>
-          <div className="rounded-lg bg-slate-800/80 p-1.5">كل ذراع: <strong className="text-cyan-300">9%</strong></div>
-          <div className="rounded-lg bg-slate-800/80 p-1.5">الجذع أمام: <strong className="text-cyan-300">18%</strong></div>
-          <div className="rounded-lg bg-slate-800/80 p-1.5">الجذع خلف: <strong className="text-cyan-300">18%</strong></div>
-          <div className="rounded-lg bg-slate-800/80 p-1.5">كل ساق: <strong className="text-cyan-300">18%</strong></div>
-          <div className="rounded-lg bg-slate-800/80 p-1.5">كف المريض: <strong className="text-amber-300">1%</strong></div>
+          <div className="rounded-lg bg-slate-800/80 p-1.5">
+            {isEn ? 'Head:' : 'الرأس:'} <strong className="text-cyan-300">9%</strong>
+          </div>
+          <div className="rounded-lg bg-slate-800/80 p-1.5">
+            {isEn ? 'Each arm:' : 'كل ذراع:'} <strong className="text-cyan-300">9%</strong>
+          </div>
+          <div className="rounded-lg bg-slate-800/80 p-1.5">
+            {isEn ? 'Ant. trunk:' : 'الجذع أمام:'} <strong className="text-cyan-300">18%</strong>
+          </div>
+          <div className="rounded-lg bg-slate-800/80 p-1.5">
+            {isEn ? 'Post. trunk:' : 'الجذع خلف:'} <strong className="text-cyan-300">18%</strong>
+          </div>
+          <div className="rounded-lg bg-slate-800/80 p-1.5">
+            {isEn ? 'Each leg:' : 'كل ساق:'} <strong className="text-cyan-300">18%</strong>
+          </div>
+          <div className="rounded-lg bg-slate-800/80 p-1.5">
+            {isEn ? "Patient's palm:" : 'كف المريض:'} <strong className="text-amber-300">1%</strong>
+          </div>
         </div>
       </div>
     );
@@ -178,7 +210,10 @@ export const ProceduresLibraryView: React.FC = () => {
     selectedProcedureId,
     setSelectedProcedureId,
   } = useApp();
-  const [openId, setOpenId] = useState<string | null>(PROCEDURES_DATA[0].id);
+  const { lang, isEn, t } = useLanguage();
+  const procedures = useMemo(() => getLocalizedProcedures(lang), [lang]);
+
+  const [openId, setOpenId] = useState<string | null>(procedures[0]?.id ?? null);
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
   const [openNoteIds, setOpenNoteIds] = useState<Record<string, boolean>>({});
 
@@ -199,14 +234,22 @@ export const ProceduresLibraryView: React.FC = () => {
       <div className="rounded-2xl bg-indigo-500/10 border border-indigo-400/25 px-3.5 py-2.5 flex items-center justify-between text-xs">
         <span className="font-bold text-indigo-800 dark:text-indigo-200 flex items-center gap-1.5">
           <ClipboardCheck className="w-4 h-4 text-indigo-500" />
-          <span>مكتبة مهارات الإيد العملية ({PROCEDURES_DATA.length})</span>
+          <span>
+            {t(
+              `مكتبة مهارات الإيد العملية (${procedures.length})`,
+              `Clinical Procedures Library (${procedures.length})`
+            )}
+          </span>
         </span>
         <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-          تم إتقان {completedProcedureIds.length}/{PROCEDURES_DATA.length}
+          {t(
+            `تم إتقان ${completedProcedureIds.length}/${procedures.length}`,
+            `Mastered ${completedProcedureIds.length}/${procedures.length}`
+          )}
         </span>
       </div>
 
-      {PROCEDURES_DATA.map((proc) => {
+      {procedures.map((proc) => {
         const isOpen = openId === proc.id;
         const isMastered = completedProcedureIds.includes(proc.id);
         const starred = favorites.procedures.includes(proc.id);
@@ -228,20 +271,22 @@ export const ProceduresLibraryView: React.FC = () => {
                   setOpenId(isOpen ? null : proc.id);
                 }
               }}
-              className="w-full text-right p-4 flex items-start justify-between gap-2.5 cursor-pointer"
+              className={`w-full p-4 flex items-start justify-between gap-2.5 cursor-pointer ${
+                isEn ? 'text-left' : 'text-right'
+              }`}
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                   <Stethoscope className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                   {isMastered && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                      متقنة ✓
+                      {t('متقنة ✓', 'Mastered ✓')}
                     </span>
                   )}
                   {savedNote.trim() && (
                     <span className="text-[10px] font-bold text-amber-600 dark:text-amber-300 inline-flex items-center gap-0.5">
                       <StickyNote className="w-3 h-3" />
-                      <span>ملاحظة</span>
+                      <span>{t('ملاحظة', 'Note')}</span>
                     </span>
                   )}
                 </div>
@@ -256,7 +301,11 @@ export const ProceduresLibraryView: React.FC = () => {
                 <button
                   type="button"
                   data-sound="soft-tap"
-                  aria-label={starred ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
+                  aria-label={
+                    starred
+                      ? t('إزالة من المفضلة', 'Remove from favorites')
+                      : t('إضافة للمفضلة', 'Add to favorites')
+                  }
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleFavorite('procedures', proc.id);
@@ -309,7 +358,7 @@ export const ProceduresLibraryView: React.FC = () => {
                 {/* Interactive Checklist Steps */}
                 <div className="space-y-2">
                   <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                    خطوات التنفيذ (اضغط لتحديد ما نفذته):
+                    {t('خطوات التنفيذ (اضغط لتحديد ما نفذته):', 'Step-by-step checklist (tap to check off):')}
                   </div>
                   {proc.steps.map((step, idx) => {
                     const checked = Boolean(checkedSteps[`${proc.id}-${idx}`]);
@@ -348,7 +397,7 @@ export const ProceduresLibraryView: React.FC = () => {
                 <div className="rounded-xl bg-amber-50/85 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 p-3 space-y-1">
                   <div className="text-[11px] font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1">
                     <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>مطبّات انتبه لها:</span>
+                    <span>{t('مطبّات انتبه لها:', 'Key Pitfalls to Watch Out For:')}</span>
                   </div>
                   <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-700 dark:text-slate-200 leading-5">
                     {proc.pitfalls.map((p, idx) => (
@@ -370,7 +419,11 @@ export const ProceduresLibraryView: React.FC = () => {
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{isMastered ? 'تمت مراجعة المهارة ✓ (اضغط للإلغاء)' : 'أتممت مراجعة المهارة ✓'}</span>
+                  <span>
+                    {isMastered
+                      ? t('تمت مراجعة المهارة ✓ (اضغط للإلغاء)', 'Procedure Reviewed ✓ (Tap to undo)')
+                      : t('أتممت مراجعة المهارة ✓', 'Mark Procedure Reviewed ✓')}
+                  </span>
                 </button>
 
                 {/* Personal Shift Note */}
@@ -383,19 +436,27 @@ export const ProceduresLibraryView: React.FC = () => {
                       className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 transition"
                     >
                       <StickyNote className="w-3.5 h-3.5" />
-                      <span>إضافة ملاحظتي من الشفت</span>
+                      <span>{t('إضافة ملاحظتي من الشفت', 'Add Personal Shift Note')}</span>
                     </button>
                   ) : (
                     <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 p-2.5 space-y-1.5">
                       <div className="text-[10px] font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1">
                         <StickyNote className="w-3 h-3" />
-                        <span>ملاحظتي من الشفت (تحفظ تلقائياً في شنطة الشفت)</span>
+                        <span>
+                          {t(
+                            'ملاحظتي من الشفت (تحفظ تلقائياً في شنطة الشفت)',
+                            'Personal shift note (auto-saved to Shift Bag)'
+                          )}
+                        </span>
                       </div>
                       <textarea
                         rows={2}
                         value={savedNote}
                         onChange={(e) => setPersonalNote(noteKey, e.target.value)}
-                        placeholder="اكتب ملاحظة عملية من الاستقبال هنا..."
+                        placeholder={t(
+                          'اكتب ملاحظة عملية من الاستقبال هنا...',
+                          'Write a practical ER pearl from your shift here...'
+                        )}
                         className="w-full rounded-lg bg-white/90 dark:bg-slate-900/70 border border-amber-200/80 dark:border-amber-700/50 px-2.5 py-1.5 text-[11px] text-slate-800 dark:text-slate-100 focus:outline-none"
                       />
                     </div>

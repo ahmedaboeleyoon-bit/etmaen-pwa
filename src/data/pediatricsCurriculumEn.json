@@ -1,0 +1,2805 @@
+[
+  {
+    "id": "ped-day-01-pat-vitals",
+    "slug": "pediatric-pat-abcde-vitals",
+    "dayNumber": 1,
+    "stageNumber": 1,
+    "stageTitle": "First-Shift Essentials & Life-Saving Emergencies",
+    "title": "Rapid Assessment of the Sick Child (PAT, ABCDE & Pediatric Vitals)",
+    "rotation": "pediatrics",
+    "summary": "Assess the sick child in 30 seconds from the ER doorway using PAT and detect compensated shock before hypotension occurs.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "172",
+            "unit": "bpm",
+            "status": "critical"
+          },
+          {
+            "label": "RR",
+            "value": "58",
+            "unit": "/min",
+            "status": "critical"
+          },
+          {
+            "label": "SpO2",
+            "value": "89%",
+            "unit": "RA",
+            "status": "critical"
+          },
+          {
+            "label": "Temp",
+            "value": "39.2",
+            "unit": "°C",
+            "status": "warning"
+          }
+        ],
+        "patientQuote": "Doctor, my 1-year-old son is completely limp, won't look at me, is breathing so fast, and his belly is pulling in!",
+        "decisionQuestion": "What is your immediate first action within the first 30 seconds in the ER?",
+        "options": [
+          "Draw CBC and CRP and measure blood pressure first to rule out shock before any intervention",
+          "Perform PAT, secure airway, give high-flow O2 (BVM ready), establish IV access, and check bedside RBS STAT"
+        ],
+        "correctIndex": 1,
+        "instantFeedback": "Excellent! This child has impaired consciousness (Appearance), severe work of breathing, and SpO2 89% — acute respiratory failure requiring immediate airway positioning, high-flow O2, and Ambu Bag (BVM) readiness.",
+        "whyPhysiology": "Children maintain normal blood pressure via tachycardia and vasoconstriction; hypotension is a very late pre-arrest sign that precedes cardiac arrest by minutes."
+      },
+      "station2": {
+        "whatHappens": "The Pediatric Assessment Triangle (PAT) uses rapid 30-second hands-off visual and auditory assessment across 3 sides: Appearance (TICLS), Work of Breathing, and Circulation to Skin. One abnormal side indicates an unstable child needing rapid ABCDE; two or more abnormal sides indicate life-threatening physiologic failure requiring immediate resuscitation.",
+        "commonCauses": [
+          "Acute respiratory failure from pneumonia or viral bronchiolitis",
+          "Hypovolemic shock from acute gastroenteritis and severe dehydration",
+          "Septic shock or severe hypoglycemia"
+        ],
+        "redFlags": [
+          {
+            "text": "Lethargic child not interacting with caregiver (Abnormal TICLS)",
+            "whyNote": "Indicates cerebral hypoxia, hypoperfusion, or severe hypoglycemia; immediate priority is O2 and bedside RBS."
+          },
+          {
+            "text": "Abnormal airway sounds with severe retractions (Grunting / Severe Retractions)",
+            "whyNote": "Grunting is a desperate attempt to generate PEEP to keep alveoli open and warns of impending respiratory arrest."
+          },
+          {
+            "text": "Capillary refill time > 2 seconds with cool extremities (Prolonged CRT; > 3 seconds is a severe danger sign)",
+            "whyNote": "Early marker of compensated shock even while blood pressure remains normal."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Pulse Oximetry (SpO2)",
+            "normalRange": "95% – 100% on room air",
+            "expectedHere": "89% (severe hypoxemia requiring immediate O2)",
+            "whyNote": "Per PALS, SpO2 < 94% in an acutely ill child with normal baseline oxygenation warrants immediate O2 (excluding cyanotic congenital heart disease [CCHD]; AAP allows an SpO2 threshold < 90% in stable bronchiolitis)."
+          },
+          {
+            "id": "lab-2",
+            "name": "Bedside Random Blood Sugar (Bedside RBS)",
+            "normalRange": "70 – 140 mg/dL (infants and children)",
+            "expectedHere": "42 mg/dL (critical hypoglycemia)",
+            "isCritical": true,
+            "redFlagReveal": "Deadly ER trap! Any lethargic, seizing, or shocked child must get a bedside RBS in the first minute (Don't Ever Forget Glucose). PALS treatment threshold is < 60 mg/dL for infants/children (< 45 mg/dL for neonates). Severe or prolonged hypoglycemia causes seizures and brain injury; treat STAT with IV D10% 2–5 ml/kg (or 5–10 ml/kg per PALS; 2 ml/kg for neonates), recheck RBS in 15 min.",
+            "whyNote": "Pediatric hepatic glycogen stores are very small and deplete rapidly with fever, tachypnea, or fasting."
+          },
+          {
+            "id": "lab-3",
+            "name": "Venous Blood Gas (VBG) & Lactate",
+            "normalRange": "pH 7.31 – 7.41 | Lactate < 2 mmol/L",
+            "expectedHere": "Respiratory or metabolic acidosis with elevated lactate",
+            "whyNote": "Venous pH is slightly lower than arterial pH and suffices for rapid acidosis and lactate assessment without painful arterial puncture."
+          },
+          {
+            "id": "lab-4",
+            "name": "Complete Blood Count (CBC) & CRP",
+            "normalRange": "WBC 6,000 – 15,000 age-dependent",
+            "expectedHere": "Leukocytosis and elevated CRP in bacterial infection",
+            "whyNote": "Draw while securing IV access without ever delaying O2 or shock resuscitation."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Airway Positioning + High-Flow O2 (Non-Rebreather Mask)",
+            "dose": "Neutral head positioning and suctioning, then O2 10–15 L/min keeping reservoir bag inflated (BVM ready if ventilation does not improve), then titrate to target SpO2 94%–99% (or nasal cannula 1–2 L/min for mild cases)",
+            "egpPrice": "Free in ER",
+            "whyNote": "Fastest brain- and heart-saving intervention in the first minute before waiting for any lab results."
+          },
+          {
+            "drug": "Dextrose 10% IV (D10% IV)",
+            "dose": "Per PALS: 0.5–1 g/kg = 5–10 ml/kg slow IV push (neonates or initial APLS protocol: 2 ml/kg; Max single dose: 250 ml = 25 g; e.g., 10 kg child: 50 ml per PALS or 20 ml initial), recheck RBS after 15 min, and start dextrose maintenance infusion (GIR 4–8 mg/kg/min for neonates/infants; 2–5 mg/kg/min for older children)",
+            "egpPrice": "10.5 – 42 EGP (El-Nasr/Allmed ~11 EGP · El-Motahedoon 39–42 EGP — Available in ER)",
+            "whyNote": "Safely restores blood glucose without the phlebitis caused by D25% or D50%; continuous infusion prevents rebound hypoglycemia."
+          },
+          {
+            "drug": "Normal Saline 0.9% or Ringer's Lactate IV",
+            "dose": "10–20 ml/kg IV bolus over 15–20 min when shock signs are present (e.g., 10 kg child: 100–200 ml; Max: 1 L per bolus)",
+            "egpPrice": "10.25 – 40 EGP (0.9% NaCl) · 9 – 38 EGP (Ringer's Lactate) — Available in ER",
+            "whyNote": "Restores vital organ perfusion; re-auscultate lungs and palpate liver edge after every bolus."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "Cetal Suspension (250mg/5ml) — ONLY for stable cases after red flags are ruled out",
+            "dose": "15 mg/kg/dose PO q6h PRN (e.g., 10 kg child: 3 ml PO q6h; Max: 60 mg/kg/day if < 2 yr and 75 mg/kg/day if >= 2 yr, Max 4 g/day) + counsel caregiver on immediate ER return red flags",
+            "egpPrice": "31 EGP"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER rely on a normal blood pressure to rule out shock in children",
+            "whyNote": "Children maintain normal BP until losing 25–30% of blood volume, then decompensate abruptly; rely on HR, CRT, and mental status."
+          },
+          {
+            "text": "NEVER forcibly separate a stable, crying infant from the mother's lap to examine them",
+            "whyNote": "Severe crying spikes HR and RR and can convert partial upper airway obstruction (e.g., croup) into complete obstruction."
+          }
+        ]
+      },
+      "goldenRule": "Assess visually with PAT in 30 sec → Resuscitate ABCDE STAT → Never forget bedside RBS."
+    },
+    "questions": [
+      {
+        "id": "ped-d01-q1",
+        "stem": "A 4-year-old child (weight 16 kg) presents with severe gastroenteritis: HR 155 bpm, cool extremities, CRT 4 seconds, and BP 92/60 mmHg. How do you classify this child's condition?",
+        "options": [
+          "Stable condition not requiring IV fluids since blood pressure is normal for age",
+          "Compensated shock requiring immediate IV fluid resuscitation",
+          "Normal physiologic tachycardia due to crying and fear in the ER",
+          "Mild dehydration managed with PO ORS and discharge home"
+        ],
+        "correctIndex": 1,
+        "explanation": "The child is in compensated shock; tachycardia with cool extremities and prolonged CRT (> 2 sec per PALS, here > 3 sec) are clear shock signs before hypotension develops.",
+        "deepExplanation": "The minimum normal systolic BP for a 4-year-old is 70 + (2 × 4) = 78 mmHg; waiting for BP to drop is a fatal mistake."
+      },
+      {
+        "id": "ped-d01-q2",
+        "stem": "What is the minimum normal systolic blood pressure (SBP) for a 5-year-old child according to the PALS formula?",
+        "options": [
+          "70 mmHg",
+          "90 mmHg",
+          "80 mmHg",
+          "60 mmHg"
+        ],
+        "correctIndex": 2,
+        "explanation": "For ages 1–10 years, minimum normal SBP = 70 + (2 × age in years) = 70 + 10 = 80 mmHg.",
+        "deepExplanation": "Minimum normal SBP thresholds: 60 mmHg for neonates (0–28 days), 70 mmHg for infants (1–12 months), 70 + (2 × age) for 1–10 years, and 90 mmHg for > 10 years."
+      },
+      {
+        "id": "ped-d01-q3",
+        "stem": "An 8-month-old infant (weight 8 kg) arrives completely lethargic with a bedside RBS of 45 mg/dL. What is the correct immediate intervention per PALS?",
+        "options": [
+          "Give 40 ml (5 ml/kg) of D10% slow IV push and recheck RBS after 15 min",
+          "Give 20 ml of D50% rapid IV push to raise glucose within seconds",
+          "Give a warm PO milk feed and recheck glucose after 30 min",
+          "Hang 0.9% NaCl only and recheck RBS after 1 hour"
+        ],
+        "correctIndex": 0,
+        "explanation": "Per PALS, pediatric hypoglycemia bolus is 0.5–1 g/kg = 5–10 ml/kg of D10% IV; for an 8 kg infant that is 40–80 ml slow IV push, followed by RBS recheck at 15 min and dextrose maintenance infusion.",
+        "deepExplanation": "D50% is hyperosmolar and causes tissue necrosis and phlebitis in infants; PO feeding a lethargic child risks aspiration. A 2 ml/kg bolus is used in neonates (NRP) or as a cautious initial APLS dose with 15-min RBS recheck."
+      },
+      {
+        "id": "ped-d01-q4",
+        "stem": "Which of the following is NOT part of the Appearance (TICLS) assessment in the PAT?",
+        "options": [
+          "Muscle tone and limb movement (Tone)",
+          "Interaction with caregiver and toys (Interactiveness)",
+          "Ability to be comforted in the mother's arms (Consolability)",
+          "Measuring blood pressure with a mercury sphygmomanometer (Blood Pressure)"
+        ],
+        "correctIndex": 3,
+        "explanation": "TICLS stands for Tone, Interactiveness, Consolability, Look/Gaze, and Speech/Cry — all assessed visually and auditorily without instruments.",
+        "deepExplanation": "PAT is a rapid 30-second hands-off visual/auditory assessment performed before touching the child or using a stethoscope or BP cuff."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Common ER Pitfalls & Traps",
+        "subtitle": "Day 1 Review — Safety Anchoring",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Dismissing tachycardia as 'just fever' despite lethargy and cool extremities",
+          "Forgetting bedside RBS in lethargic or seizing children",
+          "Using an improperly sized BP cuff for the child's arm, yielding falsely normal or abnormal readings"
+        ],
+        "clinicalBody": "The biggest first-shift pediatric trap is taking a lengthy history while the child is hypoxic or in compensated shock. Strict rule: if two sides of PAT are abnormal, stop questioning immediately, move the child to the resuscitation bay, and initiate O2, IV access, and bedside RBS.",
+        "question": {
+          "id": "ped-d01-s2",
+          "stem": "A 2-year-old (weight 12 kg) presents with Temp 39.5°C, HR 185 bpm, refuses feeds, does not track the mother's eyes, and has cyanotic extremities. The mother starts recounting a 1-week history. What do you do?",
+          "options": [
+            "Finish taking the detailed history first to pinpoint the fever source",
+            "Give an antipyretic suppository and have them wait 15 min in the waiting room",
+            "Stop questioning immediately and move to resus for O2, IV access, and bedside RBS",
+            "Order an urgent CXR and CBC before initiating any intervention"
+          ],
+          "correctIndex": 2,
+          "explanation": "Two PAT sides are clearly abnormal (Appearance + Circulation to Skin), indicating life-threatening physiologic failure requiring immediate resuscitation.",
+          "deepExplanation": "Detailed history (SAMPLE) is obtained after airway, breathing, and circulation are stabilized — never before."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Quiet tachypnea without distress: think DKA or salicylate toxicity, not just pneumonia",
+          "Sudden afebrile lethargy: think hypoglycemia, intussusception, or toxic ingestion",
+          "The dividing line between respiratory distress and failure is altered mental status or sudden bradypnea"
+        ],
+        "clinicalBody": "Not every tachypneic child has pneumonia! Fast, deep breathing without wheezes or crackles (Kussmaul breathing) points straight to DKA. Sudden lethargy without fever mandates ruling out hypoglycemia and intussusception before anything else.",
+        "question": {
+          "id": "ped-d01-s3",
+          "stem": "A 6-year-old girl (weight 20 kg) has RR 38/min with deep breaths, completely clear chest auscultation, SpO2 99% on RA, and fruity acetone breath. What is the most likely diagnosis?",
+          "options": [
+            "Diabetic ketoacidosis (DKA)",
+            "Acute asthma exacerbation",
+            "Acute bacterial pneumonia",
+            "Foreign body aspiration"
+          ],
+          "correctIndex": 0,
+          "explanation": "Deep rapid breathing (Kussmaul) with a clear chest, SpO2 99%, and acetone odor represents respiratory compensation for metabolic acidosis in DKA.",
+          "deepExplanation": "Giving Farcolin nebulizations to a DKA patient is a classic error that worsens tachycardia and wastes critical time before checking RBS, ketones, and VBG."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Advanced Scenarios & Escalation",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "When peripheral IV fails rapidly in shock or cardiac arrest: move immediately to Intraosseous (IO) access",
+          "AHA PALS (2020/2025) prefers Cuffed ETT: term infants (> 3 kg) < 1 yr = 3.0 mm; 1 to < 2 yr = 3.5 mm; >= 2 yr = (Age ÷ 4) + 3.5; prepare ±0.5 mm sizes and keep cuff pressure < 20–25 cm H2O",
+          "Reassess PAT q5min after every intervention (O2 or fluid bolus) to verify response"
+        ],
+        "clinicalBody": "AHA PALS (2020/2025) recommends immediate IO access once peripheral IV access is not rapidly achievable in severe shock or cardiac arrest (practically max 2 attempts or 90 seconds). Insert in the proximal tibia, 1–2 cm below and 1–2 cm medial to the tibial tuberosity on the flat anteromedial surface, avoiding the growth plate.",
+        "question": {
+          "id": "ped-d01-s4",
+          "stem": "An 18-month-old (weight 11 kg) is in severe hemorrhagic shock; two peripheral IV attempts have failed and the child is losing consciousness. What is the immediate next step?",
+          "options": [
+            "Continue peripheral IV attempts in the foot for another 10 min",
+            "Insert an NG tube and administer resuscitation fluids enterally",
+            "Wait for a surgical consultant to perform a venous cut-down",
+            "Insert an Intraosseous (IO) needle into the proximal tibia STAT"
+          ],
+          "correctIndex": 3,
+          "explanation": "IO access is the fastest, safest AHA PALS-endorsed vascular access when IV access fails in shock or cardiac arrest.",
+          "deepExplanation": "All resuscitation fluids, blood products, and drugs (e.g., epinephrine, antibiotics) can be administered via IO at exact IV doses."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "PAT",
+        "fullExpansion": "Pediatric Assessment Triangle",
+        "arabicMeaning": "Rapid 30-second hands-off pediatric assessment",
+        "clinicalNote": "Visual and auditory evaluation (Appearance, Work of Breathing, Circulation) to gauge severity immediately."
+      },
+      {
+        "term": "TICLS",
+        "fullExpansion": "Tone, Interactiveness, Consolability, Look/Gaze, Speech/Cry",
+        "arabicMeaning": "Five domains of pediatric general appearance",
+        "clinicalNote": "Best indicator of cerebral perfusion; an interactive child who calms in the mother's arms is rarely in acute failure."
+      },
+      {
+        "term": "CRT",
+        "fullExpansion": "Capillary Refill Time",
+        "arabicMeaning": "Peripheral microvascular perfusion test",
+        "clinicalNote": "Blanch sternum or fingertip for 5 sec; normal <= 2 sec, > 2 sec is prolonged per PALS (> 3 sec is a severe warning sign)."
+      },
+      {
+        "term": "PALS",
+        "fullExpansion": "Pediatric Advanced Life Support",
+        "arabicMeaning": "International pediatric resuscitation protocol",
+        "clinicalNote": "Global standard for pediatric resuscitation, emergency drug dosing, and airway sizing."
+      },
+      {
+        "term": "IO Access",
+        "fullExpansion": "Intraosseous Vascular Access",
+        "arabicMeaning": "Emergency bone-marrow vascular access",
+        "clinicalNote": "Immediate alternative when peripheral IV fails rapidly in shock or cardiac arrest."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-02-pediatric-dosing",
+    "slug": "pediatric-weight-based-dosing-egypt",
+    "dayNumber": 2,
+    "stageNumber": 1,
+    "stageTitle": "First-Shift Essentials & Life-Saving Emergencies",
+    "title": "Weight-Based Pediatric Dosing & Egyptian Brands",
+    "rotation": "pediatrics",
+    "summary": "Master weight-based dosing (mg/kg to ml) for top antipyretics and antibiotics using exact Egyptian market concentrations without fatal errors.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "132",
+            "unit": "bpm",
+            "status": "warning"
+          },
+          {
+            "label": "RR",
+            "value": "30",
+            "unit": "/min",
+            "status": "normal"
+          },
+          {
+            "label": "SpO2",
+            "value": "99%",
+            "unit": "RA",
+            "status": "normal"
+          },
+          {
+            "label": "Temp",
+            "value": "39.0",
+            "unit": "°C",
+            "status": "warning"
+          }
+        ],
+        "patientQuote": "Doctor, my 1-year-old son weighs 10 kg and has a fever — should I give him 5 ml of Cetal Syrup or Cetal Drops?",
+        "decisionQuestion": "What is the correct answer and dose to prescribe right now?",
+        "options": [
+          "Give 3 ml of Cetal Suspension (250mg/5ml) PO q6h — NEVER give 5 ml of Drops because its concentration is double the syrup",
+          "Give 5 ml of either Cetal Syrup or Drops PO q6h since 1 teaspoon is standard for a 1-year-old"
+        ],
+        "correctIndex": 0,
+        "instantFeedback": "Well done! You just saved this child's liver from definite paracetamol toxicity; 5 ml of Cetal Drops contains 500 mg (more than 3× his dose)!",
+        "whyPhysiology": "Cetal Drops is 100 mg/ml, whereas Cetal Suspension is 250 mg/5ml (50 mg/ml). Paracetamol dose is 15 mg/kg/dose = 150 mg for a 10 kg child = 3 ml suspension or 1.5 ml drops."
+      },
+      "station2": {
+        "whatHappens": "Never dose children by age alone (e.g., '1 teaspoon'). Always calculate by actual body weight (mg/kg), convert to milliliters using the exact Egyptian formulation via (Required mg ÷ Concentration per 5 ml) × 5, and verify the result never exceeds the adult maximum dose (Max Dose).",
+        "commonCauses": [
+          "Confusing multiple Egyptian concentrations of the same brand (e.g., Cetal Drops vs Suspension; Augmentin 156 vs 312 vs 457 vs ES 600)",
+          "Forgetting to divide the total daily dose (mg/kg/day) by dosing frequency (q8h or q12h)",
+          "Giving ibuprofen to infants < 6 months or children with dehydration or varicella (chickenpox)"
+        ],
+        "redFlags": [
+          {
+            "text": "Single paracetamol ingestion >= 150 mg/kg (or >= 200 mg/kg in healthy children < 6 years)",
+            "whyNote": "Causes acute liver failure; requires urgent Poison Control evaluation and N-acetylcysteine (NAC) therapy."
+          },
+          {
+            "text": "Administering aspirin as an antipyretic to a child with a viral illness",
+            "whyNote": "Causes fatal Reye syndrome: acute hepatic failure and cerebral edema."
+          },
+          {
+            "text": "Confusing daily dose (mg/kg/day) with single dose (mg/kg/dose)",
+            "whyNote": "Can double or triple the dose, causing severe nephrotoxicity or neurotoxicity, especially with antibiotics."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Actual Body Weight on Scale",
+            "normalRange": "Weight at 1 yr ≈ 10 kg | Age 1–5 yr ≈ (Age × 2) + 8",
+            "expectedHere": "10 kg (always weigh on a scale before prescribing)",
+            "whyNote": "Estimated weight formulas are for emergencies only; always weigh the child accurately in clinic."
+          },
+          {
+            "id": "lab-2",
+            "name": "Liver Enzymes (ALT / AST) in Suspected Paracetamol Overdose",
+            "normalRange": "ALT: 7 – 40 U/L | AST: 10 – 45 U/L",
+            "expectedHere": "Sharp rise > 1000 U/L at 24–48 hours post-ingestion",
+            "isCritical": true,
+            "redFlagReveal": "Deadly warning! During the first 24 hours of paracetamol overdose, the child looks completely normal and ALT is normal! If a parent accidentally gave Cetal Drops at syrup volume, NEVER discharge: calculate ingested mg/kg. Any single dose >= 150 mg/kg (or >= 200 mg/kg in healthy < 6 yr) or repeated supratherapeutic ingestion (RSTI) in < 6 yr reaching >= 200 mg/kg over 24h, >= 150 mg/kg/day for 48h, or >= 100 mg/kg/day for >= 72h (and consult Poison Control if exceeding therapeutic ceiling of 60 mg/kg/day < 2 yr or 75 mg/kg/day >= 2 yr) requires urgent Poison Control referral for 4-hour serum paracetamol level, LFTs, and NAC evaluation.",
+            "whyNote": "Toxic NAPQI metabolite depletes glutathione and silently destroys hepatocytes during day 1."
+          },
+          {
+            "id": "lab-3",
+            "name": "Renal Function (Serum Creatinine) Before Nephrotoxic Drugs",
+            "normalRange": "0.2 – 0.5 mg/dL (infants and young children)",
+            "expectedHere": "Normal unless severe dehydration + NSAID exposure",
+            "whyNote": "Essential to prevent acute kidney injury and adjust renally cleared antibiotics."
+          },
+          {
+            "id": "lab-4",
+            "name": "Drug Allergy & G6PD Deficiency History",
+            "normalRange": "No penicillin allergy or G6PD deficiency",
+            "expectedHere": "Must be asked before prescribing any antibiotic or sulfonamide",
+            "whyNote": "Prevents anaphylaxis and acute hemolytic crises in G6PD deficiency."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Perfalgan 10mg/ml IV or Cetal Suspension 250mg/5ml PO",
+            "dose": "PO (Cetal 250mg/5ml): 15 mg/kg/dose q4–6h PRN (e.g., 10 kg: 3 ml; Max: 60 mg/kg/day < 2 yr, 75 mg/kg/day >= 2 yr, Max 4 g/day). IV (Perfalgan 10mg/ml over 15 min): <= 10 kg: 7.5 mg/kg/dose ONLY (e.g., 10 kg: 75 mg = 7.5 ml; Max: 30 mg/kg/day); > 10 to 33 kg: 15 mg/kg/dose q6h (e.g., 12 kg: 180 mg = 18 ml; Max: 60 mg/kg/day, not exceeding 2 g/day)",
+            "egpPrice": "31 EGP syrup / 39.75 EGP Perfalgan 100ml (or 67 EGP local generic Injectmol 100ml)",
+            "whyNote": "Safest antipyretic even in dehydration; remember to halve IV Perfalgan dose (7.5 mg/kg) for <= 10 kg and extend interval in neonates."
+          },
+          {
+            "drug": "Ceftriaxone Injection (Cefaxone / Xoraxon 500mg or 1g — specify IV Vial vs IM Vial)",
+            "dose": "50–75 mg/kg/day q24h IV/IM (e.g., 10 kg: 500 mg OD; meningitis: 100 mg/kg/day divided 50 mg/kg q12h; Max: 2 g/dose and up to 4 g/day in meningitis)",
+            "egpPrice": "25.25 – 49 EGP (500mg IV/IM) · 56 – 69 EGP (1g IV/IM)",
+            "whyNote": "IM vials contain lidocaine and must NEVER be given IV; ceftriaxone is strictly contraindicated in neonates (<= 28 days)."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "Brufen Syrup (100mg/5ml) — Age >= 6 months ONLY",
+            "dose": "10 mg/kg/dose PO q6–8h after meals (e.g., 10 kg: 100 mg = 5 ml PO q8h; Max: 40 mg/kg/day, Max 400 mg/dose, up to 1200 mg/day OTC or 2400 mg/day Rx)",
+            "egpPrice": "44 EGP"
+          },
+          {
+            "drug": "Augmentin 457mg/5ml or Hibiotic N 457mg/5ml",
+            "dose": "45 mg/kg/day (amoxicillin component) PO divided q12h (e.g., 10 kg: 225 mg = 2.8 ml PO q12h; Max for 457 strength: 875 mg amoxicillin/dose). For high-dose 80–90 mg/kg/day (acute otitis media), use 600mg/5ml (Augmentin ES 14:1 ratio for < 40 kg; Max: 2 g/dose in high-ratio formulations only)",
+            "egpPrice": "80 EGP (Hibiotic N 60ml) – 137 EGP (Augmentin 70ml)"
+          },
+          {
+            "drug": "Zithromax / Zithrokan Suspension (200mg/5ml) — Note: Zisrocin is 100mg/5ml ONLY",
+            "dose": "Atypical pneumonia: 10 mg/kg PO OD Day 1 (Max: 500 mg), then 5 mg/kg PO OD Days 2–5 (Max: 250 mg/day); e.g., 10 kg using 200mg/5ml: 2.5 ml Day 1, then 1.25 ml OD × 4 days (10 mg/kg/day × 3 days is for otitis media/sinusitis). For GAS pharyngitis with penicillin allergy: 12 mg/kg/day PO OD × 5 days (Max: 500 mg/day)",
+            "egpPrice": "62 EGP (Zithrokan 15ml) – 89 EGP (Zithromax 15ml) / 126 EGP (30ml)"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER prescribe diclofenac injections or suppositories (Voltaren / Declophen) routinely for pediatric fever",
+            "whyNote": "Unlicensed for isolated fever; causes gastritis and acute kidney injury especially with dehydration, and strictly contraindicated < 1 year. AAP recommends paracetamol and ibuprofen only."
+          },
+          {
+            "text": "NEVER write 'Augmentin' on a prescription without specifying the exact strength (156 / 312 / 457 / ES 600)",
+            "whyNote": "The pharmacist may dispense a different strength causing half- or double-dosing; using 457 for high-dose regimens doubles clavulanate and causes severe diarrhea."
+          }
+        ]
+      },
+      "goldenRule": "Always write: Weight + Exact concentration (mg/5ml) + Dose in ml by oral syringe (NEVER by spoon)."
+    },
+    "questions": [
+      {
+        "id": "ped-d02-q1",
+        "stem": "A 3-year-old child weighing 15 kg has a fever of 38.8°C, appears well, and is well-hydrated. What is the correct dose of Brufen Syrup (100mg/5ml)?",
+        "options": [
+          "3 ml PO q8h",
+          "5 ml PO q8h",
+          "7.5 ml PO q8h",
+          "10 ml PO q6h"
+        ],
+        "correctIndex": 2,
+        "explanation": "Ibuprofen dose is 10 mg/kg/dose; for 15 kg = 150 mg. Since 5 ml contains 100 mg, 150 mg = 7.5 ml.",
+        "deepExplanation": "3 ml is subtherapeutic, while 10 ml equals 200 mg which exceeds the recommended single dose for 15 kg."
+      },
+      {
+        "id": "ped-d02-q2",
+        "stem": "A 4-month-old infant weighing 6.5 kg develops a 38.6°C fever post-vaccination. Which antipyretic and dose are safe?",
+        "options": [
+          "Brufen 100mg/5ml, 3 ml PO q8h after feeds",
+          "Cetal Drops (100mg/ml), 1 ml PO q6h",
+          "Declophen 12.5 mg suppository PR q8h PRN",
+          "Pediatric aspirin half tablet dissolved in water PO q12h"
+        ],
+        "correctIndex": 1,
+        "explanation": "Ibuprofen and diclofenac are contraindicated < 6 months; paracetamol is the only safe antipyretic at 15 mg/kg ≈ 97.5 mg ≈ 1 ml of Cetal Drops.",
+        "deepExplanation": "NSAIDs < 6 months increase AKI and GI bleeding risk; aspirin is contraindicated due to Reye syndrome."
+      },
+      {
+        "id": "ped-d02-q3",
+        "stem": "A 6-year-old child (weight 20 kg) has Group A Strep (GAS) pharyngitis and severe penicillin allergy. You prescribe Azithromycin suspension (200mg/5ml) at the AAP/IDSA dose (12 mg/kg/day). What is the correct dose and duration?",
+        "options": [
+          "6 ml PO OD for 5 days",
+          "5 ml PO OD for 3 days",
+          "10 ml PO OD for 3 days",
+          "3 ml PO q12h for 5 days"
+        ],
+        "correctIndex": 0,
+        "explanation": "Azithromycin for GAS pharyngitis is 12 mg/kg/day × 5 days: 20 × 12 = 240 mg/day → (240 ÷ 200) × 5 = 6 ml PO OD × 5 days (Max: 500 mg/day).",
+        "deepExplanation": "The 10 mg/kg × 3 days regimen (5 ml) has higher bacteriologic failure in GAS pharyngitis, and azithromycin is never split BID due to its long half-life."
+      },
+      {
+        "id": "ped-d02-q4",
+        "stem": "A 2-year-old weighing 12 kg needs standard-dose Augmentin 457mg/5ml (400 mg amoxicillin per 5 ml) at 45 mg/kg/day divided q12h. Approximately how many ml per dose?",
+        "options": [
+          "1.5 ml PO q12h",
+          "7 ml PO q12h",
+          "5 ml PO q8h",
+          "3.5 ml PO q12h"
+        ],
+        "correctIndex": 3,
+        "explanation": "Daily dose = 12 × 45 = 540 mg/day → q12h dose = 270 mg → (270 ÷ 400) × 5 = 3.375 ml (≈ 3.5 ml PO q12h).",
+        "deepExplanation": "Always calculate using the 400 mg amoxicillin component (not 457), and 457mg/5ml is dosed q12h (BID), never q8h."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Common ER Pitfalls & Traps",
+        "subtitle": "Day 1 Review — Safety Anchoring",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Confusing Cetal Drops (100mg/ml) with Cetal Suspension (250mg/5ml), doubling the dose",
+          "Prescribing household teaspoons instead of a graduated oral syringe (spoon volumes vary by 50%)",
+          "Dosing an obese 80 kg adolescent strictly by mg/kg and exceeding the adult Max Dose"
+        ],
+        "clinicalBody": "Two non-negotiable rules: first, always instruct caregivers to measure with a needleless oral syringe rather than a kitchen spoon. Second, for any heavier child or adolescent (> 40–50 kg), always verify the adult maximum cap (Max Dose) so you never overdose.",
+        "question": {
+          "id": "ped-d02-s2",
+          "stem": "A 14-year-old adolescent weighing 80 kg presents with a 39°C fever. Weight-based paracetamol at 15 mg/kg yields 1200 mg. What is the correct safe single dose?",
+          "options": [
+            "1000 mg PO q6h (adult maximum single dose)",
+            "1200 mg PO q6h based on actual weight",
+            "500 mg only because the patient is under 18",
+            "1500 mg loading dose followed by 1000 mg"
+          ],
+          "correctIndex": 0,
+          "explanation": "The maximum single dose of paracetamol is 1000 mg (1 g) and max daily dose is 4 g/day; cap at 1000 mg rather than giving 1200 mg.",
+          "deepExplanation": "Golden pediatric rule: a weight-calculated dose must never exceed the approved adult maximum dose."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "When to choose Augmentin 457 (7:1 ratio) vs Augmentin ES 600 (14:1 ratio for high-dose 90 mg/kg/day)",
+          "Cefotaxime vs Ceftriaxone in neonates (<= 28 days)",
+          "Safe antipyretic monotherapy vs chaotic alternating regimens that confuse caregivers"
+        ],
+        "clinicalBody": "In neonates (<= 28 days), ceftriaxone is strictly contraindicated because it displaces bilirubin from albumin (causing kernicterus) and precipitates fatally with calcium in lungs and kidneys; use cefotaxime instead. For recurrent acute otitis media, use high-dose 80–90 mg/kg/day in a 14:1 ratio (Augmentin ES 600mg/5ml) so clavulanate stays <= 10 mg/kg/day without causing severe diarrhea.",
+        "question": {
+          "id": "ped-d02-s3",
+          "stem": "A 12-day-old neonate (weight 3.5 kg) has suspected neonatal sepsis. Which antibiotic is strictly contraindicated at this age?",
+          "options": [
+            "Ampicillin",
+            "Gentamicin",
+            "Ceftriaxone",
+            "Cefotaxime"
+          ],
+          "correctIndex": 2,
+          "explanation": "Ceftriaxone is strictly contraindicated in neonates (<= 28 days) due to kernicterus risk and fatal calcium-ceftriaxone precipitates in lungs and kidneys.",
+          "deepExplanation": "The safe 3rd-generation cephalosporin alternative is cefotaxime 50 mg/kg/dose IV q12h (<= 7 days old) or q8h (> 7 days old; q6–8h in meningitis)."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Cost-Effective Alternatives & Advanced Situations",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "Cost-effective Egyptian alternatives to Augmentin 457 (137 EGP): Hibiotic N 457 (80 EGP), Curam 457 (97 EGP), or Megamox 457 (100 EGP)",
+          "In persistent vomiting: Cetal 120mg suppository (6–12 kg ONLY; for 6 to < 8 kg give q8h Max 3×/day) or Abimol 300mg suppository (15–20 kg; at 15 kg give q8h Max 3×/day)",
+          "Dose adjustments in renal impairment or severe dehydration (avoid NSAIDs and aminoglycosides)"
+        ],
+        "clinicalBody": "Working in a public hospital or primary care unit in Egypt, knowing identical-strength generics (457mg/5ml) saves families money and boosts adherence. Always inspect the bottle with the mother to verify water was added up to the exact mark and stored refrigerated for no more than 7 days.",
+        "question": {
+          "id": "ped-d02-s4",
+          "stem": "A 4-year-old weighing 15 kg has Temp 39.2°C, persistent vomiting rejecting all PO liquids, and moderate dehydration. What is the safest antipyretic choice?",
+          "options": [
+            "Brufen Syrup 7.5 ml PO q8h",
+            "Declophen 25 mg suppository PR q8h",
+            "Abimol 300mg suppository PR q8h (Max 3 doses/day)",
+            "Cetal Drops 2.25 ml PO q6h despite vomiting"
+          ],
+          "correctIndex": 2,
+          "explanation": "Rectal paracetamol (Abimol 300mg PR q8h at 15 kg = 20 mg/kg, Max 3×/day) or IV paracetamol during IV hydration is the only safe option with vomiting and dehydration.",
+          "deepExplanation": "NSAIDs (Brufen, Declophen) are contraindicated in dehydration because they reduce renal perfusion and cause AKI, while PO doses will be vomited immediately."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "mg/kg/dose",
+        "fullExpansion": "Milligrams per Kilogram per Dose",
+        "arabicMeaning": "Weight-based amount given per single administration",
+        "clinicalNote": "Administered directly each time (e.g., paracetamol 15 mg/kg/dose q6h) — never divide by daily frequency."
+      },
+      {
+        "term": "mg/kg/day",
+        "fullExpansion": "Milligrams per Kilogram per Day",
+        "arabicMeaning": "Total 24-hour weight-based dose",
+        "clinicalNote": "Must be divided by daily dosing frequency (÷2 for q12h or ÷3 for q8h), e.g., Augmentin."
+      },
+      {
+        "term": "Max Dose",
+        "fullExpansion": "Maximum Safe Dose",
+        "arabicMeaning": "Upper safety ceiling regardless of body weight",
+        "clinicalNote": "Hard cap that must never be exceeded regardless of weight (usually equals the adult max dose)."
+      },
+      {
+        "term": "NSAIDs",
+        "fullExpansion": "Non-Steroidal Anti-Inflammatory Drugs",
+        "arabicMeaning": "Non-steroidal anti-inflammatory antipyretics/analgesics",
+        "clinicalNote": "Such as Brufen and Voltaren; contraindicated < 6 months, in severe dehydration, and in varicella."
+      },
+      {
+        "term": "Kernicterus",
+        "fullExpansion": "Bilirubin-Induced Neurologic Dysfunction",
+        "arabicMeaning": "Severe bilirubin-induced brain injury in neonates",
+        "clinicalNote": "Key reason ceftriaxone is strictly contraindicated in neonates (<= 28 days)."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-03-fluids-septic-shock",
+    "slug": "pediatric-fluids-holliday-segar-septic-shock",
+    "dayNumber": 3,
+    "stageNumber": 1,
+    "stageTitle": "First-Shift Essentials & Life-Saving Emergencies",
+    "title": "Pediatric IV Fluids, Maintenance & Septic Shock (Holliday-Segar, Fluid Bolus & Septic Shock)",
+    "rotation": "pediatrics",
+    "summary": "Calculate maintenance fluids with Holliday-Segar, choose the right isotonic solution, and execute Hour-1 pediatric septic shock resuscitation.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "178",
+            "unit": "bpm",
+            "status": "critical"
+          },
+          {
+            "label": "BP",
+            "value": "66/38",
+            "unit": "mmHg",
+            "status": "critical"
+          },
+          {
+            "label": "RR",
+            "value": "46",
+            "unit": "/min",
+            "status": "critical"
+          },
+          {
+            "label": "Temp",
+            "value": "39.8",
+            "unit": "°C",
+            "status": "critical"
+          }
+        ],
+        "patientQuote": "Doctor, my 2-year-old daughter (12 kg) has been burning up since yesterday and now her body is cold, mottled, and she isn't answering us!",
+        "decisionQuestion": "What is your immediate first IV resuscitation step after giving O2?",
+        "options": [
+          "Hang D5W at maintenance rate 44 ml/hr and wait for blood culture results",
+          "Give balanced Ringer's Lactate or 0.9% NaCl bolus (10–20 ml/kg IV) + IV antibiotic within 1 hour"
+        ],
+        "correctIndex": 1,
+        "instantFeedback": "Life-saving decision! This child is in decompensated septic shock (hypotensive, cold mottled skin); she needs rapid balanced crystalloid boluses and IV antibiotics within 1 hour.",
+        "whyPhysiology": "D5W is hypotonic — it immediately shifts out of the intravascular space, causes fatal hyponatremia, and fails to restore BP; shock resuscitation requires balanced/isotonic crystalloids only."
+      },
+      "station2": {
+        "whatHappens": "Pediatric IV fluids fall into two distinct categories never to be confused: (1) Shock Bolus: 10–20 ml/kg balanced crystalloid such as Ringer's Lactate (preferred per SSC 2020) or 0.9% NaCl over 15–20 min, checking lungs and liver after every bolus. (2) Maintenance (Holliday-Segar): 1st 10 kg × 100 ml + 2nd 10 kg × 50 ml + each kg > 20 × 20 ml/day (or 4-2-1 ml/hr rule), given as an isotonic solution (D5% in 0.9% NaCl or D5% in RL) for ages 28 days to 18 years (AAP 2018; excludes neonates < 28 days).",
+        "commonCauses": [
+          "Pediatric septic shock from bacteremia, severe pneumonia, or meningitis",
+          "Hypovolemic shock from severe acute gastroenteritis",
+          "Pre-operative NPO fasting or oral intolerance (requires maintenance fluids only)"
+        ],
+        "redFlags": [
+          {
+            "text": "New dyspnea, pulmonary crackles (rales), or hepatomegaly during fluid boluses",
+            "whyNote": "Signs of fluid overload; stop boluses immediately, initiate vasoactives, and transfer to PICU."
+          },
+          {
+            "text": "Persistent shock after 40–60 ml/kg of fluids (Fluid-Refractory Shock)",
+            "whyNote": "Do not keep pushing fluids blindly; start IV epinephrine or norepinephrine STAT."
+          },
+          {
+            "text": "No urine output for > 6 hours or UOP < 1 ml/kg/hr",
+            "whyNote": "Signals ongoing renal hypoperfusion or AKI; NEVER add KCl to fluids until urine output is confirmed."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Blood Culture Prior to Antibiotics",
+            "normalRange": "Negative (No growth)",
+            "expectedHere": "Draw with strict asepsis during fresh IV cannulation before antibiotics provided it causes no substantial delay",
+            "whyNote": "SSC 2020 recommends obtaining blood culture before antibiotics only if it does not substantially delay therapy; if unavailable, give antibiotics STAT."
+          },
+          {
+            "id": "lab-2",
+            "name": "Serum Lactate & Venous Blood Gas (VBG)",
+            "normalRange": "Lactate < 2.0 mmol/L | pH 7.31 – 7.41",
+            "expectedHere": "Lactate 5.4 mmol/L and pH 7.22 (critical lactic acidosis)",
+            "isCritical": true,
+            "redFlagReveal": "Critical alarm! Lactate > 2 mmol/L increases pediatric shock mortality, and > 4 mmol/L strongly correlates with hypoperfusion and death even if BP appears normal. SSC 2020 recommends tracking serial lactate trends alongside clinical exam and completing Hour-1 resuscitation (balanced fluids + IV antibiotics within 1 hour for septic shock, or within 3 hours for sepsis-associated organ dysfunction without shock).",
+            "whyNote": "Tissue hypoxia forces anaerobic metabolism, rapidly generating lactic acid."
+          },
+          {
+            "id": "lab-3",
+            "name": "Serum Electrolytes (Na+, K+, Ionized Ca++)",
+            "normalRange": "Na: 135–145 | K: 3.5–5.0 mEq/L",
+            "expectedHere": "Guides fluid selection and detects hypocalcemia which impairs myocardial contractility",
+            "whyNote": "Low ionized calcium blunts cardiac responsiveness to vasopressors."
+          },
+          {
+            "id": "lab-4",
+            "name": "Bedside RBS & Renal Function (Creatinine)",
+            "normalRange": "RBS 70–140 mg/dL",
+            "expectedHere": "Monitors sepsis-associated hypoglycemia and rising creatinine",
+            "whyNote": "Elevated creatinine requires dose adjustment for nephrotoxic antibiotics like vancomycin."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Ringer's Lactate (preferred per SSC 2020) or Normal Saline 0.9% IV",
+            "dose": "10–20 ml/kg IV bolus over 15–20 min (e.g., 12 kg: 120–240 ml), checking lungs and liver after each bolus: up to 40–60 ml/kg in the first hour if PICU is available; without PICU, give NO bolus if normotensive (start maintenance only), and if hypotensive give up to 40 ml/kg with extreme caution",
+            "egpPrice": "10.25 – 40 EGP (0.9% NaCl) · 9 – 38 EGP (Ringer's Lactate) — Available in ER",
+            "whyNote": "Balanced crystalloids like Ringer's Lactate reduce hyperchloremic metabolic acidosis and AKI risk compared with 0.9% NaCl."
+          },
+          {
+            "drug": "Ceftriaxone IV (Cefaxone 1g IV Vial) — Hour-1 Empiric Antibiotic",
+            "dose": "75–100 mg/kg/day IV within 1 hour for septic shock (within 3 hours for organ dysfunction without shock; e.g., 12 kg: 900–1200 mg IV; Max: 2 g/dose; contraindicated in neonates <= 28 days) + if MRSA suspected, add Vancomycin at safer standard starting dose 15 mg/kg/dose IV q6h (60 mg/kg/day; initial Max 1 g/dose and 3–4 g/day; do not escalate to 60–80 mg/kg/day except per PICU protocol with AUC/trough monitoring to avoid nephrotoxicity; infuse over >= 60 min; e.g., 12 kg: 180 mg IV q6h)",
+            "egpPrice": "69 EGP / vial",
+            "whyNote": "Every hour of antibiotic delay in septic shock increases mortality; slow vancomycin infusion prevents infusion-related hypotension."
+          },
+          {
+            "drug": "Isotonic Maintenance IV Fluid (D5% in 0.9% NaCl or D5% in Ringer's Lactate) + appropriate KCl",
+            "dose": "For ages 28 days to 18 years (excludes neonates < 28 days): 4-2-1 ml/hr rule (e.g., 12 kg: 40 + 4 = 44 ml/hr ≈ 1056 ml/day, or 1100 ml/day by 100/50/20) + add KCl 20 mEq/L ONLY after confirming urine output and renal function (Note: RL already contains 4 mEq/L K+, and premixed D5% in 0.9% NaCl is safer on wards to avoid bedside mixing errors)",
+            "egpPrice": "8.25 – 34.5 EGP / bottle (El-Nasr/FIPCO ~11 EGP · MUP/El-Motahedoon 34.5 EGP — Available in ER; D5% in RL is usually bedside-mixed)",
+            "whyNote": "AAP 2018 recommends isotonic maintenance fluids to prevent hospital-acquired hyponatremia and cerebral edema (excluding neonates, cardiac, hepatic, renal, and burn patients)."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "No home treatment for septic shock (mandatory PICU admission)",
+            "dose": "Only after stabilization of mild dehydration prior to discharge: Rehydran-N ORS, 1 sachet dissolved in 200 ml boiled cooled water given gradually by spoon",
+            "egpPrice": "4.50 EGP (subsidized, 10 sachets) or 40 EGP for commercial brands like Hydro-Safe"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER give plain D5W or 0.2% NaCl (1/5 NS) as routine pediatric maintenance fluid",
+            "whyNote": "Causes acute iatrogenic hyponatremia, seizures, and fatal cerebral edema."
+          },
+          {
+            "text": "NEVER add KCl ampoules to IV fluids before confirming the child has passed urine",
+            "whyNote": "In AKI or anuria, IV potassium can trigger sudden hyperkalemic cardiac arrest."
+          }
+        ]
+      },
+      "goldenRule": "Septic shock = 10–20 ml/kg balanced fluid (per PICU/BP) + IV antibiotic within 1h → Maintenance (28d–18y) = 4-2-1 with D5% in 0.9% NaCl."
+    },
+    "questions": [
+      {
+        "id": "ped-d03-q1",
+        "stem": "A 4-year-old weighing 15 kg is admitted NPO prior to surgery. Calculate daily (100/50/20) and hourly (4-2-1) maintenance IV fluids per Holliday-Segar.",
+        "options": [
+          "1000 ml/day (40 ml/hr)",
+          "1500 ml/day (60 ml/hr)",
+          "1250 ml/day (50 ml/hr)",
+          "1750 ml/day (70 ml/hr)"
+        ],
+        "correctIndex": 2,
+        "explanation": "Daily: (10 × 100) + (5 × 50) = 1250 ml/day. Hourly (4-2-1): (10 × 4) + (5 × 2) = 50 ml/hr (≈ 1200 ml/day).",
+        "deepExplanation": "Holliday-Segar assigns 100 ml/kg for the first 10 kg, 50 ml/kg for the second 10 kg, and 20 ml/kg for each kg above 20; 4-2-1 is the quick hourly approximation."
+      },
+      {
+        "id": "ped-d03-q2",
+        "stem": "An 8-year-old weighing 25 kg needs 24-hour IV maintenance fluids. What is the hourly rate using the 4-2-1 rule?",
+        "options": [
+          "65 ml/hr",
+          "55 ml/hr",
+          "75 ml/hr",
+          "100 ml/hr"
+        ],
+        "correctIndex": 0,
+        "explanation": "First 10 kg × 4 = 40, second 10 kg × 2 = 20, remaining 5 kg × 1 = 5; total = 65 ml/hr (≈ 1560 ml/day, or 1600 ml/day by 100-50-20).",
+        "deepExplanation": "The rapid 4-2-1 rule closely matches the 100-50-20 daily calculation and allows instant infusion pump programming."
+      },
+      {
+        "id": "ped-d03-q3",
+        "stem": "A 3-year-old (14 kg) in septic shock received 2 Ringer's Lactate boluses (40 ml/kg total). Re-examination reveals new bilateral rales and a 3 cm drop in the liver edge while hypotension persists. What is the correct action?",
+        "options": [
+          "Give a third 20 ml/kg rapid bolus to correct persistent hypotension",
+          "Stop fluid boluses STAT and start IV epinephrine or norepinephrine infusion",
+          "Switch to D5W at maintenance rate and administer an antihistamine",
+          "Give IV Lasix only and wait 1 hour before rechecking BP"
+        ],
+        "correctIndex": 1,
+        "explanation": "New rales and hepatomegaly indicate fluid overload; this is fluid-refractory shock requiring immediate vasoactive therapy.",
+        "deepExplanation": "Further fluid boluses will precipitate acute pulmonary edema and respiratory failure; stopping fluids and starting vasoactives restores perfusion."
+      },
+      {
+        "id": "ped-d03-q4",
+        "stem": "Per AAP 2018 guidelines, what is the preferred maintenance IV fluid for hospitalized children aged 28 days to 18 years (without exclusions)?",
+        "options": [
+          "D5W with appropriate KCl",
+          "D5% in 0.2% NaCl with appropriate KCl",
+          "D5% in 0.45% NaCl with appropriate KCl",
+          "Isotonic D5% in 0.9% NaCl with appropriate KCl"
+        ],
+        "correctIndex": 3,
+        "explanation": "AAP 2018 recommends isotonic solutions with dextrose and appropriate KCl (20 mEq/L once voiding) to prevent hospital-acquired hyponatremia.",
+        "deepExplanation": "Acutely ill children have non-osmotic ADH excess; hypotonic fluids cause water retention and cerebral edema. Exclusions: neonates < 28 days and cardiac, hepatic, renal, or burn patients."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Common ER Pitfalls & Traps",
+        "subtitle": "Day 1 Review — Safety Anchoring",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Delaying IV antibiotics in septic shock while waiting for blood culture bottles or CBC results",
+          "Hanging an unrestricted 500 ml IV bottle on a small infant without a burette (Soluset) or microdrip",
+          "Forgetting to examine lungs and liver after every fluid bolus (causing silent pulmonary edema)"
+        ],
+        "clinicalBody": "In the pediatric ER, NEVER hang an unrestricted 500 ml IV bag directly into an infant without a volume-controlled burette (Soluset); a slight roller-clamp slip can infuse 300 ml in 10 minutes and trigger pulmonary edema.",
+        "question": {
+          "id": "ped-d03-s2",
+          "stem": "A 3-year-old (14 kg) is in septic shock. The nurse asks whether to wait for a blood culture bottle that will arrive in 1 hour before giving IV Ceftriaxone. What do you decide?",
+          "options": [
+            "Delay the antibiotic 1 hour until the blood culture bottle arrives",
+            "Administer IV Ceftriaxone STAT without any delay",
+            "Give an oral antibiotic syrup until the culture bottle arrives",
+            "Wait for CBC and CRP first to confirm bacterial infection"
+          ],
+          "correctIndex": 1,
+          "explanation": "Administering IV antibiotics within 1 hour in septic shock is a life-saving priority and must never be substantially delayed for cultures.",
+          "deepExplanation": "Surviving Sepsis Campaign guidelines state blood cultures should be drawn before antibiotics only if doing so causes no substantial delay."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Septic vs Cardiogenic shock: cardiogenic shock presents with hepatomegaly, gallop rhythm, and rapid deterioration with the first fluid bolus",
+          "SSC 2020: do NOT rely on bedside exam alone to classify warm vs cold shock, as clinical classification is unreliable without advanced monitoring",
+          "Key discriminator: in cardiogenic shock with overt congestion (hepatomegaly, dyspnea, gallop) → hold boluses and consult Cardiology/PICU early; give a cautious 5–10 ml/kg over 10–20 min ONLY if low preload is suspected, stopping immediately on any worsening"
+        ],
+        "clinicalBody": "Not every shocked child tolerates rapid 20 ml/kg boluses! With congenital heart disease, hepatomegaly, a gallop rhythm, or suspected myocarditis, rapid boluses can be lethal. Per PALS, avoid boluses in overt congestion and prioritize Cardiology/PICU, inotropes, and cautious diuresis; consider a cautious 5–10 ml/kg bolus over 10–20 min only if hypovolemia (low preload) is suspected, with immediate cessation upon any respiratory worsening.",
+        "question": {
+          "id": "ped-d03-s3",
+          "stem": "A 6-month-old infant (6 kg) presents with dyspnea and cool extremities, HR 190 bpm, liver palpable 4 cm below the costal margin, and a cardiac gallop. What is the safest fluid strategy?",
+          "options": [
+            "Avoid rapid fluid boluses and consult Cardiology/PICU early for inotropes (extreme fluid caution)",
+            "Give 20 ml/kg (120 ml) Ringer's Lactate rapidly over 5 min and repeat × 3",
+            "Give 40 ml/kg (240 ml) Ringer's Lactate over 15 min to raise BP",
+            "Start D5W maintenance fluids alone on the ward without cardiology or PICU input"
+          ],
+          "correctIndex": 0,
+          "explanation": "Hepatomegaly, gallop rhythm, and dyspnea indicate cardiogenic shock with overt volume overload; avoid rapid boluses and urgently coordinate with Cardiology/PICU for inotropes.",
+          "deepExplanation": "Per AHA PALS, a cautious 5–10 ml/kg over 10–20 min in cardiogenic shock is considered only if low preload is suspected and stopped immediately with any deterioration; in overt congestion, boluses flood the lungs."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Cost-Effective Alternatives & Advanced Situations",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "Per SSC 2020 practical guidance: dilute epinephrine or norepinephrine can be started via a secure peripheral IV (monitoring for extravasation) or IO until a central line is placed",
+          "In hospitals without PICU (SSC 2020): if normotensive, give NO fluid bolus (strong recommendation — maintenance only); if hypotensive, give up to 40 ml/kg with extreme caution",
+          "Correcting low ionized calcium (IV Calcium Gluconate 10%) improves cardiac responsiveness to vasopressors"
+        ],
+        "clinicalBody": "Pediatric Surviving Sepsis (2020) clearly differentiates PICU-equipped centers from resource-limited ERs without mechanical ventilation: without PICU, give NO bolus if BP is normal (strong recommendation), and if hypotensive give 10–20 ml/kg cautiously (max 40 ml/kg in hour 1), stopping at any sign of pulmonary congestion while arranging urgent transfer.",
+        "question": {
+          "id": "ped-d03-s4",
+          "stem": "In a district hospital ER without PICU, a 4-year-old (15 kg) in hypotensive septic shock fails to respond after 40 ml/kg of fluids, and no central line is available yet. What is the correct next step?",
+          "options": [
+            "Withhold vasopressors until a surgeon arrives to place a central line",
+            "Push total fluid boluses up to 80–100 ml/kg to force BP up",
+            "Give IV hydrocortisone alone and recheck BP in 1 hour",
+            "Start dilute epinephrine infusion via a secure peripheral IV or IO STAT"
+          ],
+          "correctIndex": 3,
+          "explanation": "Per SSC 2020 and PALS, dilute epinephrine or norepinephrine may be initiated via a reliable peripheral IV (watching closely for extravasation) or IO without delaying for central venous access.",
+          "deepExplanation": "Delaying vasoactive therapy in fluid-refractory septic shock leads to multi-organ failure and cardiac arrest."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "Holliday-Segar",
+        "fullExpansion": "Holliday-Segar Maintenance Fluid Formula",
+        "arabicMeaning": "Standard pediatric daily maintenance fluid calculation",
+        "clinicalNote": "100/50/20 ml/kg/day or 4-2-1 ml/kg/hr."
+      },
+      {
+        "term": "Fluid Bolus",
+        "fullExpansion": "Rapid Isotonic Crystalloid Bolus",
+        "arabicMeaning": "Rapid intravascular volume resuscitation aliquot",
+        "clinicalNote": "10–20 ml/kg balanced crystalloid like Ringer's Lactate (preferred in septic shock) or 0.9% NaCl over 15–20 min (5–10 ml/kg over 10–20 min if low-preload cardiogenic shock)."
+      },
+      {
+        "term": "Isotonic Fluid",
+        "fullExpansion": "Isotonic Intravenous Solution",
+        "arabicMeaning": "Plasma-matched osmolarity IV solution",
+        "clinicalNote": "Such as 0.9% NaCl, D5% in 0.9% NaCl, or D5% in RL; protects children (28d–18y) from hyponatremia and cerebral edema."
+      },
+      {
+        "term": "Hour-1 Bundle",
+        "fullExpansion": "First-Hour Sepsis Resuscitation Bundle",
+        "arabicMeaning": "Immediate 60-minute pediatric sepsis action plan",
+        "clinicalNote": "O2 + IV/IO + blood culture without substantial delay + IV antibiotic within 1h (septic shock) + balanced fluids per PICU/BP + serial lactate trends."
+      },
+      {
+        "term": "Fluid Overload",
+        "fullExpansion": "Intravascular Volume Overload",
+        "arabicMeaning": "Excessive intravascular fluid accumulation",
+        "clinicalNote": "Pediatric signs: new pulmonary rales, worsening tachypnea/dyspnea, and enlarging liver edge."
+      },
+      {
+        "term": "PICU",
+        "fullExpansion": "Pediatric Intensive Care Unit",
+        "arabicMeaning": "Specialized intensive care ward for critically ill children",
+        "clinicalNote": "Mandatory transfer destination for any child requiring vasoactives or respiratory support."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-04-febrile-seizures",
+    "slug": "pediatric-febrile-seizures",
+    "dayNumber": 4,
+    "stageNumber": 1,
+    "stageTitle": "First-Shift Essentials & Life-Saving Emergencies",
+    "title": "Febrile Seizures in Children (Febrile Seizures)",
+    "rotation": "pediatrics",
+    "summary": "Distinguish simple vs complex febrile seizures, know when to abort pharmacologically vs reassure caregivers, and apply exact lumbar puncture (LP) indications.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "152",
+            "unit": "bpm",
+            "status": "warning"
+          },
+          {
+            "label": "RR",
+            "value": "34",
+            "unit": "/min",
+            "status": "warning"
+          },
+          {
+            "label": "SpO2",
+            "value": "97%",
+            "unit": "RA",
+            "status": "normal"
+          },
+          {
+            "label": "Temp",
+            "value": "39.4",
+            "unit": "°C",
+            "status": "critical"
+          }
+        ],
+        "patientQuote": "Doctor, my 2-year-old son (12 kg) suddenly spiked a fever, his whole body stiffened and shook for 2 minutes, then stopped on its own — now he's crying and clinging to me!",
+        "decisionQuestion": "What is your immediate first practical step after ABCDE confirms the child is stable?",
+        "options": [
+          "Give IV Diazepam STAT to prevent recurrence and order a head CT",
+          "Evaluate the fever source, rule out meningitis signs, reassure the mother, and give an antipyretic"
+        ],
+        "correctIndex": 1,
+        "instantFeedback": "Excellent! The seizure self-resolved within 2 minutes and the child is alert and interactive (Simple Febrile Seizure); no anticonvulsant or CT is indicated — focus on identifying the fever source and excluding meningitis.",
+        "whyPhysiology": "Simple febrile seizures reflect heightened excitability of the developing pediatric brain (ages 6 months to 5 years) to rapid fever spikes; they are benign, cause no brain damage, and require no daily antiepileptic prophylaxis."
+      },
+      "station2": {
+        "whatHappens": "A febrile seizure occurs with fever >= 38°C in children aged 6 months to 5 years without CNS infection, metabolic derangement, or prior afebrile seizures. Classified as Simple (generalized, < 15 min, once in 24h) vs Complex (focal, >= 15 min, or recurrent within 24h).",
+        "commonCauses": [
+          "Viral upper respiratory tract infections (URTI), influenza, and roseola (HHV-6)",
+          "Acute otitis media (AOM) and tonsillitis",
+          "Viral gastroenteritis (after ruling out dehydration, hyponatremia, or hypoglycemia)"
+        ],
+        "redFlags": [
+          {
+            "text": "Seizure lasting >= 5 minutes or failure to return to baseline mental status post-ictally",
+            "whyNote": "Seizures >= 5 min rarely self-terminate and are managed as early status epilepticus requiring immediate benzodiazepine therapy."
+          },
+          {
+            "text": "Meningeal signs (neck stiffness, bulging anterior fontanelle, non-blanching petechial/purpuric rash)",
+            "whyNote": "Mandates immediate workup for bacterial meningitis with empiric IV antibiotics and LP once safe."
+          },
+          {
+            "text": "Infant aged 6–12 months under-immunized (Hib / Pneumococcus) or unknown vaccination status, or any child (6 mo–5 yr) pretreated with antibiotics",
+            "whyNote": "Prior antibiotics can mask meningeal signs, and incomplete immunization elevates meningitis risk; AAP recommends strongly considering LP."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Bedside Random Blood Sugar (Bedside RBS)",
+            "normalRange": "70 – 140 mg/dL",
+            "expectedHere": "Normal in simple febrile seizure (mandatory STAT if seizing or persistently lethargic)",
+            "whyNote": "Hypoglycemia is a common, lethal cause of pediatric seizures; ruling it out takes 10 seconds with a fingerstick."
+          },
+          {
+            "id": "lab-2",
+            "name": "Lumbar Puncture & CSF Analysis (CSF / LP) When Indicated",
+            "normalRange": "WBC < 5 cells/mm3 | Glucose > 60% of serum | Protein < 45 mg/dL",
+            "expectedHere": "NOT indicated in a well-appearing simple febrile seizure, but crucial whenever meningitis is suspected",
+            "isCritical": true,
+            "redFlagReveal": "Deadly trap! In infants < 1 year, neck stiffness may be completely absent despite fatal bacterial meningitis! Per AAP guidelines: LP is mandatory with any meningeal signs, strongly considered in 6–12 month infants who are unimmunized/under-immunized (Hib/Pneumococcus) or have unknown vaccination status, and considered in any child (6 mo–5 yr) pretreated with oral antibiotics that may mask symptoms — never delay IV antibiotics if the child is unstable.",
+            "whyNote": "Early recognition of bacterial meningitis prevents death and permanent neurologic disability."
+          },
+          {
+            "id": "lab-3",
+            "name": "Routine Blood Tests (CBC / Electrolytes)",
+            "normalRange": "Na: 135 – 145 mEq/L | Ca: 8.5 – 10.5 mg/dL",
+            "expectedHere": "NOT routinely indicated in Simple Febrile Seizure unless evaluating fever source or vomiting/diarrhea/dehydration",
+            "whyNote": "AAP guidelines advise against routine blood draws in a well-appearing child back to baseline after a simple febrile seizure."
+          },
+          {
+            "id": "lab-4",
+            "name": "Electroencephalogram (EEG) & Brain CT",
+            "normalRange": "Normal",
+            "expectedHere": "Completely NOT indicated in Simple Febrile Seizure",
+            "whyNote": "CT exposes the child to unwarranted radiation, and EEG neither predicts febrile seizure recurrence nor future epilepsy."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Midazolam Injection/Buccal (Dormicum / Midathetic 5mg/ml or 15mg/3ml) — ONLY if seizure lasts >= 5 min",
+            "dose": "If active seizure >= 5 min without IV: Buccal 0.3–0.5 mg/kg (Max: 10 mg) or IM 0.2 mg/kg (Max: 10 mg); e.g., 12 kg: IM 2.4 mg (0.5 ml) or Buccal 3.6–6 mg (0.7–1.2 ml). With IV access: IV Diazepam 0.15–0.2 mg/kg (Max: 10 mg) over >= 2 min (rate <= 1–2 mg/min), or IV Midazolam 0.1–0.2 mg/kg slow IV over 2–5 min (Max: 5 mg children; up to 10 mg adolescents) (ALWAYS check ampoule label to confirm 5 mg/ml vs 1 mg/ml to prevent a 5-fold dosing error)",
+            "egpPrice": "8 – 28 EGP / ampoule (Available in ER)",
+            "whyNote": "Never give sedatives for a seizure that self-terminated before 5 min; pharmacologic rescue is strictly reserved for seizures >= 5 min."
+          },
+          {
+            "drug": "Cetal Suspension (250mg/5ml) or Perfalgan IV (10mg/ml) — for comfort ONLY",
+            "dose": "PO Cetal once fully awake: 15 mg/kg/dose q4–6h PRN (e.g., 12 kg: 180 mg = 3.6 ml; Max: 75 mg/kg/day >= 2 yr, 60 mg/kg/day < 2 yr). IV (> 10 to 33 kg): 15 mg/kg over 15 min (e.g., 12 kg: 18 ml)",
+            "egpPrice": "31 EGP syrup / 39.75 – 67 EGP IV",
+            "whyNote": "Antipyretics improve comfort but do NOT prevent febrile seizure recurrence — counsel caregivers clearly on this fact."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "Cetal Suspension (250mg/5ml) or Brufen Syrup (100mg/5ml for >= 6 mo without dehydration)",
+            "dose": "Cetal 15 mg/kg PO q4–6h PRN (12 kg: 3.6 ml) or Brufen 10 mg/kg PO q6–8h PRN (12 kg: 6 ml) for comfort, treat underlying fever source + teach mother lateral recovery position, timing the seizure, and returning to ER STAT if >= 5 min",
+            "egpPrice": "31 EGP (Cetal) / 44 EGP (Brufen)"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER prescribe daily prophylactic anticonvulsants (e.g., Depakine or Sominaletta) for simple febrile seizures",
+            "whyNote": "Per AAP guidelines, adverse effects and toxicities of antiepileptics far outweigh any benefit in benign simple febrile seizures."
+          },
+          {
+            "text": "NEVER force objects into the child's mouth during a seizure or sponge with ice water or alcohol",
+            "whyNote": "Forcing the mouth open fractures teeth and causes aspiration; ice water induces shivering that raises core temperature, and alcohol causes dermal/inhalational toxicity."
+          }
+        ]
+      },
+      "goldenRule": "Simple febrile seizures are benign: NO CT, NO EEG, NO daily AEDs → Find the fever source, exclude meningitis, and reassure parents."
+    },
+    "questions": [
+      {
+        "id": "ped-d04-q1",
+        "stem": "An 18-month-old fully immunized child (11 kg) has a 3-minute generalized seizure with Temp 39.1°C due to acute otitis media, then fully recovers and is playing in the ER. What workup is indicated now?",
+        "options": [
+          "Order an urgent brain CT before discharge",
+          "No CT, EEG, or LP needed; treat otitis media and reassure the mother",
+          "Perform a mandatory LP for every first-time febrile seizure",
+          "Order urgent EEG and start prophylactic Depakine syrup"
+        ],
+        "correctIndex": 1,
+        "explanation": "Classic Simple Febrile Seizure in a fully immunized child with a clear fever source and normal neurologic exam; AAP advises no neuroimaging, EEG, or LP.",
+        "deepExplanation": "Subsequent epilepsy risk after a simple febrile seizure is only ~1–2% (near general population baseline), with zero cognitive impairment."
+      },
+      {
+        "id": "ped-d04-q2",
+        "stem": "Which feature classifies a febrile seizure as a Complex Febrile Seizure?",
+        "options": [
+          "Seizure occurring at Temp 39.5°C in a 2-year-old child",
+          "Spontaneous cessation after 4 minutes with return to crying",
+          "Seizure confined to the right arm and leg for 8 minutes",
+          "Family history of childhood febrile seizures in the father"
+        ],
+        "correctIndex": 2,
+        "explanation": "Focal seizure activity involving one side of the body immediately classifies the event as Complex even when duration is < 15 minutes.",
+        "deepExplanation": "The three Complex Febrile Seizure criteria: focal features, duration >= 15 minutes, or recurrence within 24 hours."
+      },
+      {
+        "id": "ped-d04-q3",
+        "stem": "A 9-month-old infant who missed his 6-month vaccines presents with a 6-minute febrile seizure after receiving oral Augmentin at home for 2 days. What is the most accurate AAP recommendation?",
+        "options": [
+          "Strongly consider performing a lumbar puncture (LP) to exclude meningitis",
+          "Give antipyretics, reassure the mother, and discharge immediately",
+          "Prescribe oral Diazepam at home with every future fever",
+          "Order only an EEG and CBC without needing an LP"
+        ],
+        "correctIndex": 0,
+        "explanation": "Age 6–12 months with incomplete immunizations plus prior antibiotic exposure raises concern for partially treated meningitis; AAP recommends strongly considering LP.",
+        "deepExplanation": "Prior oral antibiotics can blunt clinical meningeal signs without eradicating bacterial meningitis."
+      },
+      {
+        "id": "ped-d04-q4",
+        "stem": "An anxious mother asks: 'If I alternate Cetal and Brufen q4h the moment he feels warm, will that prevent another febrile seizure?' What is the scientifically accurate answer?",
+        "options": [
+          "Yes, paracetamol fever control prevents recurrence by 90%",
+          "Yes, but only if combined with Declophen suppositories and ice compresses",
+          "No, so daily Depakine syrup is required to prevent future febrile seizures",
+          "No, antipyretics improve comfort only and do NOT prevent febrile seizure recurrence"
+        ],
+        "correctIndex": 3,
+        "explanation": "Clinical trials and AAP/NICE guidelines confirm that paracetamol and ibuprofen improve comfort but do not reduce febrile seizure recurrence.",
+        "deepExplanation": "Recurrence occurs in ~30% of children (up to 50% if first seizure occurs < 1 year); caregiver safety education beats fever phobia."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Most Deadly ER Pitfalls",
+        "subtitle": "Day 1 Review — Avoiding Intern Traps",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Giving IV Diazepam to an already-stopped seizure risks unnecessary respiratory depression",
+          "Forgetting bedside RBS in a persistently lethargic child or prolonged seizure",
+          "Reassuring and discharging an infant < 6 months as 'febrile seizure' — completely outside the valid age range!"
+        ],
+        "clinicalBody": "Benign febrile seizures apply strictly to ages 6 months to 5 years. Any febrile seizure in an infant < 6 months is NEVER a simple febrile seizure — treat as suspected meningitis, intracranial hemorrhage, or metabolic crisis until proven otherwise.",
+        "question": {
+          "id": "ped-d04-s2",
+          "stem": "A 3-month-old infant presents with a 3-minute generalized seizure and Temp 38.7°C that has now stopped. Which fatal mistake must you avoid?",
+          "options": [
+            "Checking bedside RBS, full sepsis workup, and evaluating for LP",
+            "Diagnosing simple febrile seizure, prescribing Cetal, and discharging home",
+            "Admitting the infant and starting empiric IV antibiotics after evaluation",
+            "Carefully examining the anterior fontanelle, vitals, and peripheral perfusion"
+          ],
+          "correctIndex": 1,
+          "explanation": "Age 3 months is below the 6-month minimum for febrile seizures; discharging as a simple febrile seizure risks missing meningitis or sepsis.",
+          "deepExplanation": "Infants < 6 months require a full serious bacterial infection (SBI) evaluation and hospital admission."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Febrile rigors (chills): child remains fully awake and interactive, and shaking stops when holding the limb — unlike true seizures",
+          "Gastroenteritis-associated seizures (Shigella / hyponatremia): always check serum Na+ and RBS",
+          "Breath-holding spells: preceded by intense crying with cyanosis or pallor without fever"
+        ],
+        "clinicalBody": "In Egyptian ERs, panicked mothers frequently report 'my child seized' when it was intense febrile rigors. Ask 3 rapid questions: Did the eyes roll up? Was the child responsive to you? Did the shaking stop when you hugged them and held the limb?",
+        "question": {
+          "id": "ped-d04-s3",
+          "stem": "A 3-year-old suddenly spiked Temp 39.3°C and developed 2 minutes of whole-body shaking while crying, calling 'Mama', making eye contact, and stopping once warmed. What is the most likely diagnosis?",
+          "options": [
+            "Early status epilepticus",
+            "Complex febrile seizure",
+            "Febrile rigors (chills)",
+            "Acute viral encephalitis"
+          ],
+          "correctIndex": 2,
+          "explanation": "Preserved consciousness, caregiver interaction, and suppressibility with holding/warming distinguish benign rigors from true generalized seizures.",
+          "deepExplanation": "Accurate differentiation prevents chronic parental anxiety and unnecessary neurologic workups."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Alternatives & Special Situations (Referral & Home Plan)",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "Rectal diazepam gel (Stesolid) and oral diazepam syrup are rarely stocked in Egypt; the practical ER alternative without IV access is Buccal or IM Midazolam",
+          "When to refer to pediatric neurology: recurrent complex febrile seizures, developmental delay, or focal/abnormal neuro exam",
+          "Recurrence rate is ~30% (up to 50% if first episode < 1 yr), and children typically outgrow them completely by age 5–6 years"
+        ],
+        "clinicalBody": "A parent witnessing a first febrile seizure often believes their child is dying. Spending one calm minute teaching the home safety plan (recovery position, nothing in the mouth, time the seizure, come to ER STAT if >= 5 min) is the single most valuable intervention.",
+        "question": {
+          "id": "ped-d04-s4",
+          "stem": "A 2-year-old (12 kg) arrives actively seizing for 6 minutes with a fever, no IV line established, and rectal diazepam (Stesolid) is unavailable. What is the fastest practical rescue therapy?",
+          "options": [
+            "Administer Buccal or IM Midazolam into the thigh STAT",
+            "Give PO Cetal syrup during the seizure to lower temperature quickly",
+            "Inject IM Diazepam into the thigh for rapid absorption",
+            "Wait another 10 minutes hoping the seizure resolves spontaneously"
+          ],
+          "correctIndex": 0,
+          "explanation": "Buccal or IM Midazolam is rapidly absorbed and highly effective without IV access, whereas IM Diazepam has erratic, slow absorption and must not be given IM.",
+          "deepExplanation": "Per AES, NICE, and PALS guidelines, IM or Buccal Midazolam is the global first-line choice when IV access is absent."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "Simple Febrile Seizure",
+        "fullExpansion": "Simple Febrile Seizure",
+        "arabicMeaning": "Benign generalized fever-triggered pediatric seizure",
+        "clinicalNote": "Generalized, < 15 min, once in 24h, age 6 mo–5 yr without CNS infection or prior afebrile seizures."
+      },
+      {
+        "term": "Complex Febrile Seizure",
+        "fullExpansion": "Complex Febrile Seizure",
+        "arabicMeaning": "Atypical febrile seizure requiring closer evaluation",
+        "clinicalNote": "Focal, >= 15 min, or recurrent within 24h; warrants closer evaluation and neurology follow-up."
+      },
+      {
+        "term": "LP",
+        "fullExpansion": "Lumbar Puncture",
+        "arabicMeaning": "Diagnostic spinal tap for CSF analysis",
+        "clinicalNote": "Obtains CSF to exclude meningitis when meningeal signs or high-risk criteria exist."
+      },
+      {
+        "term": "Rigors",
+        "fullExpansion": "Febrile Rigors / Chills",
+        "arabicMeaning": "Benign fever-induced shaking with preserved awareness",
+        "clinicalNote": "Shivering during rapid temperature rise; child stays fully conscious and shaking suppresses with holding — NOT a seizure."
+      },
+      {
+        "term": "Post-ictal State",
+        "fullExpansion": "Post-ictal State",
+        "arabicMeaning": "Transient post-seizure drowsiness/recovery phase",
+        "clinicalNote": "Brief sleepiness or confusion after a seizure; child must progressively return to normal baseline."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-05-status-epilepticus",
+    "slug": "pediatric-status-epilepticus",
+    "dayNumber": 5,
+    "stageNumber": 1,
+    "stageTitle": "First-Shift Essentials & Life-Saving Emergencies",
+    "title": "Pediatric Status Epilepticus",
+    "rotation": "pediatrics",
+    "summary": "Execute the minute-by-minute Status Epilepticus protocol (0–5–20–40 min) using benzodiazepines and Egyptian second-line agents (Tiratam & Phenytin).",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "164",
+            "unit": "bpm",
+            "status": "critical"
+          },
+          {
+            "label": "RR",
+            "value": "18",
+            "unit": "/min",
+            "status": "warning"
+          },
+          {
+            "label": "SpO2",
+            "value": "91%",
+            "unit": "RA",
+            "status": "critical"
+          },
+          {
+            "label": "Temp",
+            "value": "37.6",
+            "unit": "°C",
+            "status": "normal"
+          }
+        ],
+        "patientQuote": "Doctor, my 4-year-old son (15 kg) has been seizing for 8 minutes straight, won't wake up, and is starting to turn blue!",
+        "decisionQuestion": "What is your immediate first-minute rescue sequence in the ER?",
+        "options": [
+          "Secure airway, high-flow O2, check bedside RBS, and give IM/Buccal or IV Midazolam STAT",
+          "Insert a Foley catheter, order a brain CT, and draw full labs before giving any anticonvulsant"
+        ],
+        "correctIndex": 0,
+        "instantFeedback": "Excellent! Continuous seizing for 8 minutes is active Status Epilepticus; top priorities are airway + O2 + bedside RBS + first-line benzodiazepine STAT.",
+        "whyPhysiology": "After 5 minutes, inhibitory GABA receptors internalize while excitatory NMDA receptors upregulate, making seizures progressively refractory and driving hypoxic brain injury."
+      },
+      "station2": {
+        "whatHappens": "Status Epilepticus is operationally defined as continuous seizure activity >= 5 minutes or recurrent seizures without full inter-ictal recovery. Rescue follows a strict timed algorithm (AES / PALS): Stabilize ABCDE + RBS (0–5 min) → First-line Benzodiazepine, max 2 doses (5–20 min) → Full loading dose of Second-line IV AED (20–40 min) → PICU intubation and continuous infusion for Refractory SE (> 40 min).",
+        "commonCauses": [
+          "Abrupt antiepileptic non-adherence or outgrowing weight-based maintenance dose",
+          "CNS infection (meningitis/encephalitis) or prolonged febrile seizure",
+          "Immediately reversible metabolic causes: hypoglycemia, hyponatremia, or hypocalcemia"
+        ],
+        "redFlags": [
+          {
+            "text": "Administering > 2 doses of benzodiazepines (including EMS or referring-hospital doses)",
+            "whyNote": "Exceeding 2 doses sharply increases respiratory arrest and hypotension with diminishing seizure control; escalate immediately to second-line therapy."
+          },
+          {
+            "text": "Hypoglycemia < 60 mg/dL (or < 45 mg/dL in neonates)",
+            "whyNote": "Hypoglycemic seizures are refractory to AEDs and cause permanent brain damage; treat STAT with IV D10%: 2 ml/kg in neonates (followed by infusion), or 5–10 ml/kg per PALS in infants/children (Max: 250 ml)."
+          },
+          {
+            "text": "Seizure persisting after second-line loading dose (Refractory Status Epilepticus)",
+            "whyNote": "Requires endotracheal intubation and urgent PICU transfer for continuous anesthetic infusion (e.g., Midazolam infusion)."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Bedside Random Blood Sugar (Bedside RBS)",
+            "normalRange": "70 – 140 mg/dL",
+            "expectedHere": "Check within the first 2 minutes to exclude hypoglycemia (< 60 mg/dL)",
+            "whyNote": "Fastest lethal, instantly reversible cause in every seizing child."
+          },
+          {
+            "id": "lab-2",
+            "name": "Serum Electrolytes (Serum Na+ / Ionized Ca++ / Mg++)",
+            "normalRange": "Na: 135 – 145 mEq/L | Ionized Ca: 1.1 – 1.3 mmol/L",
+            "expectedHere": "Hyponatremia < 125 mEq/L or severe hypocalcemia causes benzodiazepine-refractory seizures",
+            "isCritical": true,
+            "redFlagReveal": "Deadly trap! Symptomatic severe hyponatremic seizures (Na+ < 125 mEq/L) will NOT stop with Diazepam alone! Life-saving treatment is IV 3% NaCl hypertonic saline 2–5 ml/kg (Max: 100–150 ml/bolus) over 10–15 min (raising Na+ by 4–6 mEq/L to abort the seizure), without exceeding 8–10 mEq/L correction in 24h.",
+            "whyNote": "Correcting acute metabolic derangements (glucose, sodium, calcium) stops the seizure at its root without oversedating the child."
+          },
+          {
+            "id": "lab-3",
+            "name": "Venous Blood Gas & Lactate (VBG & Lactate)",
+            "normalRange": "VBG pH: 7.31 – 7.41 | Lactate < 2.0 mmol/L",
+            "expectedHere": "Transient lactic and respiratory acidosis that self-resolves once seizing stops",
+            "whyNote": "Assesses ventilation (pCO2) and need for airway support after benzodiazepines."
+          },
+          {
+            "id": "lab-4",
+            "name": "CBC, Infection Markers & AED Drug Level (CBC / CRP / Drug Level)",
+            "normalRange": "Age- and drug-dependent",
+            "expectedHere": "Identifies occult infection or subtherapeutic chronic AED levels (e.g., Valproate or Phenytoin)",
+            "whyNote": "Never delay first- or second-line rescue drugs waiting for these results."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "1st Line (5–20 min): Midazolam (Dormicum / Midathetic 5mg/ml) or IV Diazepam (Neuril 10mg/2ml)",
+            "dose": "No IV: IM Midazolam 0.2 mg/kg (e.g., 15 kg: 3 mg = 0.6 ml; Max: 10 mg) or Buccal 0.3–0.5 mg/kg (Max: 10 mg). With IV: IV Diazepam 0.15–0.2 mg/kg (e.g., 15 kg: 3 mg = 0.6 ml; Max: 10 mg) over >= 2 min (<= 1–2 mg/min), or IV Midazolam 0.1–0.2 mg/kg slow IV over 2–5 min (Max: 5 mg children; up to 10 mg adolescents). Repeat ONCE after 5 min if still seizing (Max 2 total doses) (ALWAYS verify label confirms Midazolam 5 mg/ml and NOT 1 mg/ml)",
+            "egpPrice": "8 – 28 EGP / ampoule (Available in ER)",
+            "whyNote": "Fastest seizure termination in Egypt; prefer IM/Buccal Midazolam when IV access is absent instead of wasting precious minutes on cannulation."
+          },
+          {
+            "drug": "2nd Line (20–40 min): IV Levetiracetam (Tiratam 500mg/5ml)",
+            "dose": "Loading dose 60 mg/kg IV diluted in 50–100 ml 0.9% NaCl over 10–15 min (e.g., 15 kg: 900 mg = 9 ml of 500mg/5ml; Max: 4500 mg)",
+            "egpPrice": "31 EGP / ampoule (box of 5 ampoules = 155 EGP)",
+            "whyNote": "ESETT trial proved equal efficacy to Fosphenytoin and Valproate with the safest cardiovascular, BP, and hepatic profile."
+          },
+          {
+            "drug": "Public Hospital 2nd-Line Alternative: IV Phenytoin (Phenytin / Epilog / Phentolept 250mg/5ml) or IV Phenobarbital",
+            "dose": "IV Phenytoin: 20 mg/kg load (e.g., 15 kg: 300 mg = 6 ml; Max: 1500 mg) diluted in 0.9% NaCl ONLY at <= 1 mg/kg/min (Max 50 mg/min) with continuous ECG & BP monitoring. Or IV Phenobarbital: 20 mg/kg over 15–20 min (Max: 1000 mg; 1st line in neonates — Note: Sominaletta ampoules in Egypt are IM ONLY)",
+            "egpPrice": "5 – 11 EGP / phenytoin ampoule (Available in ER)",
+            "whyNote": "Both are effective, but Phenytoin requires ECG/BP monitoring and NS-only dilution; Phenobarbital post-benzodiazepines carries high apnea/hypotension risk requiring BVM/intubation readiness."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "No immediate home discharge for Status Epilepticus — hospital admission is mandatory for observation and etiology workup",
+            "dose": "After full stabilization and pediatric neurology consult: optimize weight-based maintenance AEDs and train caregivers on an emergency rescue plan",
+            "egpPrice": "Hospital / PICU admission"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER dilute IV Phenytoin (Phenytin / Epilog) in dextrose (D5W) or push rapidly",
+            "whyNote": "Phenytoin crystallizes dangerously in dextrose (dilute in 0.9% NaCl ONLY), and rapid IV push causes severe hypotension, arrhythmias, and cardiac arrest."
+          },
+          {
+            "text": "NEVER give IV Valproic Acid (Depalept IV) to children < 2 years or suspected metabolic/mitochondrial/hepatic disease",
+            "whyNote": "Risks fatal fulminant hepatotoxicity in this group; use Levetiracetam or Phenytoin/Phenobarbital instead."
+          }
+        ]
+      },
+      "goldenRule": "Status Epilepticus is a race against time: ABCDE + RBS → Max 2 Benzos (5–20m) → Full-dose 2nd line (20–40m) → PICU."
+    },
+    "questions": [
+      {
+        "id": "ped-d05-q1",
+        "stem": "A 5-year-old weighing 20 kg has been in status epilepticus for 18 minutes despite 2 doses of Midazolam. You order 2nd-line IV Levetiracetam (Tiratam 500mg/5ml) per ESETT (60 mg/kg). What is the correct dose?",
+        "options": [
+          "400 mg (4 ml) IV over 5 min",
+          "800 mg (8 ml) IV over 30 min",
+          "1200 mg (12 ml) IV over 10–15 min",
+          "2000 mg (20 ml) rapid IV push"
+        ],
+        "correctIndex": 2,
+        "explanation": "ESETT-validated Levetiracetam loading dose is 60 mg/kg (Max 4500 mg): 20 × 60 = 1200 mg = 12 ml of 500mg/5ml infused over 10–15 min.",
+        "deepExplanation": "Under-dosing at 20 mg/kg is a common ER mistake that delays seizure termination; ESETT established full 60 mg/kg dosing."
+      },
+      {
+        "id": "ped-d05-q2",
+        "stem": "The ER nurse prepares a loading dose of Phenytin (IV Phenytoin) 300 mg for a 15 kg child and asks: 'Should I dilute it in D5W and push over 2 minutes?' What is your answer?",
+        "options": [
+          "Dilute in 0.9% NaCl ONLY and infuse slowly over 20 min with ECG monitoring",
+          "Dilute in D5W and infuse over 5 min to prevent hypoglycemia",
+          "Give it IM in the thigh STAT to avoid IV line issues",
+          "Dilute in Ringer's Lactate and push rapidly over 1 min"
+        ],
+        "correctIndex": 0,
+        "explanation": "Phenytoin precipitates in dextrose and must be diluted in 0.9% NaCl ONLY; infusion must not exceed 1 mg/kg/min (15 mg/min for 15 kg = 20 min) under ECG and BP monitoring.",
+        "deepExplanation": "Flush the IV line with 0.9% NaCl before and after phenytoin to minimize phlebitis and Purple Glove Syndrome."
+      },
+      {
+        "id": "ped-d05-q3",
+        "stem": "A 3-year-old (14 kg) arrives seizing for 10 minutes after already receiving 2 doses of Diazepam at a referring clinic. After airway and RBS, what is your next pharmacologic step?",
+        "options": [
+          "Give a 3rd and 4th dose of IV Diazepam until seizing stops",
+          "Wait 15 minutes to observe prior doses without giving drugs",
+          "Give IM Diazepam for longer duration of action",
+          "Escalate STAT to a full 2nd-line IV loading dose (Levetiracetam or Phenytoin)"
+        ],
+        "correctIndex": 3,
+        "explanation": "Maximum total benzodiazepines is 2 doses (including pre-hospital/referring doses); further doses cause apnea without much gain — move straight to 2nd line.",
+        "deepExplanation": "Always ask EMS/caregivers specifically how many rescue doses were given prior to arrival so you never exceed the 2-dose cap."
+      },
+      {
+        "id": "ped-d05-q4",
+        "stem": "A 10-month-old infant (9 kg) has continuous seizures after drinking large amounts of plain water during gastroenteritis: RBS 95 mg/dL, serum Na+ 118 mEq/L. What is the life-saving treatment?",
+        "options": [
+          "D5W 20 ml/kg IV over 15 min",
+          "3% NaCl hypertonic saline 2–5 ml/kg IV over 10–15 min",
+          "Repeat IV Midazolam 0.2 mg/kg over 5 min",
+          "IV Valproic Acid 40 mg/kg over 10 min"
+        ],
+        "correctIndex": 1,
+        "explanation": "This is symptomatic severe hyponatremic seizure; immediate rescue is IV 3% NaCl 2–5 ml/kg over 10–15 min to raise Na+ by 4–6 mEq/L and reverse cerebral edema.",
+        "deepExplanation": "Valproic acid is also contraindicated at 10 months (< 2 yr) due to fatal hepatotoxicity, and D5W worsens hyponatremia."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Most Deadly ER Pitfalls",
+        "subtitle": "Day 1 Review — Avoiding Intern Traps",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Wasting 10 minutes attempting IV cannulation on a seizing child instead of giving IM or Buccal Midazolam STAT",
+          "Under-dosing benzodiazepines out of fear of apnea (subtherapeutic doses fail to abort and prolong status epilepticus!)",
+          "Failing to monitor respiration continuously post-benzodiazepine without a BVM ready at bedside"
+        ],
+        "clinicalBody": "The RAMPART trial proved IM Midazolam is faster and more effective than delaying for IV access. In the ER, if an IV line isn't immediately in place, give IM (0.2 mg/kg) or Buccal Midazolam STAT with an Ambu Bag ready at bedside.",
+        "question": {
+          "id": "ped-d05-s2",
+          "stem": "A 2-year-old (12 kg) arrives seizing for 7 minutes with collapsed peripheral veins and no IV line. After airway and O2, what is the fastest accurate action?",
+          "options": [
+            "Give IM Midazolam 2.4 mg (0.2 mg/kg) or Buccal Midazolam STAT with BVM ready",
+            "Keep attempting peripheral IV cannulation for 10 min before giving any drug",
+            "Give a quarter dose of Diazepam to avoid respiratory side effects",
+            "Give IM Phenytoin into the thigh for prolonged effect"
+          ],
+          "correctIndex": 0,
+          "explanation": "IM Midazolam (0.2 mg/kg = 2.4 mg) or Buccal Midazolam is immediate and evidence-based without IV access; Phenytoin must NEVER be given IM due to tissue necrosis.",
+          "deepExplanation": "Full accurate initial dosing stops seizures faster, lowering total sedative burden and intubation rates."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Psychogenic non-epileptic seizures (PNES): tightly forced eye closure resisting opening, asynchronous pelvic thrusting, partial awareness",
+          "Non-convulsive status epilepticus (NCSE): overt convulsion stops, yet child fails to regain consciousness (requires EEG)",
+          "Hypocalcemia or toxic ingestion (isoniazid, theophylline, organophosphates) in refractory seizures"
+        ],
+        "clinicalBody": "If convulsions stop after sedatives yet the child remains comatose > 30–60 minutes with subtle eyelid twitching or fixed gaze deviation, never assume they are 'just sedated' — suspect Non-Convulsive Status Epilepticus and request PICU/EEG evaluation.",
+        "question": {
+          "id": "ped-d05-s3",
+          "stem": "A 5-month-old exclusively breastfed infant (7 kg, no vitamin D supplementation) has refractory seizures after 2 Midazolam doses: RBS 88 mg/dL, Na+ 139, Ionized Ca++ 0.65 mmol/L. What is the cause and specific therapy?",
+          "options": [
+            "Severe hypomagnesemia treated with slow IV Magnesium Sulfate",
+            "Severe hypocalcemia treated with slow IV 10% Calcium Gluconate",
+            "Vitamin B6 deficiency treated with IV Pyridoxine 100 mg",
+            "Severe hypocalcemia treated with rapid IV push Calcium Gluconate over 1 min"
+          ],
+          "correctIndex": 1,
+          "explanation": "Hypocalcemic seizures (common with vitamin D deficiency in Egyptian infants) resist benzodiazepines and require slow IV 10% Calcium Gluconate (standard 100 mg/kg = 1 ml/kg, up to 200 mg/kg; Max 1–2 g = 10–20 ml/dose diluted over 10–20 min on ECG monitor; stop immediately if bradycardia occurs).",
+          "deepExplanation": "Rapid IV calcium causes severe bradycardia/cardiac arrest, and extravasation causes severe tissue necrosis — always verify IV patency."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Special Populations (Neonates & Refractory SE)",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "Neonatal seizures: 1st-line agent is IV Phenobarbital (20 mg/kg — NOT benzodiazepines first)",
+          "Refractory seizures in infants < 1–2 years: consider Pyridoxine-Dependent Epilepsy and trial IV Vitamin B6 (100 mg IV ONLY under close cardiorespiratory monitoring with BVM/intubation ready due to acute apnea/hypotension risk)",
+          "Refractory SE > 40 min: prolonged Propofol infusion is contraindicated in children due to Propofol Infusion Syndrome (PRIS)"
+        ],
+        "clinicalBody": "Neonatal seizure management differs fundamentally from older children: seizures are often subtle (lip smacking, staring, bicycling, or apnea), and 1st-line therapy after excluding hypoglycemia, hypocalcemia, and sepsis is IV Phenobarbital (20 mg/kg).",
+        "question": {
+          "id": "ped-d05-s4",
+          "stem": "A 4-day-old neonate (3 kg) has recurrent seizures in the NICU with RBS 78 mg/dL and normal calcium. What is the ILAE/WHO-endorsed 1st-line anticonvulsant?",
+          "options": [
+            "IV Valproic Acid 40 mg/kg STAT",
+            "Rectal Diazepam 0.5 mg/kg repeated × 3",
+            "IV Phenobarbital 20 mg/kg loading dose over 15–20 min",
+            "PO Carbamazepine syrup via NG tube STAT"
+          ],
+          "correctIndex": 2,
+          "explanation": "Per ILAE, WHO, and Nelson, IV Phenobarbital (20 mg/kg = 60 mg for a 3 kg neonate) is 1st-line therapy for neonatal seizures.",
+          "deepExplanation": "If persistent, give an additional 10–20 mg/kg Phenobarbital or escalate to Levetiracetam or Phenytoin while evaluating for pyridoxine deficiency."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "Status Epilepticus",
+        "fullExpansion": "Convulsive Status Epilepticus",
+        "arabicMeaning": "Prolonged continuous or recurrent non-recovering seizures",
+        "clinicalNote": "Continuous seizure >= 5 min or recurrent seizures without inter-ictal recovery; life-threatening neurologic emergency."
+      },
+      {
+        "term": "ESETT Trial",
+        "fullExpansion": "Established Status Epilepticus Treatment Trial",
+        "arabicMeaning": "Landmark 2nd-line status epilepticus randomized trial",
+        "clinicalNote": "Demonstrated equivalent efficacy among Levetiracetam 60 mg/kg, Fosphenytoin 20 mg PE/kg, and Valproate 40 mg/kg."
+      },
+      {
+        "term": "Refractory SE",
+        "fullExpansion": "Refractory Status Epilepticus",
+        "arabicMeaning": "Seizure persisting despite 1st- and 2nd-line drugs",
+        "clinicalNote": "Ongoing seizure after benzodiazepine and full-dose 2nd-line AED; mandates PICU, intubation, and continuous infusion."
+      },
+      {
+        "term": "Purple Glove Syndrome",
+        "fullExpansion": "Phenytoin-Induced Purple Glove Syndrome",
+        "arabicMeaning": "Severe limb edema/ischemia from IV phenytoin",
+        "clinicalNote": "Discoloration, swelling, and pain from IV phenytoin extravasation; prevented via 0.9% NaCl dilution and slow infusion in a large vein."
+      },
+      {
+        "term": "PRIS",
+        "fullExpansion": "Propofol Infusion Syndrome",
+        "arabicMeaning": "Fatal metabolic/cardiac toxicity of prolonged propofol",
+        "clinicalNote": "Lactic acidosis, heart failure, and rhabdomyolysis; contraindicates prolonged propofol infusion in pediatric PICU patients."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-06-pediatric-anaphylaxis",
+    "slug": "pediatric-anaphylaxis",
+    "dayNumber": 6,
+    "stageNumber": 1,
+    "stageTitle": "First-Shift Essentials & Life-Saving Emergencies",
+    "title": "Pediatric Anaphylaxis",
+    "rotation": "pediatrics",
+    "summary": "Immediate rescue with IM Epinephrine (0.01 mg/kg anterolateral thigh), avoiding fatal delays with Avil or steroids, and observing for biphasic reactions.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "168",
+            "unit": "bpm",
+            "status": "critical"
+          },
+          {
+            "label": "BP",
+            "value": "70/40",
+            "unit": "mmHg",
+            "status": "critical"
+          },
+          {
+            "label": "RR",
+            "value": "42",
+            "unit": "/min",
+            "status": "critical"
+          },
+          {
+            "label": "SpO2",
+            "value": "90%",
+            "unit": "RA",
+            "status": "critical"
+          }
+        ],
+        "patientQuote": "Doctor, my 5-year-old daughter (20 kg) got an antibiotic injection outside 5 minutes ago — her lips swelled up, she's covered in hives, can't breathe, and is wheezing!",
+        "decisionQuestion": "What is the immediate first-minute life-saving medication to inject STAT?",
+        "options": [
+          "Give IV Avil + IV Solu-Cortef and wait 15 minutes to assess improvement",
+          "Inject IM Epinephrine (1:1000) 0.2 ml into the anterolateral thigh STAT"
+        ],
+        "correctIndex": 1,
+        "instantFeedback": "Life-saving call! Lip angioedema, urticaria, wheezing, and hypotension = Anaphylaxis; IM Epinephrine in the anterolateral thigh is the ONLY life-saving first-line drug and must never be delayed.",
+        "whyPhysiology": "Epinephrine reverses fatal vasodilation, laryngeal edema, and bronchospasm while halting further mast cell mediator release; antihistamines and steroids are slow adjuncts that do NOT save the airway or BP."
+      },
+      "station2": {
+        "whatHappens": "Anaphylaxis is a rapid, life-threatening systemic allergic reaction diagnosed clinically by acute skin/mucosal involvement (urticaria, lip/tongue swelling) PLUS respiratory compromise (wheeze, stridor, hypoxemia), hypotension, or severe GI symptoms (WAO 2020), OR acute hypotension, bronchospasm, or laryngeal involvement alone after exposure to a known/highly probable allergen even WITHOUT any skin rash.",
+        "commonCauses": [
+          "Common pediatric foods: peanuts, tree nuts, cow's milk, egg, sesame, and fish/shellfish",
+          "Drugs: antibiotics (especially penicillins and cephalosporins) and NSAIDs",
+          "Insect stings (bees, wasps), latex, or radiocontrast agents"
+        ],
+        "redFlags": [
+          {
+            "text": "Inspiratory stridor, sudden hoarseness, tongue swelling, or drooling",
+            "whyNote": "Impending upper airway obstruction (laryngeal edema); inject IM Epinephrine STAT and summon Anesthesia/PICU for difficult airway readiness."
+          },
+          {
+            "text": "Child suddenly sitting upright or standing during anaphylactic shock",
+            "whyNote": "Abrupt standing slashes venous return and triggers Empty Ventricle Syndrome and cardiac arrest within seconds; keep child supine with legs elevated."
+          },
+          {
+            "text": "Symptom recurrence 4–12 hours after initial resolution (Biphasic Anaphylaxis)",
+            "whyNote": "Occurs in ~5–15% of cases without re-exposure; mandatory minimum 4–6 hours ER observation."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Clinical Diagnosis & Continuous Monitoring (Pulse Ox / BP / ECG)",
+            "normalRange": "SpO2 95%–100% | Age-normal BP",
+            "expectedHere": "100% clinical diagnosis — NEVER wait for any lab test before injecting Epinephrine",
+            "whyNote": "Delayed epinephrine is the #1 preventable cause of anaphylaxis mortality."
+          },
+          {
+            "id": "lab-2",
+            "name": "Epinephrine Concentration & Route (1:1000 IM vs 1:10,000 IV)",
+            "normalRange": "IM route: 1:1000 (1 mg/ml) at 0.01 ml/kg",
+            "expectedHere": "Direct IV push of 1:1000 is a common lethal ER medication error!",
+            "isCritical": true,
+            "redFlagReveal": "Deadly error! ALWAYS read the Adrenaline ampoule label in Egyptian ERs (both 1 mg/ml [1:1000] and 0.25 mg/ml [1:4000] exist — confusing them causes quarter-dosing!). Concentration 1:1000 is strictly for IM injection in the anterolateral thigh; direct IV push of 1:1000 causes fatal arrhythmias (VF/VT) and intracranial hemorrhage. IV epinephrine is reserved ONLY as a carefully diluted continuous infusion in refractory shock on ECG monitoring.",
+            "whyNote": "IM injection into the mid-anterolateral thigh (vastus lateralis) achieves the fastest, highest, and safest peak plasma levels."
+          },
+          {
+            "id": "lab-3",
+            "name": "Serum Tryptase (for equivocal cases)",
+            "normalRange": "Baseline usually < 11.4 ng/mL (best compared acute vs baseline)",
+            "expectedHere": "Draw acute sample at 0.5–2h (up to 3h) plus baseline sample >= 24h post-recovery for confirmation",
+            "whyNote": "Retrospective confirmatory test in tertiary centers only — never alters acute ER decisions."
+          },
+          {
+            "id": "lab-4",
+            "name": "Specific IgE & Skin Prick Test (SPT)",
+            "normalRange": "Negative to trigger",
+            "expectedHere": "Defer Skin Prick Test (SPT) for 4–6 weeks; serum Specific IgE can be drawn early (repeat at 4–6 weeks if negative despite high suspicion)",
+            "whyNote": "Mast cell depletion causes false-negative SPT results early on, whereas circulating serum Specific IgE antibodies are not depleted by the same mechanism."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Epinephrine / Adrenaline 1:1000 Ampoule (1mg/ml — IM ONLY)",
+            "dose": "0.01 mg/kg (= 0.01 ml/kg of 1:1000) IM in mid-anterolateral thigh (vastus lateralis); Max: 0.3 mg (0.3 ml) prepubertal children, up to 0.5 mg (0.5 ml) adolescents >= 50 kg. E.g., 20 kg: 0.2 mg = 0.2 ml drawn in a 1 ml graduated Tuberculin syringe with an appropriate IM needle (16–25 mm, 23–25G). Repeat q5–15min if symptoms persist",
+            "egpPrice": "2 – 8.5 EGP / ampoule (Memphis 2 EGP · Misr 7.5 EGP · CID 8.5 EGP — Free in ER)",
+            "whyNote": "The #1 and only life-saving first-line therapy; a 1 ml Tuberculin syringe with IM needle ensures exact micro-dosing into muscle rather than shallow SC injection."
+          },
+          {
+            "drug": "High-Flow O2 (Non-Rebreather) + Balanced Crystalloid (Ringer's Lactate or 0.9% NaCl) + Farcolin Neb for wheezing",
+            "dose": "O2 10–15 L/min. For hypotension: 20 ml/kg rapid IV bolus (e.g., 20 kg: 400 ml over 5–10 min), repeat PRN. For persistent bronchospasm: Farcolin Neb (0.15 mg/kg; Min 2.5 mg, Max 5 mg) AFTER Epinephrine",
+            "egpPrice": "10.25 – 40 EGP (0.9% NaCl) · 9 – 38 EGP (Ringer's Lactate) — Available in ER",
+            "whyNote": "Anaphylaxis causes massive capillary leak — up to 35% of intravascular volume can shift out within 10 minutes."
+          },
+          {
+            "drug": "2nd-Line Adjuncts ONLY (after Epinephrine & stabilization): PO Cetirizine (Zyrtec) or Steroid (Solu-Cortef / Predsol)",
+            "dose": "For residual urticaria/pruritus post-stabilization: prefer non-sedating PO antihistamine such as Cetirizine (2.5 mg for 6 mo–2 yr; 2.5–5 mg for 2–5 yr; 5–10 mg for >= 6 yr); avoid IV 1st-generation Avil in children < 12 yr due to sedation and hypotension. IV Hydrocortisone (Solu-Cortef) 4–5 mg/kg (Max: 100–200 mg) or PO Predsol (1–2 mg/kg; Max: 40–60 mg) — note WAO/EAACI/AAP confirm steroids do NOT treat acute anaphylaxis and their role in preventing biphasic reactions is unproven",
+            "egpPrice": "16 – 76 EGP (Solu-Cortef 16 · Zyrtec 43–51 · Predsol 29–57 / Forte 76 EGP — Available in ER)",
+            "whyNote": "Used strictly as secondary adjuncts for cutaneous symptom relief — NEVER before Epinephrine."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "Written Emergency Action Plan + Non-Sedating Antihistamine for residual hives (Zyrtec / Telfast) + EpiPen Auto-Injector if available",
+            "dose": "Observe in ER >= 4–6 hours before discharge (12–24h for severe cases). At home: strict trigger avoidance; if EpiPen available: 0.15 mg for 7.5–25 kg (label 15–30 kg; AAP/EAACI endorse 0.15 mg from 7.5 kg when 0.1 mg pen is unavailable), 0.3 mg for >= 25–30 kg (given limited availability in Egypt, instruct immediate ER return for any symptom) + Allergy/Immunology clinic referral",
+            "egpPrice": "43 – 63 EGP for pediatric syrups/drops (Zyrtec 43–51 · Telfast 63 EGP; EpiPen is imported and expensive in Egypt)"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER start with Avil or Dexamethasone and 'wait to see' before giving IM Epinephrine",
+            "whyNote": "Leading cause of preventable ER death; antihistamines and steroids do not open the airway or restore blood pressure."
+          },
+          {
+            "text": "NEVER inject Epinephrine SC, into the deltoid, or direct IV push at 1:1000 concentration",
+            "whyNote": "SC and deltoid absorption are much slower and erratic than anterolateral thigh; direct IV push of 1:1000 is cardiotoxic/lethal."
+          }
+        ]
+      },
+      "goldenRule": "In Anaphylaxis: Never hesitate → IM Epinephrine 1:1000 in anterolateral thigh (0.01 ml/kg) FIRST, everything else second."
+    },
+    "questions": [
+      {
+        "id": "ped-d06-q1",
+        "stem": "A 3-year-old weighing 15 kg eats peanut butter and develops urticaria, wheezing, and lip swelling. What is the exact dose and route of Epinephrine (1:1000 = 1 mg/ml)?",
+        "options": [
+          "0.15 ml IM in the mid-anterolateral thigh",
+          "0.15 ml direct IV push over 10 seconds",
+          "0.5 ml SC in the deltoid",
+          "1.0 ml IM in the gluteal muscle"
+        ],
+        "correctIndex": 0,
+        "explanation": "Dose is 0.01 mg/kg (= 0.01 ml/kg of 1:1000): 15 × 0.01 = 0.15 ml IM in the anterolateral thigh (vastus lateralis).",
+        "deepExplanation": "Max single dose is 0.3 ml for prepubertal children (up to 0.5 ml for adolescents >= 50 kg), repeatable q5–15min PRN."
+      },
+      {
+        "id": "ped-d06-q2",
+        "stem": "An 8-year-old (25 kg) develops anaphylactic shock after a bee sting; despite IM Epinephrine, BP remains 72/42 mmHg. What is the proper positioning and immediate step alongside repeat Epinephrine?",
+        "options": [
+          "Sit the child upright and give D5W 10 ml/kg IV bolus",
+          "Keep the child supine with legs elevated and give 20 ml/kg balanced crystalloid IV bolus",
+          "Keep supine and hang slow maintenance fluids only to avoid pulmonary edema",
+          "Place semi-recumbent and give IV Hydrocortisone without rapid fluids"
+        ],
+        "correctIndex": 1,
+        "explanation": "Supine positioning with leg elevation prevents Empty Ventricle Syndrome, and a 20 ml/kg balanced fluid bolus (25 × 20 = 500 ml) reverses massive capillary leak.",
+        "deepExplanation": "The only exception to flat supine positioning is severe dyspnea or vomiting (slight head elevation), while strictly forbidding sudden standing."
+      },
+      {
+        "id": "ped-d06-q3",
+        "stem": "A 6-year-old girl recovers completely within 20 minutes after 1 dose of IM Epinephrine for drug-induced anaphylaxis. Her mother asks to leave now because she is playing. What is the correct decision?",
+        "options": [
+          "Discharge immediately since hives and wheezing have completely resolved",
+          "Admit for 48 hours on scheduled IV steroids",
+          "Give a prophylactic 2nd Epinephrine dose and discharge immediately",
+          "Observe in the ER for at least 4–6 hours before discharge"
+        ],
+        "correctIndex": 3,
+        "explanation": "WAO and AAP recommend at least 4–6 hours of ER observation (12–24h for severe cases or > 1 epinephrine dose) to detect biphasic anaphylaxis.",
+        "deepExplanation": "Biphasic reactions recur without fresh allergen exposure and can be more severe than the initial phase."
+      },
+      {
+        "id": "ped-d06-q4",
+        "stem": "A 14-year-old adolescent (55 kg) develops severe anaphylaxis with hypotension and wheezing. What is the maximum allowed single IM dose of Epinephrine (1:1000) for this age and weight?",
+        "options": [
+          "0.15 ml (0.15 mg)",
+          "0.3 ml (0.3 mg)",
+          "0.5 ml (0.5 mg)",
+          "1.0 ml (1.0 mg)"
+        ],
+        "correctIndex": 2,
+        "explanation": "0.01 ml/kg for 55 kg gives 0.55 ml, capped at the adolescent/adult (>= 50 kg) maximum single dose of 0.5 ml (0.5 mg) per WAO/AAP (prepubertal max is 0.3 ml).",
+        "deepExplanation": "Repeat q5–15min if symptoms persist alongside aggressive IV fluid resuscitation and high-flow O2."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Most Deadly ER Pitfalls",
+        "subtitle": "Day 1 Review — Avoiding Intern Traps",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Ruling out anaphylaxis because there is no skin rash! (Up to 10–20% present without urticaria, especially with rapid shock)",
+          "Confusing IM Epinephrine (1:1000) with dilute IV Epinephrine (1:10,000) — a classic lethal medication error!",
+          "Use a 1 ml graduated Tuberculin syringe with an IM needle (16–25 mm, 23–25G) to ensure accurate micro-doses and avoid shallow SC injection with a fixed short insulin needle"
+        ],
+        "clinicalBody": "In Egyptian ERs, drawing 0.15 ml of Adrenaline in a 3 ml or 5 ml syringe risks massive overdosing, whereas injecting with a fixed short-needle insulin syringe (6–8 mm) delivers the drug SC instead of IM, delaying absorption! Safe practice: draw accurately in a 1 ml ml-graduated Tuberculin syringe fitted with a proper IM needle (16–25 mm, 23–25G) into the anterolateral thigh.",
+        "question": {
+          "id": "ped-d06-s2",
+          "stem": "A 12 kg child needs IM Epinephrine (1:1000 = 1 mg/ml) at 0.01 ml/kg in the anterolateral thigh. What is the exact volume and best delivery syringe/needle?",
+          "options": [
+            "0.12 ml drawn in a 1 ml Tuberculin syringe with an appropriate IM needle",
+            "0.12 ml injected using a fixed 6 mm short-needle insulin syringe",
+            "0.6 ml drawn in a 3 ml syringe injected into the deltoid",
+            "1.2 ml drawn in a 5 ml syringe injected slowly into the thigh"
+          ],
+          "correctIndex": 0,
+          "explanation": "12 kg × 0.01 ml/kg = 0.12 ml (0.12 mg); a 1 ml ml-graduated Tuberculin syringe with an IM needle (16–25 mm) ensures precision and true intramuscular delivery.",
+          "deepExplanation": "Fixed 6–8 mm insulin needles deposit epinephrine SC (delayed peak), and using unit-marked insulin syringes for non-insulin drugs is a recognized medication safety hazard."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Acute uncomplicated urticaria: skin only with no respiratory, cardiovascular, or severe GI features → treat with PO antihistamine only (no epinephrine needed)",
+          "Acute asthma exacerbation: wheezing without hives, angioedema, or hypotension — but if anaphylaxis is in doubt, give IM Epinephrine without hesitation",
+          "Vasovagal syncope post-injection: pallor, diaphoresis, bradycardia, and rapid supine recovery — versus tachycardia in anaphylaxis"
+        ],
+        "clinicalBody": "Children and teens often faint after pharmacy injections or school vaccines. Rapid clinical pearl: vasovagal syncope shows pallor, cold sweats, BRADYCARDIA, no hives/wheeze, and recovers within 1 minute supine; anaphylaxis shows TACHYCARDIA, cutaneous/respiratory findings, and persistent hypotension.",
+        "question": {
+          "id": "ped-d06-s3",
+          "stem": "An 11-year-old girl faints 1 minute after a school vaccine: pale clammy skin, no rash or swelling, clear lungs, HR 54 bpm, and full immediate recovery once supine with legs raised. Most likely diagnosis?",
+          "options": [
+            "Acute anaphylactic shock",
+            "Vasovagal syncope",
+            "Hereditary angioedema",
+            "Biphasic anaphylactic reaction"
+          ],
+          "correctIndex": 1,
+          "explanation": "Bradycardia (54 bpm), pallor, absence of cutaneous/respiratory signs, and rapid supine recovery are textbook vasovagal syncope.",
+          "deepExplanation": "Nevertheless, whenever genuine uncertainty remains with respiratory signs or sustained hypotension, IM Epinephrine is far safer than waiting."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Special Situations (Refractory Shock & Beta-Blockers)",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "Refractory anaphylaxis after 2–3 IM doses: urgent PICU transfer for dilute IV Epinephrine infusion (0.05–1 mcg/kg/min; start 0.05–0.1 and titrate)",
+          "Children on beta-blockers (e.g., Inderal for cardiac disease): may be epinephrine-resistant → add IV Glucagon (20–30 mcg/kg; Max 1 mg over 5 min) followed by continuous infusion (5–15 mcg/min) due to short half-life",
+          "Educate family with an allergy alert card, cross-reactive trigger avoidance, and Allergy/Immunology referral"
+        ],
+        "clinicalBody": "Failure to improve after 2 IM Epinephrine doses plus 20–40 ml/kg crystalloid defines Refractory Anaphylaxis requiring dilute IV Epinephrine infusion in PICU (and immediate Anesthesia summon if stridor appears, as laryngeal edema can rapidly make intubation impossible).",
+        "question": {
+          "id": "ped-d06-s4",
+          "stem": "A 9-year-old (30 kg) taking Propranolol (beta-blocker) for a cardiac condition develops anaphylactic shock refractory to 2 doses of IM Epinephrine and fluid boluses. What specific adjunctive drug is indicated alongside PICU escalation?",
+          "options": [
+            "Quadrupling the IV Avil dose consecutively",
+            "IV Atropine 1 mg STAT",
+            "Slow IV Glucagon followed by continuous Glucagon infusion",
+            "Stopping IV fluids and giving IV Lasix"
+          ],
+          "correctIndex": 2,
+          "explanation": "Glucagon activates myocardial cAMP directly, bypassing beta-receptors blocked by Propranolol; dose is 20–30 mcg/kg IV over 5 min (30 kg: 0.6–0.9 mg; Max 1 mg) followed by infusion (5–15 mcg/min) given its brief 5–15 min effect.",
+          "deepExplanation": "Glucagon commonly induces severe vomiting, so protect the airway and position the child safely during infusion."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "Anaphylaxis",
+        "fullExpansion": "Systemic Anaphylaxis",
+        "arabicMeaning": "Acute life-threatening systemic allergic reaction",
+        "clinicalNote": "Multi-system allergic emergency whose immediate 1st-line therapy is IM Epinephrine 1:1000 in the anterolateral thigh."
+      },
+      {
+        "term": "Biphasic Anaphylaxis",
+        "fullExpansion": "Biphasic Anaphylactic Reaction",
+        "arabicMeaning": "Delayed second wave of anaphylaxis without re-exposure",
+        "clinicalNote": "Symptom recurrence 4–12h after initial resolution; mandates >= 4–6h ER observation."
+      },
+      {
+        "term": "Vastus Lateralis",
+        "fullExpansion": "Anterolateral Mid-Thigh (Vastus Lateralis)",
+        "arabicMeaning": "Preferred thigh muscle site for IM Epinephrine",
+        "clinicalNote": "Fastest, safest IM absorption site for Epinephrine across all pediatric ages."
+      },
+      {
+        "term": "Stridor",
+        "fullExpansion": "Inspiratory Stridor",
+        "arabicMeaning": "High-pitched inspiratory upper-airway obstruction sound",
+        "clinicalNote": "Signals laryngeal edema and impending upper airway closure."
+      },
+      {
+        "term": "Empty Ventricle Syndrome",
+        "fullExpansion": "Empty Ventricle Syndrome",
+        "arabicMeaning": "Sudden postural cardiac arrest in anaphylactic shock",
+        "clinicalNote": "Abrupt arrest when an anaphylactic patient stands up; prevented by supine positioning with legs elevated."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-07-pediatric-dka",
+    "slug": "pediatric-dka-management",
+    "dayNumber": 7,
+    "stageNumber": 1,
+    "stageTitle": "First-Shift Essentials & Life-Saving Emergencies",
+    "title": "Pediatric Diabetic Ketoacidosis (Pediatric DKA)",
+    "rotation": "pediatrics",
+    "summary": "Manage pediatric DKA per ISPAD 2022: gradual isotonic fluids first, delay insulin 1 hour, manage potassium meticulously, and prevent fatal cerebral edema.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "148",
+            "unit": "bpm",
+            "status": "critical"
+          },
+          {
+            "label": "RR",
+            "value": "38",
+            "unit": "/min",
+            "status": "critical"
+          },
+          {
+            "label": "BP",
+            "value": "94/60",
+            "unit": "mmHg",
+            "status": "normal"
+          },
+          {
+            "label": "SpO2",
+            "value": "99%",
+            "unit": "RA",
+            "status": "normal"
+          }
+        ],
+        "patientQuote": "Doctor, my 7-year-old son (20 kg) has been drinking tons of water and urinating constantly for a week — since yesterday he's vomiting with belly pain, breathing deep and fast, and his breath smells like acetone!",
+        "decisionQuestion": "What is your immediate first IV therapy after ABCDE confirms RBS 460 mg/dL, pH 7.14, and urine ketones +++?",
+        "options": [
+          "Push an IV Regular Insulin bolus STAT to drop blood glucose below 200 rapidly",
+          "Start 0.9% NaCl 10–20 ml/kg IV over 30–60 min and delay IV insulin infusion for 1 hour"
+        ],
+        "correctIndex": 1,
+        "instantFeedback": "Excellent! In pediatric DKA, ALWAYS start with slow 0.9% NaCl (10–20 ml/kg over 20–30 min, or 30–60 min if non-shocked), delay continuous insulin infusion 1–2 hours, and NEVER give an IV insulin bolus.",
+        "whyPhysiology": "Gradual fluid rehydration alone lowers glucose and restores renal perfusion; an IV insulin bolus or overly aggressive fluids cause abrupt serum osmolality shifts and fatal cerebral edema."
+      },
+      "station2": {
+        "whatHappens": "Per ISPAD 2022, DKA is defined by the triad: hyperglycemia (> 200 mg/dL), metabolic acidosis (VBG pH < 7.30 or HCO3 < 18 mmol/L — severe if pH < 7.10), and ketonemia (beta-hydroxybutyrate >= 3 mmol/L) or moderate-to-large ketonuria. The deadliest pediatric complication is cerebral edema.",
+        "commonCauses": [
+          "New-onset Type 1 Diabetes Mellitus — the #1 presentation in Egyptian pediatric ERs",
+          "Missed insulin doses or stopping insulin during gastroenteritis/vomiting because 'the child isn't eating'",
+          "Acute intercurrent infection (pneumonia, UTI, or gastroenteritis) surging counter-regulatory stress hormones"
+        ],
+        "redFlags": [
+          {
+            "text": "Sudden headache, irritability/lethargy or declining consciousness, cranial nerve palsy, unexpected incontinence, abrupt bradycardia, or hypertension (Cushing triad)",
+            "whyNote": "Acute cerebral edema — #1 killer in pediatric DKA! Cut IV fluid rate by one-third (1/3) STAT, elevate head of bed 30°, and give IV Mannitol or 3% NaCl immediately without waiting for CT."
+          },
+          {
+            "text": "Serum K+ < 3.0–3.5 mEq/L before starting insulin or absence of urine output",
+            "whyNote": "Per ISPAD 2022: if K+ < 3.0 mEq/L (< 3.3–3.5 in some protocols), delay insulin and replace KCl first on ECG monitor; if 3.0–3.5 mEq/L, start KCl early with initial fluids to prevent cardiac arrest."
+          },
+          {
+            "text": "Routine IV Sodium Bicarbonate (NaHCO3) administration to correct pH",
+            "whyNote": "Bicarbonate increases cerebral edema, worsens hypokalemia, and causes paradoxical CNS acidosis; strictly avoided except rare life-threatening hyperkalemia or pH < 6.9 with impaired cardiac contractility."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Venous Blood Gas & Bicarbonate (VBG pH & HCO3)",
+            "normalRange": "VBG pH: 7.31 – 7.41 | HCO3: 22 – 26 mmol/L",
+            "expectedHere": "Mild: pH < 7.30 or HCO3 < 18 | Moderate: pH < 7.20 or HCO3 < 10 | Severe: pH < 7.10 or HCO3 < 5 mmol/L (here pH 7.14 = Moderate) | Anion Gap = Na − (Cl + HCO3) (normal 10–14; DKA 20–30 mmol/L)",
+            "whyNote": "VBG is fully sufficient; painful arterial blood gas (ABG) is unnecessary in children unless respiratory failure coexists."
+          },
+          {
+            "id": "lab-2",
+            "name": "Serum Potassium & Corrected Sodium (Serum K+ & Corrected Na+)",
+            "normalRange": "K+: 3.5 – 5.0 mEq/L | Na+: 135 – 145 mEq/L",
+            "expectedHere": "Serum K+ may appear normal or elevated despite profound total-body potassium depletion!",
+            "isCritical": true,
+            "redFlagReveal": "ISPAD 2022 Rule: if K+ < 3.0 mEq/L (< 3.3–3.5 in some protocols), HOLD insulin and replace KCl first under ECG monitoring (Max 0.5 mEq/kg/hr); if 3.0–3.5 mEq/L, start KCl early with initial fluids; if normal (3.5–5.5), add 40 mEq/L KCl upon starting insulin once voiding is confirmed; if > 5.5, hold KCl and recheck q1h.",
+            "whyNote": "Calculate Corrected Na+ = Measured Na + 1.6 × ((Glucose − 100) ÷ 100); a drop during treatment warns of cerebral edema."
+          },
+          {
+            "id": "lab-3",
+            "name": "Bedside RBS & Urine/Blood Ketones (RBS & Ketones)",
+            "normalRange": "RBS: 70 – 140 mg/dL | Ketones: negative (< 0.6 mmol/L)",
+            "expectedHere": "RBS > 200 mg/dL with marked ketosis (monitor bedside RBS strictly q1h during infusion)",
+            "whyNote": "Target gradual glucose fall of 50–100 mg/dL/hr only; faster drops jeopardize cerebral osmolality."
+          },
+          {
+            "id": "lab-4",
+            "name": "Renal Function & CBC (Urea / Creatinine / CBC)",
+            "normalRange": "Age-dependent",
+            "expectedHere": "Stress leukocytosis is very common in DKA and alone does NOT indicate bacterial infection",
+            "whyNote": "Do not prescribe routine antibiotics solely for elevated WBC in DKA without fever or an infectious focus."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Step 1 (Hour 1): Normal Saline 0.9% (or Ringer's Lactate)",
+            "dose": "Non-shocked pediatric DKA: 10–20 ml/kg IV over 30–60 min (or 20–30 min; e.g., 20 kg: 200–400 ml over 1h). Then replace estimated deficit (typically 5–10% by severity) + maintenance (Holliday-Segar) evenly over 24–48h. When RBS reaches 250–300 mg/dL (or drops > 90 mg/dL/hr), add Dextrose 5% to IV fluids (NEVER stop insulin until acidosis resolves)",
+            "egpPrice": "10.25 – 40 EGP (0.9% NaCl) · 9 – 38 EGP (Ringer's Lactate) — Available in ER",
+            "whyNote": "Gradual rehydration improves renal clearance and gently lowers glucose before insulin starts, protecting the brain."
+          },
+          {
+            "drug": "Step 2 (After 1–2h of fluids): Continuous IV Regular Insulin (Actrapid / Insulinagypt R 100 IU/ml 10ml vial; or Humulin R 3ml cartridge)",
+            "dose": "Continuous IV infusion at 0.05–0.1 unit/kg/hr (e.g., 20 kg: 1–2 units/hr via syringe pump; NEVER give an IV bolus). Continue until acidosis resolves (pH > 7.30, HCO3 >= 18 mmol/L), anion gap closes, and ketonemia clears (BOHB < 1 mmol/L — do NOT rely on urine ketones alone as clearance lags)",
+            "egpPrice": "122 – 130 EGP / 10 ml vial (Insulinagypt R 122 EGP / Actrapid 130 EGP; 4 ml vial = 26.25 EGP — Available in ER)",
+            "whyNote": "ISPAD 2022 recommends 0.05–0.1 unit/kg/hr (especially 0.05 in children < 5 yr or mild DKA) to avoid abrupt glucose drops and cerebral edema."
+          },
+          {
+            "drug": "Potassium Chloride (KCl 15% 5ml ampoule = 10 mEq) + Cerebral Edema Rescue: Mannitol 20% or 3% Hypertonic Saline",
+            "dose": "KCl: add 40 mEq/L to fluids when starting insulin if K+ is 3.5–5.5 and voiding confirmed (if < 3.0–3.3, hold insulin and replace first on ECG; note some hospitals carry 10 ml KCl 15% ampoules = 20 mEq — NEVER give IV push!). Cerebral edema rescue: elevate head 30°, cut IV fluids by 1/3, and give IV Mannitol 20% 0.5–1 g/kg over 10–15 min (= 2.5–5 ml/kg; 20 kg: 50–100 ml; Max 100 g) OR 3% NaCl 2.5–5 ml/kg IV over 10–15 min (Max 150–250 ml adolescents).",
+            "egpPrice": "2.5 – 5 EGP / KCl 15% ampoule (5 ml ampoule = 3.5 EGP) | 9 – 80 EGP / Mannitol 20% 500 ml bottle (El-Nasr/FIPCO ~18 EGP · El-Motahedoon 77–80 EGP — Available in ER)",
+            "whyNote": "Cerebral edema is a clinical emergency treated immediately on suspicion — never delay for head CT."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "No home treatment for DKA — hospital/PICU admission is mandatory until complete resolution of acidosis",
+            "dose": "Once acidosis resolves and oral intake resumes: administer first SC insulin dose 15–30 min before stopping IV infusion (rapid-acting analog) or 1–2h prior (short-acting Regular), plus long-acting basal SC insulin at least 2h prior to infusion stop to prevent rebound DKA, and educate family on Sick-Day Rules",
+            "egpPrice": "Hospital / PICU admission"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER give an IV insulin bolus or stop the IV insulin infusion just because RBS drops to 250 mg/dL",
+            "whyNote": "IV insulin boluses raise cerebral edema risk, and stopping insulin early halts ketone clearance; instead add D5% (or D10%) to fluids while maintaining insulin."
+          },
+          {
+            "text": "NEVER routinely intubate a DKA child merely for rapid Kussmaul breathing",
+            "whyNote": "Kussmaul respiration compensates for acidosis by blowing off CO2; intubation risks acute pCO2 rise, cerebral vasodilation, and fatal herniation. If intubation is unavoidable (respiratory failure/airway loss), avoid aggressive hyperventilation (pCO2 < 22 mmHg), which causes cerebral vasoconstriction and ischemia."
+          }
+        ]
+      },
+      "goldenRule": "Pediatric DKA: Slow fluids first → Wait 1h then continuous insulin (NO bolus) → Protect K+ and brain → Add D5% at RBS 250–300."
+    },
+    "questions": [
+      {
+        "id": "ped-d07-q1",
+        "stem": "A 6-year-old weighing 20 kg has moderate DKA (pH 7.15, RBS 480 mg/dL, normal BP). After Hour-1 0.9% NaCl, you initiate IV Regular Insulin per ISPAD 2022 (0.1 unit/kg/hr). What is the correct regimen?",
+        "options": [
+          "0.5 unit/hr after a 2-unit IV bolus",
+          "2 units/hr continuous IV infusion with NO bolus",
+          "5 units/hr continuous IV infusion for 2 hours",
+          "10 units SC directly without IV infusion"
+        ],
+        "correctIndex": 1,
+        "explanation": "At 0.1 unit/kg/hr for 20 kg: 20 × 0.1 = 2 units/hr continuous IV infusion (or 1 unit/hr if using 0.05 unit/kg/hr) with NO IV bolus.",
+        "deepExplanation": "Starting low-dose continuous infusion after 1 hour of fluids produces safe, steady glucose reduction and effective ketogenesis suppression."
+      },
+      {
+        "id": "ped-d07-q2",
+        "stem": "Four hours into DKA treatment for a 25 kg child, RBS drops to 240 mg/dL, but VBG still shows pH 7.19 and HCO3 11 mmol/L. What is the correct next step?",
+        "options": [
+          "Stop IV insulin STAT and wait until RBS rises above 300",
+          "Give IV Sodium Bicarbonate to correct pH and stop insulin",
+          "Add Dextrose 5% to IV fluids while continuing IV insulin infusion",
+          "Switch immediately to SC insulin and discharge home"
+        ],
+        "correctIndex": 2,
+        "explanation": "The goal in DKA is clearing acidosis and closing the anion gap, not just lowering glucose; at RBS 250–300 mg/dL add D5% (or D10%) while continuing insulin.",
+        "deepExplanation": "Stopping insulin prematurely restarts ketogenesis and worsens metabolic acidosis."
+      },
+      {
+        "id": "ped-d07-q3",
+        "stem": "An 8-year-old girl in severe DKA (pH 7.05) has an initial serum K+ of 2.9 mEq/L before insulin is started. What is the immediate clinical decision?",
+        "options": [
+          "Delay insulin and replace IV KCl first under continuous ECG monitoring",
+          "Start IV insulin 0.1 unit/kg/hr STAT and recheck K+ in 4 hours",
+          "Give IV Sodium Bicarbonate first to raise serum potassium rapidly",
+          "Give IV Lasix to promote urine output before potassium replacement"
+        ],
+        "correctIndex": 0,
+        "explanation": "When serum K+ < 3.0–3.3 mEq/L, hold insulin temporarily and replace KCl first on ECG monitor per ISPAD 2022 — starting insulin drives K+ intracellularly and triggers cardiac arrest.",
+        "deepExplanation": "Both bicarbonate and Lasix worsen hypokalemia and heighten lethal arrhythmia risk."
+      },
+      {
+        "id": "ped-d07-q4",
+        "stem": "Five hours into DKA therapy, a 5-year-old (18 kg) abruptly complains of severe headache, vomits, HR drops from 135 to 72 bpm, and he becomes unresponsive. What is your immediate life-saving action?",
+        "options": [
+          "Order a head CT and await imaging results before giving medication",
+          "Push 40 ml/kg 0.9% NaCl rapidly to boost heart rate and BP",
+          "Double the IV insulin rate to clear acidosis faster",
+          "Elevate head 30°, cut IV fluid rate by 1/3, and give IV Mannitol STAT"
+        ],
+        "correctIndex": 3,
+        "explanation": "Abrupt headache, vomiting, bradycardia, and altered consciousness are classic cerebral edema; treat STAT with IV Mannitol 20% (0.5–1 g/kg) or 3% NaCl (2.5–5 ml/kg) and reduce fluids by 1/3 without waiting for CT.",
+        "deepExplanation": "Delaying therapy for neuroimaging wastes golden minutes and risks brainstem herniation and death."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Most Deadly ER Pitfalls",
+        "subtitle": "Day 1 Review — Avoiding Intern Traps",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Treating non-shocked DKA like septic shock with rapid 40–60 ml/kg boluses increases cerebral edema risk",
+          "Stopping IV insulin abruptly without overlapping SC insulin 15–30 min beforehand triggers rebound DKA within hours",
+          "Misdiagnosing pediatric DKA as 'acute appendicitis' or 'acute asthma' due to severe abdominal pain and tachypnea"
+        ],
+        "clinicalBody": "In Egyptian ERs, children with DKA are repeatedly sent to surgery as 'acute abdomen' for belly pain/vomiting, or given Farcolin nebs for Kussmaul breathing! One bedside RBS fingerstick in every child with clear-chest tachypnea or vomiting + abdominal pain + dehydration completely prevents this catastrophe.",
+        "question": {
+          "id": "ped-d07-s2",
+          "stem": "A 9-year-old girl's DKA has fully resolved (pH 7.36, HCO3 19, tolerating PO diet), and you transition from IV to SC insulin. What is the correct overlap timing?",
+          "options": [
+            "Stop IV insulin first, then inject SC insulin 2 hours later",
+            "Inject SC rapid-acting insulin 15–30 min BEFORE stopping IV infusion",
+            "Stop IV insulin and switch to oral hypoglycemic tablets for home",
+            "Hold SC insulin until the next morning to observe glucose trends"
+          ],
+          "correctIndex": 1,
+          "explanation": "IV regular insulin has a half-life of only 5–7 minutes; stopping it before SC insulin takes effect leaves the child insulin-deficient and causes rapid rebound ketoacidosis.",
+          "deepExplanation": "Give SC rapid-acting analog 15–30 min prior to stopping IV infusion (Regular insulin 1–2h prior, and basal long-acting insulin >= 2h prior or during infusion) for seamless coverage."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Hyperosmolar Hyperglycemic State (HHS): glucose > 600 mg/dL, osmolality > 320 mOsm/kg, VBG pH > 7.25 (ABG pH > 7.30), HCO3 > 15 mmol/L, minimal/absent ketones",
+          "Salicylate toxicity or septic lactic acidosis: similar Kussmaul breathing and metabolic acidosis, but without DKA-level hyperglycemia and ketosis",
+          "Euglycemic DKA: ketoacidosis with glucose < 250 mg/dL (rare in children; seen with prolonged fasting or SGLT2 inhibitors)"
+        ],
+        "clinicalBody": "Always differentiate DKA from HHS in obese adolescents with Type 2 diabetes: HHS causes far severer dehydration (12–15%) and glucose > 600 mg/dL without severe ketoacidosis, requiring more aggressive cautious 0.9% NaCl rehydration first and lower-dose delayed insulin (0.025–0.05 unit/kg/hr). Also distinguish DKA from starvation ketosis (ketones with normal/low glucose and HCO3 usually >= 18 mmol/L).",
+        "question": {
+          "id": "ped-d07-s3",
+          "stem": "An obese 15-year-old presents with severe dehydration and confusion: RBS 780 mg/dL, VBG pH 7.33, HCO3 19 mmol/L, trace urine ketones only, serum osmolality 338 mOsm/kg. Most likely diagnosis?",
+          "options": [
+            "Severe diabetic ketoacidosis (Severe DKA)",
+            "Rebound hypoglycemia (Somogyi effect)",
+            "Acute salicylate toxicity",
+            "Hyperosmolar hyperglycemic state (HHS)"
+          ],
+          "correctIndex": 3,
+          "explanation": "Glucose > 600 + osmolality > 320 + VBG pH > 7.25 (HCO3 > 15) with trace ketones defines HHS; Severe DKA is ruled out by pH > 7.30 and minimal ketosis.",
+          "deepExplanation": "HHS carries higher risks of profound volume depletion and thrombosis, demanding careful 0.9% NaCl restoration first and delayed ultra-low-dose insulin."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Special Situations (Sick-Day Rules & Corrected Sodium)",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "A rapid drop in corrected Na+ (or effective osmolality) during therapy warrants reviewing fluids and watching for cerebral edema (ISPAD 2022 no longer mandates forcing measured Na+ upward)",
+          "If a DKA child arrives in overt hypotensive decompensated shock: give 20 ml/kg 0.9% NaCl rapidly to restore perfusion, then slow immediately",
+          "Sick-Day Rules for families: NEVER stop basal insulin during vomiting or fever — check glucose and ketones q2–4h"
+        ],
+        "clinicalBody": "Many recurrent DKA admissions in Egypt stem from bad advice: 'Stop insulin when he vomits and doesn't eat so he won't go low.' Medically, acute illness spikes stress hormones and glucose — NEVER stop basal insulin; maintain fluids, monitor closely, and go to ER STAT for ketones or persistent vomiting.",
+        "question": {
+          "id": "ped-d07-s4",
+          "stem": "A child in DKA has RBS 500 mg/dL and measured serum Na+ of 130 mEq/L. What is the approximate Corrected Sodium (Corrected Na+)?",
+          "options": [
+            "123.6 mEq/L",
+            "130.0 mEq/L",
+            "136.4 mEq/L",
+            "146.0 mEq/L"
+          ],
+          "correctIndex": 2,
+          "explanation": "Formula: 130 + 1.6 × ((500 − 100) ÷ 100) = 130 + (1.6 × 4) = 130 + 6.4 = 136.4 mEq/L (normal true sodium despite apparent hyponatremia).",
+          "deepExplanation": "Hyperglycemia draws water out of cells causing translocational/dilutional hyponatremia; monitoring corrected Na+ prevents abrupt osmotic shifts."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "DKA",
+        "fullExpansion": "Diabetic Ketoacidosis",
+        "arabicMeaning": "Life-threatening hyperglycemic ketoacidotic emergency",
+        "clinicalNote": "Triad of RBS > 200 mg/dL, acidosis (pH < 7.30 or HCO3 < 18), and ketosis; managed with gradual fluids then continuous IV insulin."
+      },
+      {
+        "term": "Cerebral Edema",
+        "fullExpansion": "DKA-Related Cerebral Injury / Edema",
+        "arabicMeaning": "Life-threatening acute brain swelling in pediatric DKA",
+        "clinicalNote": "Deadliest pediatric DKA complication; treated clinically STAT with IV Mannitol 20% or 3% NaCl without waiting for CT."
+      },
+      {
+        "term": "Kussmaul Breathing",
+        "fullExpansion": "Kussmaul Respiration",
+        "arabicMeaning": "Deep rapid compensatory breathing in metabolic acidosis",
+        "clinicalNote": "Compensatory CO2 blow-off with clear lungs and normal SpO2 — NOT asthma."
+      },
+      {
+        "term": "Corrected Sodium",
+        "fullExpansion": "Glucose-Corrected Serum Sodium",
+        "arabicMeaning": "True sodium adjusted for hyperglycemia-induced dilution",
+        "clinicalNote": "Add 1.6 mEq/L for every 100 mg/dL glucose above 100; dropping corrected Na+ during therapy warns of cerebral edema."
+      },
+      {
+        "term": "HHS",
+        "fullExpansion": "Hyperosmolar Hyperglycemic State",
+        "arabicMeaning": "Extreme hyperosmolar dehydration without severe ketoacidosis",
+        "clinicalNote": "Glucose > 600 mg/dL and osmolality > 320 mOsm/kg with profound dehydration and minimal/absent ketosis."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-08-acute-asthma-exacerbation",
+    "slug": "pediatric-acute-asthma-exacerbation",
+    "dayNumber": 8,
+    "stageNumber": 2,
+    "stageTitle": "Pediatric Respiratory & Airway Emergencies",
+    "title": "Acute Pediatric Asthma Exacerbation",
+    "rotation": "pediatrics",
+    "summary": "Execute GINA 2024/2025 acute asthma rescue: targeted O2, back-to-back Farcolin + Atrovent nebs, early systemic steroids, and IV MgSO4 for severe attacks.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "154",
+            "unit": "bpm",
+            "status": "critical"
+          },
+          {
+            "label": "RR",
+            "value": "48",
+            "unit": "/min",
+            "status": "critical"
+          },
+          {
+            "label": "SpO2",
+            "value": "90%",
+            "unit": "RA",
+            "status": "critical"
+          },
+          {
+            "label": "Temp",
+            "value": "37.1",
+            "unit": "°C",
+            "status": "normal"
+          }
+        ],
+        "patientQuote": "Doctor, my 6-year-old son (20 kg) has asthma — today he's wheezing loudly, can't finish a full sentence, and his neck muscles are pulling hard!",
+        "decisionQuestion": "What is your immediate first 5-minute ER treatment bundle?",
+        "options": [
+          "Targeted O2 (94–98%), back-to-back Farcolin + Atrovent Nebs, and early systemic corticosteroid",
+          "Order a CXR, draw CBC, and start IV antibiotics before starting nebulizations"
+        ],
+        "correctIndex": 0,
+        "instantFeedback": "Excellent! Inability to speak in sentences with SpO2 90% and accessory muscle use = Severe Asthma Exacerbation; initiate O2, Farcolin + Atrovent Nebs, and systemic steroids STAT.",
+        "whyPhysiology": "Bronchoconstriction stems from smooth muscle spasm (reversed within minutes by Farcolin + Atrovent) plus mucosal inflammation/edema (treated by steroids, which take 4–6 hours to peak — hence early dosing is crucial)."
+      },
+      "station2": {
+        "whatHappens": "An acute asthma exacerbation is rapid, reversible lower airway obstruction caused by bronchospasm, mucosal edema, and mucus plugging. Severity is graded clinically by speech/feeding ability, mental status, RR, accessory muscle use, and SpO2 (< 92% marks a severe pediatric attack).",
+        "commonCauses": [
+          "Viral respiratory infections (especially Rhinovirus, RSV, and influenza) — #1 pediatric trigger",
+          "Non-adherence to daily ICS controller inhalers or poor inhaler technique without a Spacer",
+          "Environmental triggers: dust/Khamasin sandstorms, cigarette smoke, incense, or strong fumes"
+        ],
+        "redFlags": [
+          {
+            "text": "Silent Chest despite severe respiratory effort, or drowsiness and confusion",
+            "whyNote": "Absent wheezing in a struggling child is NOT improvement — airflow is too obstructed to generate sound, signaling life-threatening impending respiratory arrest!"
+          },
+          {
+            "text": "Normal (40–45 mmHg) or rising pCO2 in a severely tachypneic child",
+            "whyNote": "A tachypneic asthmatic should blow off CO2 (low pCO2); a 'normal' or rising pCO2 signals respiratory muscle fatigue and impending respiratory failure requiring PICU."
+          },
+          {
+            "text": "Persistent SpO2 < 92% or failure to improve after 3 back-to-back Nebs in Hour 1",
+            "whyNote": "Mandates immediate escalation to IV Magnesium Sulfate, PICU consult, and respiratory support readiness."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Pulse Oximetry (SpO2)",
+            "normalRange": "95% – 100% on room air",
+            "expectedHere": "< 92% indicates severe exacerbation; target SpO2 94%–98% per GINA",
+            "whyNote": "Monitor continuously during and after nebulizations to evaluate response and admission criteria."
+          },
+          {
+            "id": "lab-2",
+            "name": "Venous or Arterial Blood Gas (VBG/ABG) in Severe/Life-Threatening Attacks",
+            "normalRange": "ABG: pH 7.35–7.45, PaCO2 35–45 mmHg (VBG PvCO2 is ~4–6 mmHg higher, pH ~0.03–0.05 lower)",
+            "expectedHere": "Early respiratory alkalosis (low pCO2); normal or > 45 mmHg pCO2 with distress = lethal fatigue!",
+            "isCritical": true,
+            "redFlagReveal": "Deadly trap! During severe acute asthma, a 'normal' pCO2 (42–45 mmHg) in a child still laboring to breathe is NEVER reassuring! It means the respiratory muscles are exhausted and CO2 is accumulating (impending respiratory arrest). Summon PICU and prepare airway equipment immediately!",
+            "whyNote": "Blood gases are NOT needed in mild/moderate responsive attacks — reserve for severe or non-responsive exacerbations."
+          },
+          {
+            "id": "lab-3",
+            "name": "Chest X-Ray (CXR)",
+            "normalRange": "Normal or mild hyperinflation",
+            "expectedHere": "NOT routinely indicated unless suspecting complications (pneumothorax, foreign body, or bacterial pneumonia with fever and focal crackles)",
+            "whyNote": "Routine CXRs delay bronchodilators and lead to unnecessary radiation and antibiotics."
+          },
+          {
+            "id": "lab-4",
+            "name": "Serum Potassium (Serum K+) During Repeated or Continuous Nebs",
+            "normalRange": "3.5 – 5.0 mEq/L",
+            "expectedHere": "Transient hypokalemia may develop with repeated high-dose Salbutamol",
+            "whyNote": "Beta-2 agonists shift potassium intracellularly; monitor K+ in admitted children on continuous nebs."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Farcolin Nebulizer Solution (0.5% = 5mg/ml) + Atrovent (250mcg/2ml or 500mcg/2ml)",
+            "dose": "Farcolin: 0.15 mg/kg/dose Neb (Min 2.5 mg = 0.5 ml, Max 5 mg = 1 ml; e.g., 20 kg: 3 mg = 0.6 ml; practically 0.5–1 ml diluted with 0.9% NaCl to 3–4 ml) q20min × 3 doses in Hour 1. Add Atrovent in moderate-to-severe attacks in Hour 1 ONLY (3 doses): 250 mcg Neb if < 20 kg, 500 mcg Neb if >= 20 kg (or MDI + Spacer: 4–8 puffs q20min in mild/moderate)",
+            "egpPrice": "37 EGP (Farcolin bottle) / 15.55 EGP per Atrovent vial (box of 20 vials = 311 EGP — Available in ER)",
+            "whyNote": "Combining Salbutamol + Ipratropium during Hour 1 in moderate-to-severe attacks significantly cuts hospital admissions."
+          },
+          {
+            "drug": "Early Systemic Steroid: Predsol (5mg/5ml) / Predsol Forte (15mg/5ml) PO or Solu-Cortef (100mg) IV",
+            "dose": "PO (preferred whenever swallowing without vomiting): Prednisolone 1–2 mg/kg/day PO OD × 3–5 days (Max 40 mg < 12 yr; up to 50–60 mg adolescents; e.g., 20 kg at 1.5 mg/kg = 30 mg = 10 ml Predsol Forte 15mg/5ml). If vomiting/critical: IV Hydrocortisone 4 mg/kg q6h (Max 100 mg/dose) or Dexamethasone 0.6 mg/kg (Max 12–16 mg) 1–2 doses",
+            "egpPrice": "29 EGP (Predsol 50ml · 57 EGP for 100ml) / 52 EGP (Predsol Forte 60ml · 76 EGP for 120ml) / 16–26 EGP (Solu-Cortef/Hydrocortisone 100mg)",
+            "whyNote": "Systemic steroids within Hour 1 lower admission and relapse rates; PO equals IV in efficacy and onset."
+          },
+          {
+            "drug": "Escalation for Severe Refractory Attack: IV Magnesium Sulfate 10% (100mg/ml; 10ml = 1g EIPICO or 25ml = 2.5g Otsuka)",
+            "dose": "40–50 mg/kg IV diluted in 0.9% NaCl over 20 min (range 25–75 mg/kg; Max 2 g) with BP & HR monitoring; e.g., 20 kg at 50 mg/kg: 1000 mg (1 g) = 10 ml of 10% solution diluted over 20 min",
+            "egpPrice": "5 – 10.45 EGP / ampoule (EIPICO 10 ml = 5 EGP / Otsuka 25 ml = 10.45 EGP — Available in ER)",
+            "whyNote": "Potent smooth-muscle bronchodilator for attacks unresponsive to Hour-1 nebs and steroids; reduces intubation need."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "Predsol Forte (15mg/5ml) + Ventolin MDI with Spacer + ICS Controller Inhaler per GINA",
+            "dose": "Complete 3–5 days PO Prednisolone without tapering + Ventolin MDI via Spacer PRN (face mask < 4–5 yr; mouthpiece >= 5 yr). GINA 2024/2025 prohibits SABA-only discharge: initiate or step up daily ICS controller for ages 6–11 yr (or ICS-Formoterol MART at Steps 3–4), and Track 1 (ICS-Formoterol MART) or Track 2 (daily ICS) for >= 12 yr, with a Written Asthma Action Plan and clinic follow-up in 2–7 days.",
+            "egpPrice": "52 EGP (Predsol Forte) + 109 EGP (Ventolin Evohaler MDI)"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER prescribe sedatives, cough suppressants, mucolytics, or routine antibiotics in acute pediatric asthma",
+            "whyNote": "Sedatives depress respiratory drive, mucolytics irritate airways, and most pediatric attacks are viral without bacterial infection."
+          },
+          {
+            "text": "NEVER keep repeating Atrovent q4h post-admission or beyond Hour 1 without justification",
+            "whyNote": "Evidence and GINA confirm Ipratropium benefit is limited to Hour 1 in the ER; inpatient continuation adds no proven benefit."
+          }
+        ]
+      },
+      "goldenRule": "Acute Asthma: O2 (94–98%) + Farcolin (with Atrovent Hour 1) + early PO steroid → If refractory: IV MgSO4 + PICU."
+    },
+    "questions": [
+      {
+        "id": "ped-d08-q1",
+        "stem": "A 7-year-old (20 kg) has severe asthma unresponsive to 3 Farcolin + Atrovent Nebs and steroids in Hour 1. You order IV Magnesium Sulfate 10% (1g/10ml) at 50 mg/kg. What is the exact dose, volume, and infusion method?",
+        "options": [
+          "1000 mg (10 ml) diluted IV over 20 min",
+          "250 mg (2.5 ml) rapid IV push over 2 min",
+          "2000 mg (20 ml) IM in the thigh STAT",
+          "500 mg (5 ml) via nebulizer"
+        ],
+        "correctIndex": 0,
+        "explanation": "50 mg/kg for 20 kg = 1000 mg (1 g) = 10 ml of 10% solution (100 mg/ml), diluted and infused slowly IV over 20 min with BP/HR monitoring.",
+        "deepExplanation": "Rapid IV MgSO4 causes severe hypotension and bradycardia; pediatric max single dose is 2 g."
+      },
+      {
+        "id": "ped-d08-q2",
+        "stem": "A 5-year-old has been in severe asthma for 2 hours. Auscultation reveals a Silent Chest with marked abdominal retractions, SpO2 88%, early drowsiness, and VBG pCO2 44 mmHg. How do you interpret this?",
+        "options": [
+          "Gradual improvement because wheezing disappeared and pCO2 is normal",
+          "Lethal CO2 retention from respiratory muscle fatigue and impending respiratory failure",
+          "Mild exacerbation safe for discharge on home inhaler",
+          "Expected physiologic respiratory alkalosis early in any asthma attack"
+        ],
+        "correctIndex": 1,
+        "explanation": "Silent chest, drowsiness, SpO2 88%, and pCO2 normalizing to 44 mmHg in a laboring child signify severe fatigue and impending respiratory arrest (Life-Threatening Asthma). A tachypneic child should have low pCO2; 44 mmHg means failed CO2 washout.",
+        "deepExplanation": "Requires immediate PICU escalation, continuous nebs, IV MgSO4, and respiratory support readiness."
+      },
+      {
+        "id": "ped-d08-q3",
+        "stem": "A 4-year-old (16 kg) presents with a moderate asthma attack (SpO2 94%, audible wheezing, short phrases, no vomiting). What is the best route for systemic corticosteroid?",
+        "options": [
+          "Wait 4 hours before giving steroids to evaluate neb response first",
+          "Give IV Solu-Cortef because IV works much faster than PO",
+          "Give early PO Prednisolone 1–2 mg/kg/day for 3–5 days",
+          "Give a mucolytic and oral antibiotic without steroids"
+        ],
+        "correctIndex": 2,
+        "explanation": "PO Prednisolone (Predsol) matches IV steroids in efficacy and onset whenever the child tolerates PO without vomiting, sparing unnecessary IV cannulation.",
+        "deepExplanation": "A short 3–5 day course of Prednisolone requires no tapering on completion."
+      },
+      {
+        "id": "ped-d08-q4",
+        "stem": "An 8-year-old (25 kg) presents with an acute asthma attack in the ER. What is the correct Ipratropium Bromide (Atrovent) Neb dose added to Farcolin in Hour 1?",
+        "options": [
+          "250 mcg Neb q6h for 3 full days",
+          "500 mcg Neb q6h until hospital discharge",
+          "250 mcg single dose only alongside steroid",
+          "500 mcg Neb q20min × 3 doses only"
+        ],
+        "correctIndex": 3,
+        "explanation": "ER Atrovent Neb dosing is 250 mcg if < 20 kg and 500 mcg if >= 20 kg, repeated q20min × 3 doses in Hour 1 ONLY.",
+        "deepExplanation": "Adding Hour-1 Atrovent to Farcolin in moderate-to-severe exacerbations enhances bronchodilation and lowers admission rates."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Most Deadly ER Pitfalls",
+        "subtitle": "Day 1 Review — Avoiding Intern Traps",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Being falsely reassured by absent wheezing (Silent Chest) without assessing air entry, mental status, and SpO2",
+          "Driving a nebulizer with room air compressor in a hypoxemic child (SpO2 < 92%) instead of O2 (6–8 L/min)",
+          "Ordering routine antibiotics or CXR for every viral asthma attack without evidence of bacterial pneumonia"
+        ],
+        "clinicalBody": "In Egyptian ERs, nebulizers are frequently run on standard room-air compressors for hypoxemic children (SpO2 89%), worsening ventilation-perfusion (V/Q) mismatch and dropping SpO2 further! Always drive nebulizations with O2 (6–8 L/min) in moderate or severe attacks.",
+        "question": {
+          "id": "ped-d08-s2",
+          "stem": "A 5-year-old in severe asthma (SpO2 89%) drops to SpO2 85% mid-Farcolin nebulization driven by a room-air compressor. What is the cause and immediate fix?",
+          "options": [
+            "Transient V/Q mismatch; switch the nebulizer drive to wall O2 at 6–8 L/min STAT",
+            "Stop Farcolin nebulizations due to a drug allergy",
+            "Give IV Lasix STAT for acute pulmonary edema",
+            "Give a cough suppressant syrup to slow RR and cut O2 demand"
+          ],
+          "correctIndex": 0,
+          "explanation": "Salbutamol causes mild pulmonary vasodilation that can transiently worsen V/Q mismatch; driving the neb with O2 (6–8 L/min) prevents desaturation immediately. Stopping Farcolin worsens bronchospasm, while Lasix and antitussives are contraindicated.",
+          "deepExplanation": "Always maintain target SpO2 94%–98% throughout and after nebulizations in acute severe asthma."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Foreign body aspiration: afebrile toddler, sudden choking onset, unilateral monophonic wheeze or decreased unilateral air entry",
+          "Viral bronchiolitis in < 2 years (especially < 6 months): poor response to Farcolin and steroids; cornerstone is supportive care (O2 if hypoxic, nasal suction, hydration)",
+          "Cardiac asthma (heart failure): wheezing with hepatomegaly, gallop rhythm, cardiomegaly on CXR, bibasilar crackles, and sweating during feeds — beta-agonists and IV fluid boluses are dangerous"
+        ],
+        "clinicalBody": "Pediatric golden maxim: 'All that wheezes is not asthma.' Unilateral wheezing or sudden onset while playing with nuts or seeds mandates suspecting Foreign Body Aspiration (CXR + rigid bronchoscopy). Also rule out Anaphylaxis (sudden hives/angioedema/hypotension → IM Epinephrine STAT) and bronchodilator-unresponsive anatomic/laryngeal causes like Vocal Cord Dysfunction in older children/teens or Vascular Ring/Tracheomalacia in infants.",
+        "question": {
+          "id": "ped-d08-s3",
+          "stem": "A 2-year-old with no prior asthma develops sudden coughing and distinct right-sided-only wheezing after playing with peanuts, unresponsive to Farcolin Neb. Most likely diagnosis?",
+          "options": [
+            "Typical acute asthma exacerbation",
+            "Foreign body aspiration",
+            "Acute viral bronchiolitis",
+            "Acute viral croup"
+          ],
+          "correctIndex": 1,
+          "explanation": "Sudden-onset unilateral wheeze with peanut exposure in a toddler is classic Foreign Body Aspiration; asthma and bronchiolitis cause diffuse bilateral wheezing.",
+          "deepExplanation": "Poor Farcolin response with asymmetric air entry requires urgent rigid bronchoscopy for foreign body removal."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Special Situations (MDI + Spacer & Safe Discharge)",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "MDI + Spacer equals nebulizer efficacy in mild-to-moderate attacks (face mask < 4–5 yr; mouthpiece >= 5 yr) — teach and verify caregiver technique before discharge",
+          "Safe discharge criteria: sustained SpO2 >= 94% on RA, clear improvement in work of breathing, SABA spacing >= 3–4h, tolerating PO fluids, and caregiver mastery of MDI + Spacer",
+          "GINA 2024/2025 forbids SABA-only discharge: start/step up daily ICS for 6–11 yr (MART option Steps 3–4), or Track 1 (ICS-Formoterol MART) / Track 2 (daily ICS) for >= 12 yr, plus Written Asthma Action Plan and 2–7 day follow-up"
+        ],
+        "clinicalBody": "Many Egyptian mothers fear inhalers ('they cause addiction') while giving oral Salbutamol syrup that triggers intense tachycardia and tremors with poor lung delivery! Explain that MDI + Spacer delivers microgram doses straight to the lungs safely with zero addiction risk.",
+        "question": {
+          "id": "ped-d08-s4",
+          "stem": "A 7-year-old recovers from a moderate asthma attack: SpO2 96% on RA, stable 3–4 hours without extra SABA, and mother mastered MDI + Spacer technique. What is the best discharge plan?",
+          "options": [
+            "Ventolin MDI PRN only without any inhaled or oral steroid",
+            "Stop Prednisolone immediately and prescribe an oral antibiotic",
+            "Continue Prednisolone for 3 weeks with a slow taper",
+            "Complete 3–5 days Prednisolone, initiate ICS controller, and follow up in 2–7 days"
+          ],
+          "correctIndex": 3,
+          "explanation": "A 3–5 day PO steroid course needs no taper, and GINA prohibits SABA-only discharge without an ICS controller, written action plan, and 2–7 day clinic follow-up.",
+          "deepExplanation": "Oral Salbutamol syrup is not recommended due to poor efficacy and side effects, and antibiotics have no role in viral asthma exacerbations."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "Silent Chest",
+        "fullExpansion": "Silent Chest in Acute Severe Asthma",
+        "arabicMeaning": "Ominous absence of wheeze from near-total airway obstruction",
+        "clinicalNote": "Absent wheezing and air entry despite violent respiratory effort; heralds impending respiratory arrest."
+      },
+      {
+        "term": "SABA",
+        "fullExpansion": "Short-Acting Beta-2 Agonist",
+        "arabicMeaning": "Rapid-onset rescue bronchodilator (e.g., Salbutamol)",
+        "clinicalNote": "First-line immediate bronchodilator in acute asthma (Farcolin / Ventolin)."
+      },
+      {
+        "term": "ICS",
+        "fullExpansion": "Inhaled Corticosteroid",
+        "arabicMeaning": "Daily anti-inflammatory preventive asthma inhaler",
+        "clinicalNote": "Cornerstone of long-term asthma control and severe exacerbation prevention per GINA."
+      },
+      {
+        "term": "Spacer",
+        "fullExpansion": "Valved Holding Chamber (Spacer)",
+        "arabicMeaning": "Inhaler chamber maximizing pediatric lung deposition",
+        "clinicalNote": "Doubles pulmonary drug delivery in children and minimizes oropharyngeal deposition."
+      },
+      {
+        "term": "V/Q Mismatch",
+        "fullExpansion": "Ventilation-Perfusion Mismatch",
+        "arabicMeaning": "Imbalance between alveolar airflow and blood perfusion",
+        "clinicalNote": "Cause of transient hypoxemia when running Salbutamol nebs on room air instead of O2."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "ped-day-09-croup-epiglottitis",
+    "slug": "pediatric-croup-and-epiglottitis",
+    "dayNumber": 9,
+    "stageNumber": 2,
+    "stageTitle": "Pediatric Respiratory & Airway Emergencies",
+    "title": "Viral Croup & Acute Epiglottitis",
+    "rotation": "pediatrics",
+    "summary": "Treat croup with Dexamethasone, nebulized Adrenaline, and rebound observation; recognize lethal epiglottitis and NEVER depress the tongue.",
+    "stations": {
+      "station1": {
+        "vitals": [
+          {
+            "label": "HR",
+            "value": "146",
+            "unit": "bpm",
+            "status": "warning"
+          },
+          {
+            "label": "RR",
+            "value": "40",
+            "unit": "/min",
+            "status": "warning"
+          },
+          {
+            "label": "SpO2",
+            "value": "94%",
+            "unit": "RA",
+            "status": "warning"
+          },
+          {
+            "label": "Temp",
+            "value": "38.2",
+            "unit": "°C",
+            "status": "warning"
+          }
+        ],
+        "patientQuote": "Doctor, my 2-year-old son (12 kg) had a runny nose for 2 days, and suddenly tonight his cough sounds like a barking dog, his voice is hoarse, and he makes a high-pitched noise breathing in even while sitting still!",
+        "decisionQuestion": "What is your immediate first treatment while keeping the child calm in his mother's lap?",
+        "options": [
+          "Examine the throat with a wooden tongue depressor and give Farcolin Neb + antibiotic",
+          "Give Dexamethasone and nebulized Adrenaline STAT"
+        ],
+        "correctIndex": 1,
+        "instantFeedback": "Excellent! Barking cough, hoarseness, and inspiratory stridor at rest = Moderate-to-Severe Croup; treat STAT with Dexamethasone + nebulized Adrenaline while keeping the child calm.",
+        "whyPhysiology": "Croup is viral subglottic edema; nebulized adrenaline causes rapid vasoconstriction relieving edema within minutes (temporary 1–2h effect), while Dexamethasone suppresses airway inflammation for 36–72h."
+      },
+      "station2": {
+        "whatHappens": "Viral Croup (Laryngotracheobronchitis, most commonly Parainfluenza) affects children 6 months–3 years with subglottic edema and the classic triad: barking cough, hoarseness, and inspiratory stridor. In contrast, Acute Epiglottitis is a lethal bacterial supraglottic emergency risking sudden complete airway occlusion.",
+        "commonCauses": [
+          "Parainfluenza virus — #1 cause of viral croup",
+          "RSV, influenza, and adenovirus (other viral croup causes)",
+          "Hib (unimmunized), Group A Strep, S. pneumoniae, and S. aureus (post-vaccine era) for epiglottitis; S. aureus is #1 for bacterial tracheitis"
+        ],
+        "redFlags": [
+          {
+            "text": "The 4 Ds of Epiglottitis: Drooling, Dysphagia, Dysphonia (muffled/hot-potato voice), and Distress — with toxic appearance, Tripod/Sniffing posture, high fever, and NO barking cough",
+            "whyNote": "Tier-1 airway emergency! NEVER inspect the throat, agitate the child, or force them supine — keep upright in mother's lap with non-threatening blow-by O2 only if tolerated, and summon Anesthesia & ENT STAT for controlled OR intubation (tracheostomy ready)."
+          },
+          {
+            "text": "Worsening stridor at rest with severe chest retractions, altered mental status, or cyanosis",
+            "whyNote": "Impending severe upper airway obstruction; give nebulized adrenaline STAT, O2, and escalate urgently to PICU/Anesthesia."
+          },
+          {
+            "text": "Discharging a child immediately after improving with nebulized adrenaline",
+            "whyNote": "Adrenaline wears off in 1–2h with risk of severe Rebound Stridor; >= 2–4 hours post-neb observation is mandatory."
+          }
+        ]
+      },
+      "station3": {
+        "subtitle": "Tap the highlighted critical value to reveal the most dangerous clinical trap",
+        "labs": [
+          {
+            "id": "lab-1",
+            "name": "Clinical Assessment & Westley Croup Score",
+            "normalRange": "Mild: <= 2 | Moderate: 3–5 | Severe: 6–11 | Impending failure: 12–17",
+            "expectedHere": "100% clinical diagnosis (stridor at rest immediately upgrades to moderate/severe and warrants nebulized adrenaline)",
+            "whyNote": "Avoid routine blood draws or X-rays that delay treatment or provoke crying and worsen airway narrowing."
+          },
+          {
+            "id": "lab-2",
+            "name": "Tongue-Depressor Throat Exam & Neck X-Ray",
+            "normalRange": "STRICTLY CONTRAINDICATED in suspected Epiglottitis or severe obstruction!",
+            "expectedHere": "Croup may show Steeple Sign and Epiglottitis shows Thumbprint Sign — NEVER order X-rays in an unstable child!",
+            "isCritical": true,
+            "redFlagReveal": "Deadly trap! Putting a tongue depressor into the mouth of a child with suspected epiglottitis (or provoking crying for labs/X-rays in the ER) can trigger sudden laryngospasm, total airway closure, and cardiac arrest within seconds! Keep the child calm in the mother's arms in their position of comfort, and inspect the airway ONLY in the OR with Anesthesia and ENT.",
+            "whyNote": "Securing the airway ALWAYS precedes X-rays, IV lines, or blood work."
+          },
+          {
+            "id": "lab-3",
+            "name": "Pulse Oximetry (SpO2)",
+            "normalRange": "95% – 100% on room air",
+            "expectedHere": "Often normal early; SpO2 < 92% is a very late, ominous sign in upper airway obstruction",
+            "whyNote": "Never rely on normal SpO2 alone to rule out danger; stridor severity, retractions, and mental status are far earlier indicators."
+          },
+          {
+            "id": "lab-4",
+            "name": "Blood Culture & Epiglottic Swab (Epiglottitis ONLY after intubation)",
+            "normalRange": "Negative",
+            "expectedHere": "Obtain ONLY after the airway is completely secured in the OR or PICU",
+            "whyNote": "Viral croup requires zero cultures and zero antibiotics."
+          }
+        ]
+      },
+      "station4": {
+        "erRx": [
+          {
+            "drug": "Dexamethasone Injection 8mg/2ml (Epidron vial / Dexamethasone MUP or Sigma ampoule — give PO mixed with juice or IM/IV; plain Egyptian syrups like Orazone 0.5mg/5ml are too dilute for croup, and Apidone/Phenadone syrups are STRICTLY avoided due to chlorpheniramine)",
+            "dose": "Mandatory single dose for ALL croup severities (even mild): 0.6 mg/kg PO (preferred — ampoule solution can be given PO with juice if syrup unavailable, or IM/IV if vomiting/severe; accepted range 0.15–0.6 mg/kg; Max 10–16 mg). E.g., 12 kg at 0.6 mg/kg: 7.2 mg (= 1.8 ml of 8mg/2ml ampoule)",
+            "egpPrice": "10 – 13 EGP / 8mg ampoule or vial (EIPICO 10 · Sigma/Amriya 12 · Epidron/MUP 13 EGP)",
+            "whyNote": "Long 36–72h half-life makes a single dose sufficient to shrink edema and cut ER return visits and admissions."
+          },
+          {
+            "drug": "Nebulized L-Epinephrine 1:1000 (1mg/ml) — ONLY for Stridor at Rest",
+            "dose": "0.5 ml/kg of 1:1000 (= 0.5 mg/kg; Max 5 ml = 5 mg) via O2-driven nebulizer; e.g., 12 kg: 0.5 × 12 = 6 ml, capped at Max 5 ml (5 mg) Neb × 1, repeatable if severe distress persists with mandatory 2–4h observation after last neb (ALWAYS confirm ampoule is 1 mg/ml [1:1000] and NOT 0.25 mg/ml [1:4000] stocked in Egypt to avoid quarter-dosing)",
+            "egpPrice": "2 – 8.5 EGP / ampoule (Memphis 2 EGP · Misr 7.5 EGP · CID 8.5 EGP — Free in ER)",
+            "whyNote": "Relieves edema within 10–30 min, but effect fades in 2h — always pair with Dexamethasone and observe 2–4h."
+          },
+          {
+            "drug": "Suspected Epiglottitis (AFTER Anesthesia/ENT secure airway): IV Ceftriaxone + Vancomycin",
+            "dose": "IV Ceftriaxone 50–100 mg/kg/day (q24h or divided q12h; Max 2 g/dose) + IV Vancomycin 15 mg/kg/dose q6h (over >= 60 min; initial Max 1 g/dose and 3–4 g/day) or Clindamycin alternative for MRSA, covering Hib, GAS, S. pneumoniae, and MRSA.",
+            "egpPrice": "39 – 106 EGP for Ceftriaxone 1g IV (Xoraxon 56 / Cefaxone 69 / Sandoz 95 EGP) + 79 – 142 EGP for Vancomycin 500mg (Vancomix 79 / Vancolon 95.5 / Vancobact 118 / Viatris 142 EGP — Available in ER)",
+            "whyNote": "Defer IV cannulation and blood draws in epiglottitis until the airway is safely secured without agitating the child."
+          }
+        ],
+        "homeRx": [
+          {
+            "drug": "Mild/Stable Viral Croup post-Dexamethasone: NO antibiotics and NO cough syrups",
+            "dose": "Parental reassurance, warm fluids, and antipyretic (Cetal 250mg/5ml suspension 15 mg/kg PO PRN) + strict return instructions for stridor at rest, severe retractions, drooling, or cyanosis",
+            "egpPrice": "31 EGP (Cetal 250mg/5ml suspension PRN)"
+          }
+        ],
+        "neverDo": [
+          {
+            "text": "NEVER inspect the throat with a tongue depressor or force a suspected epiglottitis child to lie down or cry",
+            "whyNote": "Can trigger sudden laryngospasm, complete airway occlusion, and cardiac arrest within seconds."
+          },
+          {
+            "text": "NEVER rely on Farcolin nebs or antibiotics to treat viral croup",
+            "whyNote": "Croup is viral upper subglottic edema, not lower bronchospasm — neither Farcolin nor antibiotics relieve laryngeal swelling."
+          }
+        ]
+      },
+      "goldenRule": "Croup: Calm child + Dexamethasone for ALL + Neb Adrenaline for stridor at rest (observe 2–4h); Epiglottitis: NEVER touch the throat!"
+    },
+    "questions": [
+      {
+        "id": "ped-d09-q1",
+        "stem": "A 3-year-old (14 kg) arrives with barking cough, hoarseness, audible stridor at rest, and suprasternal retractions; alert, no drooling. What is the exact nebulized Adrenaline (1:1000) dose alongside Dexamethasone?",
+        "options": [
+          "0.14 ml diluted in 0.9% NaCl once",
+          "5 ml (5 mg) via O2-driven nebulizer",
+          "7 ml (7 mg) via O2-driven nebulizer",
+          "0.5 ml IM in the thigh instead of nebulization"
+        ],
+        "correctIndex": 1,
+        "explanation": "Nebulized Adrenaline (1:1000) for croup is 0.5 ml/kg capped at Max 5 ml (5 mg): 14 × 0.5 = 7 ml → cap at 5 ml Neb.",
+        "deepExplanation": "Critical distinction: 0.01 ml/kg is the IM anaphylaxis dose, whereas nebulized croup dosing is 0.5 ml/kg (Max 5 ml)."
+      },
+      {
+        "id": "ped-d09-q2",
+        "stem": "An under-immunized 4-year-old presents with sudden 6-hour Temp 39.7°C, leaning forward (Tripod position), open mouth drooling, muffled voice, and inability to swallow. What is the #1 immediate step?",
+        "options": [
+          "Inspect tonsils and throat with a tongue depressor to check for exudates",
+          "Start an IV line, draw blood cultures, and get a lateral neck X-ray STAT",
+          "Keep child calm in mother's lap and summon Anesthesia & ENT STAT to secure airway",
+          "Give Farcolin Neb + antipyretic and observe 4 hours in ER"
+        ],
+        "correctIndex": 2,
+        "explanation": "Classic Acute Epiglottitis (4 Ds + Tripod + high fever); any agitation or throat exam risks total airway occlusion — keep calm and summon Anesthesia/ENT STAT.",
+        "deepExplanation": "Secure the airway via controlled OR intubation with surgical tracheostomy backup, then start IV antibiotics."
+      },
+      {
+        "id": "ped-d09-q3",
+        "stem": "An 18-month-old girl (10 kg) received Dexamethasone and nebulized Adrenaline for moderate croup; 25 min later stridor resolved completely and she is resting calmly. When can she be discharged?",
+        "options": [
+          "After >= 2–4 hours of observation confirming no rebound stridor at rest",
+          "Immediately after the neb since stridor vanished and SpO2 is 98%",
+          "After a 3–5 day admission to complete IV antibiotics",
+          "After a prophylactic 2nd Adrenaline neb followed by immediate discharge"
+        ],
+        "correctIndex": 0,
+        "explanation": "Nebulized Adrenaline wears off in 1–2h risking Rebound Stridor; mandatory minimum 2–4 hours observation post-neb is required prior to discharge.",
+        "deepExplanation": "If stridor at rest does not recur after 2–4h and she feeds/breathes comfortably, discharge safely with strict return precautions."
+      },
+      {
+        "id": "ped-d09-q4",
+        "stem": "A 2-year-old (10 kg) has mild viral croup (barking cough only, NO stridor at rest, SpO2 98%). What is the guideline-endorsed pharmacologic therapy?",
+        "options": [
+          "PO Augmentin for 7 days plus expectorant syrup",
+          "Nebulized Adrenaline 5 ml without steroids",
+          "Farcolin Neb q6h at home for 3 days",
+          "Single dose of PO Dexamethasone (0.15–0.6 mg/kg)"
+        ],
+        "correctIndex": 3,
+        "explanation": "Per AAP and NICE, give a single dose of Dexamethasone for ALL croup severities including mild (0.15–0.6 mg/kg = 1.5–6 mg for 10 kg); mild croup does not need nebulized adrenaline.",
+        "deepExplanation": "A single Dexamethasone dose significantly reduces nighttime worsening and repeat ER visits."
+      }
+    ],
+    "stages": {
+      "stage2": {
+        "stage": 2,
+        "title": "Most Deadly ER Pitfalls",
+        "subtitle": "Day 1 Review — Avoiding Intern Traps",
+        "dayLabel": "Day 1",
+        "highlights": [
+          "Giving nebulized Adrenaline alone without Dexamethasone → child rebounds 2 hours later with worse stridor!",
+          "Confusing croup nebulized Adrenaline dose (0.5 ml/kg; Max 5 ml) with IM anaphylaxis dose (0.01 ml/kg) — ALWAYS verify route!",
+          "Examining the throat of a drooling, muffled-voice child with a tongue depressor before ruling out epiglottitis"
+        ],
+        "clinicalBody": "Remember: nebulized Adrenaline is a rapid temporary fire extinguisher buying only 2 hours, whereas Dexamethasone actually puts out the airway fire for 2–3 days. Absolute rule: every child receiving nebulized Adrenaline for croup MUST also receive Dexamethasone and be observed 2–4 hours.",
+        "question": {
+          "id": "ped-d09-s2",
+          "stem": "A colleague orders 5 ml of Adrenaline (1:1000) for a 12 kg child with moderate croup, and the nurse prepares to inject it IM into the thigh. What is the immediate correction?",
+          "options": [
+            "The IM dose is correct, just split it into two thigh injections",
+            "Cancel Adrenaline entirely and give Farcolin Neb instead",
+            "Give the 5 ml slowly IV instead of IM",
+            "STOP — 5 ml is strictly for NEBULIZATION ONLY, NEVER IM injection!"
+          ],
+          "correctIndex": 3,
+          "explanation": "0.5 ml/kg (Max 5 ml) is strictly for NEBULIZATION; injecting 5 ml IM delivers > 40× the anaphylaxis IM dose (0.01 ml/kg) and can trigger fatal arrhythmias.",
+          "deepExplanation": "Confusing croup nebulized adrenaline (0.5 ml/kg, Max 5 ml = 5 mg) with IM anaphylaxis adrenaline (0.01 ml/kg, Max 0.5 ml = 0.5 mg) is a lethal ER error that must be caught immediately."
+        }
+      },
+      "stage3": {
+        "stage": 3,
+        "title": "Critical Differential Diagnosis (DDx)",
+        "subtitle": "Day 3 Review — Clinical Eye",
+        "dayLabel": "Day 3",
+        "highlights": [
+          "Bacterial Tracheitis: starts like croup then acutely deteriorates with high fever, toxic appearance, brassy cough, purulent tracheal secretions, and NO response to nebulized adrenaline (#1 pathogen: S. aureus)",
+          "Retropharyngeal Abscess: high fever, neck stiffness/torticollis, drooling, muffled voice, dysphagia, NO barking cough; lateral neck X-ray shows widened prevertebral space",
+          "Laryngomalacia: chronic inspiratory stridor starting in early infancy, worse supine or crying, without acute fever"
+        ],
+        "clinicalBody": "If a 'croup' child looks toxic with Temp 39.5°C and fails Dexamethasone plus 2 Adrenaline nebs, stop repeating nebs! Suspect Bacterial Tracheitis (usually S. aureus) — secure the airway and start anti-MRSA IV antibiotics (Vancomycin + Ceftriaxone). Also exclude Foreign Body Aspiration: abrupt stridor or choking/coughing without fever or viral prodrome in a toddler needs urgent bronchoscopy, not croup therapy.",
+        "question": {
+          "id": "ped-d09-s3",
+          "stem": "A 3-year-old had a mild barking cough for 2 days, then acutely worsened today with Temp 39.6°C, toxic appearance, and severe stridor unresponsive to Dexamethasone and 2 Adrenaline nebs. What must you suspect STAT?",
+          "options": [
+            "Bacterial tracheitis",
+            "Congenital laryngomalacia",
+            "Mild viral croup",
+            "Viral bronchiolitis"
+          ],
+          "correctIndex": 0,
+          "explanation": "Toxic deterioration with high fever and failure of Dexamethasone + nebulized adrenaline after a croup-like prodrome is the hallmark of Bacterial Tracheitis (unlike viral croup which responds, or chronic afebrile laryngomalacia).",
+          "deepExplanation": "Thick purulent tracheal pseudomembranes can completely occlude the airway, requiring bronchoscopy, urgent airway security, and IV antibiotics."
+        }
+      },
+      "stage4": {
+        "stage": 4,
+        "title": "Special Situations (Alternatives & Admission Criteria)",
+        "subtitle": "Day 7 Review — Resident Level",
+        "dayLabel": "Day 7",
+        "highlights": [
+          "PO alternative if Dexamethasone unavailable: Predsol (Prednisolone) 1–2 mg/kg PO OD × 3 days (or nebulized Budesonide 2 mg if vomiting)",
+          "Croup admission criteria: needing > 1 nebulized Adrenaline dose, persistent stridor at rest at 4h, SpO2 < 92%, age < 6 months, or poor access to ER return",
+          "Rare severe refractory croup in PICU: Helium-Oxygen mixture (Heliox) lowers turbulent airway resistance"
+        ],
+        "clinicalBody": "In an Egyptian primary care unit or ER lacking oral Dexamethasone syrup, draw the calculated dose from a Dexamethasone 8mg/2ml ampoule and administer it PO mixed in a small amount of juice (or IM if vomiting) — excellent efficacy while avoiding painful injections that trigger crying and worsen laryngeal obstruction.",
+        "question": {
+          "id": "ped-d09-s4",
+          "stem": "A 2-year-old (12 kg) received Dexamethasone and required 3 consecutive nebulized Adrenaline doses over 2 hours, yet still has stridor at rest and marked chest retractions. What is the right decision?",
+          "options": [
+            "Discharge home on PO Predsol syrup for 5 days",
+            "Prescribe an oral antibiotic and repeat nebulizations at home",
+            "Admit to PICU for airway evaluation and to rule out a bacterial cause",
+            "Administer hot steam inhalation in ER and wait 6 hours without escalation"
+          ],
+          "correctIndex": 2,
+          "explanation": "Requiring > 1 Adrenaline neb with persistent stridor at rest is a high-risk indication for admission, close monitoring, PICU escalation, and excluding bacterial tracheitis or foreign body.",
+          "deepExplanation": "Inpatient PICU care ensures continuous O2, monitoring, and immediate airway intervention if the child fatigues."
+        }
+      }
+    },
+    "glossary": [
+      {
+        "term": "Barking Cough",
+        "fullExpansion": "Seal-Like Barking Cough",
+        "arabicMeaning": "Distinctive harsh seal-like cough of croup",
+        "clinicalNote": "Classic dog- or seal-bark cough caused by subglottic mucosal edema in viral croup."
+      },
+      {
+        "term": "Epiglottitis",
+        "fullExpansion": "Acute Bacterial Epiglottitis",
+        "arabicMeaning": "Lethal acute bacterial swelling of the epiglottis",
+        "clinicalNote": "Life-threatening airway emergency (4 Ds + Tripod); NEVER touch throat, secure airway in OR."
+      },
+      {
+        "term": "Rebound Stridor",
+        "fullExpansion": "Post-Epinephrine Rebound Stridor",
+        "arabicMeaning": "Recurrent airway swelling after nebulized adrenaline fades",
+        "clinicalNote": "Return of laryngeal edema 1–2h post-nebulized adrenaline; reason for mandatory 2–4h observation."
+      },
+      {
+        "term": "Tripod Position",
+        "fullExpansion": "Tripod / Sniffing Posture",
+        "arabicMeaning": "Forward-leaning hands-braced airway-opening posture",
+        "clinicalNote": "Sitting leaning forward braced on hands to maximize upper airway diameter; classic in epiglottitis."
+      },
+      {
+        "term": "Bacterial Tracheitis",
+        "fullExpansion": "Acute Bacterial Tracheitis",
+        "arabicMeaning": "Severe bacterial purulent tracheal infection mimicking croup",
+        "clinicalNote": "Mimics croup initially but turns toxic with high fever and fails adrenaline; requires anti-MRSA IV antibiotics and airway security."
+      }
+    ],
+    "source": "seed",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  }
+]

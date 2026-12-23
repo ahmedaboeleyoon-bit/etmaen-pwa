@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Globe2,
   HeartPulse,
   Lock,
@@ -11,6 +12,7 @@ import {
   Sunset,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import { loadSharedChatByToken, type SharedChatPayload } from '../lib/chatStore';
 import { ChatMessageRenderer, CitationInspectorSheet } from './ChatMessageRenderer';
 import { ChatSkeleton } from './SkeletonCards';
@@ -23,6 +25,7 @@ interface SharedChatPageProps {
 
 export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTryAskMe }) => {
   const { prefs, toggleTheme } = useApp();
+  const { isEn, t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [shared, setShared] = useState<SharedChatPayload | null>(null);
   const [activeCitation, setActiveCitation] = useState<ClinicalCitationSource | null>(null);
@@ -56,14 +59,14 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
             </div>
             <div className="min-w-0">
               <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-none flex items-center gap-1.5">
-                <span>اطمئن</span>
+                <span>{t('اطمئن', 'Etmaen')}</span>
                 <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 border border-cyan-400/30 text-[10px] font-bold inline-flex items-center gap-1">
                   <Globe2 className="w-2.5 h-2.5" aria-hidden="true" />
-                  <span>للقراءة فقط</span>
+                  <span>{t('للقراءة فقط', 'Read-only')}</span>
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                محادثة طبية مُشارَكة — ليطمئن قلبك
+                {t('محادثة طبية مُشارَكة — ليطمئن قلبك', 'Shared clinical conversation — for your peace of mind')}
               </p>
             </div>
           </div>
@@ -74,10 +77,10 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
             onClick={toggleTheme}
             aria-label={
               prefs.theme === 'light'
-                ? 'الوضع الليلي'
+                ? t('الوضع الليلي', 'Dark mode')
                 : prefs.theme === 'dark'
-                  ? 'وضع النبطشية الدافئ'
-                  : 'الوضع النهاري'
+                  ? t('وضع النبطشية الدافئ', 'Warm Night Shift mode')
+                  : t('الوضع النهاري', 'Light mode')
             }
             className="w-9 h-9 rounded-full lg-orb-btn flex items-center justify-center text-slate-700 dark:text-amber-300 shrink-0"
           >
@@ -102,10 +105,13 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
             </div>
             <div className="space-y-1.5">
               <h1 className="text-base font-extrabold text-slate-900 dark:text-white">
-                هذا الرابط غير متاح أو تم إيقاف مشاركته
+                {t('هذا الرابط غير متاح أو تم إيقاف مشاركته', 'This link is unavailable or sharing was turned off')}
               </h1>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-6">
-                ربما قام الطبيب بإيقاف المشاركة العامة لهذه المحادثة أو أن الرابط غير مكتمل.
+                {t(
+                  'ربما قام الطبيب بإيقاف المشاركة العامة لهذه المحادثة أو أن الرابط غير مكتمل.',
+                  'The clinician may have revoked public sharing for this conversation, or the link is incomplete.'
+                )}
               </p>
             </div>
             <button
@@ -114,7 +120,7 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
               className="px-5 py-2.5 rounded-full bg-gradient-to-l from-cyan-600 to-sky-600 text-white text-xs font-extrabold inline-flex items-center gap-2 shadow-md active:scale-95 transition-transform duration-150"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>جرّب اسألني مجاناً</span>
+              <span>{t('جرّب اسألني مجاناً', 'Try Ask Me Free')}</span>
             </button>
           </section>
         ) : (
@@ -126,13 +132,16 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
                   {shared.title}
                 </h1>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  ملخص طبي موثّق بالمراجع وأسعار السوق المصري · بدون بيانات شخصية
+                  {t(
+                    'ملخص طبي موثّق بالمراجع وأسعار السوق المصري · بدون بيانات شخصية',
+                    'Evidence-backed clinical summary with Egyptian market prices · No personal data'
+                  )}
                 </p>
               </div>
             </section>
 
             {/* Read-Only Conversation Thread */}
-            <section aria-label="سجل المحادثة المُشارَكة" className="space-y-4">
+            <section aria-label={t('سجل المحادثة المُشارَكة', 'Shared conversation transcript')} className="space-y-4">
               {shared.messages.map((msg) => (
                 <ChatMessageRenderer
                   key={msg.id}
@@ -147,9 +156,11 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
             <footer className="rounded-2xl bg-slate-100/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-start gap-2.5 text-[11px] text-slate-600 dark:text-slate-400 leading-5">
               <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
               <p>
-                <strong>تنبيه طبي:</strong> هذه المحادثة مُشارَكة للأغراض التعليمية ودعم القرار
-                السريري لأطباء الامتياز فقط، ولا تُغني عن التقييم الطبي المباشر للمريض أو مراجعة
-                النائب والاستشاري.
+                <strong>{t('تنبيه طبي:', 'Medical Disclaimer:')}</strong>{' '}
+                {t(
+                  'هذه المحادثة مُشارَكة للأغراض التعليمية ودعم القرار السريري لأطباء الامتياز فقط، ولا تُغني عن التقييم الطبي المباشر للمريض أو مراجعة النائب والاستشاري.',
+                  'This conversation is shared for educational and clinical decision-support purposes for medical interns only, and does not replace direct patient assessment or resident/attending supervision.'
+                )}
               </p>
             </footer>
           </>
@@ -166,8 +177,12 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
             className="w-full py-3.5 px-5 rounded-full bg-gradient-to-l from-cyan-600 via-sky-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-sm font-extrabold shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform duration-150"
           >
             <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>جرّب اسألني مجاناً</span>
-            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{t('جرّب اسألني مجاناً', 'Try Ask Me Free')}</span>
+            {isEn ? (
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>

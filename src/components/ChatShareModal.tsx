@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import {
   buildPublicShareUrl,
   formatClinicalReplyText,
@@ -37,6 +38,7 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
   onClose,
 }) => {
   const { registerModalOpen } = useApp();
+  const { isEn, dir, t } = useLanguage();
   const [toggling, setToggling] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -114,12 +116,14 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
     const urlForText = session.is_public ? shareUrl : 'https://etmaen-pwa.vercel.app/';
     const formatted = replyToFormat
       ? formatClinicalReplyText(replyToFormat, urlForText)
-      : `🩺 ${session.title}\n\n— تطبيق «اطمئن» لأطباء الامتياز: ${urlForText}`;
+      : isEn
+        ? `🩺 ${session.title}\n\n— Etmaen Clinical Companion: ${urlForText}`
+        : `🩺 ${session.title}\n\n— تطبيق «اطمئن» لأطباء الامتياز: ${urlForText}`;
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: session.title || 'ملخص طبي — اطمئن',
+          title: session.title || t('ملخص طبي — اطمئن', 'Clinical Summary — Etmaen'),
           text: formatted,
           url: session.is_public ? shareUrl : undefined,
         });
@@ -143,15 +147,18 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
     const urlForText = session.is_public ? shareUrl : 'https://etmaen-pwa.vercel.app/';
     const formatted = replyToFormat
       ? formatClinicalReplyText(replyToFormat, urlForText)
-      : `🩺 ${session.title}\n\n— تطبيق «اطمئن»: ${urlForText}`;
+      : isEn
+        ? `🩺 ${session.title}\n\n— Etmaen: ${urlForText}`
+        : `🩺 ${session.title}\n\n— تطبيق «اطمئن»: ${urlForText}`;
     return `https://wa.me/?text=${encodeURIComponent(formatted)}`;
   })();
 
   return createPortal(
     <div
+      dir={dir}
       role="dialog"
       aria-modal="true"
-      aria-label="مشاركة المحادثة الطبية"
+      aria-label={t('مشاركة المحادثة الطبية', 'Share clinical conversation')}
       onClick={onClose}
       className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end justify-center overscroll-contain"
     >
@@ -166,7 +173,7 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
           <div className="space-y-0.5 min-w-0">
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
               <Share2 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
-              <span>مشاركة المحادثة السريرية</span>
+              <span>{t('مشاركة المحادثة السريرية', 'Share Clinical Conversation')}</span>
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
               {session.title}
@@ -177,7 +184,7 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
             type="button"
             data-sound="soft-tap"
             onClick={onClose}
-            aria-label="إغلاق نافذة المشاركة"
+            aria-label={t('إغلاق نافذة المشاركة', 'Close share modal')}
             className="w-9 h-9 rounded-full lg-orb-btn flex items-center justify-center text-slate-600 dark:text-slate-200 shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -195,12 +202,12 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
               )}
               <div className="min-w-0">
                 <div className="text-xs font-extrabold text-slate-900 dark:text-white">
-                  رابط قراءة فقط للعامة
+                  {t('رابط قراءة فقط للعامة', 'Public Read-Only Link')}
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400">
                   {session.is_public
-                    ? 'الرابط مُفعّل — يمكنك إيقافه في أي لحظة'
-                    : 'خاص بك فقط حتى تفعّل المشاركة'}
+                    ? t('الرابط مُفعّل — يمكنك إيقافه في أي لحظة', 'Link is active — you can revoke it anytime')
+                    : t('خاص بك فقط حتى تفعّل المشاركة', 'Private to you until sharing is enabled')}
                 </div>
               </div>
             </div>
@@ -209,7 +216,7 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
               type="button"
               role="switch"
               aria-checked={session.is_public}
-              aria-label="تفعيل أو إيقاف الرابط العام"
+              aria-label={t('تفعيل أو إيقاف الرابط العام', 'Toggle public share link')}
               disabled={toggling}
               onClick={handleToggleSwitch}
               className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${
@@ -220,7 +227,13 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
             >
               <span
                 className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
-                  session.is_public ? '-translate-x-5' : '-translate-x-0.5'
+                  isEn
+                    ? session.is_public
+                      ? 'translate-x-5'
+                      : 'translate-x-0.5'
+                    : session.is_public
+                      ? '-translate-x-5'
+                      : '-translate-x-0.5'
                 }`}
               />
             </button>
@@ -245,12 +258,12 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
             {copiedLink ? (
               <>
                 <Check className="w-4 h-4" aria-hidden="true" />
-                <span>تم نسخ رابط المحادثة!</span>
+                <span>{t('تم نسخ رابط المحادثة!', 'Conversation link copied!')}</span>
               </>
             ) : (
               <>
                 <Link2 className="w-4 h-4" aria-hidden="true" />
-                <span>نسخ رابط المحادثة (للقراءة فقط)</span>
+                <span>{t('نسخ رابط المحادثة (للقراءة فقط)', 'Copy Read-Only Link')}</span>
               </>
             )}
           </button>
@@ -258,8 +271,15 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
           <div className="flex items-start gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 leading-4">
             <ShieldCheck className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              لا يظهر اسمك أو بريدك الإلكتروني في الرابط المُشارَك إطلاقاً.
-              {!isSupabaseConfigured && ' (يُضمّن الملخص بشكل مشفّر آمن داخل الرابط في الوضع السريع).'}
+              {t(
+                'لا يظهر اسمك أو بريدك الإلكتروني في الرابط المُشارَك إطلاقاً.',
+                'Your name and email are never shown in the shared link.'
+              )}
+              {!isSupabaseConfigured &&
+                t(
+                  ' (يُضمّن الملخص بشكل مشفّر آمن داخل الرابط في الوضع السريع).',
+                  ' (The summary is safely encoded inside the link in quick mode).'
+                )}
             </span>
           </div>
         </div>
@@ -275,12 +295,12 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
             {copiedSummary ? (
               <>
                 <Check className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-                <span>تم نسخ الملخص</span>
+                <span>{t('تم نسخ الملخص', 'Summary Copied')}</span>
               </>
             ) : (
               <>
                 <Copy className="w-4 h-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
-                <span>مشاركة سريعة</span>
+                <span>{t('مشاركة سريعة', 'Quick Share')}</span>
               </>
             )}
           </button>
@@ -293,7 +313,7 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
             className="py-2.5 px-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/22 border border-emerald-400/35 text-xs font-extrabold text-emerald-800 dark:text-emerald-200 flex items-center justify-center gap-1.5 active:scale-95 transition-transform duration-150"
           >
             <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>واتساب</span>
+            <span>{t('واتساب', 'WhatsApp')}</span>
           </a>
         </div>
       </div>

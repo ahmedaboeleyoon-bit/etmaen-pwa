@@ -8,6 +8,7 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   ExternalLink,
@@ -21,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
 import { formatEgpPrice } from '../lib/egyptianDrugsDb';
 import { MedicalText } from './MedicalText';
 import { ClarificationCard } from './ClarificationCard';
@@ -45,6 +47,20 @@ export const TIER_META: Record<EvidenceTier, { badge: string; short: string }> =
   rct: { badge: 'تجربة سريرية', short: 'تجربة سريرية' },
   review: { badge: 'مراجعة محكّمة', short: 'PubMed' },
 };
+
+const TIER_META_EN: Record<EvidenceTier, { badge: string; short: string }> = {
+  guideline: { badge: 'Official Guideline', short: 'Guideline' },
+  systematic_review: { badge: 'Systematic Review', short: 'Sys. Review' },
+  fda_label: { badge: 'FDA Label', short: 'OpenFDA' },
+  etmaen_kb: { badge: 'Etmaen Protocol', short: 'Etmaen KB' },
+  rct: { badge: 'Clinical Trial (RCT)', short: 'RCT' },
+  review: { badge: 'Peer-Reviewed', short: 'PubMed' },
+};
+
+function getTierMeta(tier: EvidenceTier, isEn: boolean): { badge: string; short: string } {
+  const table = isEn ? TIER_META_EN : TIER_META;
+  return table[tier] || table.review;
+}
 
 /**
  * Deduplicates sources strictly by PMID or normalized title + source label.
@@ -170,7 +186,8 @@ export function renderTextWithCitations(
   extraGlossary: GlossaryTerm[],
   onSelectTerm: (term: GlossaryTerm) => void,
   onSelectCitation: (src: ClinicalCitationSource) => void,
-  emphasizeDoses = true
+  emphasizeDoses = true,
+  isEn = false
 ): React.ReactNode {
   if (!text) return null;
   const byId = new Map((sources || []).map((s) => [s.id, s]));
@@ -195,7 +212,9 @@ export function renderTextWithCitations(
               type="button"
               data-sound="soft-tap"
               data-citation-id={id}
-              aria-label={`عرض المرجع رقم ${id}: ${src.title}`}
+              aria-label={
+                isEn ? `View reference #${id}: ${src.title}` : `عرض المرجع رقم ${id}: ${src.title}`
+              }
               onClick={() => onSelectCitation(src)}
               className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
             >
@@ -463,6 +482,7 @@ export const CitationInspectorSheet: React.FC<{
   onClose: () => void;
 }> = ({ source, onClose }) => {
   const { registerModalOpen, openGlossaryTerm } = useApp();
+  const { isEn, dir, t } = useLanguage();
 
   useEffect(() => {
     if (!source) return;
@@ -479,15 +499,16 @@ export const CitationInspectorSheet: React.FC<{
   }, [source, onClose]);
 
   if (!source) return null;
-  const meta = TIER_META[source.tier] || TIER_META.review;
+  const meta = getTierMeta(source.tier, isEn);
 
   return createPortal(
     <div
+      dir={dir}
       className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md lg-backdrop flex items-end justify-center overscroll-contain"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`مرجع طبي رقم ${source.id}`}
+      aria-label={t(`مرجع طبي رقم ${source.id}`, `Clinical reference #${source.id}`)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -499,7 +520,7 @@ export const CitationInspectorSheet: React.FC<{
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
               <span className="tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
-                مرجع [{source.id}]
+                {t(`مرجع [${source.id}]`, `Ref [${source.id}]`)}
               </span>
               <span>·</span>
               <span>{meta.badge}</span>
@@ -527,7 +548,7 @@ export const CitationInspectorSheet: React.FC<{
             type="button"
             data-sound="soft-tap"
             onClick={onClose}
-            aria-label="إغلاق المرجع"
+            aria-label={t('إغلاق المرجع', 'Close reference')}
             className="w-9 h-9 rounded-full bg-[#F1F5F9] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] flex items-center justify-center text-[#334155] dark:text-[#F1F5F9] shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -564,7 +585,12 @@ export const CitationInspectorSheet: React.FC<{
             rel="noopener noreferrer"
             className="mt-3.5 w-full py-2.5 px-4 rounded-xl bg-[#F1F5F9] dark:bg-[#0F172A] hover:bg-[#E2E8F0] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155] text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center justify-center gap-2 transition-colors"
           >
-            <span>فتح المصدر الأصلي ({source.pmid ? 'PubMed' : 'الرابط'})</span>
+            <span>
+              {t(
+                `فتح المصدر الأصلي (${source.pmid ? 'PubMed' : 'الرابط'})`,
+                `Open Original Source (${source.pmid ? 'PubMed' : 'Link'})`
+              )}
+            </span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
         )}
@@ -578,14 +604,22 @@ export const CitationInspectorSheet: React.FC<{
 // Live Monochrome Neutral Thinking Shimmer Pill (While Loading)
 // ============================================================================
 
-const THINKING_PHASES = [
+const THINKING_PHASES_AR = [
   'مازلنا نفكر... إعادة صياغة السؤال واسترجاع المصادر',
   'مازلنا نفكر... حساب الجرعات وفحص الأمان ومطابقة أدوية مصر',
   'مازلنا نفكر... صياغة الخطة السريرية الموثّقة',
   'مازلنا نفكر... التدقيق السريري المستقل ضد المصادر',
 ];
 
+const THINKING_PHASES_EN = [
+  'Still thinking... refining query & retrieving sources',
+  'Still thinking... verifying doses, drug safety & Egyptian brands',
+  'Still thinking... drafting evidence-based clinical plan',
+  'Still thinking... running independent clinical audit',
+];
+
 export const ThinkingLoadingBar: React.FC = () => {
+  const { isEn } = useLanguage();
   const [phaseIdx, setPhaseIdx] = useState(0);
 
   useEffect(() => {
@@ -599,6 +633,8 @@ export const ThinkingLoadingBar: React.FC = () => {
     };
   }, []);
 
+  const phases = isEn ? THINKING_PHASES_EN : THINKING_PHASES_AR;
+
   return (
     <div role="status" aria-live="polite" className="space-y-3 py-2 animate-fade-in">
       <div className="thinking-shimmer rounded-full px-3.5 py-1.5 border border-[#E2E8F0] dark:border-[#334155] inline-flex items-center gap-2 max-w-full">
@@ -607,7 +643,7 @@ export const ThinkingLoadingBar: React.FC = () => {
           aria-hidden="true"
         />
         <span className="text-xs font-semibold text-[#334155] dark:text-[#F1F5F9] truncate">
-          {THINKING_PHASES[phaseIdx]}
+          {phases[phaseIdx]}
         </span>
       </div>
 
@@ -656,6 +692,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   onSkipClarification,
 }) => {
   const { openGlossaryTerm, openMarketDrugById } = useApp();
+  const { isEn, t } = useLanguage();
   const [openWhyMap, setOpenWhyMap] = useState<Record<string, boolean>>({});
   const [openCalcMap, setOpenCalcMap] = useState<Record<string, boolean>>({});
   const [showSources, setShowSources] = useState(false);
@@ -691,7 +728,11 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
     const content = message.content_json as ChatUserContent;
     return (
       <div className="flex justify-start animate-fade-in">
-        <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-[#E2E8F0]/75 dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] px-4 py-2.5 space-y-2 border border-[#CBD5E1]/70 dark:border-[#334155]">
+        <div
+          className={`max-w-[85%] rounded-2xl bg-[#E2E8F0]/75 dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] px-4 py-2.5 space-y-2 border border-[#CBD5E1]/70 dark:border-[#334155] ${
+            isEn ? 'rounded-tl-sm' : 'rounded-tr-sm'
+          }`}
+        >
           {content?.attachment && (
             <div className="rounded-xl bg-white/80 dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] p-2 flex items-center gap-2">
               {content.attachment.previewUrl ? (
@@ -708,7 +749,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               <div className="min-w-0 text-[11px]">
                 <div className="font-bold truncate">{content.attachment.name}</div>
                 <div className="text-[#475569] dark:text-[#94A3B8] text-[10px]">
-                  صورة تحليل / رسم قلب مرفقة
+                  {t('صورة تحليل / رسم قلب مرفقة', 'Attached lab / ECG image')}
                 </div>
               </div>
             </div>
@@ -779,7 +820,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               type="button"
               data-sound="soft-tap"
               onClick={handleCopyPlain}
-              aria-label="نسخ الرد"
+              aria-label={t('نسخ الرد', 'Copy reply')}
               className="px-2 py-0.5 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               {copiedLocal ? (
@@ -787,7 +828,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               ) : (
                 <Copy className="w-3 h-3" aria-hidden="true" />
               )}
-              <span>{copiedLocal ? 'تم النسخ' : 'نسخ'}</span>
+              <span>{copiedLocal ? t('تم النسخ', 'Copied') : t('نسخ', 'Copy')}</span>
             </button>
           </div>
         )}
@@ -813,7 +854,10 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
   const generalWarning =
     answer.general_knowledge_warning ||
     (!hasLocalRag && allSources.length === 0
-      ? 'معلومة طبية عامة بدون مرجع موثّق مطابق — يُنصح بمراجعة النايب.'
+      ? t(
+          'معلومة طبية عامة بدون مرجع موثّق مطابق — يُنصح بمراجعة النايب.',
+          'General medical information without a matched verified source — confirm with your resident.'
+        )
       : undefined);
 
   const showPearl = !isClinicalPearlRedundant(answer.clinicalPearl, unifiedCards, redFlags);
@@ -836,20 +880,25 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
             className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] select-none cursor-pointer transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>عرض خطوات التفكير السريري</span>
+            <span>{t('عرض خطوات التفكير السريري', 'Show clinical reasoning steps')}</span>
             {typeof answer.retrievalMs === 'number' && (
               <span className="text-[11px] opacity-80 tabular-nums inline-flex items-center gap-0.5">
                 · <Clock className="w-2.5 h-2.5" aria-hidden="true" />
-                {(answer.retrievalMs / 1000).toFixed(1)}ث
+                {(answer.retrievalMs / 1000).toFixed(1)}
+                {t('ث', 's')}
               </span>
             )}
             <ChevronDown className="thinking-chevron w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </summary>
 
-          <div className="mt-2.5 pr-3.5 border-r-2 border-[#CBD5E1] dark:border-[#334155] space-y-1.5 text-[13px] text-[#475569] dark:text-[#94A3B8] leading-[1.75]">
+          <div
+            className={`mt-2.5 border-[#CBD5E1] dark:border-[#334155] space-y-1.5 text-[13px] text-[#475569] dark:text-[#94A3B8] leading-[1.75] ${
+              isEn ? 'pl-3.5 border-l-2' : 'pr-3.5 border-r-2'
+            }`}
+          >
             <ol className="space-y-1 list-decimal list-inside">
               {thinkingSteps.map((step, i) => (
-                <li key={i} dir="rtl">
+                <li key={i} dir="auto">
                   {step}
                 </li>
               ))}
@@ -865,7 +914,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h3
-              dir="rtl"
+              dir="auto"
               className="text-[17px] font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug"
             >
               {answer.title}
@@ -873,14 +922,14 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
             {answer.phiStripped && (
               <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] inline-flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>أُخفيت بيانات شخصية</span>
+                <span>{t('أُخفيت بيانات شخصية', 'Personal info redacted')}</span>
               </span>
             )}
           </div>
 
           {answer.directAnswer && (
             <p
-              dir="rtl"
+              dir="auto"
               className="text-[14.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]"
             >
               {renderTextWithCitations(
@@ -888,7 +937,9 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                 allSources,
                 safeGlossary,
                 openGlossaryTerm,
-                onSelectCitation
+                onSelectCitation,
+                true,
+                isEn
               )}
             </p>
           )}
@@ -898,25 +949,28 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
         {redFlags.length > 0 && (
           <section
             role="alert"
-            aria-label="علامات خطرة"
-            className="border-r-[3px] border-[#DC2626] pr-3.5 py-0.5 space-y-1.5"
+            aria-label={t('علامات خطرة', 'Red Flags')}
+            className={`border-[#DC2626] py-0.5 space-y-1.5 ${
+              isEn ? 'border-l-[3px] pl-3.5' : 'border-r-[3px] pr-3.5'
+            }`}
           >
             <div className="text-[12.5px] font-bold text-[#DC2626] flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626] shrink-0" aria-hidden="true" />
-              <span>علامات خطرة</span>
+              <span>{t('علامات خطرة', 'Red Flags')}</span>
             </div>
             <ul className="space-y-1 text-[13.5px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]">
               {redFlags.slice(0, 3).map((rf, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="text-[#DC2626] font-bold select-none">•</span>
-                  <span dir="rtl">
+                  <span dir="auto">
                     {renderTextWithCitations(
                       rf,
                       allSources,
                       safeGlossary,
                       openGlossaryTerm,
                       onSelectCitation,
-                      false
+                      false,
+                      isEn
                     )}
                   </span>
                 </li>
@@ -930,7 +984,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
           BLOCK 2: Unboxed Flowing Action & Dose Steps (Gemini-Native Layout, ZERO Duplication)
          ================================================================ */}
       {unifiedCards.length > 0 && (
-        <section aria-label="الأوامر التنفيذية والجرعات" className="space-y-4">
+        <section aria-label={t('الأوامر التنفيذية والجرعات', 'Clinical Orders & Dosing')} className="space-y-4">
           <ol className="space-y-5">
             {unifiedCards.map((card, idx) => {
               const whyOpen = Boolean(openWhyMap[card.key]);
@@ -949,11 +1003,15 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                     </span>
 
                     <div
-                      dir="rtl"
+                      dir="auto"
                       className="text-[15px] leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9] flex-1 min-w-0"
                     >
                       {card.heading && (
-                        <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1.5">
+                        <strong
+                          className={`font-bold text-[#0F172A] dark:text-[#F1F5F9] ${
+                            isEn ? 'mr-1.5' : 'ml-1.5'
+                          }`}
+                        >
                           {renderBidiDoseText(
                             card.heading,
                             safeGlossary,
@@ -969,7 +1027,9 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                         allSources,
                         safeGlossary,
                         openGlossaryTerm,
-                        onSelectCitation
+                        onSelectCitation,
+                        true,
+                        isEn
                       )}
                       {card.citations.length > 0 &&
                         allSources.length > 0 && (() => {
@@ -979,14 +1039,21 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                             .filter((item): item is { cid: number; src: ClinicalCitationSource } => Boolean(item.src));
                           if (trailingCits.length === 0) return null;
                           return (
-                            <span className="whitespace-nowrap inline-flex items-baseline gap-0.5 mr-1">
+                            <span
+                              className={`whitespace-nowrap inline-flex items-baseline gap-0.5 ${
+                                isEn ? 'ml-1' : 'mr-1'
+                              }`}
+                            >
                               {trailingCits.map(({ cid, src }) => (
                                 <sup key={`cit-${card.key}-${cid}`} className="leading-none">
                                   <button
                                     type="button"
                                     data-sound="soft-tap"
                                     data-citation-id={cid}
-                                    aria-label={`عرض المرجع رقم ${cid}: ${src.title}`}
+                                    aria-label={t(
+                                      `عرض المرجع رقم ${cid}: ${src.title}`,
+                                      `View reference #${cid}: ${src.title}`
+                                    )}
                                     onClick={() => onSelectCitation(src)}
                                     className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:underline underline-offset-2 tabular-nums cursor-pointer"
                                   >
@@ -1001,13 +1068,15 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                         <button
                           type="button"
                           data-sound="soft-tap"
-                          aria-label="ليه؟ — عرض التفسير السريري"
-                          title="ليه؟"
+                          aria-label={t('ليه؟ — عرض التفسير السريري', 'Why? — Show clinical rationale')}
+                          title={t('ليه؟', 'Why?')}
                           aria-expanded={whyOpen}
                           onClick={() =>
                             setOpenWhyMap((prev) => ({ ...prev, [card.key]: !prev[card.key] }))
                           }
-                          className={`inline-flex items-center justify-center align-middle mr-1 w-5 h-5 rounded-full transition-colors cursor-pointer ${
+                          className={`inline-flex items-center justify-center align-middle w-5 h-5 rounded-full transition-colors cursor-pointer ${
+                            isEn ? 'ml-1' : 'mr-1'
+                          } ${
                             whyOpen
                               ? 'bg-[#E2E8F0] dark:bg-[#334155] text-[#0F172A] dark:text-[#F1F5F9]'
                               : 'text-[#64748B] dark:text-[#94A3B8] hover:bg-[#E2E8F0]/70 dark:hover:bg-[#334155]/70 hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
@@ -1025,10 +1094,13 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                   {/* Single Critical Drug Warning directly under that step (Shown ONCE only) */}
                   {card.calc?.warning && (
                     <p
-                      dir="rtl"
-                      className="pr-6 text-[13.5px] font-bold leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]"
+                      dir="auto"
+                      className={`${
+                        isEn ? 'pl-6' : 'pr-6'
+                      } text-[13.5px] font-bold leading-[1.75] text-[#0F172A] dark:text-[#F1F5F9]`}
                     >
-                      تنبيه: {renderBidiDoseText(
+                      {t('تنبيه:', 'Warning:')}{' '}
+                      {renderBidiDoseText(
                         card.calc.warning,
                         safeGlossary,
                         openGlossaryTerm,
@@ -1038,9 +1110,9 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                     </p>
                   )}
 
-                  {/* Tidy Neutral Action Pill below step: "تفاصيل الحسبة" (only when calculator exists) */}
+                  {/* Tidy Neutral Action Pill below step: Calculation (only when calculator exists) */}
                   {hasCalc && (
-                    <div className="pr-6 flex items-center gap-2 flex-wrap pt-0.5">
+                    <div className={`${isEn ? 'pl-6' : 'pr-6'} flex items-center gap-2 flex-wrap pt-0.5`}>
                       <button
                         type="button"
                         data-sound="soft-tap"
@@ -1055,14 +1127,18 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                         }`}
                       >
                         <Calculator className="w-3 h-3" aria-hidden="true" />
-                        <span>الحسبة</span>
+                        <span>{t('الحسبة', 'Calculation')}</span>
                       </button>
                     </div>
                   )}
 
-                  {/* Expanded Inline "ليه؟" Rationale */}
+                  {/* Expanded Inline "Why?" Rationale */}
                   {card.whyDetail && whyOpen && (
-                    <div className="mr-6 mt-1.5 pr-3 border-r-2 border-[#CBD5E1] dark:border-[#475569] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
+                    <div
+                      className={`mt-1.5 border-[#CBD5E1] dark:border-[#475569] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in ${
+                        isEn ? 'ml-6 pl-3 border-l-2' : 'mr-6 pr-3 border-r-2'
+                      }`}
+                    >
                       {renderBidiDoseText(
                         card.whyDetail,
                         safeGlossary,
@@ -1073,9 +1149,13 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                     </div>
                   )}
 
-                  {/* Expanded Inline "تفاصيل الحسبة" Math Breakdown (Hidden until tapped) */}
+                  {/* Expanded Inline Calculation Math Breakdown (Hidden until tapped) */}
                   {card.calc && calcOpen && (
-                    <div className="mr-6 mt-1.5 pr-3 border-r-2 border-[#CBD5E1] dark:border-[#475569] space-y-1 text-[13px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in">
+                    <div
+                      className={`mt-1.5 border-[#CBD5E1] dark:border-[#475569] space-y-1 text-[13px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] animate-fade-in ${
+                        isEn ? 'ml-6 pl-3 border-l-2' : 'mr-6 pr-3 border-r-2'
+                      }`}
+                    >
                       <div className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         {renderBidiDoseText(
                           card.calc.result,
@@ -1113,11 +1193,17 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
           {/* Optional Non-Obvious Bedside Pearl (Neutral monochrome, suppressed if redundant) */}
           {showPearl && answer.clinicalPearl && (
             <p
-              dir="rtl"
-              className="pr-3 border-r-2 border-[#94A3B8] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8]"
+              dir="auto"
+              className={`border-[#94A3B8] text-[13.5px] leading-[1.75] text-[#475569] dark:text-[#94A3B8] ${
+                isEn ? 'pl-3 border-l-2' : 'pr-3 border-r-2'
+              }`}
             >
-              <strong className="font-bold text-[#0F172A] dark:text-[#F1F5F9] ml-1">
-                ملاحظة ذهبية:
+              <strong
+                className={`font-bold text-[#0F172A] dark:text-[#F1F5F9] ${
+                  isEn ? 'mr-1' : 'ml-1'
+                }`}
+              >
+                {t('ملاحظة ذهبية:', 'Clinical Pearl:')}
               </strong>
               {renderBidiDoseText(
                 answer.clinicalPearl,
@@ -1136,7 +1222,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
          ================================================================ */}
       {hasBottomAccordions && (
         <section
-          aria-label="المراجع الدوائية والأسعار"
+          aria-label={t('المراجع الدوائية والأسعار', 'Drug Safety & Egyptian Prices')}
           className="space-y-1 pt-1"
         >
           {/* Row 1: Drug Safety Alerts (Unboxed collapsible) */}
@@ -1147,11 +1233,16 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                 className="py-1.5 px-0.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer select-none transition-colors"
               >
                 <ShieldAlert className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
-                <span>تنبيهات الأمان الدوائي ({safetyAlerts.length})</span>
+                <span>
+                  {t(
+                    `تنبيهات الأمان الدوائي (${safetyAlerts.length})`,
+                    `Drug Safety Alerts (${safetyAlerts.length})`
+                  )}
+                </span>
                 <ChevronDown className="thinking-chevron w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               </summary>
 
-              <div className="pr-6 pb-2.5 pt-1 space-y-3">
+              <div className={`${isEn ? 'pl-6' : 'pr-6'} pb-2.5 pt-1 space-y-3`}>
                 {safetyAlerts.map((alert) => (
                   <div key={alert.id} className="space-y-0.5">
                     <div className="text-[13px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -1181,13 +1272,15 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               >
                 <Pill className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
                 <span>
-                  الأسماء التجارية وأسعار مصر (
-                  {marketMatches.length > 0 ? marketMatches.length : egyptianExamples.length})
+                  {t(
+                    `الأسماء التجارية وأسعار مصر (${marketMatches.length > 0 ? marketMatches.length : egyptianExamples.length})`,
+                    `Egyptian Trade Names & Prices (${marketMatches.length > 0 ? marketMatches.length : egyptianExamples.length})`
+                  )}
                 </span>
                 <ChevronDown className="thinking-chevron w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
               </summary>
 
-              <div className="pr-6 pb-2 pt-1 space-y-2.5">
+              <div className={`${isEn ? 'pl-6' : 'pr-6'} pb-2 pt-1 space-y-2.5`}>
                 {marketMatches.length > 0
                   ? marketMatches.map((m) => (
                       <button
@@ -1195,26 +1288,38 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                         type="button"
                         data-sound="term"
                         onClick={() => openMarketDrugById(m.id)}
-                        className="w-full text-right py-1 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity"
+                        className={`w-full py-1 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity ${
+                          isEn ? 'text-left' : 'text-right'
+                        }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div
                             dir="ltr"
-                            className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate text-right"
+                            className={`text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate ${
+                              isEn ? 'text-left' : 'text-right'
+                            }`}
                           >
                             {m.name}
                           </div>
                           <div className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] truncate">
-                            {m.arabic ? `${m.arabic} · ` : ''}
-                            {m.formLabel}
-                            {m.alternativesCount > 0 ? ` · ${m.alternativesCount} بديل` : ''}
+                            {!isEn && m.arabic ? `${m.arabic} · ` : ''}
+                            {isEn ? m.active || m.formLabel : m.formLabel}
+                            {m.alternativesCount > 0
+                              ? t(` · ${m.alternativesCount} بديل`, ` · ${m.alternativesCount} alt`)
+                              : ''}
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span className="text-[12.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
-                            {m.price > 0 ? `${formatEgpPrice(m.price)} ج.م` : 'غير مسعّر'}
+                            {m.price > 0
+                              ? `${formatEgpPrice(m.price)} ${t('ج.م', 'EGP')}`
+                              : t('غير مسعّر', 'Unpriced')}
                           </span>
-                          <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                          {isEn ? (
+                            <ChevronRight className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                          ) : (
+                            <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                          )}
                         </div>
                       </button>
                     ))
@@ -1266,7 +1371,9 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
               className="px-2 py-1 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[12px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
-              <span className="tabular-nums">المصادر ({uniqueSources.length})</span>
+              <span className="tabular-nums">
+                {t(`المصادر (${uniqueSources.length})`, `Sources (${uniqueSources.length})`)}
+              </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 transition-transform duration-150 ${
                   showSources ? 'rotate-180' : ''
@@ -1289,7 +1396,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                 ) : (
                   <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
-                <span>{copiedLocal ? 'تم النسخ' : 'نسخ'}</span>
+                <span>{copiedLocal ? t('تم النسخ', 'Copied') : t('نسخ', 'Copy')}</span>
               </button>
 
               <button
@@ -1307,7 +1414,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                   className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`}
                   aria-hidden="true"
                 />
-                <span>{isBookmarked ? 'محفوظ' : 'حفظ'}</span>
+                <span>{isBookmarked ? t('محفوظ', 'Saved') : t('حفظ', 'Save')}</span>
               </button>
 
               <button
@@ -1317,7 +1424,7 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                 className="px-2.5 py-1 rounded-full hover:bg-[#E2E8F0]/70 dark:hover:bg-[#1E293B] text-[12px] font-medium text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1 transition-colors"
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>مشاركة</span>
+                <span>{t('مشاركة', 'Share')}</span>
               </button>
             </>
           )}
@@ -1325,23 +1432,29 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
 
         {/* Expanded Deduplicated Unique Sources List (Unboxed) */}
         {showSources && uniqueSources.length > 0 && (
-          <div className="pt-1 pr-2 space-y-2 animate-fade-in">
+          <div className={`pt-1 ${isEn ? 'pl-2' : 'pr-2'} space-y-2 animate-fade-in`}>
             {uniqueSources.map((src) => {
-              const meta = TIER_META[src.tier] || TIER_META.review;
+              const meta = getTierMeta(src.tier, isEn);
               return (
                 <button
                   key={`${src.id}-${src.pmid || src.title}`}
                   type="button"
                   data-sound="soft-tap"
                   onClick={() => onSelectCitation(src)}
-                  className="w-full text-right py-1.5 flex items-start justify-between gap-2.5 hover:opacity-80 transition-opacity"
+                  className={`w-full py-1.5 flex items-start justify-between gap-2.5 hover:opacity-80 transition-opacity ${
+                    isEn ? 'text-left' : 'text-right'
+                  }`}
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div
                       dir="auto"
                       className="text-[12.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1"
                     >
-                      <span className="text-[#64748B] dark:text-[#94A3B8] tabular-nums ml-1">
+                      <span
+                        className={`text-[#64748B] dark:text-[#94A3B8] tabular-nums ${
+                          isEn ? 'mr-1' : 'ml-1'
+                        }`}
+                      >
                         [{src.id}]
                       </span>
                       {src.title}
@@ -1353,7 +1466,11 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
                       {src.year && <span className="tabular-nums">({src.year})</span>}
                     </div>
                   </div>
-                  <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-1" aria-hidden="true" />
+                  {isEn ? (
+                    <ChevronRight className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-1" aria-hidden="true" />
+                  ) : (
+                    <ChevronLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-1" aria-hidden="true" />
+                  )}
                 </button>
               );
             })}
@@ -1365,7 +1482,10 @@ export const ChatMessageRenderer: React.FC<ChatMessageRendererProps> = ({
       {!readOnly && missingChips.length > 0 && (
         <div className="pt-1 space-y-2">
           <div className="text-[12px] font-semibold text-[#475569] dark:text-[#94A3B8]">
-            لتدقيق الإجابة وتقليل الاحتمالات، اختر أو أضف:
+            {t(
+              'لتدقيق الإجابة وتقليل الاحتمالات، اختر أو أضف:',
+              'To refine the answer and narrow options, pick or add:'
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             {missingChips.slice(0, 3).map((chip) => (

@@ -1,12 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Building2,
   Check,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   Copy,
+  Languages,
   Repeat2,
   Search,
   ShieldAlert,
@@ -17,6 +20,12 @@ import {
   X,
 } from 'lucide-react';
 import { RX_CATEGORIES, RX_TEMPLATES } from '../data/rxTemplates';
+import {
+  getLocalizedRxTemplate,
+  RX_CATEGORY_EN,
+  RX_TEMPLATES_EN,
+} from '../data/rxTemplatesEn';
+import { useLanguage, type AppLanguage } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { normalizeQuery } from '../lib/storage';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -27,50 +36,71 @@ type SettingFilter = 'all' | 'er' | 'clinic' | 'favorites';
 
 export interface RxTemplatesViewProps {
   onBack?: () => void;
+  onDrugClick?: (drugName: string, contextText?: string) => void;
 }
 
 const SETTING_META: Record<
   RxSetting,
-  { shortLabel: string; label: string; dotCls: string; badgeCls: string }
+  {
+    shortLabelAr: string;
+    shortLabelEn: string;
+    labelAr: string;
+    labelEn: string;
+    dotCls: string;
+    badgeCls: string;
+  }
 > = {
   er: {
-    shortLabel: 'استقبال',
-    label: 'طوارئ واستقبال',
+    shortLabelAr: 'استقبال',
+    shortLabelEn: 'ER',
+    labelAr: 'طوارئ واستقبال',
+    labelEn: 'Emergency / ER',
     dotCls: 'bg-rose-500',
     badgeCls:
       'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-400/25',
   },
   clinic: {
-    shortLabel: 'عيادة',
-    label: 'عيادة وخروج',
+    shortLabelAr: 'عيادة',
+    shortLabelEn: 'Clinic',
+    labelAr: 'عيادة وخروج',
+    labelEn: 'Outpatient Clinic',
     dotCls: 'bg-teal-600 dark:bg-teal-400',
     badgeCls:
       'bg-teal-50/80 text-teal-800 border-teal-200/80 dark:bg-teal-500/12 dark:text-teal-300 dark:border-teal-400/25',
   },
   both: {
-    shortLabel: 'استقبال ← بيت',
-    label: 'استقبال ← بيت',
+    shortLabelAr: 'استقبال ← بيت',
+    shortLabelEn: 'ER → Home',
+    labelAr: 'استقبال ← بيت',
+    labelEn: 'ER → Home',
     dotCls: 'bg-sky-500',
     badgeCls:
       'bg-sky-50/90 text-sky-800 border-sky-200/80 dark:bg-sky-500/12 dark:text-sky-300 dark:border-sky-400/25',
   },
 };
 
-const ROLE_META: Record<RxDrugRole, { label: string; cls: string }> = {
+const ROLE_META: Record<
+  RxDrugRole,
+  { labelAr: string; labelEn: string; cls: string }
+> = {
   er_stat: {
-    label: 'أمر فوري STAT',
+    labelAr: 'أمر فوري STAT',
+    labelEn: 'ER STAT Order',
     cls: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-400/25',
   },
   first_line: {
-    label: 'خط أول',
+    labelAr: 'خط أول',
+    labelEn: 'First-Line',
     cls: 'bg-teal-50 text-teal-800 border-teal-200/80 dark:bg-teal-500/15 dark:text-teal-200 dark:border-teal-400/25',
   },
   alternative: {
-    label: 'بديل (اختر واحداً)',
+    labelAr: 'بديل (اختر واحداً)',
+    labelEn: 'Alternative (Pick One)',
     cls: 'bg-slate-100/90 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
   },
   adjunct: {
-    label: 'داعم / مسكن',
+    labelAr: 'داعم / مسكن',
+    labelEn: 'Adjunct / Supportive',
     cls: 'bg-slate-50 text-slate-600 border-slate-200/70 dark:bg-slate-800/70 dark:text-slate-400 dark:border-slate-700/70',
   },
 };
@@ -212,6 +242,14 @@ const RX_SEARCH_SYNONYMS: Record<string, string[]> = {
   شرقه: ['choking', 'heimlich'],
   هياج: ['agitation', 'haloperidol'],
   ذهان: ['agitation', 'haloperidol'],
+  htn: ['hypertension', 'preeclampsia', 'amlodipine'],
+  bp: ['hypertension', 'preeclampsia'],
+  hf: ['hfref', 'pulmonary edema', 'heart failure'],
+  mi: ['stemi', 'acs', 'aspirin'],
+  sob: ['asthma', 'copd', 'pulmonary edema', 'pe'],
+  uti: ['cystitis', 'pyelonephritis', 'cauti'],
+  pe: ['pulmonary embolism', 'massive pe', 'alteplase'],
+  dvt: ['deep vein thrombosis', 'clexane', 'rivaroxaban'],
 };
 
 const PAGE_SIZE = 36;
@@ -224,81 +262,172 @@ function stripLeadingOrderNumber(text: string): string {
   return text.replace(/^\s*\d+\)\s*/, '');
 }
 
+function getCategoryLabel(category: string, lang: AppLanguage): string {
+  if (lang === 'en') {
+    return RX_CATEGORY_EN[category] || category;
+  }
+  return category;
+}
+
+// Bilingual search haystacks (matches Arabic AND English terms regardless of active UI language)
 const RX_SEARCH_HAYSTACKS = new Map<string, string>(
-  RX_TEMPLATES.map((item) => [
-    item.id,
-    `${item.title} ${normalizeQuery(item.title)} ${item.complaint} ${normalizeQuery(item.complaint)} ${item.category} ${item.prescription
+  RX_TEMPLATES.map((item) => {
+    const en = RX_TEMPLATES_EN[item.id];
+    const enCat = RX_CATEGORY_EN[item.category] || '';
+    const enPart = en
+      ? `${en.title} ${en.complaint} ${enCat} ${en.prescription
+          .map((p) => `${p.drug} ${p.dose} ${p.egpNote || ''}`)
+          .join(' ')} ${(en.alternatives || []).join(' ')} ${(en.neverDo || []).join(' ')}`
+      : enCat;
+    const arPart = `${item.title} ${normalizeQuery(item.title)} ${item.complaint} ${normalizeQuery(item.complaint)} ${item.category} ${item.prescription
       .map((p) => `${p.drug} ${normalizeQuery(p.drug)} ${p.dose} ${p.egpNote || ''}`)
-      .join(' ')} ${(item.alternatives || []).join(' ')} ${(item.neverDo || []).join(' ')}`.toLowerCase(),
-  ])
+      .join(' ')} ${(item.alternatives || []).join(' ')} ${(item.neverDo || []).join(' ')}`;
+    return [item.id, `${arPart} ${enPart}`.toLowerCase()];
+  })
 );
+
+function buildLocalContextSnippet(fullPlainText: string, centerOffset: number, radius = 65): string {
+  const start = Math.max(0, centerOffset - radius);
+  const end = Math.min(fullPlainText.length, centerOffset + radius);
+  return fullPlainText.slice(start, end).trim();
+}
 
 const FormattedRxText: React.FC<{
   text: string;
+  fallbackContext?: string;
   onSelectTerm: (term: GlossaryTerm) => void;
-}> = ({ text, onSelectTerm }) => {
+  onSelectDrug: (drugName: string, contextText?: string) => void;
+}> = ({ text, fallbackContext, onSelectTerm, onSelectDrug }) => {
   const cleaned = text.replace(/`([^`]+)`/g, '$1');
+  const fullPlain = stripBoldMarkers(cleaned);
   const parts = cleaned.split(/(\*\*[^*]+\*\*)/g);
+
+  // Track plain-text offset of each bold/plain segment so clicking a drug inside **Brand**
+  // still sees adjacent strength/route cues (e.g. "500mg", "15mg/5ml", "IV") right outside **...**
+  let runningPlainOffset = 0;
+
   return (
     <>
       {parts.map((part, i) => {
-        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-          const inner = part.slice(2, -2);
+        const isBold = part.startsWith('**') && part.endsWith('**') && part.length > 4;
+        const inner = isBold ? part.slice(2, -2) : part;
+        const segmentStart = runningPlainOffset;
+        runningPlainOffset += inner.length;
+
+        const handleDrugWithContext = (drugName: string, localCtx?: string) => {
+          const trimmedLocal = (localCtx || '').trim();
+          const strengthCueRe =
+            /\d|%|mg|mcg|ml|iu|iv|im|po|sc|sl|neb|شراب|قرص|أمبول|نقط|كريم|مرهم|بخاخ/i;
+          // Preserve MedicalText's exact token-centered snippet when it already includes surrounding cues;
+          // expand into the surrounding line snippet when **bold** isolated just the brand name
+          const hasSurroundingCues =
+            trimmedLocal.length > drugName.length + 12 && strengthCueRe.test(trimmedLocal);
+          let ctx = hasSurroundingCues
+            ? trimmedLocal
+            : buildLocalContextSnippet(fullPlain, segmentStart + Math.floor(inner.length / 2));
+          if (!strengthCueRe.test(ctx) && fallbackContext) {
+            ctx = `${ctx} ${fallbackContext}`.trim();
+          }
+          onSelectDrug(drugName, ctx);
+        };
+
+        if (isBold) {
           return (
             <strong key={i} className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-              <MedicalText text={inner} onSelectTerm={onSelectTerm} plainInline />
+              <MedicalText
+                text={inner}
+                onSelectTerm={onSelectTerm}
+                onSelectDrug={handleDrugWithContext}
+                plainInline
+              />
             </strong>
           );
         }
-        return <MedicalText key={i} text={part} onSelectTerm={onSelectTerm} plainInline />;
+        return (
+          <MedicalText
+            key={i}
+            text={part}
+            onSelectTerm={onSelectTerm}
+            onSelectDrug={handleDrugWithContext}
+            plainInline
+          />
+        );
       })}
     </>
   );
 };
 
-function formatRxForClipboard(rx: RxTemplate): string {
+function formatRxForClipboard(rx: RxTemplate, activeLang: AppLanguage): string {
+  const isEnglish = activeLang === 'en';
   const lines: string[] = [];
   lines.push(`℞ ${rx.title}`);
-  lines.push(`التشخيص/الشكوى: ${stripBoldMarkers(rx.complaint)}`);
+  lines.push(
+    `${isEnglish ? 'Complaint / Presentation' : 'التشخيص/الشكوى'}: ${stripBoldMarkers(rx.complaint)}`
+  );
   lines.push('');
-  lines.push('الأدوية والجرعات:');
+  lines.push(isEnglish ? 'Prescription Orders:' : 'الأدوية والجرعات:');
   rx.prescription.forEach((p, idx) => {
-    const roleTxt = p.role ? ` [${ROLE_META[p.role].label}]` : '';
+    const roleMeta = p.role ? ROLE_META[p.role] : null;
+    const roleTxt = roleMeta
+      ? ` [${isEnglish ? roleMeta.labelEn : roleMeta.labelAr}]`
+      : '';
     lines.push(`${idx + 1}. ${stripLeadingOrderNumber(stripBoldMarkers(p.drug))}${roleTxt}`);
-    lines.push(`   • الجرعة: ${stripBoldMarkers(p.dose)} | المدة: ${p.duration}`);
+    lines.push(
+      isEnglish
+        ? `   • Dose: ${stripBoldMarkers(p.dose)} | Duration: ${p.duration}`
+        : `   • الجرعة: ${stripBoldMarkers(p.dose)} | المدة: ${p.duration}`
+    );
   });
   if (rx.alternatives && rx.alternatives.length > 0) {
     lines.push('');
-    lines.push('بدائل الحساسية / الحمل / الكلى:');
+    lines.push(
+      isEnglish
+        ? 'Alternatives (Allergy / Pregnancy / Renal):'
+        : 'بدائل الحساسية / الحمل / الكلى:'
+    );
     rx.alternatives.forEach((alt) => lines.push(`• ${stripBoldMarkers(alt)}`));
   }
   if (rx.neverDo && rx.neverDo.length > 0) {
     lines.push('');
-    lines.push('⚠️ ممنوعات قاتلة:');
+    lines.push(isEnglish ? '⚠️ Never Do (Fatal Traps):' : '⚠️ ممنوعات قاتلة:');
     rx.neverDo.forEach((n) => lines.push(`• ${stripBoldMarkers(n)}`));
   }
   if (rx.disposition) {
     lines.push('');
-    lines.push(`القرار: ${stripBoldMarkers(rx.disposition)}`);
+    lines.push(`${isEnglish ? 'Disposition' : 'القرار'}: ${stripBoldMarkers(rx.disposition)}`);
   }
   if (rx.patientAdvice.length > 0) {
     lines.push('');
-    lines.push('نصائح للمريض:');
+    lines.push(isEnglish ? 'Patient Advice:' : 'نصائح للمريض:');
     rx.patientAdvice.forEach((a) => lines.push(`• ${stripBoldMarkers(a)}`));
   }
   if (rx.redFlags.length > 0) {
     lines.push('');
-    lines.push('علامات العودة الفورية للاستقبال:');
+    lines.push(
+      isEnglish
+        ? 'Red Flags (Return to ER Immediately):'
+        : 'علامات العودة الفورية للاستقبال:'
+    );
     rx.redFlags.forEach((rf) => lines.push(`• ${stripBoldMarkers(rf)}`));
   }
+  if (rx.evidenceSource) {
+    lines.push('');
+    lines.push(`${isEnglish ? 'Evidence' : 'الدليل'}: ${rx.evidenceSource}`);
+  }
   lines.push('');
-  lines.push('— أرشيف روشتات «اطمئن» المُدقّق طبياً (للتعليم ودعم القرار السريري فقط).');
+  lines.push(
+    isEnglish
+      ? '— Etmaen Audited Clinical Rx Archive (For medical education & clinical decision support only).'
+      : '— أرشيف روشتات «اطمئن» المُدقّق طبياً (للتعليم ودعم القرار السريري فقط).'
+  );
   return lines.join('\n');
 }
 
-export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
+export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack, onDrugClick }) => {
+  const { lang, isEn, dir, t } = useLanguage();
   const {
     openGlossaryTerm,
+    openDrugByName,
     askGeminiWithPrompt,
     favorites,
     toggleFavorite,
@@ -314,6 +443,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
   const [settingFilter, setSettingFilter] = useState<SettingFilter>('all');
   const [selectedCat, setSelectedCat] = useState<string>('الكل');
   const [activeRxId, setActiveRxId] = useState<string | null>(null);
+  const [rxLang, setRxLang] = useState<AppLanguage>(lang);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -333,11 +463,27 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
   const savedScrollYRef = useRef(0);
   const copyTimerRef = useRef<number | null>(null);
 
+  const handleDrugClick = useCallback(
+    (drugName: string, contextText?: string) => {
+      if (onDrugClick) {
+        onDrugClick(drugName, contextText);
+        return;
+      }
+      (openDrugByName as (name: string, contextText?: string) => void)(drugName, contextText);
+    },
+    [onDrugClick, openDrugByName]
+  );
+
   useEffect(() => {
     return () => {
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  // Sync in-Rx language override whenever global app language changes or a new Rx is opened
+  useEffect(() => {
+    setRxLang(lang);
+  }, [lang, activeRxId]);
 
   // Handle deep-linking from Global Search or Shift Bag directly into the full-focus Reader View
   useEffect(() => {
@@ -361,6 +507,11 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
     [activeRxId]
   );
 
+  const localizedActiveRx = useMemo(
+    () => (activeRx ? getLocalizedRxTemplate(activeRx, rxLang) : null),
+    [activeRx, rxLang]
+  );
+
   // Reset collapsible secondary panels whenever a new Rx is opened (auto-open note only if user saved one)
   useEffect(() => {
     if (!activeRx) return;
@@ -375,6 +526,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
 
   const openRxDetail = (rxId: string) => {
     savedScrollYRef.current = window.scrollY;
+    setRxLang(lang);
     setActiveRxId(rxId);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
@@ -434,9 +586,9 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
     []
   );
 
-  const handleCopyRx = (rx: RxTemplate) => {
-    void navigator.clipboard?.writeText(formatRxForClipboard(rx));
-    showToast('تم نسخ الروشتة', 'success');
+  const handleCopyRx = (rx: RxTemplate, targetLang: AppLanguage) => {
+    void navigator.clipboard?.writeText(formatRxForClipboard(rx, targetLang));
+    showToast(targetLang === 'en' ? 'Prescription copied' : 'تم نسخ الروشتة', 'success');
     setCopiedId(rx.id);
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     copyTimerRef.current = window.setTimeout(() => {
@@ -448,46 +600,93 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
   // ============================================================================
   // VIEW B: DEDICATED FULL-FOCUS CLINICAL PRESCRIPTION READER (Distraction-Free)
   // ============================================================================
-  if (activeRx) {
+  if (activeRx && localizedActiveRx) {
+    const isRxEn = rxLang === 'en';
+    const rxDir: 'ltr' | 'rtl' = isRxEn ? 'ltr' : 'rtl';
+    const tRx = (ar: string, en: string) => (isRxEn ? en : ar);
     const starred = favorites.rx.includes(activeRx.id);
     const noteKey = `rx:${activeRx.id}`;
     const savedNote = personalNotes[noteKey] || '';
-    const settingMeta = activeRx.setting ? SETTING_META[activeRx.setting] : null;
+    const settingMeta = localizedActiveRx.setting ? SETTING_META[localizedActiveRx.setting] : null;
     const isCopied = copiedId === activeRx.id;
+    const BackIcon = isRxEn ? ArrowLeft : ArrowRight;
 
     return (
-      <div className="space-y-4 animate-fade-in">
-        {/* Clean Single Sticky Reader Toolbar */}
-        <div className="sticky top-[calc(max(env(safe-area-inset-top),0.65rem)+64px)] z-20 flex items-center justify-between gap-2 rounded-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] px-2.5 py-1.5">
+      <div dir={rxDir} className="space-y-4 animate-fade-in">
+        {/* Clean Single Sticky Reader Toolbar with Compact Inline EN / عربي Toggle */}
+        <div className="sticky top-[calc(max(env(safe-area-inset-top),0.65rem)+64px)] z-20 flex items-center justify-between gap-1.5 rounded-full bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] px-2 py-1.5">
           <button
             type="button"
             data-sound="soft-tap"
             onClick={closeRxDetail}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-colors cursor-pointer shrink-0"
           >
-            <ArrowRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8]" aria-hidden="true" />
-            <span>كل الروشتات</span>
+            <BackIcon className="w-4 h-4 text-[#475569] dark:text-[#94A3B8]" aria-hidden="true" />
+            <span>{tRx('كل الروشتات', 'All Rx')}</span>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
+            {/* Compact Inline In-Rx Language Switcher Pill (عربي | EN) */}
             <button
               type="button"
               data-sound="soft-tap"
-              onClick={() => handleCopyRx(activeRx)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              onClick={() => setRxLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
+              aria-label={
+                isRxEn ? 'تبديل لغة الروشتة إلى العربية' : 'Switch prescription language to English'
+              }
+              title={isRxEn ? 'عرض الروشتة بالعربية' : 'View Rx in English'}
+              dir="ltr"
+              className="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-slate-100/95 dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-bold hover:border-teal-400/70 dark:hover:border-teal-400/50 active:scale-[0.97] transition-all cursor-pointer shrink-0"
+            >
+              <Languages
+                className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 ml-0.5 mr-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span
+                className={`px-1.5 py-0.5 rounded-full leading-none transition-colors ${
+                  !isRxEn
+                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-[0_1px_2px_rgba(15,23,42,0.1)]'
+                    : 'text-[#64748B] dark:text-[#94A3B8]'
+                }`}
+              >
+                عربي
+              </span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full leading-none transition-colors ${
+                  isRxEn
+                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-[0_1px_2px_rgba(15,23,42,0.1)]'
+                    : 'text-[#64748B] dark:text-[#94A3B8]'
+                }`}
+              >
+                EN
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={() => handleCopyRx(localizedActiveRx, rxLang)}
+              aria-label={tRx('نسخ الروشتة', 'Copy Prescription')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12.5px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               {isCopied ? (
                 <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
               ) : (
                 <Copy className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
               )}
-              <span>{isCopied ? 'تم النسخ' : 'نسخ'}</span>
+              <span className="hidden sm:inline">
+                {isCopied ? tRx('تم النسخ', 'Copied') : tRx('نسخ', 'Copy')}
+              </span>
             </button>
 
             <button
               type="button"
               data-sound="soft-tap"
-              aria-label={starred ? 'إزالة من المفضلة' : 'حفظ في شنطة الشفت'}
+              aria-label={
+                starred
+                  ? tRx('إزالة من المفضلة', 'Remove from Favorites')
+                  : tRx('حفظ في شنطة الشفت', 'Save to Shift Bag')
+              }
               onClick={() => toggleFavorite('rx', activeRx.id)}
               className={`w-8 h-8 rounded-full flex items-center justify-center transition active:scale-90 cursor-pointer ${
                 starred
@@ -501,7 +700,12 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
         </div>
 
         {/* Spacious Paper-Like Prescription Sheet (Zero Box-Inside-Box Clutter) */}
-        <article className="rounded-[24px] bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_24px_-10px_rgba(15,23,42,0.06)] px-5 py-5 sm:px-7 sm:py-6 space-y-6">
+        <article
+          dir={rxDir}
+          className={`rounded-[24px] bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_24px_-10px_rgba(15,23,42,0.06)] px-5 py-5 sm:px-7 sm:py-6 space-y-6 ${
+            isRxEn ? 'text-left' : 'text-right'
+          }`}
+        >
           {/* 1. Calm Header & Clinical Trigger */}
           <header className="space-y-2.5 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2 flex-wrap text-[12px]">
@@ -510,41 +714,55 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                   className={`inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full border ${settingMeta.badgeCls}`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${settingMeta.dotCls}`} aria-hidden="true" />
-                  <span>{settingMeta.label}</span>
+                  <span>{isRxEn ? settingMeta.labelEn : settingMeta.labelAr}</span>
                 </span>
               )}
               <span className="font-medium text-[#64748B] dark:text-[#94A3B8]">
-                {activeRx.category}
+                {getCategoryLabel(localizedActiveRx.category, rxLang)}
               </span>
-              {activeRx.evidenceSource && (
+              {localizedActiveRx.evidenceSource && (
                 <span className="text-[#64748B] dark:text-[#94A3B8]">
-                  · {activeRx.evidenceSource}
+                  · {tRx('الدليل:', 'Evidence:')} {localizedActiveRx.evidenceSource}
                 </span>
               )}
             </div>
 
             <h2 className="text-[19px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-[1.45]">
-              <MedicalText text={activeRx.title} onSelectTerm={openGlossaryTerm} plainInline highlightDrugs={false} />
+              <MedicalText
+                text={localizedActiveRx.title}
+                onSelectTerm={openGlossaryTerm}
+                onSelectDrug={handleDrugClick}
+                plainInline
+                highlightDrugs={false}
+              />
             </h2>
 
             <p className="text-[14px] text-[#475569] dark:text-[#94A3B8] leading-[1.85]">
-              <MedicalText text={activeRx.complaint} onSelectTerm={openGlossaryTerm} plainInline />
+              <span className={`font-semibold text-[#334155] dark:text-[#CBD5E1] ${isRxEn ? 'mr-1.5' : 'ml-1.5'}`}>
+                {tRx('الشكوى:', 'Complaint:')}
+              </span>
+              <MedicalText
+                text={localizedActiveRx.complaint}
+                onSelectTerm={openGlossaryTerm}
+                onSelectDrug={handleDrugClick}
+                plainInline
+              />
             </p>
           </header>
 
           {/* 2. Prescription Orders — Clean Numbered Flow with Hairline Dividers */}
           <section className="space-y-1">
-            <div className="flex items-baseline justify-between gap-2 pb-1">
+            <div className="flex items-baseline justify-between gap-2 pb-1 flex-wrap">
               <h3 className="text-[13px] font-bold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
-                ℞ الأوامر والروشتة المعتمدة
+                {tRx('℞ الأوامر والروشتة المعتمدة', '℞ Prescription Orders')}
               </h3>
               <span className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
-                اضغط أي دواء للأمان والأسعار
+                {tRx('اضغط أي دواء للأمان والأسعار', 'Tap any drug for safety & EGP prices')}
               </span>
             </div>
 
             <ol className="divide-y divide-slate-100 dark:divide-slate-800/80">
-              {activeRx.prescription.map((p, idx) => {
+              {localizedActiveRx.prescription.map((p, idx) => {
                 const roleMeta = p.role ? ROLE_META[p.role] : null;
                 return (
                   <li key={idx} className="py-4 first:pt-2 last:pb-0 space-y-2">
@@ -557,7 +775,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                         <span
                           className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${roleMeta.cls}`}
                         >
-                          {roleMeta.label}
+                          {isRxEn ? roleMeta.labelEn : roleMeta.labelAr}
                         </span>
                       )}
                       {p.duration && (
@@ -568,22 +786,44 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                     </div>
 
                     {/* Drug name */}
-                    <div className="text-[15px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-[1.65] pr-1">
+                    <div
+                      className={`text-[15px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-[1.65] ${
+                        isRxEn ? 'pl-1' : 'pr-1'
+                      }`}
+                    >
                       <FormattedRxText
                         text={stripLeadingOrderNumber(p.drug)}
+                        fallbackContext={stripBoldMarkers(p.dose).slice(0, 110)}
                         onSelectTerm={openGlossaryTerm}
+                        onSelectDrug={handleDrugClick}
                       />
                     </div>
 
                     {/* Dose & administration */}
-                    <div className="text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85] pr-1">
-                      <FormattedRxText text={p.dose} onSelectTerm={openGlossaryTerm} />
+                    <div
+                      className={`text-[14px] text-[#334155] dark:text-[#CBD5E1] leading-[1.85] ${
+                        isRxEn ? 'pl-1' : 'pr-1'
+                      }`}
+                    >
+                      <FormattedRxText
+                        text={p.dose}
+                        onSelectTerm={openGlossaryTerm}
+                        onSelectDrug={handleDrugClick}
+                      />
                     </div>
 
                     {/* Quiet bedside pearl */}
                     {p.egpNote && (
-                      <div className="mt-1 mr-1 border-r-2 border-slate-200 dark:border-slate-700 pr-3 text-[13px] text-[#64748B] dark:text-[#94A3B8] leading-[1.75]">
-                        <FormattedRxText text={p.egpNote} onSelectTerm={openGlossaryTerm} />
+                      <div
+                        className={`mt-1 border-slate-200 dark:border-slate-700 text-[13px] text-[#64748B] dark:text-[#94A3B8] leading-[1.75] ${
+                          isRxEn ? 'ml-1 border-l-2 pl-3' : 'mr-1 border-r-2 pr-3'
+                        }`}
+                      >
+                        <FormattedRxText
+                          text={p.egpNote}
+                          onSelectTerm={openGlossaryTerm}
+                          onSelectDrug={handleDrugClick}
+                        />
                       </div>
                     )}
                   </li>
@@ -593,18 +833,26 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
           </section>
 
           {/* 3. Fatal Traps / Never Do — The ONLY Crimson Callout on the Sheet */}
-          {activeRx.neverDo && activeRx.neverDo.length > 0 && (
-            <section className="border-r-[3px] border-[#DC2626] bg-[#FEF2F2]/70 dark:bg-rose-950/20 rounded-l-2xl px-4 py-3.5 space-y-2">
+          {localizedActiveRx.neverDo && localizedActiveRx.neverDo.length > 0 && (
+            <section
+              className={`border-[#DC2626] bg-[#FEF2F2]/70 dark:bg-rose-950/20 px-4 py-3.5 space-y-2 ${
+                isRxEn ? 'border-l-[3px] rounded-r-2xl' : 'border-r-[3px] rounded-l-2xl'
+              }`}
+            >
               <div className="text-[13.5px] font-bold text-[#B91C1C] dark:text-rose-400 flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>ممنوعات قاتلة (إوعى تعمل كده)</span>
+                <span>{tRx('ممنوعات قاتلة (إوعى تعمل كده)', 'Never Do (Fatal Traps)')}</span>
               </div>
               <ul className="space-y-1.5 text-[13.5px] text-[#1E293B] dark:text-[#F1F5F9] leading-[1.8]">
-                {activeRx.neverDo.map((nd, idx) => (
+                {localizedActiveRx.neverDo.map((nd, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <span className="text-[#DC2626] font-bold select-none mt-0.5">•</span>
                     <span>
-                      <FormattedRxText text={nd} onSelectTerm={openGlossaryTerm} />
+                      <FormattedRxText
+                        text={nd}
+                        onSelectTerm={openGlossaryTerm}
+                        onSelectDrug={handleDrugClick}
+                      />
                     </span>
                   </li>
                 ))}
@@ -613,17 +861,25 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
           )}
 
           {/* 4. Clinical Disposition (Admit vs Discharge) */}
-          {activeRx.disposition && (
+          {localizedActiveRx.disposition && (
             <section className="rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A]/60 px-4 py-3.5 flex items-start gap-2.5 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8]">
               <Building2
                 className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-1"
                 aria-hidden="true"
               />
               <div>
-                <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] ml-1.5">
-                  القرار:
+                <span
+                  className={`font-bold text-[#0F172A] dark:text-[#F8FAFC] ${
+                    isRxEn ? 'mr-1.5' : 'ml-1.5'
+                  }`}
+                >
+                  {tRx('القرار:', 'Disposition:')}
                 </span>
-                <FormattedRxText text={activeRx.disposition} onSelectTerm={openGlossaryTerm} />
+                <FormattedRxText
+                  text={localizedActiveRx.disposition}
+                  onSelectTerm={openGlossaryTerm}
+                  onSelectDrug={handleDrugClick}
+                />
               </div>
             </section>
           )}
@@ -631,7 +887,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
           {/* 5. Clean Borderless Expandable Reference Sections (Arrow right next to label) */}
           <div className="border-t border-slate-100 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
             {/* Alternatives (Allergy / Pregnancy / Renal) */}
-            {activeRx.alternatives && activeRx.alternatives.length > 0 && (
+            {localizedActiveRx.alternatives && localizedActiveRx.alternatives.length > 0 && (
               <div className="py-3">
                 <button
                   type="button"
@@ -643,7 +899,12 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                   className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#334155] dark:text-[#E2E8F0] hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <Repeat2 className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
-                  <span>بدائل الحساسية والحمل والكلى ({activeRx.alternatives.length})</span>
+                  <span>
+                    {tRx(
+                      `بدائل الحساسية والحمل والكلى (${localizedActiveRx.alternatives.length})`,
+                      `Alternatives — Allergy / Pregnancy / Renal (${localizedActiveRx.alternatives.length})`
+                    )}
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className={`w-4 h-4 text-[#94A3B8] transition-transform duration-150 ${
@@ -652,12 +913,20 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                   />
                 </button>
                 {openPanels.alternatives && (
-                  <ul className="mt-3 space-y-2 pr-1 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8] animate-fade-in">
-                    {activeRx.alternatives.map((alt, idx) => (
+                  <ul
+                    className={`mt-3 space-y-2 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8] animate-fade-in ${
+                      isRxEn ? 'pl-1' : 'pr-1'
+                    }`}
+                  >
+                    {localizedActiveRx.alternatives.map((alt, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="text-[#94A3B8] select-none mt-0.5">•</span>
                         <span>
-                          <FormattedRxText text={alt} onSelectTerm={openGlossaryTerm} />
+                          <FormattedRxText
+                            text={alt}
+                            onSelectTerm={openGlossaryTerm}
+                            onSelectDrug={handleDrugClick}
+                          />
                         </span>
                       </li>
                     ))}
@@ -667,7 +936,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
             )}
 
             {/* Red Flags */}
-            {activeRx.redFlags.length > 0 && (
+            {localizedActiveRx.redFlags.length > 0 && (
               <div className="py-3">
                 <button
                   type="button"
@@ -677,7 +946,12 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                   className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#B91C1C] dark:text-rose-400 hover:opacity-85 transition-opacity cursor-pointer"
                 >
                   <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>علامات العودة الفورية للاستقبال ({activeRx.redFlags.length})</span>
+                  <span>
+                    {tRx(
+                      `علامات العودة الفورية للاستقبال (${localizedActiveRx.redFlags.length})`,
+                      `Red Flags — Return Immediately (${localizedActiveRx.redFlags.length})`
+                    )}
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className={`w-4 h-4 text-rose-400 transition-transform duration-150 ${
@@ -686,12 +960,21 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                   />
                 </button>
                 {openPanels.redFlags && (
-                  <ul className="mt-3 space-y-2 pr-1 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8] animate-fade-in">
-                    {activeRx.redFlags.map((rf, idx) => (
+                  <ul
+                    className={`mt-3 space-y-2 text-[13.5px] text-[#334155] dark:text-[#CBD5E1] leading-[1.8] animate-fade-in ${
+                      isRxEn ? 'pl-1' : 'pr-1'
+                    }`}
+                  >
+                    {localizedActiveRx.redFlags.map((rf, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="text-[#DC2626] select-none mt-0.5">•</span>
                         <span>
-                          <MedicalText text={rf} onSelectTerm={openGlossaryTerm} plainInline />
+                          <MedicalText
+                            text={rf}
+                            onSelectTerm={openGlossaryTerm}
+                            onSelectDrug={handleDrugClick}
+                            plainInline
+                          />
                         </span>
                       </li>
                     ))}
@@ -701,7 +984,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
             )}
 
             {/* Patient Advice */}
-            {activeRx.patientAdvice.length > 0 && (
+            {localizedActiveRx.patientAdvice.length > 0 && (
               <div className="py-3">
                 <button
                   type="button"
@@ -714,7 +997,12 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                     className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]"
                     aria-hidden="true"
                   />
-                  <span>نصائح مهمة للمريض ({activeRx.patientAdvice.length})</span>
+                  <span>
+                    {tRx(
+                      `نصائح مهمة للمريض (${localizedActiveRx.patientAdvice.length})`,
+                      `Patient Advice (${localizedActiveRx.patientAdvice.length})`
+                    )}
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className={`w-4 h-4 text-[#94A3B8] transition-transform duration-150 ${
@@ -723,12 +1011,21 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                   />
                 </button>
                 {openPanels.advice && (
-                  <ul className="mt-3 space-y-2 pr-1 text-[13.5px] text-[#475569] dark:text-[#94A3B8] leading-[1.8] animate-fade-in">
-                    {activeRx.patientAdvice.map((adv, idx) => (
+                  <ul
+                    className={`mt-3 space-y-2 text-[13.5px] text-[#475569] dark:text-[#94A3B8] leading-[1.8] animate-fade-in ${
+                      isRxEn ? 'pl-1' : 'pr-1'
+                    }`}
+                  >
+                    {localizedActiveRx.patientAdvice.map((adv, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="text-[#94A3B8] select-none mt-0.5">•</span>
                         <span>
-                          <MedicalText text={adv} onSelectTerm={openGlossaryTerm} plainInline />
+                          <MedicalText
+                            text={adv}
+                            onSelectTerm={openGlossaryTerm}
+                            onSelectDrug={handleDrugClick}
+                            plainInline
+                          />
                         </span>
                       </li>
                     ))}
@@ -748,7 +1045,9 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
               >
                 <StickyNote className="w-4 h-4" aria-hidden="true" />
                 <span>
-                  {savedNote.trim() ? 'ملاحظتي المحفوظة من الشفت' : 'إضافة ملاحظة خاصة للشفت'}
+                  {savedNote.trim()
+                    ? tRx('ملاحظتي المحفوظة من الشفت', 'My Saved Shift Note')
+                    : tRx('إضافة ملاحظة خاصة للشفت', 'Add Personal Shift Note')}
                 </span>
                 <ChevronDown
                   aria-hidden="true"
@@ -763,7 +1062,10 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                     rows={3}
                     value={savedNote}
                     onChange={(e) => setPersonalNote(noteKey, e.target.value)}
-                    placeholder="اكتب ملاحظة النايب أو بروتوكول مستشفاك هنا (تُحفظ تلقائياً في شنطة الشفت)..."
+                    placeholder={tRx(
+                      'اكتب ملاحظة النايب أو بروتوكول مستشفاك هنا (تُحفظ تلقائياً في شنطة الشفت)...',
+                      'Write your senior resident note or hospital protocol here (auto-saved to Shift Bag)...'
+                    )}
                     className="w-full rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-[13.5px] leading-[1.7] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-teal-500/60"
                   />
                 </div>
@@ -776,7 +1078,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
             <button
               type="button"
               data-sound="soft-tap"
-              onClick={() => handleCopyRx(activeRx)}
+              onClick={() => handleCopyRx(localizedActiveRx, rxLang)}
               className="flex-1 py-2.5 px-4 rounded-2xl bg-[#F1F5F9] dark:bg-slate-800 hover:bg-[#E2E8F0] dark:hover:bg-slate-700 text-[#0F172A] dark:text-[#F8FAFC] text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               {isCopied ? (
@@ -784,7 +1086,11 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
               ) : (
                 <Copy className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
               )}
-              <span>{isCopied ? 'تم نسخ الروشتة' : 'نسخ الروشتة كاملة'}</span>
+              <span>
+                {isCopied
+                  ? tRx('تم نسخ الروشتة', 'Prescription Copied')
+                  : tRx('نسخ الروشتة كاملة', 'Copy Full Prescription')}
+              </span>
             </button>
 
             <button
@@ -792,13 +1098,17 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
               data-sound="soft-tap"
               onClick={() =>
                 askGeminiWithPrompt(
-                  `أحتاج تخصيص روشتة "${activeRx.title}" لحالة مريض محددة (تعديل الوزن/الحمل/الكلى/الحساسية)`
+                  isRxEn
+                    ? `Help me tailor the "${localizedActiveRx.title}" prescription to a specific patient case (weight, pregnancy, renal CrCl, or allergy adjustment).`
+                    : `أحتاج تخصيص روشتة "${localizedActiveRx.title}" لحالة مريض محددة (تعديل الوزن/الحمل/الكلى/الحساسية)`
                 )
               }
               className="flex-1 py-2.5 px-4 rounded-2xl bg-teal-50/90 dark:bg-teal-500/12 hover:bg-teal-100/80 dark:hover:bg-teal-500/20 border border-teal-200/80 dark:border-teal-400/25 text-teal-800 dark:text-teal-200 text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>تخصيص لحالة مريض في اسألني</span>
+              <span>
+                {tRx('تخصيص لحالة مريض في اسألني', 'Tailor to Patient in Ask Me')}
+              </span>
             </button>
           </div>
         </article>
@@ -811,9 +1121,11 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
   // ============================================================================
   const displayedRx = filteredRx.slice(0, visibleCount);
   const remainingCount = filteredRx.length - displayedRx.length;
+  const IndexBackIcon = isEn ? ArrowLeft : ArrowRight;
+  const RowChevronIcon = isEn ? ChevronRight : ChevronLeft;
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div dir={dir} className="space-y-4 animate-fade-in">
       {/* Compact Top Bar (only when embedded as focused Rx tool) */}
       {onBack && (
         <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -823,12 +1135,12 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
             onClick={onBack}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-700/80 text-[12.5px] font-semibold text-[#334155] dark:text-[#E2E8F0] hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] transition-colors cursor-pointer"
           >
-            <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" aria-hidden="true" />
-            <span>أدواتي</span>
+            <IndexBackIcon className="w-3.5 h-3.5 text-[#64748B]" aria-hidden="true" />
+            <span>{t('أدواتي', 'My Tools')}</span>
           </button>
 
           <span className="text-[12px] font-semibold text-[#64748B] dark:text-[#94A3B8] tabular-nums">
-            {RX_TEMPLATES.length} بروتوكولاً مُدقّقاً
+            {t(`${RX_TEMPLATES.length} بروتوكولاً مُدقّقاً`, `${RX_TEMPLATES.length} Audited Protocols`)}
           </span>
         </div>
       )}
@@ -836,32 +1148,44 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
       {/* Calm Title Block */}
       <div className="space-y-1 px-0.5">
         <h2 className="text-[20px] font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
-          الاستقبال والروشتات
+          {t('الاستقبال والروشتات', 'ER & Clinical Prescriptions')}
         </h2>
         <p className="text-[13px] text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
-          اختر أي حالة لعرض الروشتة بتركيزات مصر والبدائل والممنوعات بوضوح وهدوء.
+          {t(
+            'اختر أي حالة لعرض الروشتة بتركيزات مصر والبدائل والممنوعات بوضوح وهدوء.',
+            'Select any condition to view Egyptian-strength orders, alternatives, and fatal traps.'
+          )}
         </p>
       </div>
 
-      {/* Spacious Search Input */}
+      {/* Spacious Bilingual Search Input */}
       <div className="relative">
         <Search
-          className="w-4 h-4 text-[#94A3B8] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+          className={`w-4 h-4 text-[#94A3B8] absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+            isEn ? 'left-4' : 'right-4'
+          }`}
           aria-hidden="true"
         />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="ابحث بشكوى أو دواء (كروب، ماريفان، زائدة، تسمم الحمل، DKA)..."
-          className="w-full rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200/90 dark:border-slate-700/80 shadow-[0_1px_4px_rgba(15,23,42,0.03)] pr-11 pl-10 py-3 text-[14px] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-teal-500/60 dark:focus:border-teal-400/50 transition-colors"
+          placeholder={t(
+            'ابحث بشكوى أو دواء (كروب، ماريفان، زائدة، تسمم الحمل، DKA)...',
+            'Search complaint or drug (Croup, Warfarin, Appendicitis, Preeclampsia, DKA)...'
+          )}
+          className={`w-full rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200/90 dark:border-slate-700/80 shadow-[0_1px_4px_rgba(15,23,42,0.03)] py-3 text-[14px] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-teal-500/60 dark:focus:border-teal-400/50 transition-colors ${
+            isEn ? 'pl-11 pr-10' : 'pr-11 pl-10'
+          }`}
         />
         {search && (
           <button
             type="button"
-            aria-label="مسح البحث"
+            aria-label={t('مسح البحث', 'Clear search')}
             onClick={() => setSearch('')}
-            className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-[#64748B] dark:text-slate-200 flex items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer"
+            className={`w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-[#64748B] dark:text-slate-200 flex items-center justify-center absolute top-1/2 -translate-y-1/2 cursor-pointer ${
+              isEn ? 'right-3' : 'left-3'
+            }`}
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -871,14 +1195,14 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
       {/* Calm iOS-Style Segmented Control */}
       <div
         role="tablist"
-        aria-label="تصفية مكان الحالة"
+        aria-label={t('تصفية مكان الحالة', 'Filter by clinical setting')}
         className="rounded-2xl bg-slate-200/60 dark:bg-slate-800/80 p-1 grid grid-cols-4 gap-1"
       >
         {(
           [
-            { id: 'all', label: 'الكل', count: RX_TEMPLATES.length },
-            { id: 'er', label: 'استقبال', count: erCount },
-            { id: 'clinic', label: 'عيادة', count: clinicCount },
+            { id: 'all', label: t('الكل', 'All'), count: RX_TEMPLATES.length },
+            { id: 'er', label: t('استقبال', 'ER'), count: erCount },
+            { id: 'clinic', label: t('عيادة', 'Clinic'), count: clinicCount },
             { id: 'favorites', label: '★', count: favorites.rx.length },
           ] as Array<{ id: SettingFilter; label: string; count: number }>
         ).map((tab) => {
@@ -899,7 +1223,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
             >
               <span>{tab.label}</span>
               <span
-                className={`mr-1 text-[11px] ${
+                className={`${isEn ? 'ml-1' : 'mr-1'} text-[11px] ${
                   active ? 'text-[#64748B] dark:text-slate-300' : 'text-[#94A3B8] dark:text-slate-500'
                 }`}
               >
@@ -915,6 +1239,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
         {(['الكل', ...RX_CATEGORIES] as const).map((cat) => {
           const count = categoryCounts[cat] ?? 0;
           const active = selectedCat === cat;
+          const label = cat === 'الكل' ? t('الكل', 'All') : getCategoryLabel(cat, lang);
           return (
             <button
               key={cat}
@@ -927,7 +1252,7 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                   : 'bg-white dark:bg-[#1E293B] text-[#475569] dark:text-[#94A3B8] border-slate-200/80 dark:border-slate-800 font-medium hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
-              {cat} <span className="opacity-70">({count})</span>
+              {label} <span className="opacity-70">({count})</span>
             </button>
           );
         })}
@@ -938,19 +1263,26 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
         <div className="rounded-[22px] bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 px-6 py-10 text-center space-y-2">
           <p className="text-[14px] font-semibold text-[#334155] dark:text-[#E2E8F0]">
             {settingFilter === 'favorites'
-              ? 'لا توجد روشتات مفضلة بعد'
-              : 'لا توجد روشتات مطابقة للبحث'}
+              ? t('لا توجد روشتات مفضلة بعد', 'No favorite prescriptions yet')
+              : t('لا توجد روشتات مطابقة للبحث', 'No prescriptions match your search')}
           </p>
           <p className="text-[12.5px] text-[#64748B] dark:text-[#94A3B8]">
             {settingFilter === 'favorites'
-              ? 'اضغط ★ بجانب أي روشتة لحفظها والوصول إليها فوراً أثناء الشفت.'
-              : 'جرّب كلمة أبسط مثل «كروب» أو «ضغط» أو امسح الفلتر.'}
+              ? t(
+                  'اضغط ★ بجانب أي روشتة لحفظها والوصول إليها فوراً أثناء الشفت.',
+                  'Tap ★ next to any Rx to save it for instant bedside access during shifts.'
+                )
+              : t(
+                  'جرّب كلمة أبسط مثل «كروب» أو «ضغط» أو امسح الفلتر.',
+                  'Try a simpler keyword like "Croup", "DKA", or clear the active filters.'
+                )}
           </p>
         </div>
       ) : (
         <div className="space-y-3">
           <div className="rounded-[22px] bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.05)] divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
             {displayedRx.map((rx) => {
+              const localizedRx = getLocalizedRxTemplate(rx, lang);
               const starred = favorites.rx.includes(rx.id);
               const hasNote = Boolean((personalNotes[`rx:${rx.id}`] || '').trim());
               const settingMeta = rx.setting ? SETTING_META[rx.setting] : null;
@@ -964,10 +1296,12 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                     type="button"
                     data-sound="card-nav"
                     onClick={() => openRxDetail(rx.id)}
-                    className="min-w-0 flex-1 text-right space-y-1 cursor-pointer"
+                    className={`min-w-0 flex-1 space-y-1 cursor-pointer ${
+                      isEn ? 'text-left' : 'text-right'
+                    }`}
                   >
                     <h3 className="text-[14.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-[1.45]">
-                      {rx.title}
+                      {localizedRx.title}
                     </h3>
 
                     <div className="flex items-center gap-2 flex-wrap text-[12px] text-[#64748B] dark:text-[#94A3B8]">
@@ -977,21 +1311,30 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                             className={`w-1.5 h-1.5 rounded-full shrink-0 ${settingMeta.dotCls}`}
                             aria-hidden="true"
                           />
-                          <span>{settingMeta.shortLabel}</span>
+                          <span>
+                            {isEn ? settingMeta.shortLabelEn : settingMeta.shortLabelAr}
+                          </span>
                         </span>
                       )}
                       <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
                         ·
                       </span>
-                      <span className="truncate">{rx.category}</span>
+                      <span className="truncate">{getCategoryLabel(rx.category, lang)}</span>
                       <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
                         ·
                       </span>
-                      <span className="tabular-nums">{rx.prescription.length} أدوية</span>
+                      <span className="tabular-nums">
+                        {t(
+                          `${rx.prescription.length} أدوية`,
+                          `${rx.prescription.length} ${
+                            rx.prescription.length === 1 ? 'drug' : 'drugs'
+                          }`
+                        )}
+                      </span>
                       {hasNote && (
                         <StickyNote
                           className="w-3 h-3 text-amber-500 shrink-0"
-                          aria-label="تحتوي على ملاحظة شفت"
+                          aria-label={t('تحتوي على ملاحظة شفت', 'Has saved shift note')}
                         />
                       )}
                     </div>
@@ -1001,7 +1344,11 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                     <button
                       type="button"
                       data-sound="soft-tap"
-                      aria-label={starred ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
+                      aria-label={
+                        starred
+                          ? t('إزالة من المفضلة', 'Remove from favorites')
+                          : t('إضافة للمفضلة', 'Add to favorites')
+                      }
                       onClick={() => toggleFavorite('rx', rx.id)}
                       className={`w-8 h-8 rounded-full flex items-center justify-center transition active:scale-90 cursor-pointer ${
                         starred
@@ -1017,11 +1364,11 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
                     <button
                       type="button"
                       data-sound="card-nav"
-                      aria-label={`فتح روشتة ${rx.title}`}
+                      aria-label={t(`فتح روشتة ${localizedRx.title}`, `Open ${localizedRx.title}`)}
                       onClick={() => openRxDetail(rx.id)}
                       className="w-6 h-8 flex items-center justify-center text-slate-400 dark:text-slate-500 cursor-pointer"
                     >
-                      <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <RowChevronIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -1036,7 +1383,10 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack }) => {
               onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
               className="w-full py-3 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 text-[13px] font-semibold text-[#334155] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer tabular-nums"
             >
-              عرض المزيد (متبقي {remainingCount} روشتة)
+              {t(
+                `عرض المزيد (متبقي ${remainingCount} روشتة)`,
+                `Show More (${remainingCount} remaining)`
+              )}
             </button>
           )}
         </div>

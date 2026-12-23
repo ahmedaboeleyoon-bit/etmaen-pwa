@@ -13,6 +13,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLanguage } from '../i18n';
+import { getLocalizedQuestion, getLocalizedTopic, getLocalizedTopicTitle } from '../lib/localizedContent';
 import { SnowDrift } from './SnowDrift';
 import { PaywallGate } from './PaywallGate';
 import { MedicalText } from './MedicalText';
@@ -28,6 +30,56 @@ const ReadinessMapView = lazy(() =>
   import('./ReadinessMapView').then((m) => ({ default: m.ReadinessMapView }))
 );
 
+function getLocalizedStageInfo(stage: 1 | 2 | 3 | 4 | 5, isEn: boolean) {
+  if (!isEn) return getStageMeta(stage);
+  switch (stage) {
+    case 1:
+      return {
+        title: 'Stage 2: Common ER Pitfalls',
+        dayBadge: 'Day 1',
+        description: 'Common ER pitfalls + advanced clinical question',
+      };
+    case 2:
+      return {
+        title: 'Stage 3: Differential Diagnosis (DDx)',
+        dayBadge: 'Day 3',
+        description: 'Differential diagnosis + clinical twist case',
+      };
+    case 3:
+      return {
+        title: 'Stage 4: Alternatives & Complications',
+        dayBadge: 'Day 7',
+        description: 'Economic alternatives, complications & advanced question',
+      };
+    case 4:
+      return {
+        title: 'Final Mastery Review (Day 21)',
+        dayBadge: 'Day 21',
+        description: 'Quick consolidation review to unlock Mastered',
+      };
+    case 5:
+      return {
+        title: 'Mastered',
+        dayBadge: 'Mastered',
+        description: 'Completed the full spaced-repetition curve',
+      };
+  }
+}
+
+function formatNextReviewLabel(isoDate: string, isEn: boolean): string {
+  if (!isEn) return formatArabicNextReview(isoDate);
+  const target = new Date(isoDate);
+  if (!Number.isFinite(target.getTime())) return 'Due now';
+  const diffMs = target.getTime() - Date.now();
+  if (diffMs <= 0) return 'Due now';
+  const hours = Math.ceil(diffMs / (1000 * 60 * 60));
+  const days = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+  const dateFormatted = target.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+  if (hours < 24) return `Unlocks in ${hours}h (${dateFormatted})`;
+  if (days === 1) return `Unlocks tomorrow (${dateFormatted})`;
+  return `Unlocks in ${days} days (${dateFormatted})`;
+}
+
 export const ReviewTab: React.FC = () => {
   const {
     prefs,
@@ -40,6 +92,7 @@ export const ReviewTab: React.FC = () => {
     openGlossaryTerm,
     setActiveTab,
   } = useApp();
+  const { lang, isEn, dir, t } = useLanguage();
 
   const [subTab, setSubTab] = useState<'srs' | 'mistakes' | 'readiness'>('srs');
   const [activeSession, setActiveSession] = useState<{
@@ -48,7 +101,11 @@ export const ReviewTab: React.FC = () => {
   } | null>(null);
 
   if (!isPremiumUnlocked) {
-    return <PaywallGate featureName="المراجعة المتباعدة الذكية" />;
+    return (
+      <PaywallGate
+        featureName={t('المراجعة المتباعدة الذكية', 'Smart Spaced Repetition')}
+      />
+    );
   }
 
   const unresolvedMistakes = mistakes.filter((m) => !m.resolved);
@@ -61,7 +118,8 @@ export const ReviewTab: React.FC = () => {
         <div className="relative overflow-visible">
           <SnowDrift enabled={prefs.snowEnabled} seed={0} />
           <GlassTabs
-            aria-label="أقسام المراجعة"
+            key={dir}
+            aria-label={t('أقسام المراجعة', 'Review sections')}
             size="md"
             value={subTab}
             onValueChange={setSubTab}
@@ -78,7 +136,9 @@ export const ReviewTab: React.FC = () => {
                 value: 'srs',
                 label: (
                   <span className={subTab === 'srs' ? 'text-cyan-800 dark:text-cyan-100' : ''}>
-                    {dueReviews.length > 0 ? `المراجعة (${dueReviews.length})` : 'المراجعة'}
+                    {dueReviews.length > 0
+                      ? t(`المراجعة (${dueReviews.length})`, `Review (${dueReviews.length})`)
+                      : t('المراجعة', 'Review')}
                   </span>
                 ),
                 icon: <Layers className="text-cyan-600 dark:text-cyan-300" aria-hidden="true" />,
@@ -88,8 +148,8 @@ export const ReviewTab: React.FC = () => {
                 label: (
                   <span className={subTab === 'mistakes' ? 'text-amber-900 dark:text-amber-100' : ''}>
                     {unresolvedMistakes.length > 0
-                      ? `خلي بالك (${unresolvedMistakes.length})`
-                      : 'خلي بالك'}
+                      ? t(`خلي بالك (${unresolvedMistakes.length})`, `Watch Out (${unresolvedMistakes.length})`)
+                      : t('خلي بالك', 'Watch Out')}
                   </span>
                 ),
                 icon: (
@@ -103,7 +163,7 @@ export const ReviewTab: React.FC = () => {
                 value: 'readiness',
                 label: (
                   <span className={subTab === 'readiness' ? 'text-violet-800 dark:text-violet-100' : ''}>
-                    الجاهزية
+                    {t('الجاهزية', 'Readiness')}
                   </span>
                 ),
                 icon: <BarChart3 className="text-violet-600 dark:text-violet-300" aria-hidden="true" />,
@@ -126,7 +186,7 @@ export const ReviewTab: React.FC = () => {
               }`}
             >
               <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>المراجعة</span>
+              <span>{t('المراجعة', 'Review')}</span>
               {dueReviews.length > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px] tabular-nums">
                   {dueReviews.length}
@@ -145,7 +205,7 @@ export const ReviewTab: React.FC = () => {
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>خلي بالك</span>
+              <span>{t('خلي بالك', 'Watch Out')}</span>
               {unresolvedMistakes.length > 0 && (
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
@@ -170,7 +230,7 @@ export const ReviewTab: React.FC = () => {
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>الجاهزية</span>
+              <span>{t('الجاهزية', 'Readiness')}</span>
             </button>
           </div>
         </div>
@@ -180,7 +240,7 @@ export const ReviewTab: React.FC = () => {
         <Suspense
           fallback={
             <div className="ios-card-quiet p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-              جاري تحميل خريطة الجاهزية...
+              {t('جاري تحميل خريطة الجاهزية...', 'Loading Readiness Map...')}
             </div>
           }
         >
@@ -190,14 +250,16 @@ export const ReviewTab: React.FC = () => {
         <div className="space-y-4">
           {/* Compact Forgetting Curve Bar */}
           <div className="lg-card-quiet px-3.5 py-2.5 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-300">
-            <span className="font-bold text-cyan-700 dark:text-cyan-300">يوم 0 تأسيس</span>
-            <span aria-hidden="true">←</span>
-            <span>يوم 1 أخطاء</span>
-            <span aria-hidden="true">←</span>
-            <span>يوم 3 DDx</span>
-            <span aria-hidden="true">←</span>
-            <span>يوم 7 بدائل</span>
-            <span aria-hidden="true">←</span>
+            <span className="font-bold text-cyan-700 dark:text-cyan-300">
+              {t('يوم 0 تأسيس', 'Day 0 Core')}
+            </span>
+            <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+            <span>{t('يوم 1 أخطاء', 'Day 1 Pitfalls')}</span>
+            <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+            <span>{t('يوم 3 DDx', 'Day 3 DDx')}</span>
+            <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+            <span>{t('يوم 7 بدائل', 'Day 7 Alts')}</span>
+            <span aria-hidden="true">{isEn ? '→' : '←'}</span>
             <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               <span>21</span>
               <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
@@ -214,11 +276,22 @@ export const ReviewTab: React.FC = () => {
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  جدولك جاهز ينطلق!
+                  {t('جدولك جاهز ينطلق!', 'Your review schedule is ready!')}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-6">
-                  بمجرد ما تخلص <strong>«جرعة النهاردة»</strong> أو أي موضوع من <strong>«أدواتي»</strong>،
-                  هيتسجل هنا تلقائياً بجدول (يوم 1 ← يوم 3 ← يوم 7 ← يوم 21).
+                  {isEn ? (
+                    <>
+                      Once you finish <strong>Today&apos;s Dose</strong> or any topic from{' '}
+                      <strong>Tools</strong>, it automatically enters your spaced repetition
+                      schedule (Day 1 → Day 3 → Day 7 → Day 21).
+                    </>
+                  ) : (
+                    <>
+                      بمجرد ما تخلص <strong>«جرعة النهاردة»</strong> أو أي موضوع من{' '}
+                      <strong>«أدواتي»</strong>، هيتسجل هنا تلقائياً بجدول (يوم 1 ← يوم 3 ← يوم 7 ←
+                      يوم 21).
+                    </>
+                  )}
                 </p>
                 {liquidEnabled ? (
                   <GlassButton
@@ -230,7 +303,7 @@ export const ReviewTab: React.FC = () => {
                     onClick={() => setActiveTab('today')}
                     className="rounded-full bg-cyan-600 text-white text-xs font-bold !px-6"
                   >
-                    ابدأ جرعة النهاردة
+                    {t('ابدأ جرعة النهاردة', "Start Today's Dose")}
                   </GlassButton>
                 ) : (
                   <button
@@ -240,7 +313,7 @@ export const ReviewTab: React.FC = () => {
                     className="ios-btn-primary px-6 py-3 text-xs"
                   >
                     <BookOpen className="w-4 h-4" aria-hidden="true" />
-                    <span>ابدأ جرعة النهاردة</span>
+                    <span>{t('ابدأ جرعة النهاردة', "Start Today's Dose")}</span>
                   </button>
                 )}
               </div>
@@ -253,13 +326,16 @@ export const ReviewTab: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4" />
-                  <span>مستحقة للمراجعة اليوم ({dueReviews.length})</span>
+                  <span>
+                    {t(`مستحقة للمراجعة اليوم (${dueReviews.length})`, `Due Today (${dueReviews.length})`)}
+                  </span>
                 </h3>
               </div>
 
               <div className="space-y-2.5">
                 {dueReviews.map((item) => {
-                  const meta = getStageMeta(item.progress.stage);
+                  const localizedTopic = getLocalizedTopic(item.topic, lang);
+                  const meta = getLocalizedStageInfo(item.progress.stage, isEn);
                   return (
                     <div
                       key={item.topic.id}
@@ -270,7 +346,7 @@ export const ReviewTab: React.FC = () => {
                           {meta.dayBadge} • {meta.title}
                         </span>
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">
-                          {item.topic.title}
+                          {localizedTopic.title}
                         </h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                           {meta.description}
@@ -279,10 +355,10 @@ export const ReviewTab: React.FC = () => {
                       <button
                         type="button"
                         data-sound="card-nav"
-                        onClick={() => setActiveSession(item)}
+                        onClick={() => setActiveSession({ progress: item.progress, topic: localizedTopic })}
                         className="px-4 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm active:scale-95 transition shrink-0"
                       >
-                        راجع الآن
+                        {t('راجع الآن', 'Review Now')}
                       </button>
                     </div>
                   );
@@ -297,13 +373,19 @@ export const ReviewTab: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>مراجعات قادمة — مقفولة حتى موعدها ({upcomingReviews.length})</span>
+                  <span>
+                    {t(
+                      `مراجعات قادمة — مقفولة حتى موعدها (${upcomingReviews.length})`,
+                      `Upcoming Reviews — Locked Until Due (${upcomingReviews.length})`
+                    )}
+                  </span>
                 </h3>
               </div>
 
               <div className="space-y-2.5">
                 {upcomingReviews.map(({ progress, topic }) => {
-                  const meta = getStageMeta(progress.stage);
+                  const localizedTopic = getLocalizedTopic(topic, lang);
+                  const meta = getLocalizedStageInfo(progress.stage, isEn);
                   return (
                     <div
                       key={topic.id}
@@ -313,15 +395,15 @@ export const ReviewTab: React.FC = () => {
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                            المرحلة القادمة: {meta.dayBadge}
+                            {t(`المرحلة القادمة: ${meta.dayBadge}`, `Next stage: ${meta.dayBadge}`)}
                           </span>
                           <span className="text-[10px] font-semibold text-cyan-700 dark:text-cyan-300 inline-flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            {formatArabicNextReview(progress.nextReviewAt)}
+                            {formatNextReviewLabel(progress.nextReviewAt, isEn)}
                           </span>
                         </div>
                         <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200 mt-1.5">
-                          {topic.title}
+                          {localizedTopic.title}
                         </h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                           {meta.title}
@@ -329,11 +411,11 @@ export const ReviewTab: React.FC = () => {
                       </div>
 
                       <div
-                        title="مقفولة حتى يحين موعد المراجعة المتباعدة"
+                        title={t('مقفولة حتى يحين موعد المراجعة المتباعدة', 'Locked until scheduled review time')}
                         className="px-3 py-2 rounded-xl bg-slate-200/90 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-bold flex items-center gap-1 shrink-0"
                       >
                         <Lock className="w-3.5 h-3.5" />
-                        <span>مقفول</span>
+                        <span>{t('مقفول', 'Locked')}</span>
                       </div>
                     </div>
                   );
@@ -347,22 +429,30 @@ export const ReviewTab: React.FC = () => {
             <section className="ios-card p-5 space-y-3 overflow-visible">
               <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                 <Trophy className="w-4 h-4" />
-                <span>التثبيت النهائي — Mastered ({masteredReviews.length})</span>
+                <span>
+                  {t(
+                    `التثبيت النهائي — Mastered (${masteredReviews.length})`,
+                    `Final Mastery — Mastered (${masteredReviews.length})`
+                  )}
+                </span>
               </h3>
               <div className="space-y-2">
-                {masteredReviews.map(({ topic }) => (
-                  <div
-                    key={topic.id}
-                    className="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 px-4 py-3 flex items-center justify-between gap-2"
-                  >
-                    <span className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
-                      {topic.title}
-                    </span>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                      يوم 21 ✓
-                    </span>
-                  </div>
-                ))}
+                {masteredReviews.map(({ topic }) => {
+                  const localizedTopic = getLocalizedTopic(topic, lang);
+                  return (
+                    <div
+                      key={topic.id}
+                      className="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 px-4 py-3 flex items-center justify-between gap-2"
+                    >
+                      <span className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                        {localizedTopic.title}
+                      </span>
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                        {t('يوم 21 ✓', 'Day 21 ✓')}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -377,10 +467,13 @@ export const ReviewTab: React.FC = () => {
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                قائمة «خلي بالك» نظيفة تماماً!
+                {t('قائمة «خلي بالك» نظيفة تماماً!', 'Your "Watch Out" list is completely clear!')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-6">
-                أي نقطة أو سؤال محتاج تركيز إضافي أثناء المذاكرة هيتحفظ هنا بهدوء عشان تراجعه وتتقنه قبل الاستقبال.
+                {t(
+                  'أي نقطة أو سؤال محتاج تركيز إضافي أثناء المذاكرة هيتحفظ هنا بهدوء عشان تراجعه وتتقنه قبل الاستقبال.',
+                  'Any tricky clinical question you miss during study is saved quietly here so you can master it before your ER shift.'
+                )}
               </p>
             </div>
           ) : (
@@ -415,17 +508,20 @@ interface MistakeCardProps {
 
 const MistakeCard: React.FC<MistakeCardProps> = ({
   mistake,
-  snowEnabled,
   onResolve,
   onSelectTerm,
 }) => {
+  const { lang, isEn, t } = useLanguage();
   const [picked, setPicked] = useState<number | null>(null);
   const [showDeep, setShowDeep] = useState(false);
+
+  const localizedTitle = getLocalizedTopicTitle(mistake.topicId, mistake.topicTitle, lang);
+  const question = getLocalizedQuestion(mistake.topicId, mistake.question, lang);
 
   const handlePick = (idx: number) => {
     if (picked !== null) return;
     setPicked(idx);
-    if (idx === mistake.question.correctIndex) {
+    if (idx === question.correctIndex) {
       soundEngine.play('correct');
     } else {
       soundEngine.play('wrong');
@@ -434,22 +530,23 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
 
   return (
     <div className="ios-card-quiet p-4 space-y-3">
-
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
-          {mistake.topicTitle}
+          {localizedTitle}
         </span>
-        <span className="text-[10px] text-slate-400">محاولات سابقة: {mistake.attempts}</span>
+        <span className="text-[10px] text-slate-400">
+          {t(`محاولات سابقة: ${mistake.attempts}`, `Past attempts: ${mistake.attempts}`)}
+        </span>
       </div>
 
       <p className="text-sm font-semibold text-slate-900 dark:text-white leading-7">
-        <MedicalText text={mistake.question.stem} onSelectTerm={onSelectTerm} />
+        <MedicalText text={question.stem} onSelectTerm={onSelectTerm} />
       </p>
 
       <div className="space-y-2">
-        {mistake.question.options.map((opt, idx) => {
+        {question.options.map((opt, idx) => {
           const answered = picked !== null;
-          const isCorrect = idx === mistake.question.correctIndex;
+          const isCorrect = idx === question.correctIndex;
           const isChosen = idx === picked;
 
           let cls =
@@ -475,9 +572,9 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
                   handlePick(idx);
                 }
               }}
-              className={`w-full text-right rounded-xl border px-3 py-2.5 text-xs leading-6 flex items-center gap-2 transition ${
-                answered ? 'cursor-default' : 'cursor-pointer'
-              } ${cls}`}
+              className={`w-full rounded-xl border px-3 py-2.5 text-xs leading-6 flex items-center gap-2 transition ${
+                isEn ? 'text-left' : 'text-right'
+              } ${answered ? 'cursor-default' : 'cursor-pointer'} ${cls}`}
             >
               {answered && isCorrect && (
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -496,7 +593,7 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
       {picked !== null && (
         <div className="space-y-2.5 animate-fade-in">
           <div className="rounded-xl bg-slate-100/90 dark:bg-slate-800/80 p-3 text-xs text-slate-700 dark:text-slate-200 leading-6">
-            <MedicalText text={mistake.question.explanation} onSelectTerm={onSelectTerm} />
+            <MedicalText text={question.explanation} onSelectTerm={onSelectTerm} />
           </div>
 
           <div className="flex items-center gap-2">
@@ -508,17 +605,17 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
                 className="flex-1 py-2 rounded-xl bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 text-xs font-bold flex items-center justify-center gap-1"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                <span>فهمني أكتر</span>
+                <span>{t('فهمني أكتر', 'Explain Deeper')}</span>
               </button>
             )}
-            {picked === mistake.question.correctIndex ? (
+            {picked === question.correctIndex ? (
               <button
                 type="button"
                 data-sound="soft-tap"
                 onClick={onResolve}
                 className="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"
               >
-                اتقنتها — احذف من «خلي بالك» ✓
+                {t('اتقنتها — احذف من «خلي بالك» ✓', 'Mastered — Clear from List ✓')}
               </button>
             ) : (
               <button
@@ -527,14 +624,14 @@ const MistakeCard: React.FC<MistakeCardProps> = ({
                 onClick={() => setPicked(null)}
                 className="flex-1 py-2 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-200 text-xs font-bold"
               >
-                جرّب تاني
+                {t('جرّب تاني', 'Try Again')}
               </button>
             )}
           </div>
 
           {showDeep && (
             <div className="rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 p-3 text-xs text-slate-700 dark:text-slate-200 leading-6">
-              <MedicalText text={mistake.question.deepExplanation} onSelectTerm={onSelectTerm} />
+              <MedicalText text={question.deepExplanation} onSelectTerm={onSelectTerm} />
             </div>
           )}
         </div>
