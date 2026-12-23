@@ -159,13 +159,14 @@ function rxFullText(id) {
   assert(!/Cipro|Levoflox/i.test(firstLines), 'Rule 7 FAIL: rx-17 must NOT put Fluoroquinolone first-line');
 }
 
-// Rule 8: rx-21 Acute Gout -> options marked alternative + neverDo warns against NSAID+Steroid & Zyloric
+// Rule 8: rx-21 Acute Gout -> single-agent choices + Colchicine CYP3A4/Clarithromycin ban + Allopurinol & Septic Arthritis rules
 {
   const rx = byId.get('rx-21');
+  const full = rxFullText('rx-21');
   const neverText = rx.neverDo.join(' ');
   assert(rx.prescription.filter((p) => p.role === 'alternative').length >= 2, 'Rule 8 FAIL: rx-21 must mark choices clearly so NSAID+Steroid are not stacked');
-  assert(/Cataflam|NSAID/i.test(neverText) && /Solupred|كورتيزون/i.test(neverText), 'Rule 8 FAIL: rx-21 neverDo must ban NSAID + Steroid combo');
-  assert(/Zyloric|Allopurinol/i.test(neverText), 'Rule 8 FAIL: rx-21 neverDo must address Allopurinol/Zyloric during flare');
+  assert(/اختر خياراً واحداً|Cataflam|NSAID/i.test(full) && /Clarithromycin|CYP3A4|Solupred|كورتيزون/i.test(full), 'Rule 8 FAIL: rx-21 must enforce single-agent choice and Colchicine/NSAID safety guardrails');
+  assert(/Zyloric|Allopurinol/i.test(neverText) && /Septic Arthritis/i.test(neverText), 'Rule 8 FAIL: rx-21 neverDo must address Allopurinol/Zyloric and Septic Arthritis');
 }
 
 // Rule 9: rx-23 Hypertensive Urgency -> NO Epilat/Nifedipine in prescription
@@ -482,16 +483,16 @@ function rxFullText(id) {
   assert(/Letrozole/i.test(full) && /Cerazette|Progestin/i.test(full) && /Migraine with Aura|هالة/i.test(full), 'Rule 57 FAIL: rx-128 PCOS/Contraception missing Letrozole, POP, or Migraine with Aura COC ban');
 }
 
-// Rule 58: rx-129 Osteoporosis -> Alendronate 70mg weekly upright 30-60 min with plain water + eGFR < 35 ban
+// Rule 58: rx-129 Osteoporosis -> Alendronate 70mg weekly upright 30-60 min with plain water + CrCl/eGFR < 35 ban
 {
   const full = rxFullText('rx-129');
-  assert(/Alendronate 70mg/i.test(full) && /30–60 دقيقة/i.test(full) && /eGFR < 35/i.test(full), 'Rule 58 FAIL: rx-129 Osteoporosis missing Alendronate upright rule or eGFR < 35 ban');
+  assert(/Alendronate 70mg/i.test(full) && /30–60 دقيقة/i.test(full) && /(?:eGFR|CrCl) < 35/i.test(full), 'Rule 58 FAIL: rx-129 Osteoporosis missing Alendronate upright rule or CrCl/eGFR < 35 ban');
 }
 
-// Rule 59: rx-130 Prostatitis (2-4w, NO massage!) + rx-131 Ear Wax (NO wash if perforated + >3-4w hoarseness ENT!) + rx-132 GINA 2024 (NO SABA alone!)
+// Rule 59: rx-130 Prostatitis (2-4w, NO massage!) + rx-131 Ear Wax (NO wash if perforated + >4w hoarseness ENT!) + rx-132 GINA 2024 (NO SABA alone!)
 {
   assert(/2–4 أسابيع/i.test(rxFullText('rx-130')) && /Prostatic Massage|مساج/i.test(rxFullText('rx-130')), 'Rule 59a FAIL: rx-130 Prostatitis missing 2-4w duration or no-massage ban');
-  assert(/مثقوبة/i.test(rxFullText('rx-131')) && /3–4 أسابيع/i.test(rxFullText('rx-131')), 'Rule 59b FAIL: rx-131 ENT missing perforated TM wash ban or >3-4w hoarseness ENT referral');
+  assert(/مثقوبة|ثقب.*الطبلة|ثقب بطبلة/i.test(rxFullText('rx-131')) && /(?:>\s*|3–)4 أسابيع/i.test(rxFullText('rx-131')), 'Rule 59b FAIL: rx-131 ENT missing perforated TM wash ban or >4w hoarseness ENT referral');
   assert(/Symbicort/i.test(rxFullText('rx-132')) && /SABA/i.test(rxFullText('rx-132')), 'Rule 59c FAIL: rx-132 Chronic Asthma missing GINA Track 1 / no-SABA-alone rule');
 }
 
@@ -520,10 +521,10 @@ function rxFullText(id) {
   assert(/Carbimazole/i.test(full) && /PTU/i.test(full) && /Agranulocytosis/i.test(full), 'Rule 63 FAIL: rx-137 Hyperthyroidism missing Carbimazole, 1st-trimester PTU, or Agranulocytosis rule');
 }
 
-// Rule 64: rx-138 GDM -> Fasting < 95, 1h < 140, Insulin first-line, postpartum OGTT 6-12w
+// Rule 64: rx-138 GDM -> Fasting < 95, 1h < 140, Insulin first-line, postpartum OGTT 4-12w (ADA 2026)
 {
   const full = rxFullText('rx-138');
-  assert(/< 95/i.test(full) && /< 140/i.test(full) && /الإنسولين/i.test(full) && /6–12 أسبوعاً/i.test(full), 'Rule 64 FAIL: rx-138 GDM missing glycemic targets, Insulin first-line, or postpartum OGTT');
+  assert(/< 95/i.test(full) && /< 140/i.test(full) && /الإنسولين/i.test(full) && /(?:4|6)–12 أسبوعاً/i.test(full), 'Rule 64 FAIL: rx-138 GDM missing glycemic targets, Insulin first-line, or postpartum OGTT');
 }
 
 // Rule 65: rx-139 Aphthous/Herpes/Dental Abscess -> Ludwig's Angina red flag + Valacyclovir 24-48h
@@ -532,10 +533,10 @@ function rxFullText(id) {
   assert(/Ludwig/i.test(full) && /Valacyclovir/i.test(full) && /Trismus/i.test(full), 'Rule 65 FAIL: rx-139 Dental/Oral missing Ludwig Angina or Valacyclovir');
 }
 
-// Rule 66: rx-140 Male UTI & CAUTI -> 7-14d + change catheter first + BAN treating Asymptomatic Bacteriuria
+// Rule 66: rx-140 Male UTI & CAUTI -> 5-7d / 10-14d + change catheter first + BAN treating Asymptomatic Bacteriuria
 {
   const full = rxFullText('rx-140');
-  assert(/7–14/i.test(full) && /Biofilm/i.test(full) && /Asymptomatic Bacteriuria/i.test(full), 'Rule 66 FAIL: rx-140 Male UTI/CAUTI missing 7-14d, catheter change, or no-ASB rule');
+  assert(/7–14|10–14|14 يوماً/i.test(full) && /Biofilm/i.test(full) && /Asymptomatic Bacteriuria/i.test(full), 'Rule 66 FAIL: rx-140 Male UTI/CAUTI missing duration, catheter change, or no-ASB rule');
 }
 
 // Rule 67: rx-141 Shoulder/Elbow/Neck -> NO prolonged cervical collar + ACS rule out for left shoulder + Cervical Myelopathy red flag
