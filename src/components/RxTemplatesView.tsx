@@ -780,7 +780,13 @@ export const RxTemplatesView: React.FC<RxTemplatesViewProps> = ({ onBack, onDrug
                       )}
                       {p.duration && (
                         <span className="text-[12px] text-[#64748B] dark:text-[#94A3B8]">
-                          · {p.duration}
+                          ·{' '}
+                          <MedicalText
+                            text={p.duration}
+                            onSelectTerm={openGlossaryTerm}
+                            plainInline
+                            highlightDrugs={false}
+                          />
                         </span>
                       )}
                     </div>

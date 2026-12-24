@@ -214,6 +214,7 @@ html.night-shift[data-liquid-glass='off'] {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     font-size: 16px;
     accent-color: var(--accent-primary);
   }

@@ -7,7 +7,7 @@ export interface GlossaryTermEnglishOverlay {
 }
 
 /**
- * Complete English clinical overlay for all 105 entries in `BUILTIN_MEDICAL_GLOSSARY`.
+ * Complete English clinical overlay for all entries in `BUILTIN_MEDICAL_GLOSSARY`.
  * Keyed by lowercase `term`.
  */
 export const MEDICAL_GLOSSARY_EN: Record<string, GlossaryTermEnglishOverlay> = {
@@ -535,6 +535,1505 @@ export const MEDICAL_GLOSSARY_EN: Record<string, GlossaryTermEnglishOverlay> = {
     englishMeaning: 'Critical clinical danger signs requiring immediate action',
     clinicalNote:
       'Indicators of clinical instability or high-risk pathology requiring immediate intervention, senior escalation, or ICU care.',
+  },
+
+  // ============================================================================
+  // 1) Rx Dosing Abbreviations
+  // ============================================================================
+  od: {
+    englishMeaning: 'Once daily dosing (omni die)',
+    clinicalNote:
+      'Used for long-acting medications; clarify timing with the patient (morning for diuretics/steroids vs evening for statins or sedating drugs).',
+  },
+  bid: {
+    englishMeaning: 'Twice daily dosing (every 12 hours)',
+    clinicalNote:
+      'Standard schedule for Augmentin 1g, Ciprofloxacin, and many antihypertensives; maintain 12-hour spacing for consistent antimicrobial levels.',
+  },
+  tid: {
+    englishMeaning: 'Three times daily dosing (every 8 hours)',
+    clinicalNote:
+      'Common for Metronidazole, Amoxicillin, and analgesics; for antibiotics, emphasize true q8h intervals rather than just meal times.',
+  },
+  qid: {
+    englishMeaning: 'Four times daily dosing (every 6 hours)',
+    clinicalNote:
+      'Used for short-half-life antibiotics, analgesics, and ophthalmic drops; lower adherence than OD/BID so counsel patients clearly.',
+  },
+  qhs: {
+    englishMeaning: 'Once daily at bedtime (quaque hora somni)',
+    clinicalNote:
+      'Preferred timing for sedating antihistamines (Cetirizine), migraine prophylaxis (Amitriptyline), and evening statins.',
+  },
+  pr: {
+    englishMeaning: 'Rectal route (suppository or enema)',
+    clinicalNote:
+      'Valuable in vomiting children (antipyretic suppositories) or active seizures without IV access (rectal Diazepam).',
+  },
+  neb: {
+    englishMeaning: 'Nebulized inhalation session',
+    clinicalNote:
+      'Typically mixes bronchodilator (Salbutamol/Ipratropium) or Budesonide with 2–3 mL normal saline driven by 6–8 L/min O2.',
+  },
+  q4h: {
+    englishMeaning: 'Dosed every 4 hours',
+    clinicalNote:
+      'Used for frequent acute-phase bronchodilators, ophthalmic drops, or closely monitored inpatient analgesics.',
+  },
+  'q4–6h': {
+    englishMeaning: 'Dosed every 4 to 6 hours',
+    clinicalNote:
+      'Typical interval for antipyretics, analgesics, and rescue bronchodilators; always enforce the 24-hour maximum dose (especially Paracetamol).',
+  },
+  q6h: {
+    englishMeaning: 'Dosed every 6 hours (4 doses/day)',
+    clinicalNote:
+      'Standard maximum frequency for adult Paracetamol 1g (4g/day cap) and short-half-life IV beta-lactams like Ampicillin.',
+  },
+  'q6–8h': {
+    englishMeaning: 'Dosed every 6 to 8 hours',
+    clinicalNote:
+      'Common for NSAIDs, Paracetamol, and antispasmodics; stretch toward q8h in elderly, hepatic, or renal patients.',
+  },
+  q8h: {
+    englishMeaning: 'Dosed every 8 hours (3 doses/day)',
+    clinicalNote:
+      'Standard inpatient antimicrobial spacing (Metronidazole, Cefotaxime, IV Co-amoxiclav) to maintain time above MIC.',
+  },
+  'q8–12h': {
+    englishMeaning: 'Dosed every 8 to 12 hours',
+    clinicalNote:
+      'Flexible dosing interval for antiemetics, select antibiotics, and antihypertensives; prefer q12h in elderly or CKD patients.',
+  },
+  q12h: {
+    englishMeaning: 'Dosed every 12 hours (twice daily)',
+    clinicalNote:
+      'Standard schedule for therapeutic Enoxaparin, oral Co-amoxiclav, Ciprofloxacin, and meningitis-dose Ceftriaxone.',
+  },
+  q24h: {
+    englishMeaning: 'Dosed every 24 hours (once daily)',
+    clinicalNote:
+      'Typical for IV Ceftriaxone in most infections, prophylactic Enoxaparin, and renally extended dosing intervals.',
+  },
+  bolus: {
+    englishMeaning: 'Rapid intravenous loading dose or fluid push',
+    clinicalNote:
+      'Hypovolemic/septic shock: 500–1000 mL adult or 10–20 mL/kg pediatric crystalloid; STOP immediately if crackles, hepatomegaly, or gallop emerge!',
+  },
+
+  // ============================================================================
+  // 2) Labs, Gases & Electrolytes
+  // ============================================================================
+  hb: {
+    englishMeaning: 'Oxygen-carrying red cell protein (hemoglobin)',
+    clinicalNote:
+      'Core anemia metric, but remember acute hemorrhage can initially show a NORMAL Hb prior to hemodilution — never rule out acute bleeding by Hb alone!',
+  },
+  wbc: {
+    englishMeaning: 'Total leukocyte count in peripheral blood',
+    clinicalNote:
+      'Neutrophilic leukocytosis supports bacterial infection or stress; severe leukopenia (<4,000) can herald overwhelming sepsis or agranulocytosis.',
+  },
+  rbcs: {
+    englishMeaning: 'Erythrocyte count per microliter of blood',
+    clinicalNote:
+      'Key alongside MCV to separate iron deficiency anemia (low RBC) from beta-thalassemia trait (normal/elevated RBC > 5 million).',
+  },
+  mcv: {
+    englishMeaning: 'Average red blood cell volume (80–100 fL)',
+    clinicalNote:
+      'Classifies anemia immediately: microcytic (<80: IDA/thalassemia), normocytic (acute bleed/chronic disease), macrocytic (>100: B12/folate deficiency).',
+  },
+  rdw: {
+    englishMeaning: 'Variation in red blood cell size (anisocytosis)',
+    clinicalNote:
+      'Rises early in iron deficiency anemia (high RDW), whereas it stays characteristically normal in uncomplicated thalassemia trait.',
+  },
+  reticulocytes: {
+    englishMeaning: 'Newly released immature red blood cells from bone marrow',
+    clinicalNote:
+      'Distinguishes appropriate marrow response (elevated in hemolysis like G6PD or acute bleed) from hypoproliferative anemia (low in IDA/B12/marrow failure).',
+  },
+  ferritin: {
+    englishMeaning: 'Primary indicator of total body iron stores',
+    clinicalNote:
+      'Most specific test for iron deficiency (<30 ng/mL); however, it is an acute-phase reactant and rises falsely in inflammation — interpret alongside CRP.',
+  },
+  lactate: {
+    englishMeaning: 'Marker of tissue hypoperfusion & anaerobic metabolism',
+    clinicalNote:
+      'Cornerstone shock/sepsis biomarker: >2 mmol/L signals hypoperfusion and >4 mmol/L predicts high mortality; always trend clearance after fluids.',
+  },
+  hco3: {
+    englishMeaning: 'Serum bicarbonate acid-base buffer (22–26 mEq/L)',
+    clinicalNote:
+      'Low HCO3 indicates metabolic acidosis (DKA, lactic acidosis, CKD) or respiratory alkalosis compensation; high HCO3 reflects metabolic alkalosis or chronic CO2 retention.',
+  },
+  paco2: {
+    englishMeaning: 'Arterial carbon dioxide tension (35–45 mmHg)',
+    clinicalNote:
+      'Measures alveolar ventilation: elevated PaCO2 signals Type II respiratory failure; in severe acute asthma, even a "normalizing" PaCO2 warns of imminent fatigue!',
+  },
+  pao2: {
+    englishMeaning: 'Arterial oxygen tension (80–100 mmHg on room air)',
+    clinicalNote:
+      'PaO2 < 60 mmHg defines hypoxemic (Type I) respiratory failure; pair with FiO2 (P/F ratio) to grade ARDS severity.',
+  },
+  fio2: {
+    englishMeaning: 'Inspired oxygen concentration (0.21 room air to 1.0)',
+    clinicalNote:
+      'Non-rebreather masks deliver ~0.80–0.90; titrate FiO2 to target SpO2 (94–98% general, 88–92% COPD retainers) to prevent oxygen toxicity or hypercapnia.',
+  },
+  'β-hcg': {
+    englishMeaning: 'Quantitative or qualitative pregnancy hormone assay',
+    clinicalNote:
+      'Golden ER rule: EVERY woman of childbearing age presenting with abdominal pain, vaginal bleeding, or syncope needs a STAT pregnancy test to rule out ectopic pregnancy!',
+  },
+  crcl: {
+    englishMeaning: 'Estimated creatinine clearance (Cockcroft-Gault)',
+    clinicalNote:
+      'Primary metric for renal drug dose adjustment (LMWH, DOACs, antimicrobials); watch closely for the critical <30 mL/min cutoff.',
+  },
+  egfr: {
+    englishMeaning: 'Estimated glomerular filtration rate for CKD staging',
+    clinicalNote:
+      'Defines CKD stages 1–5; unreliable during unstable AKI — follow daily serum creatinine trends and hourly urine output instead.',
+  },
+  creatinine: {
+    englishMeaning: 'Muscle-derived nitrogenous waste cleared by kidneys',
+    clinicalNote:
+      'Lag indicator: takes 24–48 hours to rise after acute renal insult, and can appear falsely reassuring in frail elderly patients with low muscle mass.',
+  },
+  urea: {
+    englishMeaning: 'Circulating hepatic breakdown product of protein metabolism',
+    clinicalNote:
+      'Rises in renal dysfunction, dehydration, and upper GI bleeding; Urea > 7 mmol/L scores 1 point in CURB-65 for pneumonia severity.',
+  },
+  bun: {
+    englishMeaning: 'Blood urea nitrogen (Urea ÷ 2.14)',
+    clinicalNote:
+      'BUN:Creatinine ratio > 20:1 strongly favors pre-renal azotemia (dehydration/hypoperfusion) or digested blood from UGIB.',
+  },
+  alt: {
+    englishMeaning: 'Hepatocellular injury enzyme (more liver-specific than AST)',
+    clinicalNote:
+      'Marked elevation (>1000 U/L) points to acute viral hepatitis, Paracetamol hepatotoxicity, or ischemic ("shock") liver.',
+  },
+  ast: {
+    englishMeaning: 'Hepatic, cardiac, and skeletal muscle transaminase',
+    clinicalNote:
+      'AST:ALT ratio > 2 suggests alcoholic liver injury or advanced cirrhosis; also rises markedly in rhabdomyolysis.',
+  },
+  alp: {
+    englishMeaning: 'Cholestatic biliary & bone turnover enzyme',
+    clinicalNote:
+      'Elevated prominently in biliary obstruction (CBD stone/mass) as well as bone disease and pregnancy; confirm biliary origin with GGT.',
+  },
+  ggt: {
+    englishMeaning: 'Biliary ductal enzyme confirming hepatic ALP source',
+    clinicalNote:
+      'Concomitant GGT + ALP elevation confirms cholestatic liver/biliary pathology (such as choledocholithiasis) rather than bone turnover.',
+  },
+  bilirubin: {
+    englishMeaning: 'Heme breakdown pigment (total, direct & indirect)',
+    clinicalNote:
+      'Direct hyperbilirubinemia causes dark tea-colored urine (biliary obstruction/hepatitis); indirect elevation points to hemolysis or neonatal jaundice.',
+  },
+  ldh: {
+    englishMeaning: 'Ubiquitous cellular turnover & tissue damage enzyme',
+    clinicalNote:
+      'Markedly elevated in hemolysis (with low haptoglobin), HELLP syndrome, lymphoma, and Light criteria for exudative pleural effusions.',
+  },
+  amylase: {
+    englishMeaning: 'Pancreatic and salivary starch-digesting enzyme',
+    clinicalNote:
+      'Rises in acute pancreatitis but is less specific and normalizes faster than Lipase; can also rise in parotitis, bowel obstruction, or ruptured ectopic.',
+  },
+  lipase: {
+    englishMeaning: 'Preferred specific pancreatic enzyme biomarker',
+    clinicalNote:
+      'Diagnostic gold standard for acute pancreatitis when ≥ 3× upper limit of normal alongside classic epigastric pain radiating to the back.',
+  },
+  fibrinogen: {
+    englishMeaning: 'Clotting Factor I essential for stable clot formation',
+    clinicalNote:
+      'In postpartum hemorrhage (PPH) and DIC, fibrinogen < 200 mg/dL signals critical consumptive coagulopathy requiring urgent Cryoprecipitate or FFP.',
+  },
+  tsh: {
+    englishMeaning: 'Pituitary hormone regulating thyroid gland activity',
+    clinicalNote:
+      'Best first-line thyroid screen: high = primary hypothyroidism, suppressed = hyperthyroidism; always order in unexplained AF or palpitations.',
+  },
+  ft4: {
+    englishMeaning: 'Active unbound circulating thyroxine hormone',
+    clinicalNote:
+      'Paired with TSH to quantify hyperthyroidism/hypothyroidism severity and monitor Carbimazole or Levothyroxine titration.',
+  },
+  pth: {
+    englishMeaning: 'Parathyroid hormone controlling calcium-phosphate balance',
+    clinicalNote:
+      'Distinguishes PTH-mediated hypercalcemia (hyperparathyroidism) from malignancy, and confirms post-thyroidectomy hypoparathyroidism.',
+  },
+  ige: {
+    englishMeaning: 'Allergic antibody mediating Type I hypersensitivity',
+    clinicalNote:
+      'Drives mast-cell degranulation in asthma, urticaria, allergic rhinitis, and anaphylaxis; also rises in parasitic infections.',
+  },
+  afp: {
+    englishMeaning: 'Oncofetal protein tumor marker for HCC',
+    clinicalNote:
+      'Used alongside 6-monthly abdominal ultrasound for hepatocellular carcinoma (HCC) surveillance in cirrhotic patients.',
+  },
+  ogtt: {
+    englishMeaning: 'Standardized oral glucose challenge test',
+    clinicalNote:
+      'Gold standard for diagnosing gestational diabetes mellitus (GDM) at 24–28 weeks using a 75g oral glucose load (fasting, 1h, 2h).',
+  },
+  bnp: {
+    englishMeaning: 'Ventricular stretch biomarker for heart failure',
+    clinicalNote:
+      'High-yield ER tool separating cardiac dyspnea (HF) from pulmonary causes; normal BNP/NT-proBNP strongly rules out acute heart failure.',
+  },
+  'ck-mb': {
+    englishMeaning: 'Myocardial creatine kinase isoenzyme',
+    clinicalNote:
+      'Largely superseded by high-sensitivity Troponin for ACS diagnosis, though occasionally used when assessing early re-infarction.',
+  },
+  cohb: {
+    englishMeaning: 'Carbon monoxide-bound hemoglobin percentage',
+    clinicalNote:
+      'Classic winter gas-heater/charcoal poisoning: standard pulse oximetry reads falsely normal! Confirm by co-oximetry and give 100% O2 STAT.',
+  },
+  qtc: {
+    englishMeaning: 'Rate-corrected ventricular repolarization interval on ECG',
+    clinicalNote:
+      'QTc > 500 ms carries high risk of lethal Torsades de Pointes; avoid combining QT-prolonging drugs (Ondansetron, macrolides, Haloperidol) and correct K+/Mg2+.',
+  },
+  'ionized calcium': {
+    englishMeaning: 'Physiologically active free serum calcium (1.15–1.30 mmol/L)',
+    clinicalNote:
+      'More accurate than total calcium in hypoalbuminemia, respiratory alkalosis, or acute tetany/massive transfusion.',
+  },
+
+  // ============================================================================
+  // 3) Clinical Scores, Signs & Bedside Tools
+  // ============================================================================
+  centor: {
+    englishMeaning: 'Clinical probability score for Group A Strep pharyngitis',
+    clinicalNote:
+      'Scores tonsillar exudates, tender anterior cervical nodes, fever, absence of cough, and age; prevents unnecessary antibiotic prescribing in viral sore throats.',
+  },
+  radt: {
+    englishMeaning: 'Point-of-care throat swab for Group A Streptococcus',
+    clinicalNote:
+      'Rapid antigen test confirming GAS pharyngitis within minutes in intermediate-to-high Centor scores before starting Penicillin/Amoxicillin.',
+  },
+  psi: {
+    englishMeaning: 'Comprehensive 20-variable pneumonia mortality & admission score',
+    clinicalNote:
+      'More nuanced than CURB-65 for identifying low-risk CAP patients (Classes I–II) safe for outpatient therapy vs inpatient care.',
+  },
+  alvarado: {
+    englishMeaning: '10-point clinical score for acute appendicitis (MANTRELS)',
+    clinicalNote:
+      'Score < 4 makes appendicitis unlikely, 5–6 warrants imaging/observation, and ≥ 7 indicates high probability needing prompt surgical evaluation.',
+  },
+  wells: {
+    englishMeaning: 'Pre-test probability score for DVT or Pulmonary Embolism',
+    clinicalNote:
+      'Guides diagnostic pathway: low probability -> D-dimer to rule out; high probability -> proceed directly to duplex US (DVT) or CTPA (PE).',
+  },
+  perc: {
+    englishMeaning: '8-item bedside rule excluding PE without lab testing',
+    clinicalNote:
+      'If clinical suspicion is low AND all 8 PERC criteria are met (age <50, HR <100, SpO2 ≥ 95%, etc.), PE is ruled out without even ordering D-dimer.',
+  },
+  'cha2ds2-vasc': {
+    englishMeaning: 'Thromboembolic stroke risk score in non-valvular AF',
+    clinicalNote:
+      'Guides long-term oral anticoagulation (DOAC/Warfarin): strongly indicated at ≥ 2 in men or ≥ 3 in women to prevent disabling stroke.',
+  },
+  'has-bled': {
+    englishMeaning: 'Major bleeding risk assessment for anticoagulated patients',
+    clinicalNote:
+      'Score ≥ 3 is NOT a reason to withhold anticoagulation in AF; instead it flags modifiable bleeding risks (uncontrolled BP, NSAIDs, labile INR) to fix.',
+  },
+  nihss: {
+    englishMeaning: 'Standardized 0–42 neurologic deficit scale in acute stroke',
+    clinicalNote:
+      'Quantifies acute stroke severity, guides IV thrombolysis/thrombectomy eligibility, and tracks neurologic recovery or deterioration.',
+  },
+  heart: {
+    englishMeaning: 'ER chest pain risk stratification score (0–10)',
+    clinicalNote:
+      'History, ECG, Age, Risk factors, Troponin: 0–3 very low MACE risk (safe discharge pathway), 4–6 admit/observe, ≥ 7 urgent cardiology intervention.',
+  },
+  timi: {
+    englishMeaning: '14-day risk score for death/MI in unstable angina & NSTEMI',
+    clinicalNote:
+      'Stratifies ischemic risk in NSTE-ACS to guide intensity of antithrombotic therapy and timing of coronary angiography.',
+  },
+  grace: {
+    englishMeaning: 'Validated in-hospital & 6-month ACS mortality predictor',
+    clinicalNote:
+      'Gold-standard score guiding invasive timing in NSTEMI — a GRACE score > 140 mandates an early invasive strategy (<24 hours).',
+  },
+  'child-pugh': {
+    englishMeaning: 'Cirrhosis severity & prognosis classification (Classes A–C)',
+    clinicalNote:
+      'Combines ascites, encephalopathy, bilirubin, albumin, and INR; crucial for hepatic drug dose adjustments and perioperative risk assessment.',
+  },
+  meld: {
+    englishMeaning: '3-month mortality predictor in end-stage liver disease',
+    clinicalNote:
+      'Calculated from Bilirubin, INR, and Creatinine (plus Na+ in MELD-Na); prioritizes liver transplantation and assesses severe cirrhotic prognosis.',
+  },
+  apgar: {
+    englishMeaning: 'Newborn 0–10 physiological transition score at 1 & 5 min',
+    clinicalNote:
+      'Evaluates Appearance, Pulse, Grimace, Activity, Respiration; NEVER delay neonatal resuscitation waiting for the 1-minute Apgar score!',
+  },
+  westley: {
+    englishMeaning: 'Clinical severity score for pediatric croup (0–17)',
+    clinicalNote:
+      'Grades croup as mild (≤2), moderate (3–7), or severe (≥8) using stridor at rest, retractions, air entry, cyanosis, and mentation to guide nebulized Epinephrine.',
+  },
+  parkland: {
+    englishMeaning: '24-hour fluid resuscitation formula for major burns',
+    clinicalNote:
+      '4 mL × weight (kg) × %TBSA of Ringer Lactate: give HALF over the first 8 hours from the TIME OF BURN (not arrival!) and the rest over the next 16 hours.',
+  },
+  'holliday-segar': {
+    englishMeaning: 'Pediatric hourly maintenance IV fluid formula (4-2-1 rule)',
+    clinicalNote:
+      '4 mL/kg/hr for first 10 kg + 2 mL/kg/hr for next 10 kg + 1 mL/kg/hr thereafter; use isotonic fluids with dextrose to prevent iatrogenic hyponatremia.',
+  },
+  mentzer: {
+    englishMeaning: 'MCV ÷ RBC count ratio separating IDA from thalassemia trait',
+    clinicalNote:
+      'Mentzer Index < 13 favors beta-thalassemia trait (normal/high RBC count), while > 13 favors iron deficiency anemia (low RBC count).',
+  },
+  pat: {
+    englishMeaning: '30-second across-the-room pediatric rapid triage tool',
+    clinicalNote:
+      'Assesses Appearance, Work of Breathing, and Circulation to skin without touching the child — spots shock and respiratory failure before hypotension occurs.',
+  },
+  ticls: {
+    englishMeaning: '5-point mnemonic for the PAT Appearance assessment',
+    clinicalNote:
+      'Tone, Interactiveness, Consolability, Look/Gaze, Speech/Cry — a limp, staring, inconsolable child demands immediate emergency stabilization.',
+  },
+  hints: {
+    englishMeaning: 'Bedside oculomotor exam separating stroke from vestibular neuritis',
+    clinicalNote:
+      'Apply ONLY in acute continuous vertigo with nystagmus: a normal Head-Impulse, direction-changing Nystagmus, or vertical Skew deviation signals posterior stroke!',
+  },
+  tokyo: {
+    englishMeaning: 'International TG18 diagnostic & grading criteria for biliary infection',
+    clinicalNote:
+      'Standardizes diagnosis and severity grading (Grades I–III) of acute cholecystitis and acute cholangitis to guide IV antibiotics, drainage/ERCP, and surgery.',
+  },
+  murphy: {
+    englishMeaning: 'Abrupt inspiratory arrest during deep RUQ palpation',
+    clinicalNote:
+      'Classic bedside (and sonographic) sign of acute cholecystitis as the inflamed gallbladder descends onto the examiner’s fingers.',
+  },
+  mcburney: {
+    englishMeaning: 'Point one-third from right ASIS to umbilicus',
+    clinicalNote:
+      'Classic site of maximal localized tenderness in acute appendicitis once parietal peritoneal irritation develops.',
+  },
+  rovsing: {
+    englishMeaning: 'Right lower quadrant pain elicited by left lower quadrant palpation',
+    clinicalNote:
+      'High-specificity bedside sign of localized right iliac fossa peritoneal irritation in acute appendicitis.',
+  },
+  kernig: {
+    englishMeaning: 'Painful resistance to knee extension with hip flexed at 90°',
+    clinicalNote:
+      'Positive sign supports meningeal irritation (meningitis/SAH), but low sensitivity means a negative test NEVER rules out meningitis!',
+  },
+  brudzinski: {
+    englishMeaning: 'Involuntary hip and knee flexion upon passive neck flexion',
+    clinicalNote:
+      'Classic bedside sign of meningismus in bacterial meningitis or subarachnoid hemorrhage; absence does not exclude CNS infection.',
+  },
+  chvostek: {
+    englishMeaning: 'Ipsilateral facial twitching upon tapping the facial nerve anterior to the ear',
+    clinicalNote:
+      'Bedside indicator of neuromuscular excitability from hypocalcemia/hypomagnesemia, though less specific than Trousseau sign.',
+  },
+  trousseau: {
+    englishMeaning: 'Carpopedal spasm induced by inflating a BP cuff above SBP for 3 minutes',
+    clinicalNote:
+      'More sensitive and specific than Chvostek sign for latent tetany caused by clinically significant hypocalcemia.',
+  },
+  hutchinson: {
+    englishMeaning: 'Zoster vesicles on the tip or side of the nose',
+    clinicalNote:
+      'Indicates nasociliary nerve involvement in Herpes Zoster Ophthalmicus — high risk of corneal blindness requiring immediate oral antiviral + same-day Ophthalmology ER!',
+  },
+  charcot: {
+    englishMeaning: 'Classic triad of fever/rigors, jaundice & RUQ pain (Acute Cholangitis)',
+    clinicalNote:
+      'Signals ascending cholangitis requiring broad-spectrum IV antibiotics and urgent biliary decompression (ERCP); also referenced in diabetic Charcot neuroarthropathy.',
+  },
+  'target sign': {
+    englishMeaning: 'Concentric bullseye/doughnut bowel rings on abdominal ultrasound',
+    clinicalNote:
+      'Pathognomonic sonographic finding of pediatric intussusception requiring prompt non-operative pneumatic or hydrostatic enema reduction.',
+  },
+  kussmaul: {
+    englishMeaning: 'Deep, rapid, labored compensatory acidotic breathing',
+    clinicalNote:
+      'Physiologic respiratory compensation to blow off CO2 in severe metabolic acidosis — classic red-flag sign of DKA with clear lung auscultation.',
+  },
+  tripod: {
+    englishMeaning: 'Leaning forward on outstretched hands with extended neck',
+    clinicalNote:
+      'Ominous posture of severe upper or lower airway obstruction (epiglottitis, severe asthma/COPD) — NEVER force the patient supine!',
+  },
+  asterixis: {
+    englishMeaning: 'Brief arrhythmic wrist flapping upon dorsiflexion (negative myoclonus)',
+    clinicalNote:
+      'Hallmark bedside sign of hepatic encephalopathy (HE), also seen in severe hypercapnia (CO2 narcosis) and uremia.',
+  },
+  gallop: {
+    englishMeaning: 'Extra diastolic heart sound (S3 / S4) mimicking a horse gallop',
+    clinicalNote:
+      'S3 gallop signifies ventricular volume overload/heart failure; in a shocked child, hepatomegaly + gallop signals cardiogenic shock — STOP fluid boluses!',
+  },
+  crt: {
+    englishMeaning: 'Time for blanched skin/nailbed to regain color (normal < 2s)',
+    clinicalNote:
+      'Press sternum or fingertip for 5 seconds; CRT > 3 seconds is an early, sensitive bedside indicator of hypoperfusion, dehydration, or shock.',
+  },
+  trismus: {
+    englishMeaning: 'Painful spasm restricting jaw opening (lockjaw)',
+    clinicalNote:
+      'Major airway red flag in peritonsillar abscess (quinsy), Ludwig angina, deep neck space infection, and tetanus.',
+  },
+  sirs: {
+    englishMeaning: 'Systemic inflammatory response (≥2 of temp, HR, RR, WBC criteria)',
+    clinicalNote:
+      'Sensitive bedside screen for systemic inflammation driven by infection, pancreatitis, burns, or trauma.',
+  },
+  sofa: {
+    englishMeaning: '6-organ ICU dysfunction score defining clinical sepsis',
+    clinicalNote:
+      'Scores respiration, platelets, bilirubin, cardiovascular MAP, GCS, and renal function; an acute rise ≥ 2 points with infection defines Sepsis.',
+  },
+  tod: {
+    englishMeaning: 'Acute hypertensive injury to brain, heart, lungs, kidneys, aorta, or retina',
+    clinicalNote:
+      'The decisive ER branch point: presence of TOD defines Hypertensive Emergency (controlled IV titration), whereas absence allows gradual oral lowering.',
+  },
+
+  // ============================================================================
+  // 4) ER / ICU / Imaging / Procedures
+  // ============================================================================
+  icu: {
+    englishMeaning: 'Intensive care unit for critical organ support',
+    clinicalNote:
+      'Dedicated to hemodynamically unstable or critically ill patients requiring mechanical ventilation, vasopressors, or continuous invasive monitoring.',
+  },
+  picu: {
+    englishMeaning: 'Pediatric intensive care unit',
+    clinicalNote:
+      'Manages critically ill infants and children with shock, respiratory failure, refractory status epilepticus, or severe DKA.',
+  },
+  ccu: {
+    englishMeaning: 'Coronary / cardiac intensive care unit',
+    clinicalNote:
+      'Specialized unit for STEMI, high-risk NSTEMI, malignant arrhythmias, and cardiogenic shock with continuous telemetry monitoring.',
+  },
+  ent: {
+    englishMeaning: 'Otolaryngology (ear, nose & throat specialty)',
+    clinicalNote:
+      'Emergent consultation needed for peritonsillar abscess (quinsy), epiglottitis, intractable posterior epistaxis, or airway foreign bodies.',
+  },
+  lp: {
+    englishMeaning: 'Diagnostic cerebrospinal fluid sampling via spinal needle',
+    clinicalNote:
+      'Confirms meningitis and SAH; NEVER delay empiric IV antibiotics waiting for LP or head CT when acute bacterial meningitis is suspected!',
+  },
+  mri: {
+    englishMeaning: 'Radiation-free magnetic resonance soft-tissue imaging',
+    clinicalNote:
+      'Gold standard for acute ischemic stroke, cauda equina syndrome, and CNS/MSK lesions; strictly screen for non-MRI-conditional metallic implants/pacemakers.',
+  },
+  ctpa: {
+    englishMeaning: 'CT pulmonary angiogram with IV contrast',
+    clinicalNote:
+      'Gold-standard diagnostic test for acute pulmonary embolism (PE); check renal function and contrast allergy, or use bedside echo if too unstable to transport.',
+  },
+  tvus: {
+    englishMeaning: 'High-resolution transvaginal pelvic ultrasound',
+    clinicalNote:
+      'Far superior to transabdominal ultrasound for diagnosing early ectopic pregnancy, adnexal torsion, and first-trimester bleeding causes.',
+  },
+  ercp: {
+    englishMeaning: 'Endoscopic biliary duct imaging & stone extraction',
+    clinicalNote:
+      'Life-saving urgent decompression procedure for acute ascending cholangitis and symptomatic common bile duct (CBD) stones.',
+  },
+  kub: {
+    englishMeaning: 'Plain abdominal radiograph covering kidneys, ureters & bladder',
+    clinicalNote:
+      'Visualizes radiopaque stones (calcium oxalate/phosphate), though low-dose non-contrast CT KUB is the definitive diagnostic standard for ureteric calculi.',
+  },
+  eeg: {
+    englishMeaning: 'Scalp electrical brainwave recording',
+    clinicalNote:
+      'Essential for epilepsy classification and detecting non-convulsive status epilepticus (NCSE) in patients failing to wake after seizures.',
+  },
+  bipap: {
+    englishMeaning: 'Bilevel positive airway pressure non-invasive ventilation',
+    clinicalNote:
+      'First-line ventilatory support in hypercapnic COPD exacerbations with respiratory acidosis; requires an alert patient able to protect their airway.',
+  },
+  cpap: {
+    englishMeaning: 'Continuous positive airway pressure mask therapy',
+    clinicalNote:
+      'Highly effective in acute cardiogenic pulmonary edema to rapidly improve oxygenation and reduce intubation rates, and chronically for obstructive sleep apnea.',
+  },
+  niv: {
+    englishMeaning: 'Mask-based non-invasive positive pressure ventilation (CPAP/BiPAP)',
+    clinicalNote:
+      'Reduces intubation and mortality in COPD exacerbations and pulmonary edema; contraindicated in coma, active vomiting, facial trauma, or refractory shock.',
+  },
+  bvm: {
+    englishMeaning: 'Manual bag-valve-mask resuscitator (Ambu bag)',
+    clinicalNote:
+      'Primary emergency ventilation tool; prioritize a tight mask seal (C-E grip) and avoid hyperventilation (deliver 1 breath every 6 seconds in adults).',
+  },
+  mdi: {
+    englishMeaning: 'Pressurized metered-dose handheld inhaler',
+    clinicalNote:
+      'Equally effective to nebulizers in mild-to-moderate asthma exacerbations when paired with a valved holding spacer and proper inhalation technique.',
+  },
+  spacer: {
+    englishMeaning: 'Valved holding chamber attached to an MDI inhaler',
+    clinicalNote:
+      'Dramatically improves lower-airway drug deposition and reduces oral thrush; essential for all children and elderly patients using MDIs.',
+  },
+  foley: {
+    englishMeaning: 'Indwelling balloon-retained urinary bladder catheter',
+    clinicalNote:
+      'Relieves urinary retention and tracks hourly urine output in shock/burns; strictly contraindicated if urethral injury is suspected (blood at meatus after pelvic trauma)!',
+  },
+  io: {
+    englishMeaning: 'Intraosseous bone-marrow vascular access route',
+    clinicalNote:
+      'Rapid life-saving fallback if peripheral IV fails within 60–90 seconds during arrest or pediatric shock; safely accepts all IV drugs and fluids.',
+  },
+  pef: {
+    englishMeaning: 'Maximum expiratory flow rate on handheld peak flow meter',
+    clinicalNote:
+      'Quantifies acute asthma airflow limitation: PEF < 50% predicted = severe attack; < 33% = life-threatening exacerbation.',
+  },
+  ivf: {
+    englishMeaning: 'Intravenous crystalloid or maintenance fluid therapy',
+    clinicalNote:
+      'Match choice and rate to physiology (balanced crystalloids/NS for hypovolemia); strictly avoid volume overload in heart failure, CKD, and elderly patients.',
+  },
+  prbc: {
+    englishMeaning: 'Concentrated red blood cell transfusion unit',
+    clinicalNote:
+      'Typically indicated when Hb < 7 g/dL (< 8 g/dL in ACS) or in unstable acute hemorrhage; 1 unit raises adult Hb by approximately 1 g/dL.',
+  },
+  ffp: {
+    englishMeaning: 'Plasma containing all soluble coagulation factors',
+    clinicalNote:
+      'Used at 10–15 mL/kg for active bleeding with coagulopathy (DIC, massive transfusion protocol, or severe hepatic failure).',
+  },
+  pcc: {
+    englishMeaning: 'Rapid-acting Vitamin K-dependent clotting factor concentrate',
+    clinicalNote:
+      'Fastest, lowest-volume agent for immediate reversal of life-threatening Warfarin hemorrhage (always pair with IV Vitamin K for sustained reversal).',
+  },
+  rsi: {
+    englishMeaning: 'Rapid sequence intubation (induction + paralytic)',
+    clinicalNote:
+      'Administers a fast-acting sedative and neuromuscular blocker immediately after pre-oxygenation to secure the ER airway while minimizing aspiration risk.',
+  },
+  ett: {
+    englishMeaning: 'Cuffed or uncuffed tracheal airway tube',
+    clinicalNote:
+      'Definitive airway protection; immediately confirm tracheal placement via waveform capnography, bilateral breath sounds, and absence of epigastric gurgling.',
+  },
+  rosc: {
+    englishMeaning: 'Return of spontaneous palpable circulation after CPR',
+    clinicalNote:
+      'Immediately initiate post-cardiac arrest care: titrate SpO2 92–98%, maintain MAP ≥ 65 mmHg, obtain 12-lead ECG STAT, and treat the underlying arrest cause.',
+  },
+  pea: {
+    englishMeaning: 'Organized ECG electrical rhythm without a palpable pulse',
+    clinicalNote:
+      'Non-shockable cardiac arrest! Continue high-quality CPR + IV Epinephrine 1 mg q3–5 min while aggressively reversing the Hs & Ts.',
+  },
+  asystole: {
+    englishMeaning: 'Flat-line absence of ventricular electrical activity',
+    clinicalNote:
+      'Confirm leads/gain (rule out fine VF); non-shockable arrest managed with uninterrupted CPR, Epinephrine q3–5 min, and reversal of Hs & Ts.',
+  },
+  tcp: {
+    englishMeaning: 'External adhesive-pad electrical cardiac pacing',
+    clinicalNote:
+      'Immediate bridge for unstable symptomatic bradycardia refractory to Atropine or high-grade AV block (Mobitz II / 3rd-degree) pending transvenous pacing.',
+  },
+  cardioversion: {
+    englishMeaning: 'R-wave synchronized electrical shock for unstable tachyarrhythmias',
+    clinicalNote:
+      'Indicated for unstable patients WITH A PULSE (hypotension, shock, ischemia, pulmonary edema) in AF, flutter, SVT, or VT — always engage SYNC mode!',
+  },
+  defibrillation: {
+    englishMeaning: 'Unsynchronized high-energy shock for VF / pulseless VT',
+    clinicalNote:
+      'Deliver immediately for shockable cardiac arrest (150–200 J biphasic) and resume chest compressions immediately without checking pulse first.',
+  },
+  intubation: {
+    englishMeaning: 'Placement of an endotracheal tube to secure the airway',
+    clinicalNote:
+      'Indicated for failure to protect airway (GCS ≤ 8), refractory respiratory failure, or impending airway edema/obstruction (inhalation burn, anaphylaxis).',
+  },
+  tbsa: {
+    englishMeaning: 'Percentage of total body surface area burned',
+    clinicalNote:
+      'Estimated via Rule of Nines or patient palm (= 1%); include only partial- and full-thickness burns (exclude superficial erythema) in Parkland fluid calculations.',
+  },
+  ruq: {
+    englishMeaning: 'Right upper abdominal quadrant (liver & biliary tree)',
+    clinicalNote:
+      'Primary site of pain in cholecystitis, biliary colic, cholangitis, and severe preeclampsia/HELLP syndrome in pregnancy!',
+  },
+  rif: {
+    englishMeaning: 'Right iliac fossa / right lower abdominal quadrant',
+    clinicalNote:
+      'Classic localization for acute appendicitis; in women of childbearing age, always exclude ectopic pregnancy and ovarian torsion.',
+  },
+  luq: {
+    englishMeaning: 'Left upper abdominal quadrant (spleen, stomach, pancreatic tail)',
+    clinicalNote:
+      'LUQ pain or left lower rib trauma mandates bedside FAST ultrasound to rule out splenic rupture and hemoperitoneum.',
+  },
+  llq: {
+    englishMeaning: 'Left lower abdominal quadrant (sigmoid colon & left adnexa)',
+    clinicalNote:
+      'Classic site of acute diverticulitis in older adults; in women, always consider left ectopic pregnancy or ovarian torsion.',
+  },
+  d5w: {
+    englishMeaning: '5% Dextrose in water (free-water IV solution)',
+    clinicalNote:
+      'Used for free-water replacement in hypernatremia and added during DKA insulin infusion once glucose falls below 250 mg/dL — NEVER for shock resuscitation!',
+  },
+  d10w: {
+    englishMeaning: '10% Dextrose in water IV solution',
+    clinicalNote:
+      'Preferred, vein-safe dextrose concentration for treating acute hypoglycemia in infants/children (2–5 mL/kg IV) and adults alike.',
+  },
+
+  // ============================================================================
+  // 5) Drug Classes & Immunologics (Non-Brand)
+  // ============================================================================
+  arb: {
+    englishMeaning: 'Angiotensin II receptor blocker (sartans)',
+    clinicalNote:
+      'Examples: Losartan, Valsartan. Cardioprotective/renoprotective alternative to ACEIs without dry cough, but equally teratogenic in pregnancy!',
+  },
+  sglt2i: {
+    englishMeaning: 'Cardiorenal-protective glycosuric diabetes & heart failure class',
+    clinicalNote:
+      'Empagliflozin/Dapagliflozin improve survival in T2DM, HFrEF, HFpEF, and CKD; temporarily hold during acute illness/surgery ("sick-day rule") to prevent Euglycemic DKA!',
+  },
+  'dpp-4i': {
+    englishMeaning: 'Weight-neutral oral incretin enhancer for T2DM',
+    clinicalNote:
+      'Sitagliptin/Vildagliptin/Linagliptin carry very low hypoglycemia risk; renally adjust all agents except Linagliptin.',
+  },
+  'glp-1': {
+    englishMeaning: 'Incretin receptor agonist for T2DM & cardiometabolic weight loss',
+    clinicalNote:
+      'Strong cardiovascular benefit and weight reduction with minimal hypoglycemia; GI nausea is common on titration — avoid in pancreatitis history or medullary thyroid cancer.',
+  },
+  arni: {
+    englishMeaning: 'Sacubitril/Valsartan dual therapy for heart failure',
+    clinicalNote:
+      'Pillar therapy reducing mortality in HFrEF; MUST allow a strict 36-hour washout after stopping any ACEI to prevent fatal angioedema!',
+  },
+  mra: {
+    englishMeaning: 'Aldosterone receptor antagonist (Spironolactone / Eplerenone)',
+    clinicalNote:
+      'Mortality-reducing pillar in HFrEF and first-line for cirrhotic ascites and resistant HTN; routinely monitor serum K+ and renal function.',
+  },
+  doac: {
+    englishMeaning: 'Direct oral anticoagulant (Apixaban, Rivaroxaban, Dabigatran)',
+    clinicalNote:
+      'Fixed dosing without routine INR checks for NVAF and VTE, but strictly contraindicated in mechanical heart valves, moderate-severe mitral stenosis, and pregnancy.',
+  },
+  ufh: {
+    englishMeaning: 'Intravenous unfractionated heparin anticoagulant',
+    clinicalNote:
+      'Preferred in severe renal failure (CrCl < 30 mL/min) or imminent procedures due to short half-life and Protamine reversibility; monitor aPTT and platelets (HIT).',
+  },
+  dapt: {
+    englishMeaning: 'Dual antiplatelet therapy (Aspirin + P2Y12 inhibitor)',
+    clinicalNote:
+      'Standard post-ACS and post-PCI stent protection (typically 12 months); NEVER interrupt prematurely without Cardiology approval due to catastrophic stent thrombosis!',
+  },
+  'beta-blocker': {
+    englishMeaning: 'Beta-adrenergic blocker for HF, angina, rate control & HTN',
+    clinicalNote:
+      'Core therapy in stable HFrEF, post-MI, and AF rate control; avoid in acute decompensated shock, severe bradycardia/AV block, and asthma (especially non-selective agents).',
+  },
+  ssri: {
+    englishMeaning: 'First-line antidepressant & anxiolytic class',
+    clinicalNote:
+      'Sertraline/Escitalopram/Fluoxetine are first-line for depression and GAD; therapeutic effect takes 2–4 weeks — taper gradually rather than stopping abruptly.',
+  },
+  snri: {
+    englishMeaning: 'Dual serotonin-norepinephrine reuptake inhibitor',
+    clinicalNote:
+      'Effective for depression, anxiety, and neuropathic pain (Duloxetine/Venlafaxine); monitor blood pressure at higher doses and taper to prevent withdrawal.',
+  },
+  tca: {
+    englishMeaning: 'Tricyclic antidepressant (low-dose neuropathic/headache prophylaxis)',
+    clinicalNote:
+      'Low-dose Amitriptyline is effective for tension/migraine prophylaxis; overdose causes lethal QRS widening and ventricular arrhythmias (antidote: IV Sodium Bicarbonate)!',
+  },
+  mart: {
+    englishMeaning: 'Single-inhaler Maintenance And Reliever Therapy (GINA asthma)',
+    clinicalNote:
+      'Uses ICS-Formoterol for both daily controller and PRN rescue — markedly reduces severe asthma exacerbations compared with SABA-only relief.',
+  },
+  laba: {
+    englishMeaning: 'Long-acting beta-2 bronchodilator (12–24h duration)',
+    clinicalNote:
+      'Examples: Formoterol, Salmeterol. NEVER prescribe as monotherapy in asthma without an ICS due to increased risk of fatal asthma attacks!',
+  },
+  lama: {
+    englishMeaning: 'Long-acting anticholinergic maintenance bronchodilator',
+    clinicalNote:
+      'Example: Tiotropium. Cornerstone controller for COPD and add-on therapy in poorly controlled asthma to prevent exacerbations.',
+  },
+  'ics-formoterol': {
+    englishMeaning: 'Combined inhaled corticosteroid + rapid-onset LABA inhaler',
+    clinicalNote:
+      'GINA Track-1 preferred reliever and controller across all asthma steps — Formoterol opens airways within minutes while ICS treats underlying inflammation.',
+  },
+  sulfonylurea: {
+    englishMeaning: 'Oral insulin-secreting sulfonylurea class for T2DM',
+    clinicalNote:
+      'Glimepiride/Gliclazide carry high risk of prolonged, recurrent hypoglycemia especially in elderly/CKD patients — observe for 24h after any severe low!',
+  },
+  cocs: {
+    englishMeaning: 'Combined estrogen-progestin oral contraceptive pills',
+    clinicalNote:
+      'Effective contraception and AUB/PCOS control, but strictly contraindicated in migraine with aura, prior VTE, uncontrolled HTN, smoker ≥ 35y, and early postpartum/lactation!',
+  },
+  pop: {
+    englishMeaning: 'Estrogen-free progestin-only contraceptive pill',
+    clinicalNote:
+      'Safe first-line hormonal contraceptive during breastfeeding and for women with estrogen contraindications (HTN, VTE history, migraine with aura).',
+  },
+  bqt: {
+    englishMeaning: '14-day Bismuth Quadruple Therapy for H. pylori eradication',
+    clinicalNote:
+      'PPI + Bismuth + Tetracycline + Metronidazole — preferred first-line regimen in high-clarithromycin-resistance regions and penicillin-allergic patients.',
+  },
+  ult: {
+    englishMeaning: 'Chronic urate-lowering therapy for recurrent gout',
+    clinicalNote:
+      'Allopurinol or Febuxostat titrated to target serum urate < 6 mg/dL; start low with anti-inflammatory flare prophylaxis and NEVER stop existing ULT during an acute flare!',
+  },
+  met: {
+    englishMeaning: 'Medical expulsive therapy to facilitate ureteric stone passage',
+    clinicalNote:
+      'Off-label Tamsulosin 0.4 mg OD facilitates passage of distal ureteric stones 5–10 mm in afebrile, non-obstructed patients with controlled pain.',
+  },
+  'anti-d': {
+    englishMeaning: 'Rh(D) immune globulin preventing maternal alloimmunization',
+    clinicalNote:
+      'Administer to Rh-negative mothers within 72h of delivering an Rh+ infant, miscarriage, ectopic pregnancy, or antepartum bleeding, and routinely at 28 weeks.',
+  },
+  tig: {
+    englishMeaning: 'Human tetanus immune globulin for immediate passive immunity',
+    clinicalNote:
+      'Given alongside Tetanus Toxoid (in a separate limb) for tetanus-prone dirty/deep wounds in unvaccinated or uncertain-status patients.',
+  },
+  erig: {
+    englishMeaning: 'Equine or human rabies immune globulin for Category III bites',
+    clinicalNote:
+      'Mandatory on Day 0 for unvaccinated patients with bleeding/deep/facial/hand animal bites; infiltrate maximally into and around the wound alongside rabies vaccine.',
+  },
+  ivig: {
+    englishMeaning: 'Pooled human intravenous immunoglobulin therapy',
+    clinicalNote:
+      'First-line immunomodulatory therapy in Guillain-Barre syndrome (GBS), Kawasaki disease, severe acute ITP, and select autoimmune emergencies.',
+  },
+  rh: {
+    englishMeaning: 'Rhesus (D) red-cell surface antigen blood typing',
+    clinicalNote:
+      'Routine maternal ABO/Rh typing is mandatory at first antenatal visit and in every vaginal bleed/miscarriage to ensure timely Anti-D prophylaxis.',
+  },
+
+  // ============================================================================
+  // 6) Syndromes, Pathogens & Major Diagnoses
+  // ============================================================================
+  croup: {
+    englishMeaning: 'Viral subglottic swelling causing barking cough & stridor',
+    clinicalNote:
+      'Classic seal-like barking cough, hoarseness, and inspiratory stridor in toddlers; give single-dose Dexamethasone to ALL severities, plus nebulized Epinephrine if stridor occurs at rest.',
+  },
+  epiglottitis: {
+    englishMeaning: 'Life-threatening acute supraglottic bacterial airway obstruction',
+    clinicalNote:
+      'Toxic febrile child in tripod posture with drooling and dysphagia; NEVER examine throat with a tongue depressor — keep child calm with parent and summon Anesthesia/ENT STAT!',
+  },
+  bronchiolitis: {
+    englishMeaning: 'Viral small-airway inflammation in infants < 2 years',
+    clinicalNote:
+      'Most often RSV; management is strictly supportive (nasal saline suctioning, hydration, O2 if SpO2 < 90–92%) — routine bronchodilators, steroids, and antibiotics do NOT help!',
+  },
+  g6pd: {
+    englishMeaning: 'X-linked RBC enzyme deficiency causing oxidative hemolysis',
+    clinicalNote:
+      'Highly prevalent in Egypt! Acute dark "cola" urine and severe anemia triggered by fava beans, TMP-SMX, Nitrofurantoin, Primaquine, or Ciprofloxacin — ALWAYS screen history before prescribing!',
+  },
+  ectopic: {
+    englishMeaning: 'Implantation of pregnancy outside the uterine cavity',
+    clinicalNote:
+      'Must-not-miss ER killer: any woman of reproductive age with lower abdominal pain, vaginal bleeding, or syncope requires STAT β-hCG and transvaginal ultrasound (TVUS)!',
+  },
+  mrsa: {
+    englishMeaning: 'Methicillin-resistant Staphylococcus aureus',
+    clinicalNote:
+      'Resistant to standard beta-lactams; suspect in purulent abscesses, severe skin/soft-tissue infections, or hospital-acquired sepsis (cover with Vancomycin/Linezolid inpatient or Clindamycin/Doxycycline outpatient).',
+  },
+  pseudomonas: {
+    englishMeaning: 'Opportunistic multidrug-resistant Gram-negative bacillus',
+    clinicalNote:
+      'Key pathogen in burns, ICU pneumonia, deep diabetic foot ulcers, and bronchiectasis; requires anti-pseudomonal agents (Piperacillin-Tazobactam, Cefepime, Meropenem, or Ciprofloxacin).',
+  },
+  gas: {
+    englishMeaning: 'Group A beta-hemolytic Streptococcus (S. pyogenes)',
+    clinicalNote:
+      'Primary bacterial cause of exudative pharyngitis, scarlet fever, and erysipelas; 10 days of Penicillin/Amoxicillin prevents acute rheumatic fever.',
+  },
+  ebv: {
+    englishMeaning: 'Epstein-Barr herpesvirus causing infectious mononucleosis',
+    clinicalNote:
+      'Avoid Amoxicillin/Ampicillin in suspected EBV pharyngitis as it precipitates a characteristic widespread maculopapular drug rash!',
+  },
+  mononucleosis: {
+    englishMeaning: 'Acute EBV syndrome of pharyngitis, fever, lymphadenopathy & fatigue',
+    clinicalNote:
+      'Posterior cervical adenopathy and splenomegaly in adolescents/young adults; supportive care plus strict avoidance of contact sports for 3–4 weeks to prevent splenic rupture.',
+  },
+  pertussis: {
+    englishMeaning: 'Highly contagious paroxysmal whooping cough (B. pertussis)',
+    clinicalNote:
+      'Paroxysms of severe coughing ending in an inspiratory whoop or post-tussive vomiting (can present as life-threatening apnea in young infants); treat patient and close contacts with Azithromycin.',
+  },
+  rsv: {
+    englishMeaning: 'Respiratory syncytial virus — leading cause of infant bronchiolitis',
+    clinicalNote:
+      'Peaks in winter causing wheezing, tachypnea, and feeding difficulty in infants; monitor preterm and <2-month infants closely for apnea.',
+  },
+  hiv: {
+    englishMeaning: 'Human immunodeficiency virus causing progressive immunodeficiency',
+    clinicalNote:
+      'Screen in TB, recurrent STIs, and opportunistic infections; after needlestick/occupational exposure, initiate Post-Exposure Prophylaxis (PEP) within 72 hours (ideally < 2h)!',
+  },
+  tb: {
+    englishMeaning: 'Mycobacterium tuberculosis chronic granulomatous infection',
+    clinicalNote:
+      'Suspect with cough > 2–3 weeks, night sweats, weight loss, or hemoptysis; airborne isolation + CXR + sputum AFB/GeneXpert — NEVER prescribe fluoroquinolones for CAP before excluding TB!',
+  },
+  hib: {
+    englishMeaning: 'Haemophilus influenzae type b invasive pediatric pathogen',
+    clinicalNote:
+      'Historically a major cause of epiglottitis and meningitis in unvaccinated children; dramatically reduced by routine pentavalent childhood immunization.',
+  },
+  'c. difficile': {
+    englishMeaning: 'Antibiotic-associated toxin-mediated colitis',
+    clinicalNote:
+      'Severe watery diarrhea and leukocytosis after broad-spectrum antibiotics (Clindamycin, cephalosporins, quinolones); stop offending agent, give ORAL Vancomycin (not IV!), and wash hands with soap & water.',
+  },
+  'status epilepticus': {
+    englishMeaning: 'Continuous seizure ≥ 5 minutes or recurrent seizures without recovery',
+    clinicalNote:
+      'Neurologic emergency! 0–5 min: ABC + O2 + RBS + Benzodiazepine (IM Midazolam / IV Diazepam); 5–20 min: IV load Levetiracetam/Phenytoin/Valproate; >20 min: anesthetic infusion & ICU.',
+  },
+  'aortic dissection': {
+    englishMeaning: 'Catastrophic intimal tear splitting the aortic wall',
+    clinicalNote:
+      'Sudden maximal tearing chest/back pain ± inter-arm BP differential; immediately drop HR < 60 then SBP < 120 with IV Beta-blocker FIRST, obtain CTA, and NEVER give Aspirin or anticoagulants!',
+  },
+  'cerebral edema': {
+    englishMeaning: 'Acute brain swelling with dangerous intracranial hypertension',
+    clinicalNote:
+      'Deadliest complication of pediatric DKA, large strokes, and head trauma: sudden headache, bradycardia, declining GCS; elevate head 30° and give IV 3% Hypertonic Saline or Mannitol STAT!',
+  },
+  tetanus: {
+    englishMeaning: 'Toxin-mediated severe spastic paralysis (Clostridium tetani)',
+    clinicalNote:
+      'Trismus (lockjaw) and opisthotonos with clear consciousness; prevention in the ER is paramount — thoroughly irrigate every dirty/bite wound and verify Tetanus Toxoid + TIG eligibility.',
+  },
+  pyelonephritis: {
+    englishMeaning: 'Acute bacterial infection of the renal pelvis and parenchyma',
+    clinicalNote:
+      'Fever, rigors, flank/CVA tenderness, and nausea; NEVER treat with Nitrofurantoin (poor renal tissue levels) — use Ceftriaxone IV or Ciprofloxacin, and admit pregnant or toxic patients.',
+  },
+  cystitis: {
+    englishMeaning: 'Uncomplicated bacterial infection confined to the urinary bladder',
+    clinicalNote:
+      'Dysuria, frequency, and urgency WITHOUT fever or flank pain; first-line oral Nitrofurantoin (5d) or single-dose Fosfomycin (reserve fluoroquinolones for complicated infections).',
+  },
+  prostatitis: {
+    englishMeaning: 'Acute bacterial infection of the prostate gland',
+    clinicalNote:
+      'Fever, dysuria, perineal pain, and exquisite prostate tenderness; NEVER perform vigorous prostatic massage (risks bacteremia!) and treat 2–4 weeks with prostate-penetrating antibiotics.',
+  },
+  ida: {
+    englishMeaning: 'Microcytic hypochromic anemia from depleted iron stores',
+    clinicalNote:
+      'Low MCV, high RDW, low Ferritin; in ANY adult man or postmenopausal woman, do NOT just prescribe iron — investigate for occult GI bleeding/malignancy!',
+  },
+  cholangitis: {
+    englishMeaning: 'Life-threatening bacterial infection of an obstructed biliary tree',
+    clinicalNote:
+      'Charcot triad (fever/rigors + jaundice + RUQ pain) or Reynolds pentad (+ hypotension, confusion) mandates immediate IV fluids, broad-spectrum antibiotics, and urgent ERCP biliary drainage!',
+  },
+  cholecystitis: {
+    englishMeaning: 'Acute gallbladder wall inflammation, usually from cystic duct stone',
+    clinicalNote:
+      'Persistent RUQ pain > 6h, fever, positive Murphy sign, and thickened gallbladder wall on US; treat with NPO, IV fluids, analgesia, IV Ceftriaxone, and early laparoscopic cholecystectomy.',
+  },
+  pancreatitis: {
+    englishMeaning: 'Acute autodigestive inflammation of the pancreas',
+    clinicalNote:
+      'Severe boring epigastric pain radiating to the back + Lipase ≥ 3× ULN; cornerstone is early Ringer Lactate resuscitation, analgesia, and early oral refeeding (NO prophylactic antibiotics without confirmed infection!).',
+  },
+  cellulitis: {
+    englishMeaning: 'Acute spreading bacterial infection of dermis & subcutaneous tissue',
+    clinicalNote:
+      'Poorly demarcated erythema, warmth, and swelling; outline margins with a pen to track response, cover Strep/Staph, and exclude hidden abscess or necrotizing fasciitis if pain is disproportionate.',
+  },
+  erysipelas: {
+    englishMeaning: 'Superficial raised, sharply demarcated streptococcal skin infection',
+    clinicalNote:
+      'Bright red, shiny, raised plaque with sharp borders (commonly leg or face) plus acute fever/chills; responds briskly to Penicillin or Amoxicillin/Co-amoxiclav.',
+  },
+  abscess: {
+    englishMeaning: 'Walled-off localized collection of purulent fluid',
+    clinicalNote:
+      'Timeless surgical rule: "Ubi pus, ibi evacua" — primary cure is Incision & Drainage (I&D); antibiotics alone will NOT cure a drainable abscess!',
+  },
+  quinsy: {
+    englishMeaning: 'Peritonsillar abscess (deep pus collection beside the tonsil)',
+    clinicalNote:
+      'Muffled "hot-potato" voice, trismus, severe unilateral sore throat, and contralateral uvular deviation; urgent ENT drainage plus IV Co-amoxiclav and Dexamethasone.',
+  },
+  peritonitis: {
+    englishMeaning: 'Acute diffuse peritoneal inflammation (surgical abdomen)',
+    clinicalNote:
+      'Board-like abdominal rigidity, guarding, and rebound tenderness from perforated viscus or ruptured appendix; NPO, 2 large-bore IVs, broad-spectrum antibiotics, and urgent surgical laparotomy!',
+  },
+  ileus: {
+    englishMeaning: 'Functional non-mechanical paralysis of intestinal motility',
+    clinicalNote:
+      'Distension, vomiting, and absent bowel sounds post-operatively or from hypokalemia/sepsis; treat underlying driver, aggressively replace K+/Mg2+, keep NPO, and decompress via NGT if needed.',
+  },
+  dic: {
+    englishMeaning: 'Systemic consumptive coagulopathy with simultaneous clotting & bleeding',
+    clinicalNote:
+      'Oozing from IV sites/mucosa with falling platelets & fibrinogen and rising PT/aPTT/D-dimer (sepsis, placental abruption); primary therapy is treating the underlying trigger plus blood product replacement.',
+  },
+  hyponatremia: {
+    englishMeaning: 'Serum sodium < 135 mEq/L (water excess relative to sodium)',
+    clinicalNote:
+      'Severe neurologic symptoms (seizure/coma) -> 3% Hypertonic Saline bolus; in chronic hyponatremia, STRICTLY cap correction at ≤ 6–8 mEq/L in the first 24h to prevent catastrophic ODS!',
+  },
+  hypernatremia: {
+    englishMeaning: 'Serum sodium > 145 mEq/L (free-water deficit)',
+    clinicalNote:
+      'Always reflects net free-water loss (elderly, infants, diabetes insipidus); replace slowly (≤ 10 mEq/L per 24h) to avoid lethal rebound cerebral edema!',
+  },
+  hypocalcemia: {
+    englishMeaning: 'Low circulating free/ionized serum calcium',
+    clinicalNote:
+      'Perioral/acral paresthesias, carpopedal spasm (tetany), seizures, and prolonged QTc; treat acute symptomatic cases with slow IV Calcium Gluconate 10% on ECG monitor and replete Mg2+!',
+  },
+  acidosis: {
+    englishMeaning: 'Systemic acid excess driving arterial pH < 7.35',
+    clinicalNote:
+      'Use ABG to classify metabolic (low HCO3: DKA, lactate, CKD) vs respiratory (high PaCO2: COPD, hypoventilation) and immediately target the underlying cause.',
+  },
+  alkalosis: {
+    englishMeaning: 'Systemic base excess or CO2 loss driving arterial pH > 7.45',
+    clinicalNote:
+      'Metabolic alkalosis follows protracted vomiting or diuretics (treat with NaCl + KCl); respiratory alkalosis from hyperventilation/PE lowers ionized Ca2+, causing tingling and carpopedal spasm.',
+  },
+  uremia: {
+    englishMeaning: 'Symptomatic accumulation of renal toxins in advanced kidney failure',
+    clinicalNote:
+      'Nausea, pruritus, bleeding, pericarditis, or altered mentation; uremic encephalopathy or uremic pericarditis are absolute indications for emergent hemodialysis!',
+  },
+  wernicke: {
+    englishMeaning: 'Acute neurological emergency from Vitamin B1 (Thiamine) deficiency',
+    clinicalNote:
+      'Classic triad (often incomplete!) of confusion, ataxia, and ophthalmoplegia in malnutrition, hyperemesis gravidarum, or alcoholism; give high-dose IV Thiamine BEFORE or WITH glucose!',
+  },
+  'euglycemic dka': {
+    englishMeaning: 'Diabetic ketoacidosis with blood glucose < 250 mg/dL',
+    clinicalNote:
+      'Dangerous diagnostic trap in SGLT2i users, pregnancy, or starvation! High-anion-gap acidosis + ketones despite near-normal RBS — manage with dextrose-containing IV fluids PLUS IV insulin!',
+  },
+  angioedema: {
+    englishMeaning: 'Rapid deep submucosal swelling of lips, tongue, or larynx',
+    clinicalNote:
+      'Imminent airway threat if hoarseness or stridor develops! Differentiate histamine/allergic (IM Adrenaline STAT) from bradykinin/ACEI-induced (permanently discontinue ACEI!).',
+  },
+  urticaria: {
+    englishMeaning: 'Migratory itchy erythematous skin wheals (hives)',
+    clinicalNote:
+      'Individual lesions resolve within 24h without bruising; always screen for systemic anaphylaxis (airway/BP/GI), then treat with second-generation non-sedating antihistamines.',
+  },
+  pid: {
+    englishMeaning: 'Ascending polymicrobial infection of the upper female genital tract',
+    clinicalNote:
+      'Lower abdominal pain + cervical motion tenderness + discharge; exclude pregnancy first (β-hCG), then start empiric coverage for gonorrhea, chlamydia, and anaerobes to preserve fertility.',
+  },
+  'testicular torsion': {
+    englishMeaning: 'Acute twisting of the spermatic cord cutting off testicular blood flow',
+    clinicalNote:
+      'Sudden severe scrotal (or lower abdominal in boys!) pain, high-riding testis, absent cremasteric reflex; "Time is testicle" (6h salvage window) — NEVER delay surgical exploration for Doppler if suspicion is high!',
+  },
+  pcos: {
+    englishMeaning: 'Endocrine syndrome of oligo-ovulation & hyperandrogenism',
+    clinicalNote:
+      'Irregular menses, hirsutism/acne, insulin resistance, and polycystic ovaries; lifestyle/weight optimization is first-line alongside cycle regulation and endometrial protection.',
+  },
+  aub: {
+    englishMeaning: 'Abnormal uterine bleeding outside normal menstrual parameters',
+    clinicalNote:
+      'First two ER priorities: hemodynamic/Hb stability + pregnancy test (β-hCG); then systematically evaluate structural vs non-structural causes using PALM-COEIN.',
+  },
+  aph: {
+    englishMeaning: 'Vaginal bleeding from the genital tract at or beyond 24 weeks gestation',
+    clinicalNote:
+      'Absolute obstetric rule: NEVER perform a digital vaginal examination (PV) until ultrasound definitively excludes Placenta Previa to avoid catastrophic hemorrhage!',
+  },
+  pprom: {
+    englishMeaning: 'Rupture of fetal membranes before 37 weeks without labor',
+    clinicalNote:
+      'Confirm via sterile speculum exam ONLY (avoid repeated digital exams to prevent chorioamnionitis); admit for latency antibiotics and antenatal corticosteroids for fetal lung maturity.',
+  },
+  anc: {
+    englishMeaning: 'Antenatal care (also: Absolute Neutrophil Count in hematology)',
+    clinicalNote:
+      'OB/GYN: structured prenatal visits (BP, proteinuria, Hb, Rh, GDM). Hematology/ER: absolute neutrophil count — ANC < 500 with fever is Neutropenic Sepsis requiring IV anti-pseudomonal antibiotics STAT!',
+  },
+  gdm: {
+    englishMeaning: 'Glucose intolerance first recognized during pregnancy',
+    clinicalNote:
+      'Screened at 24–28 weeks via 75g OGTT; start with medical nutrition therapy and glucose monitoring, escalating to Insulin as first-line pharmacotherapy to prevent macrosomia and neonatal hypoglycemia.',
+  },
+  gbs: {
+    englishMeaning: 'Guillain-Barre syndrome (also: Group B Streptococcus in obstetrics)',
+    clinicalNote:
+      'Neurology: post-infectious ascending weakness with areflexia — closely monitor respiratory FVC/NIF and treat with IVIG or plasmapheresis. OB: vaginal colonization requiring intrapartum Penicillin prophylaxis.',
+  },
+  asb: {
+    englishMeaning: 'Significant bacteriuria on culture without urinary symptoms',
+    clinicalNote:
+      'Do NOT treat with antibiotics in non-pregnant adults, diabetics, elderly, or catheterized patients! Only two mandatory indications to treat: pregnancy and prior to invasive urologic procedures.',
+  },
+  cauti: {
+    englishMeaning: 'Symptomatic urinary tract infection in a catheterized patient',
+    clinicalNote:
+      'Do NOT screen asymptomatic Foley catheters; for true febrile CAUTI, replace the old catheter BEFORE collecting a fresh urine culture and starting empiric IV antibiotics.',
+  },
+  bph: {
+    englishMeaning: 'Non-malignant prostatic enlargement causing bladder outlet obstruction',
+    clinicalNote:
+      'Weak urinary stream, hesitancy, and nocturia in men > 50y; alpha-blockers (Tamsulosin) provide rapid relief — strictly avoid first-generation antihistamines and decongestants that trigger acute urinary retention!',
+  },
+  masld: {
+    englishMeaning: 'Metabolic dysfunction-associated steatotic liver disease (formerly NAFLD)',
+    clinicalNote:
+      'Strongly tied to obesity and T2DM; mainstay is 7–10% sustained weight loss and cardiometabolic control — remember Statins are SAFE and beneficial in MASLD!',
+  },
+  gad: {
+    englishMeaning: 'Chronic excessive uncontrollable anxiety (≥ 6 months)',
+    clinicalNote:
+      'Restlessness, muscle tension, insomnia, and palpitations; exclude hyperthyroidism, anemia, and caffeine excess first; first-line therapy is CBT and SSRIs.',
+  },
+  ibs: {
+    englishMeaning: 'Functional disorder of recurrent abdominal pain & altered bowel habits',
+    clinicalNote:
+      'Diagnosis of symptom criteria WITHOUT alarm features; weight loss, rectal bleeding, nocturnal diarrhea, anemia, or onset > 50y rule out simple IBS and mandate colonoscopy!',
+  },
+  ibd: {
+    englishMeaning: 'Chronic immune-mediated gut inflammation (Crohn disease & ulcerative colitis)',
+    clinicalNote:
+      'Chronic bloody diarrhea, weight loss, elevated CRP and fecal calprotectin; avoid NSAIDs which precipitate flares, and co-manage closely with Gastroenterology.',
+  },
+  vte: {
+    englishMeaning: 'Venous thromboembolism encompassing DVT and Pulmonary Embolism',
+    clinicalNote:
+      'Routine inpatient pharmacologic prophylaxis (LMWH) and early ambulation dramatically reduce preventable hospital deaths from acute PE.',
+  },
+  ods: {
+    englishMeaning: 'Irreversible brainstem demyelination from overly rapid Na+ correction',
+    clinicalNote:
+      'Devastating quadriplegia/locked-in syndrome triggered by correcting chronic hyponatremia too fast — strictly enforce the ≤ 6–8 mEq/L/24h cap in high-risk patients!',
+  },
+  intussusception: {
+    englishMeaning: 'Telescoping of proximal bowel into an adjacent distal segment',
+    clinicalNote:
+      'Infant 6m–3y with episodic severe inconsolable crying pulling legs up, alternating with lethargy (late currant-jelly stool); US shows Target Sign -> urgent non-operative enema reduction!',
+  },
+  'pyloric stenosis': {
+    englishMeaning: 'Hypertrophic pyloric channel obstruction in young infants (3–6 wks)',
+    clinicalNote:
+      'Non-bilious projectile vomiting after feeds with a persistently hungry infant and hypokalemic hypochloremic metabolic alkalosis; ALWAYS resuscitate fluids & electrolytes BEFORE surgical pyloromyotomy!',
+  },
+  hirschsprung: {
+    englishMeaning: 'Congenital absence of enteric ganglion cells causing distal obstruction',
+    clinicalNote:
+      'Delayed meconium passage > 48h after birth, chronic constipation, and explosive stool on rectal exam; watch for life-threatening Hirschsprung-associated enterocolitis (fever + foul diarrhea)!',
+  },
+  vasovagal: {
+    englishMeaning: 'Benign reflex neurocardiogenic fainting episode',
+    clinicalNote:
+      'Triggered by prolonged standing, pain, or venipuncture with classic prodrome (nausea, sweating, tunnel vision) and rapid recovery; lay flat, elevate legs, and still obtain a 12-lead ECG.',
+  },
+  bppv: {
+    englishMeaning: 'Benign paroxysmal positional vertigo from displaced ear otoconia',
+    clinicalNote:
+      'Brief (<1 min) intense spinning triggered by rolling in bed or looking up; diagnose via Dix-Hallpike test and cure at bedside with the Epley maneuver (not prolonged vestibular sedatives!).',
+  },
+  vertigo: {
+    englishMeaning: 'Spinning or rotational sensation of vestibular imbalance',
+    clinicalNote:
+      'Critical ER priority: separate benign peripheral causes (BPPV/vestibular neuritis) from posterior-circulation stroke via gait, cerebellar signs, and the HINTS exam!',
+  },
+  migraine: {
+    englishMeaning: 'Recurrent throbbing neurovascular headache with photophobia/nausea',
+    clinicalNote:
+      'Abort early with NSAIDs or Triptans; NEVER prescribe estrogen-containing COCs to women with Migraine with Aura due to ischemic stroke risk!',
+  },
+  meningitis: {
+    englishMeaning: 'Life-threatening acute infection/inflammation of the meninges',
+    clinicalNote:
+      'Fever, severe headache, neck stiffness, altered mentation, or non-blanching petechiae; administer IV Ceftriaxone (+ Vancomycin + Dexamethasone) within 1 hour — NEVER delay antibiotics for CT or LP!',
+  },
+  jaundice: {
+    englishMeaning: 'Yellow discoloration of sclera and skin from hyperbilirubinemia (>2.5 mg/dL)',
+    clinicalNote:
+      'Inspect sclera in natural light; in neonates, ANY jaundice within the first 24 hours of life is ALWAYS pathologic and demands immediate bilirubin measurement and workup.',
+  },
+  kernicterus: {
+    englishMeaning: 'Permanent neonatal brain injury from severe unconjugated bilirubin toxicity',
+    clinicalNote:
+      'Causes athetoid cerebral palsy and sensorineural deafness when extreme indirect bilirubin crosses the newborn blood-brain barrier — completely preventable with timely phototherapy or exchange transfusion.',
+  },
+  tetany: {
+    englishMeaning: 'Painful involuntary carpopedal muscle spasms & perioral tingling',
+    clinicalNote:
+      'Driven by acute drop in ionized calcium (true hypocalcemia or hyperventilation-induced respiratory alkalosis); verify ionized Ca2+ and ECG QTc before IV Calcium Gluconate.',
+  },
+  hfref: {
+    englishMeaning: 'Heart failure with reduced left ventricular ejection fraction (≤ 40%)',
+    clinicalNote:
+      'Life-prolonging 4-pillar guideline-directed therapy: ARNI/ACEI + Beta-blocker + MRA + SGLT2i (loop diuretics relieve congestion but do not reduce mortality alone).',
+  },
+  hfpef: {
+    englishMeaning: 'Heart failure with preserved ejection fraction (≥ 50%, diastolic stiffness)',
+    clinicalNote:
+      'Common in elderly, hypertensive, diabetic, and obese patients; cornerstone therapy is SGLT2i + diuretics for volume control + strict management of BP and AF.',
+  },
+  aom: {
+    englishMeaning: 'Acute bacterial/viral middle ear infection with bulging tympanic membrane',
+    clinicalNote:
+      'Immediate analgesia (Paracetamol/Ibuprofen) is mandatory for every child; when antibiotics are indicated, high-dose Amoxicillin (80–90 mg/kg/day) is first-line.',
+  },
+  cap: {
+    englishMeaning: 'Pneumonia acquired outside hospitals or long-term care facilities',
+    clinicalNote:
+      'Stratify severity with CURB-65/PSI and SpO2 to decide outpatient vs ward/ICU care; in TB-endemic settings, avoid blind fluoroquinolone monotherapy before ruling out TB.',
+  },
+  abrs: {
+    englishMeaning: 'Acute bacterial rhinosinusitis complicating a viral URI',
+    clinicalNote:
+      'Prescribe antibiotics ONLY when ≥1 of 3 criteria holds: persistent symptoms ≥ 10 days without improvement, severe onset (fever ≥ 39°C + facial pain ≥ 3 days), or Double Sickening.',
+  },
+  urti: {
+    englishMeaning: 'Self-limiting viral upper respiratory tract infection (common cold)',
+    clinicalNote:
+      'Over 90% are viral and resolve within 7–10 days; provide supportive care (fluids, antipyretics, saline spray) — antibiotics provide ZERO benefit and drive resistance!',
+  },
+  pneumonia: {
+    englishMeaning: 'Acute infectious consolidation of pulmonary alveoli',
+    clinicalNote:
+      'Fever, productive cough, dyspnea, focal crackles, and CXR infiltrate; in children, age-adjusted tachypnea and chest indrawing are the key bedside severity signs.',
+  },
+  asthma: {
+    englishMeaning: 'Chronic eosinophilic airway inflammation with reversible bronchospasm',
+    clinicalNote:
+      'Acute attacks require O2 + nebulized SABA/Ipratropium + early systemic steroids; chronic control relies on ICS (or GINA ICS-Formoterol MART), NEVER SABA monotherapy!',
+  },
+  shock: {
+    englishMeaning: 'Acute systemic circulatory failure causing cellular hypoperfusion',
+    clinicalNote:
+      'Do NOT wait for hypotension (especially in children)! Spot tachycardia, cool mottled extremities, CRT > 3s, oliguria, and altered mentation early, then classify type immediately.',
+  },
+  edema: {
+    englishMeaning: 'Excess fluid accumulation within interstitial tissue spaces',
+    clinicalNote:
+      'Bilateral dependent edema suggests HF, CKD, cirrhosis, or CCB side effect (Amlodipine), whereas acute unilateral leg swelling mandates immediate duplex US to rule out DVT!',
+  },
+  anemia: {
+    englishMeaning: 'Decreased hemoglobin mass reducing blood oxygen delivery',
+    clinicalNote:
+      'Anemia is a SIGN, not a final diagnosis! Use MCV, RDW, and reticulocytes to pinpoint etiology; avoid transfusing stable chronic IDA unless hemodynamically compromised or severely symptomatic.',
+  },
+  seizure: {
+    englishMeaning: 'Transient abnormal hypersynchronous cortical electrical firing',
+    clinicalNote:
+      'Place in lateral recovery position, protect head, put NOTHING in the mouth, and check bedside RBS STAT! If lasting ≥ 5 minutes, treat immediately as Status Epilepticus.',
+  },
+  aspiration: {
+    englishMeaning: 'Inhalation of oropharyngeal/gastric contents into the lower airways',
+    clinicalNote:
+      'Major hazard in stroke, obtundation, vomiting, and sedation; keep EVERY acute stroke patient strictly NPO (not even oral Aspirin/water) until a bedside swallow screen passes!',
+  },
+  biphasic: {
+    englishMeaning: 'Delayed recurrence of anaphylaxis 4–12 hours after initial resolution',
+    clinicalNote:
+      'Occurs without re-exposure to the allergen; mandates mandatory ER observation for at least 4–6 hours (up to 12–24h if severe) after IM Adrenaline treatment.',
+  },
+  pneumothorax: {
+    englishMeaning: 'Accumulation of pleural air collapsing the underlying lung',
+    clinicalNote:
+      'Sudden pleuritic chest pain, dyspnea, and unilateral absent breath sounds; hypotension + JVD + tracheal deviation = Tension Pneumothorax -> immediate needle decompression BEFORE CXR!',
+  },
+  'cardiac tamponade': {
+    englishMeaning: 'Critical pericardial fluid pressure impairing ventricular filling',
+    clinicalNote:
+      'Beck triad (hypotension, elevated JVP, muffled heart sounds); confirm rapidly on bedside echocardiography and perform life-saving emergent pericardiocentesis!',
+  },
+  hemoptysis: {
+    englishMeaning: 'Expectoration of blood originating below the glottis',
+    clinicalNote:
+      'Distinguish from hematemesis; key causes include TB, bronchiectasis, pneumonia, PE, and malignancy; in massive hemoptysis, secure the airway and place bleeding lung DEPENDENT (side down)!',
+  },
+  dysphagia: {
+    englishMeaning: 'Impaired passage of solids and/or liquids during swallowing',
+    clinicalNote:
+      'Major GI alarm symptom warranting upper endoscopy, particularly if progressive (solids then liquids) or with weight loss; acute onset suggests impaction, stroke, or epiglottitis.',
+  },
+  hematuria: {
+    englishMeaning: 'Gross or microscopic presence of red blood cells in urine',
+    clinicalNote:
+      'Painful hematuria points to stones or UTI; PAINLESS gross hematuria — especially in adults > 40y, smokers, or bilharzia history — demands urgent urologic workup to exclude malignancy!',
+  },
+  oliguria: {
+    englishMeaning: 'Reduced urine output (<0.5 mL/kg/hr or <400 mL/day in adults)',
+    clinicalNote:
+      'Early warning sign of AKI or hypoperfusion; always check bladder volume (rule out retention) and assess volume status BEFORE blindly giving Furosemide to a dry patient!',
+  },
+  anuria: {
+    englishMeaning: 'Virtual cessation of urine production (<100 mL/24h)',
+    clinicalNote:
+      'Immediate first step: rule out mechanical obstruction or blocked Foley catheter via bladder scan/flush! Check K+ urgently and hold all IV potassium.',
+  },
+  tachypnea: {
+    englishMeaning: 'Elevated respiratory rate above age-specific normal threshold',
+    clinicalNote:
+      'Earliest, most sensitive vital-sign clue to clinical deterioration (sepsis, PE, DKA, pneumonia); pediatric WHO cutoffs: ≥60 (<2m), ≥50 (2–12m), ≥40 (1–5y).',
+  },
+  hypotension: {
+    englishMeaning: 'Critically low systemic blood pressure (SBP < 90 or MAP < 65 mmHg)',
+    clinicalNote:
+      'Late, ominous sign of decompensated shock; immediately run ABCs, place two large-bore IVs, and identify the exact shock etiology (hemorrhagic, septic, cardiogenic, anaphylactic, obstructive).',
+  },
+  'septic arthritis': {
+    englishMeaning: 'Destructive acute bacterial infection inside a joint space',
+    clinicalNote:
+      'Single hot, swollen, exquisitely painful joint with fever and refused range of motion; orthopedic emergency requiring diagnostic arthrocentesis BEFORE IV antibiotics plus urgent surgical washout!',
+  },
+  'orbital cellulitis': {
+    englishMeaning: 'Sight- and life-threatening post-septal infection of the eye socket',
+    clinicalNote:
+      'Distinguished from preseptal cellulitis by painful/restricted eye movements, proptosis, or reduced visual acuity; admit STAT for broad-spectrum IV antibiotics and CT orbit to prevent blindness or cavernous sinus thrombosis!',
+  },
+  "bell's palsy": {
+    englishMeaning: 'Acute idiopathic peripheral (LMN) facial nerve paralysis',
+    clinicalNote:
+      'Involves BOTH forehead and lower face (unlike central stroke which spares the forehead!); start oral Prednisolone within 72h plus aggressive eye lubrication and nighttime taping to protect the cornea.',
+  },
+  'herpes zoster': {
+    englishMeaning: 'Painful dermatomal reactivation of latent Varicella-Zoster virus (shingles)',
+    clinicalNote:
+      'Clustered vesicles strictly limited to one unilateral dermatome; start oral Acyclovir/Valacyclovir within 72h to reduce post-herpetic neuralgia, and refer STAT if nasal tip/eye involved (HZO)!',
+  },
+  'tinea incognito': {
+    englishMeaning: 'Atypical spreading fungal rash masked by topical steroid misuse',
+    clinicalNote:
+      'Very common after over-the-counter combination steroid creams on fungal skin rashes; immediately stop all topical steroids and treat with pure topical/oral antifungals.',
+  },
+  fournier: {
+    englishMeaning: 'Rapidly fatal necrotizing fasciitis of the perineum and genitalia',
+    clinicalNote:
+      'Surgical emergency! Out-of-proportion perineal/scrotal pain, rapid erythema spread, necrosis, or subcutaneous crepitus (especially in diabetics) -> broad-spectrum IV antibiotics + emergent surgical debridement!',
+  },
+  'cauda equina': {
+    englishMeaning: 'Emergent compression of the lumbosacral spinal nerve roots',
+    clinicalNote:
+      'Severe low back pain with saddle anesthesia, urinary retention/overflow incontinence, fecal incontinence, or bilateral leg weakness; STAT lumbosacral MRI and emergent surgical decompression!',
+  },
+  "ludwig's angina": {
+    englishMeaning: 'Life-threatening bilateral submandibular floor-of-mouth cellulitis',
+    clinicalNote:
+      'Woody submental swelling, tongue elevation, drooling, and trismus usually from lower molar infection; extreme risk of sudden asphyxiation — secure airway early + broad IV antibiotics + maxillofacial consult!',
+  },
+  agranulocytosis: {
+    englishMeaning: 'Profound drug-induced or marrow neutrophil depletion (ANC < 500/µL)',
+    clinicalNote:
+      'Mandatory counseling for Carbimazole and Clozapine: instruct every patient to STOP the drug and obtain a STAT CBC at the VERY FIRST sign of fever or severe sore throat!',
+  },
+  'pseudotumor cerebri': {
+    englishMeaning: 'Raised intracranial pressure without a mass lesion (IIH)',
+    clinicalNote:
+      'Morning headache, transient visual obscurations, and papilledema — classic in young obese women or from the contraindicated combination of Doxycycline + Isotretinoin; threatens permanent vision loss!',
+  },
+  'acute chest syndrome': {
+    englishMeaning: 'Leading fatal pulmonary vaso-occlusive crisis in sickle cell disease',
+    clinicalNote:
+      'New pulmonary infiltrate with fever, chest pain, or hypoxemia in SCD; treat aggressively with O2, analgesia, atypical-covering IV antibiotics, and simple/exchange RBC transfusion!',
+  },
+  'pustular psoriasis': {
+    englishMeaning: 'Acute generalized sterile pustular eruption with systemic toxicity',
+    clinicalNote:
+      'Dermatologic emergency with widespread sheets of pustules, fever, and erythroderma — notoriously precipitated by systemic corticosteroids (which is why oral/IM steroids are contraindicated in psoriasis!).',
+  },
+  chorioamnionitis: {
+    englishMeaning: 'Acute polymicrobial bacterial infection of fetal membranes & amniotic fluid',
+    clinicalNote:
+      'Maternal fever ≥ 38°C plus maternal/fetal tachycardia, uterine tenderness, or foul amniotic fluid; obstetric emergency requiring immediate IV antibiotics and prompt delivery regardless of gestational age!',
+  },
+  'placenta previa': {
+    englishMeaning: 'Abnormal placental implantation overlying the internal cervical os',
+    clinicalNote:
+      'Classic painless bright-red vaginal bleeding in the second half of pregnancy; digital vaginal exam (PV) is STRICTLY CONTRAINDICATED — confirm on ultrasound and plan cesarean delivery.',
+  },
+  'rhinitis medicamentosa': {
+    englishMeaning: 'Rebound nasal congestion from prolonged topical decongestant spray use',
+    clinicalNote:
+      'Triggered by using topical alpha-agonists (Xylometazoline/Oxymetazoline) beyond 3–5 days; cure by discontinuing the spray and transitioning to intranasal steroid + saline rinses.',
+  },
+  botulism: {
+    englishMeaning: 'Symmetric descending flaccid paralysis from C. botulinum neurotoxin',
+    clinicalNote:
+      'Classic after improperly cured salted fish (Feseekh) or home-canned foods: ptosis, diplopia, dysphagia, and respiratory arrest with preserved mentation -> STAT equine antitoxin + ICU ventilatory support!',
+  },
+  varicella: {
+    englishMeaning: 'Primary Varicella-Zoster viral infection (chickenpox)',
+    clinicalNote:
+      'Pruritic rash with simultaneous crops in all stages (macules, vesicles, crusts); STRICTLY avoid Aspirin (Reye syndrome) and NSAIDs (invasive Strep skin infection); give Acyclovir to pregnant/adult/immunocompromised cases.',
+  },
+  moh: {
+    englishMeaning: 'Medication Overuse Headache (also: Ministry of Health in citations)',
+    clinicalNote:
+      'Clinically: near-daily rebound headache caused by taking simple analgesics ≥ 15 days/mo or triptans/combination analgesics ≥ 10 days/mo — managed via structured withdrawal and preventive therapy.',
+  },
+  thrombocytopenia: {
+    englishMeaning: 'Decreased circulating platelet count (<150,000/µL)',
+    clinicalNote:
+      'Avoid IM injections and NSAIDs! Surgical bleeding risk climbs <50,000 and spontaneous major hemorrhage rises <10,000–20,000; in pregnancy urgently rule out HELLP syndrome and ITP.',
+  },
+  hypothermia: {
+    englishMeaning: 'Core body temperature below 35.0°C',
+    clinicalNote:
+      'High risk in neonates, elderly, drowning, and severe trauma/shock; induces bradycardia, Osborn J-waves, and coagulopathy — rewarm steadily using blankets and warmed IV fluids.',
+  },
+  hyperthermia: {
+    englishMeaning: 'Severe non-pyrogenic core temperature elevation (>40°C)',
+    clinicalNote:
+      'In heat stroke, serotonin syndrome, or NMS, antipyretics (Paracetamol) do NOT work! Life-saving therapy is immediate active physical cooling (evaporative mist + fans + ice packs + cool IV fluids).',
+  },
+  cbd: {
+    englishMeaning: 'Common bile duct draining hepatic & gallbladder bile into duodenum',
+    clinicalNote:
+      'Obstruction by stone (choledocholithiasis) or mass produces obstructive jaundice, dark tea-colored urine, and elevated direct bilirubin/ALP/GGT requiring ERCP decompression.',
+  },
+  'biliary colic': {
+    englishMeaning: 'Episodic RUQ/epigastric pain from transient gallstone impaction',
+    clinicalNote:
+      'Postprandial steady RUQ pain lasting 30 min to < 6 hours without fever or leukocytosis; pain persisting > 6 hours with fever/Murphy sign indicates progression to Acute Cholecystitis!',
+  },
+  bronchospasm: {
+    englishMeaning: 'Acute reversible smooth-muscle constriction of lower airways',
+    clinicalNote:
+      'Presents with expiratory wheezing and dyspnea in asthma, COPD, or anaphylaxis; treat promptly with inhaled bronchodilators (Salbutamol ± Ipratropium), oxygen, and underlying trigger control.',
+  },
+  'double sickening': {
+    englishMeaning: 'Acute worsening of sinus/URI symptoms following initial improvement',
+    clinicalNote:
+      'Classic diagnostic hallmark of Acute Bacterial Rhinosinusitis (ABRS): new fever, worsening facial pressure, or purulent discharge after an initial viral cold seemed to be improving.',
+  },
+  otorrhea: {
+    englishMeaning: 'Fluid, purulent, or bloody discharge draining from the ear canal',
+    clinicalNote:
+      'In pediatric AOM indicates spontaneous tympanic perforation (use non-ototoxic fluoroquinolone drops, never aminoglycosides!); clear watery drainage post-head trauma warns of basilar skull CSF leak!',
+  },
+  'peritonsillar abscess': {
+    englishMeaning: 'Suppurative pus collection adjacent to the palatine tonsil (Quinsy)',
+    clinicalNote:
+      'Severe unilateral throat pain, muffled voice, trismus, and uvular deviation away from the affected side; requires urgent ENT aspiration/drainage plus IV Co-amoxiclav and Dexamethasone.',
+  },
+  tracheitis: {
+    englishMeaning: 'Severe acute bacterial tracheal infection mimicking refractory croup',
+    clinicalNote:
+      'Toxic febrile child with stridor and thick purulent secretions who FAILS to improve with Dexamethasone and nebulized Epinephrine — usually Staph aureus; urgent airway management + IV antibiotics!',
+  },
+  'myxedema coma': {
+    englishMeaning: 'Extreme life-threatening decompensated hypothyroidism',
+    clinicalNote:
+      'Hypothermia, bradycardia, hyponatremia, hypoventilation, and obtundation; give IV Hydrocortisone FIRST (before thyroid hormone to cover coexisting adrenal insufficiency), then IV Levothyroxine + ICU care!',
+  },
+  'thyroid storm': {
+    englishMeaning: 'Fulminant life-threatening hyperthyroid crisis',
+    clinicalNote:
+      'High fever, extreme tachycardia/AF, agitation/delirium, and GI storm; treat immediately with Beta-blocker (Propranolol) + thionamide (PTU/Carbimazole) + iodine 1h later + IV Hydrocortisone + cooling!',
+  },
+  'adrenal crisis': {
+    englishMeaning: 'Acute vasodilatory shock from severe cortisol/aldosterone deficiency',
+    clinicalNote:
+      'Fluid-refractory hypotension, abdominal pain, hypoglycemia, hyponatremia, and hyperkalemia (often after abruptly stopping chronic steroids!) -> IV Hydrocortisone 100 mg STAT + NS + Dextrose!',
+  },
+  hyperbilirubinemia: {
+    englishMeaning: 'Abnormally elevated circulating bilirubin levels',
+    clinicalNote:
+      'In newborns, always plot total serum bilirubin on hour-specific AAP/Bhutani nomograms alongside neurotoxicity risk factors to initiate timely phototherapy and prevent kernicterus.',
+  },
+  encephalopathy: {
+    englishMeaning: 'Global acute or chronic disturbance of cerebral brain function',
+    clinicalNote:
+      'Presents with confusion, somnolence, delirium, or coma; immediately hunt for reversible drivers: hypoglycemia, hypoxia, hepatic failure (HE), uremia, sepsis, electrolytes, and toxins!',
+  },
+  'heart block': {
+    englishMeaning: 'Impaired atrioventricular (AV) cardiac electrical conduction',
+    clinicalNote:
+      '1st-degree and Mobitz I are usually benign; Mobitz II and 3rd-degree (Complete) AV block carry high risk of asystole, respond poorly to Atropine, and require transcutaneous then permanent pacing!',
+  },
+  'atrial flutter': {
+    englishMeaning: 'Regular macro-reentrant atrial arrhythmia with sawtooth flutter waves',
+    clinicalNote:
+      'Classic sawtooth waves in inferior leads (II, III, aVF) often conducting 2:1 at a regular ventricular rate near 150 bpm; follows the same anticoagulation and unstable-cardioversion principles as AF.',
   },
 };
 

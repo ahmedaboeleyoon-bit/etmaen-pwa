@@ -51,6 +51,8 @@ export type SoundType =
 
 export interface GlossaryTerm {
   term: string;
+  /** Optional alternate spellings, plurals, or short forms that resolve to this glossary card */
+  aliases?: string[];
   fullExpansion?: string;
   arabicMeaning: string;
   clinicalNote: string;

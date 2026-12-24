@@ -52,7 +52,7 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
     <div className="relative z-10 min-h-screen flex flex-col">
       {/* Clean Public Read-Only Header (Zero user PII) */}
       <header className="sticky top-0 z-30 safe-top bg-[#F8FAFC]/88 dark:bg-[#0F172A]/88 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.08]">
-        <div className="max-w-[740px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+        <div dir="rtl" className="max-w-[740px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <EtmaenLogo size={34} className="w-[34px] h-[34px]" />
             <div className="min-w-0">

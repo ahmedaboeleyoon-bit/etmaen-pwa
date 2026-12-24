@@ -108,14 +108,41 @@ type Segment =
 
 interface CompiledMatcher {
   lookupMap: Map<string, GlossaryTerm>;
+  strictUpperTokens: Set<string>;
   drugSet: Set<string>;
   regex: RegExp | null;
 }
 
+const SHORT_ALL_CAPS_ACRONYM_RE = /^[A-Z]{2,4}$/;
+
 function compileMatcher(highlightDrugs: boolean, extraGlossary?: GlossaryTerm[]): CompiledMatcher {
   const map = new Map<string, GlossaryTerm>();
+  const strictUpperTokens = new Set<string>();
+  const registerEntry = (item: GlossaryTerm) => {
+    const cleanTerm = item.term.trim();
+    const lower = cleanTerm.toLowerCase();
+    map.set(lower, item);
+    if (SHORT_ALL_CAPS_ACRONYM_RE.test(cleanTerm)) {
+      strictUpperTokens.add(lower);
+    }
+    if (Array.isArray(item.aliases)) {
+      for (const alias of item.aliases) {
+        const cleanAlias = alias.trim();
+        if (cleanAlias.length >= 2) {
+          const aliasLow = cleanAlias.toLowerCase();
+          if (!map.has(aliasLow)) {
+            map.set(aliasLow, item);
+            if (SHORT_ALL_CAPS_ACRONYM_RE.test(cleanAlias)) {
+              strictUpperTokens.add(aliasLow);
+            }
+          }
+        }
+      }
+    }
+  };
+
   for (const item of BUILTIN_MEDICAL_GLOSSARY) {
-    map.set(item.term.toLowerCase(), item);
+    registerEntry(item);
   }
   if (extraGlossary) {
     for (const item of extraGlossary) {
@@ -123,7 +150,7 @@ function compileMatcher(highlightDrugs: boolean, extraGlossary?: GlossaryTerm[])
         const lower = item.term.trim().toLowerCase();
         const existing = map.get(lower);
         // Preserve rich built-in clinicalNote if an LLM extra item omitted it
-        map.set(lower, {
+        registerEntry({
           ...item,
           term: item.term.trim(),
           clinicalNote: item.clinicalNote?.trim() || existing?.clinicalNote || '',
@@ -135,9 +162,11 @@ function compileMatcher(highlightDrugs: boolean, extraGlossary?: GlossaryTerm[])
   const drugs = new Set<string>();
   const allTokens = new Set<string>();
 
-  for (const item of map.values()) {
-    const clean = item.term.trim();
-    if (clean.length >= 2) allTokens.add(clean);
+  for (const [tokenKey, item] of map.entries()) {
+    const clean = tokenKey.trim();
+    if (clean.length >= 2) {
+      allTokens.add(clean === item.term.trim().toLowerCase() ? item.term.trim() : clean);
+    }
   }
 
   if (highlightDrugs) {
@@ -154,17 +183,20 @@ function compileMatcher(highlightDrugs: boolean, extraGlossary?: GlossaryTerm[])
   // `Concor Plus`, `Atorvastatin`, `Performa`) ALWAYS match before shorter prefixes (`Predsol`, `Ator`).
   const sortedTokens = Array.from(allTokens).sort((a, b) => b.length - a.length);
   if (sortedTokens.length === 0) {
-    return { lookupMap: map, drugSet: drugs, regex: null };
+    return { lookupMap: map, strictUpperTokens, drugSet: drugs, regex: null };
   }
 
   const pattern = sortedTokens.map(escapeRegExp).join('|');
   const regex = new RegExp(`(?<![A-Za-z0-9])(${pattern})(?![A-Za-z0-9])`, 'gi');
-  return { lookupMap: map, drugSet: drugs, regex };
+  return { lookupMap: map, strictUpperTokens, drugSet: drugs, regex };
 }
 
 // Module-level cached base matchers so <MedicalText> never recompiles tokens per mount
 const BASE_MATCHER_WITH_DRUGS = compileMatcher(true);
 const BASE_MATCHER_NO_DRUGS = compileMatcher(false);
+
+const TRAILING_LTR_HEAD_RE =
+  /(?:[A-Za-z0-9][A-Za-z0-9+/\-°'.]*)(?:\s+(?:[A-Za-z0-9][A-Za-z0-9+/\-°'.]*|[–-]))*(?:\s+|[\s/:+\-–]+)$/;
 
 const LEADING_LTR_TAIL_RE =
   /^(?:\s*(?:<=|>=|<>|<|>|≤|≥|=)\s*\d+(?:[.,/]\d+)?(?:\s*[–-]\s*\d+(?:[.,/]\d+)?)?(?:\s*(?:%|°[CF]?|[A-Za-z]+(?:\/[A-Za-z0-9]+)*))?|\s*(?:[/:+\-–]\s*)?(?:\d+(?:[.,/]\d+)?(?:\s*[–-]\s*\d+(?:[.,/]\d+)?)?(?:\s*(?:%|°[CF]?|[A-Za-z]+(?:\/[A-Za-z0-9]+)*))|[A-Za-z][A-Za-z0-9+/\-°']*))+/;
@@ -198,7 +230,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     extraGlossary && extraGlossary.some((g) => typeof g?.term === 'string' && g.term.trim().length >= 2)
   );
 
-  const { lookupMap, drugSet, regex } = useMemo(() => {
+  const { lookupMap, strictUpperTokens, drugSet, regex } = useMemo(() => {
     if (!hasValidExtra) {
       return highlightDrugs ? BASE_MATCHER_WITH_DRUGS : BASE_MATCHER_NO_DRUGS;
     }
@@ -219,7 +251,11 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
       const matchedRaw = match[0];
       const lower = matchedRaw.toLowerCase();
       const entry = lookupMap.get(lower);
-      if (entry) {
+      const isStrictUpperMiss =
+        Boolean(entry) &&
+        strictUpperTokens.has(lower) &&
+        matchedRaw !== matchedRaw.toUpperCase();
+      if (entry && !isStrictUpperMiss) {
         parts.push({ kind: 'term', raw: matchedRaw, entry });
       } else if (drugSet.has(lower)) {
         const contextText = extractDrugContextSnippet(text, match.index, localRegex.lastIndex);
@@ -253,6 +289,16 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
       }
 
       const runItems: Array<string | TokenNode> = [cur];
+      // Absorb any immediately preceding Latin/numeric prefix (e.g. "Acute " before "GAS" in "(Acute GAS Tonsillopharyngitis)")
+      const prevHeadCandidate = grouped[grouped.length - 1];
+      if (typeof prevHeadCandidate === 'string') {
+        const headMatch = TRAILING_LTR_HEAD_RE.exec(prevHeadCandidate);
+        if (headMatch && headMatch[0].trim().length > 0 && /[A-Za-z]/.test(headMatch[0])) {
+          const splitIdx = prevHeadCandidate.length - headMatch[0].length;
+          grouped[grouped.length - 1] = prevHeadCandidate.slice(0, splitIdx);
+          runItems.unshift(headMatch[0]);
+        }
+      }
       let j = i + 1;
 
       while (j < parts.length) {
@@ -309,7 +355,7 @@ export const MedicalText: React.FC<MedicalTextProps> = ({
     }
 
     return grouped;
-  }, [text, regex, lookupMap, drugSet, isEn]);
+  }, [text, regex, lookupMap, strictUpperTokens, drugSet, isEn]);
 
   const renderTokenButton = (tok: TokenNode, key: React.Key) => {
     const bidiProps = isEn ? {} : { dir: 'ltr' as const, style: { unicodeBidi: 'isolate' as const } };

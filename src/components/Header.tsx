@@ -26,7 +26,7 @@ export const Header: React.FC = () => {
     isOnline,
     openWelcomeSplash,
   } = useApp();
-  const { lang, isEn, toggleLang, t } = useLanguage();
+  const { lang, isEn, dir, toggleLang, t } = useLanguage();
   const isWideChat = activeTab === 'ask' && activeTool === 'gemini';
   const isWideRx = activeTab === 'ask' && activeTool === 'rx';
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -87,7 +87,9 @@ export const Header: React.FC = () => {
           : ''
       }`}
     >
+      {/* Locked dir="rtl" keeps the logo, brand, rotation chip, and action buttons 100% stationary when toggling AR <-> EN */}
       <div
+        dir="rtl"
         className={`${
           isWideChat
             ? 'max-w-[740px] lg:max-w-[1060px]'
@@ -96,7 +98,7 @@ export const Header: React.FC = () => {
               : 'max-w-md'
         } mx-auto px-4 py-2.5 flex items-center justify-between gap-2`}
       >
-        {/* Start: Brand Identity (Custom Emblem + Vocalized اِطْمَئِنّ) & Clean Rotation Selector */}
+        {/* Right-Locked: Brand Identity (Custom Emblem + Vocalized اِطْمَئِنّ / Etmaen) & Clean Rotation Selector */}
         <div className="flex items-center gap-2 sm:gap-2.5 relative min-w-0" ref={switcherRef}>
           <button
             type="button"
@@ -109,15 +111,20 @@ export const Header: React.FC = () => {
               size={34}
               className="w-[34px] h-[34px] sm:w-[36px] sm:h-[36px] transition-transform duration-200 group-hover:scale-[1.03]"
             />
-            {isEn ? (
-              <h1 className="text-[18px] sm:text-[19px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-tight">
-                Etmaen
-              </h1>
-            ) : (
-              <h1 className="font-brand-ar text-[23px] sm:text-[25px] font-bold text-slate-900 dark:text-white leading-[1.55] pb-0.5 overflow-visible">
-                اِطْمَئِنّ
-              </h1>
-            )}
+            <span className="min-w-[62px] sm:min-w-[66px] h-[36px] flex items-center justify-start overflow-visible">
+              {isEn ? (
+                <h1
+                  dir="ltr"
+                  className="text-[18px] sm:text-[19px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-tight"
+                >
+                  Etmaen
+                </h1>
+              ) : (
+                <h1 className="font-brand-ar text-[23px] sm:text-[25px] font-bold text-slate-900 dark:text-white leading-[1.55] pb-0.5 overflow-visible">
+                  اِطْمَئِنّ
+                </h1>
+              )}
+            </span>
           </button>
 
           {/* Hairline Separator */}
@@ -126,14 +133,15 @@ export const Header: React.FC = () => {
             className="h-4 w-px bg-slate-900/12 dark:bg-white/14 shrink-0"
           />
 
-          {/* Minimal Rotation Switcher Chip (Zero nested glass box) */}
+          {/* Minimal Rotation Switcher Chip (Zero nested glass box; fixed min-width prevents shift across AR/EN) */}
           <button
             type="button"
+            dir={dir}
             data-sound="soft-tap"
             onClick={() => setSwitcherOpen((o) => !o)}
             aria-expanded={switcherOpen}
             aria-label={t('تبديل الراوند الحالي', 'Switch current rotation')}
-            className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[11.5px] font-bold transition-colors duration-150 active:scale-95 shrink-0 ${
+            className={`inline-flex items-center justify-center gap-1.5 h-7 min-w-[78px] px-2.5 rounded-full text-[11.5px] font-bold transition-colors duration-150 active:scale-95 shrink-0 ${
               switcherOpen
                 ? 'bg-teal-600/12 text-teal-800 dark:bg-teal-400/18 dark:text-teal-200'
                 : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.08] text-slate-700 dark:bg-white/[0.07] dark:hover:bg-white/[0.12] dark:text-slate-200'
@@ -164,12 +172,13 @@ export const Header: React.FC = () => {
             </span>
           )}
 
-          {/* Clean Rotation Dropdown Popover */}
+          {/* Clean Rotation Dropdown Popover (anchored right-0 under stationary header group; inner dir adapts to language) */}
           {switcherOpen && (
             <div
               role="menu"
+              dir={dir}
               aria-label={t('اختيار التخصص السريع', 'Quick rotation selector')}
-              className="absolute start-0 top-12 w-60 rounded-[22px] bg-white/98 dark:bg-[#0d1c33]/98 backdrop-blur-xl border border-slate-200/85 dark:border-slate-700/80 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.78)] p-1.5 z-50"
+              className="absolute right-0 top-12 w-60 rounded-[22px] bg-white/98 dark:bg-[#0d1c33]/98 backdrop-blur-xl border border-slate-200/85 dark:border-slate-700/80 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.78)] p-1.5 z-50"
             >
               <div className="px-3 py-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 {t('تبديل الراوند فوراً', 'Switch Rotation')}
@@ -217,7 +226,7 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* End: 3 Clean, Airy Utility Controls (Zero Pipe Cage, Rounded-Full in All Modes) */}
+        {/* Left-Locked: 3 Clean, Airy Utility Controls (Fixed width on lang button so zero horizontal jump on toggle) */}
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
@@ -225,7 +234,7 @@ export const Header: React.FC = () => {
             onClick={toggleLang}
             aria-label={langActionLabel}
             title={langActionLabel}
-            className="etmaen-header-action h-8 px-2.5 text-[11.5px] font-extrabold tracking-tight text-slate-700 dark:text-slate-100"
+            className="etmaen-header-action h-8 w-[46px] text-[11.5px] font-extrabold tracking-tight text-slate-700 dark:text-slate-100"
           >
             {isEn ? 'عربي' : 'EN'}
           </button>
