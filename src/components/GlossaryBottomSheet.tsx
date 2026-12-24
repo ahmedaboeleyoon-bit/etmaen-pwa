@@ -104,7 +104,7 @@ export const GlossaryBottomSheet: React.FC<GlossaryBottomSheetProps> = ({ term, 
                   {localized.term}
                 </span>
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
-                  {t('قاموس اطمئن', 'Etmaen Glossary')}
+                  {t('قاموس اِطْمَئِنّ', 'Etmaen Glossary')}
                 </span>
               </div>
               {localized.fullExpansion && (

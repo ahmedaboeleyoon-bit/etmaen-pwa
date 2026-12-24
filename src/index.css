@@ -326,72 +326,118 @@ html.night-shift[data-liquid-glass='off'] {
       0 10px 26px -14px rgba(0, 0, 0, 0.48);
   }
 
-  /* Floating Ultra-Clear Crystal Header Capsule (matching rotation button clarity) */
+  /* Calligraphic Arabic Brand Wordmark (Amiri for crisp GPOS harakat/tashkeel anchoring) */
+  .font-brand-ar {
+    font-family: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+    font-feature-settings: 'kern' 1, 'mark' 1, 'mkmk' 1;
+  }
+
+  /* Serene Edge-to-Edge Architectural Header Bar (Frameless at rest, Frosted Veil on scroll) */
+  .etmaen-header-bar {
+    background-color: transparent;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 200ms var(--lg-ease),
+      border-color 200ms var(--lg-ease),
+      box-shadow 200ms var(--lg-ease);
+  }
+
+  .etmaen-header-bar.etmaen-header-bar-scrolled {
+    background-color: rgba(240, 246, 253, 0.88);
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 24px -18px rgba(15, 23, 42, 0.16);
+  }
+
+  html.dark .etmaen-header-bar.etmaen-header-bar-scrolled {
+    background-color: rgba(6, 15, 29, 0.88);
+    border-bottom-color: rgba(186, 230, 253, 0.10);
+    box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.56);
+  }
+
+  html.night-shift .etmaen-header-bar.etmaen-header-bar-scrolled {
+    background-color: rgba(21, 16, 12, 0.92);
+    border-bottom-color: rgba(251, 191, 36, 0.14);
+    box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.62);
+  }
+
+  html[data-liquid-glass='off'] .etmaen-header-bar.etmaen-header-bar-scrolled {
+    background-color: rgba(242, 247, 253, 0.98);
+  }
+
+  html.dark[data-liquid-glass='off'] .etmaen-header-bar.etmaen-header-bar-scrolled {
+    background-color: rgba(7, 17, 32, 0.98);
+  }
+
+  html.night-shift[data-liquid-glass='off'] .etmaen-header-bar.etmaen-header-bar-scrolled {
+    background-color: rgba(21, 16, 12, 0.98);
+  }
+
+  /* Frosted Floating Pill Bar (used by AskTab sub-tool sticky back bar) */
   .lg-header-pill {
     position: relative;
     border-radius: 9999px;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(255, 255, 255, 0.02) 55%,
-      rgba(255, 255, 255, 0.06) 100%
-    );
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(8px) saturate(165%);
-    -webkit-backdrop-filter: blur(8px) saturate(165%);
+    background-color: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.88);
     box-shadow:
-      inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.88),
-      inset 0 -1.5px 2px 0 rgba(15, 23, 42, 0.05),
-      0 6px 20px -10px rgba(15, 23, 42, 0.12),
-      0 1px 3px 0 rgba(15, 23, 42, 0.04);
-    transition: background 240ms var(--lg-ease), box-shadow 240ms var(--lg-ease), border-color 240ms var(--lg-ease);
-  }
-
-  .lg-header-pill.lg-header-pill-scrolled {
-    box-shadow:
-      inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.90),
-      inset 0 -1.5px 2px 0 rgba(15, 23, 42, 0.06),
-      0 10px 26px -12px rgba(15, 23, 42, 0.18),
-      0 1px 4px 0 rgba(15, 23, 42, 0.06);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+      0 8px 24px -12px rgba(15, 23, 42, 0.14);
   }
 
   html.dark .lg-header-pill {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.07) 0%,
-      rgba(15, 23, 42, 0.03) 55%,
-      rgba(255, 255, 255, 0.04) 100%
-    );
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(8px) saturate(160%);
-    -webkit-backdrop-filter: blur(8px) saturate(160%);
+    background-color: rgba(11, 23, 42, 0.86);
+    border: 1px solid rgba(186, 230, 253, 0.16);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-      inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.32),
-      0 10px 28px -12px rgba(0, 0, 0, 0.50);
-  }
-
-  html.dark .lg-header-pill.lg-header-pill-scrolled {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
-      inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.36),
-      0 14px 34px -12px rgba(0, 0, 0, 0.65);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      0 12px 28px -12px rgba(0, 0, 0, 0.54);
   }
 
   html.night-shift .lg-header-pill {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 235, 205, 0.06) 0%,
-      rgba(255, 235, 205, 0.02) 55%,
-      rgba(255, 235, 205, 0.04) 100%
-    );
+    background-color: rgba(26, 20, 15, 0.90);
     border: 1px solid rgba(251, 191, 36, 0.18);
-    backdrop-filter: blur(8px) saturate(140%);
-    -webkit-backdrop-filter: blur(8px) saturate(140%);
-    box-shadow:
-      inset 0 1px 0 0 rgba(254, 243, 199, 0.16),
-      inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.38),
-      0 10px 28px -12px rgba(0, 0, 0, 0.56);
+  }
+
+  /* Soft tactile header icon button (rounded-full, zero sharp corners in all modes) */
+  .etmaen-header-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: rgba(15, 23, 42, 0.042);
+    border: 1px solid rgba(15, 23, 42, 0.055);
+    transition:
+      background-color 160ms var(--lg-ease),
+      border-color 160ms var(--lg-ease),
+      transform 140ms var(--lg-spring),
+      color 160ms var(--lg-ease);
+  }
+
+  .etmaen-header-action:hover {
+    background-color: rgba(15, 23, 42, 0.082);
+    border-color: rgba(15, 23, 42, 0.09);
+  }
+
+  .etmaen-header-action:active {
+    transform: scale(0.93);
+  }
+
+  html.dark .etmaen-header-action {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.09);
+  }
+
+  html.dark .etmaen-header-action:hover {
+    background-color: rgba(255, 255, 255, 0.115);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  html.night-shift .etmaen-header-action {
+    background-color: rgba(254, 243, 199, 0.06);
+    border-color: rgba(251, 191, 36, 0.13);
+  }
+
+  html.night-shift .etmaen-header-action:hover {
+    background-color: rgba(254, 243, 199, 0.11);
+    border-color: rgba(251, 191, 36, 0.22);
   }
 
   /* Apple Liquid Glass Circular Control Orb */

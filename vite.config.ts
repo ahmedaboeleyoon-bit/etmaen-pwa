@@ -19,8 +19,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'اطمئن — ليطمئن قلبك',
-        short_name: 'اطمئن',
+        name: 'اِطْمَئِنّ — ليطمئن قلبك',
+        short_name: 'اِطْمَئِنّ',
         description:
           'رفيق طبيب الامتياز في مصر — جرعات إكلينيكية يومية ومراجعة متباعدة تعمل أوفلاين في الاستقبال',
         lang: 'ar',

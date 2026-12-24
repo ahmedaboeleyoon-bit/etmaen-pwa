@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Globe2,
-  HeartPulse,
   Lock,
   Moon,
   ShieldAlert,
@@ -16,6 +15,7 @@ import { useLanguage } from '../i18n';
 import { loadSharedChatByToken, type SharedChatPayload } from '../lib/chatStore';
 import { ChatMessageRenderer, CitationInspectorSheet } from './ChatMessageRenderer';
 import { ChatSkeleton } from './SkeletonCards';
+import { EtmaenLogo } from './EtmaenLogo';
 import type { ClinicalCitationSource } from '../types';
 
 interface SharedChatPageProps {
@@ -51,21 +51,27 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
   return (
     <div className="relative z-10 min-h-screen flex flex-col">
       {/* Clean Public Read-Only Header (Zero user PII) */}
-      <header className="sticky top-0 z-30 safe-top px-3.5 pt-2.5 pb-2 bg-[#F8FAFC]/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="max-w-[740px] mx-auto rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] px-3.5 py-2 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-30 safe-top bg-[#F8FAFC]/88 dark:bg-[#0F172A]/88 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.08]">
+        <div className="max-w-[740px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 flex items-center justify-center text-white border border-white/30 shrink-0">
-              <HeartPulse className="w-[18px] h-[18px]" aria-hidden="true" />
-            </div>
+            <EtmaenLogo size={34} className="w-[34px] h-[34px]" />
             <div className="min-w-0">
-              <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-none flex items-center gap-1.5">
-                <span>{t('اطمئن', 'Etmaen')}</span>
-                <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 border border-cyan-400/30 text-[10px] font-bold inline-flex items-center gap-1">
+              <div className="text-slate-900 dark:text-white flex items-center gap-2">
+                {isEn ? (
+                  <span className="text-[17px] font-bold tracking-[-0.025em] leading-tight">
+                    Etmaen
+                  </span>
+                ) : (
+                  <span className="font-brand-ar text-[21px] font-bold leading-[1.4]">
+                    اِطْمَئِنّ
+                  </span>
+                )}
+                <span className="px-2 py-0.5 rounded-full bg-teal-500/12 text-teal-800 dark:text-teal-200 border border-teal-500/20 text-[10px] font-bold inline-flex items-center gap-1">
                   <Globe2 className="w-2.5 h-2.5" aria-hidden="true" />
                   <span>{t('للقراءة فقط', 'Read-only')}</span>
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {t('محادثة طبية مُشارَكة — ليطمئن قلبك', 'Shared clinical conversation — for your peace of mind')}
               </p>
             </div>
@@ -82,7 +88,7 @@ export const SharedChatPage: React.FC<SharedChatPageProps> = ({ shareToken, onTr
                   ? t('وضع النبطشية الدافئ', 'Warm Night Shift mode')
                   : t('الوضع النهاري', 'Light mode')
             }
-            className="w-9 h-9 rounded-full lg-orb-btn flex items-center justify-center text-slate-700 dark:text-amber-300 shrink-0"
+            className="etmaen-header-action w-9 h-9 text-slate-700 dark:text-amber-300 shrink-0"
           >
             {prefs.theme === 'light' ? (
               <Moon className="w-4 h-4" aria-hidden="true" />

@@ -55,7 +55,7 @@ export const AlarmRingingModal: React.FC<AlarmRingingModalProps> = ({
           </div>
           <h2 className="text-xl font-bold text-teal-700 dark:text-teal-200 flex items-center justify-center gap-1.5">
             <Sparkles className="w-5 h-5 text-cyan-600 dark:text-cyan-300" />
-            <span>{t('حان وقت جرعة اطمئن!', 'Time for Your Etmaen Dose!')}</span>
+            <span>{t('حان وقت جرعة اِطْمَئِنّ!', 'Time for Your Etmaen Dose!')}</span>
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-6">
             {t(

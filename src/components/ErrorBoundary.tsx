@@ -25,7 +25,7 @@ const ErrorFallback: React.FC<{ isChunkError: boolean; onReload: () => void }> =
         <div className="space-y-1.5">
           <h1 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
             {isChunkError
-              ? t('تم نشر تحديث جديد لتطبيق اطمئن', 'A New Etmaen Update Is Ready')
+              ? t('تم نشر تحديث جديد لتطبيق اِطْمَئِنّ', 'A New Etmaen Update Is Ready')
               : t('حدث خطأ غير متوقع في عرض الشاشة', 'Unexpected Screen Error')}
           </h1>
           <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-6">

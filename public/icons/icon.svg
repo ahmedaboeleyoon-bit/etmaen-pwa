@@ -1,20 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0e7490" />
-      <stop offset="55%" stop-color="#0c4a6e" />
-      <stop offset="100%" stop-color="#071529" />
+    <linearGradient id="bg" x1="48" y1="32" x2="464" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13847D" />
+      <stop offset="52%" stop-color="#0C5D68" />
+      <stop offset="100%" stop-color="#073342" />
     </linearGradient>
-    <linearGradient id="glow" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.95" />
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.88" />
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(136 96) rotate(48) scale(352)">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#2DD4BF" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#073342" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rim" x1="256" y1="4" x2="256" y2="508" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.40" />
+      <stop offset="38%" stop-color="#CCFBF1" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
     </linearGradient>
+    <linearGradient id="cross" x1="176" y1="160" x2="336" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DFFCF8" />
+    </linearGradient>
+    <linearGradient id="arca" x1="104" y1="128" x2="352" y2="296" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#99F6E4" stop-opacity="0.72" />
+    </linearGradient>
+    <linearGradient id="arcb" x1="408" y1="216" x2="160" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.76" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="mark-shadow" x="32" y="32" width="448" height="448" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#04222D" flood-opacity="0.24" />
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <circle cx="256" cy="256" r="175" fill="none" stroke="#67e8f9" stroke-opacity="0.22" stroke-width="6" />
-  <path d="M256 128 C210 128 164 168 164 220 C164 294 256 368 256 368 C256 368 348 294 348 220 C348 168 302 128 256 128 Z" fill="none" stroke="url(#glow)" stroke-width="18" stroke-linejoin="round" />
-  <polyline points="178,236 218,236 236,196 260,274 282,222 300,236 334,236" fill="none" stroke="#67e8f9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="386" cy="122" r="10" fill="#e0f2fe" fill-opacity="0.8" />
-  <circle cx="132" cy="378" r="7" fill="#bae6fd" fill-opacity="0.65" />
-  <circle cx="396" cy="364" r="6" fill="#a5f3fc" fill-opacity="0.55" />
+  <rect width="512" height="512" rx="136" fill="url(#bg)" />
+  <rect width="512" height="512" rx="136" fill="url(#glow)" />
+  <rect x="3" y="3" width="506" height="506" rx="133" stroke="url(#rim)" stroke-width="4" />
+  <g filter="url(#mark-shadow)">
+    <path d="M 105.28 296.4 A 156 156 0 0 1 345.44 128.24" stroke="url(#arca)" stroke-width="30" stroke-linecap="round" />
+    <path d="M 406.72 215.6 A 156 156 0 0 1 166.56 383.76" stroke="url(#arcb)" stroke-width="30" stroke-linecap="round" />
+    <circle cx="383.76" cy="166.56" r="22" fill="#5EEAD4" />
+    <rect x="226" y="172" width="60" height="168" rx="30" fill="url(#cross)" />
+    <rect x="172" y="226" width="168" height="60" rx="30" fill="url(#cross)" />
+  </g>
 </svg>

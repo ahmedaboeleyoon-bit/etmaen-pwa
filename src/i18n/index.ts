@@ -21,7 +21,7 @@ export interface LanguageContextValue {
 
 export const LANG_STORAGE_KEY = 'etmaen_lang';
 
-const TITLE_AR = 'اطمئن — رفيق الامتياز الطبي';
+const TITLE_AR = 'اِطْمَئِنّ — رفيق الامتياز الطبي';
 const TITLE_EN = 'Etmaen — Clinical Internship Companion';
 
 export function getStoredLanguage(): AppLanguage {

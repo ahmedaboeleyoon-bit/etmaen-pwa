@@ -118,12 +118,12 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
       ? formatClinicalReplyText(replyToFormat, urlForText)
       : isEn
         ? `🩺 ${session.title}\n\n— Etmaen Clinical Companion: ${urlForText}`
-        : `🩺 ${session.title}\n\n— تطبيق «اطمئن» لأطباء الامتياز: ${urlForText}`;
+        : `🩺 ${session.title}\n\n— تطبيق «اِطْمَئِنّ» لأطباء الامتياز: ${urlForText}`;
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: session.title || t('ملخص طبي — اطمئن', 'Clinical Summary — Etmaen'),
+          title: session.title || t('ملخص طبي — اِطْمَئِنّ', 'Clinical Summary — Etmaen'),
           text: formatted,
           url: session.is_public ? shareUrl : undefined,
         });
@@ -149,7 +149,7 @@ export const ChatShareModal: React.FC<ChatShareModalProps> = ({
       ? formatClinicalReplyText(replyToFormat, urlForText)
       : isEn
         ? `🩺 ${session.title}\n\n— Etmaen: ${urlForText}`
-        : `🩺 ${session.title}\n\n— تطبيق «اطمئن»: ${urlForText}`;
+        : `🩺 ${session.title}\n\n— تطبيق «اِطْمَئِنّ»: ${urlForText}`;
     return `https://wa.me/?text=${encodeURIComponent(formatted)}`;
   })();
 

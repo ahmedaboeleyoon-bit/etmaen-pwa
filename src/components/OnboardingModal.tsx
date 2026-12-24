@@ -7,12 +7,12 @@ import {
   ChevronRight,
   Languages,
   Stethoscope,
-  UserRound,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../i18n';
 import { getRotationDisplay } from '../i18n/translations';
 import { ROTATIONS, type RotationId } from '../types';
+import { EtmaenLogo } from './EtmaenLogo';
 
 export const OnboardingModal: React.FC = () => {
   const { showWelcomeSplash, prefs, profile, completeOnboarding } = useApp();
@@ -103,12 +103,10 @@ export const OnboardingModal: React.FC = () => {
         {/* Step 1: Doctor Name */}
         {step === 1 && (
           <div className="space-y-4 animate-fade-in">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center">
-              <UserRound className="w-6 h-6" />
-            </div>
+            <EtmaenLogo size={50} className="w-[50px] h-[50px]" />
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                {t('أهلاً بك يا دكتور في «اطمئن»', 'Welcome to Etmaen, Doctor')}
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                {t('أهلاً بك يا دكتور في «اِطْمَئِنّ»', 'Welcome to Etmaen, Doctor')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-6">
                 {t(
@@ -239,7 +237,7 @@ export const OnboardingModal: React.FC = () => {
               className="flex-1 ios-btn-primary py-3 text-xs"
             >
               <Check className="w-4 h-4" />
-              <span>{t('ابدأ اطمئن ✓', 'Start Etmaen ✓')}</span>
+              <span>{t('ابدأ اِطْمَئِنّ ✓', 'Start Etmaen ✓')}</span>
             </button>
           )}
         </div>

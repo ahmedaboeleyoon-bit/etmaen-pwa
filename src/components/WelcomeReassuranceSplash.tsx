@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Heart, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { MOTIVATIONAL_MESSAGES } from '../data/motivationalMessages';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../i18n';
 import { MOTIVATIONAL_MESSAGES_EN } from '../i18n/translations';
 import { GlassButton } from '@/components/liquid-glass';
+import { EtmaenLogo } from './EtmaenLogo';
 
 function getDailyReassuranceIndex(): number {
   const now = new Date();
@@ -46,16 +47,19 @@ export const WelcomeReassuranceSplash: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-sm rounded-[34px] bg-white/96 dark:bg-gradient-to-b dark:from-[#0d243b]/95 dark:via-[#091a2e]/96 dark:to-[#061221]/98 border border-teal-200/80 dark:border-teal-200/30 shadow-[0_24px_56px_-16px_rgba(15,23,42,0.18)] dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.28),0_26px_60px_-14px_rgba(0,0,0,0.75)] p-6 text-center space-y-5 overflow-hidden animate-glass-pop will-change-transform"
       >
-        {/* Calm Teal Heart Halo */}
+        {/* Bespoke Etmaen Brand Halo */}
         <div className="relative mx-auto w-20 h-20 flex items-center justify-center pt-1">
           <span className="absolute inset-0 rounded-full bg-teal-400/20 animate-pulse" />
-          <div className="relative w-16 h-16 rounded-3xl bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-500/25 dark:to-cyan-500/25 border border-teal-200 dark:border-teal-300/40 flex items-center justify-center text-teal-600 dark:text-teal-200 shadow-sm dark:shadow-lg dark:shadow-teal-950/50">
-            <Heart className="w-8 h-8 text-teal-600 dark:text-teal-200" />
-          </div>
+          <EtmaenLogo size={64} className="relative z-10 w-16 h-16" />
         </div>
 
         {/* Brand & Title */}
-        <div className="space-y-1">
+        <div className="space-y-2">
+          {!isEn && (
+            <div className="font-brand-ar text-2xl font-bold text-slate-900 dark:text-white leading-[1.45]">
+              اِطْمَئِنّ
+            </div>
+          )}
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-400/15 text-teal-700 dark:text-teal-200 border border-teal-200/80 dark:border-teal-300/20">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t('رسالة اليوم — ليطمئن قلبك', 'Daily Note — Stay Calm & Confident')}</span>

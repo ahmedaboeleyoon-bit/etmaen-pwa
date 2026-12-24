@@ -807,9 +807,9 @@ export const AskTab: React.FC = () => {
           </section>
 
           {/* Zone 3: Quiet Upcoming Tools Row */}
-          <section aria-label={t('قريباً في اطمئن', 'Coming Soon in Etmaen')} className="space-y-2 pt-1">
+          <section aria-label={t('قريباً في اِطْمَئِنّ', 'Coming Soon in Etmaen')} className="space-y-2 pt-1">
             <h3 className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 px-1">
-              {t('قريباً في اطمئن', 'Coming Soon in Etmaen')}
+              {t('قريباً في اِطْمَئِنّ', 'Coming Soon in Etmaen')}
             </h3>
             <div className="grid grid-cols-2 gap-2.5">
               {[

@@ -329,6 +329,7 @@ export const TodayTab: React.FC = () => {
           </button>
         ) : liquidEnabled ? (
           <GlassButton
+            key={`dose-cta-${lang}-${prefs.theme}`}
             material="tinted"
             size="lg"
             icon={<BookOpen aria-hidden="true" />}
@@ -439,7 +440,7 @@ export const TodayTab: React.FC = () => {
           </span>
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug truncate">
-              {t('الاستقبال والروشتات', 'ER & Rx')}
+              {t('روشتات الاستقبال', 'ER & Rx')}
             </div>
           </div>
         </button>

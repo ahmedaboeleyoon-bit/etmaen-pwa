@@ -418,7 +418,7 @@ function formatRxForClipboard(rx: RxTemplate, activeLang: AppLanguage): string {
   lines.push(
     isEnglish
       ? '— Etmaen Audited Clinical Rx Archive (For medical education & clinical decision support only).'
-      : '— أرشيف روشتات «اطمئن» المُدقّق طبياً (للتعليم ودعم القرار السريري فقط).'
+      : '— أرشيف روشتات «اِطْمَئِنّ» المُدقّق طبياً (للتعليم ودعم القرار السريري فقط).'
   );
   return lines.join('\n');
 }
