@@ -316,7 +316,7 @@ export function classifyRouteSubtype(
 
   // 9. Injectables (check BEFORE oral_solid so "rubber cap" / "rub. cap" on IV bottles is NEVER mistaken for capsules!)
   if (
-    /\b(amps?\.?|ampoules?|vials?|inj\.?|injection|i\.?\s*v\.?|i\.?\s*m\.?|s\.?\s*c\.?|prefilled\s+syringes?|syringes?|penfills?|solostar|flexpen|kwikpen|cartridges?|infusion|i\.?v\.?\s*inf|conc\.?\s*inf)\b/.test(
+    /\b(amps?\.?|ampoules?|vials?|inj\.?|injection|i\.?\s*v\.?|i\.?\s*m\.?|s\.?\s*c\.?|prefilled\s+syringes?|syringes?|penfills?|solostar|flexpen|kwikpen|cartridges?|infusion|i\.?v\.?\s*inf|conc\.?\s*inf|premixed\b.*\bbag)\b/.test(
       en
     ) ||
     /(امبول|فيال|للحقن|حقن\s*(?:وريد|عضل|تحت)|سرنجه\s*معب|محلول\s*وريد)/.test(ar)
@@ -403,11 +403,19 @@ export function classifyRouteSubtype(
   }
 }
 
+/**
+ * Matches standalone Arabic IV route words (`وريد`, `وريدي`, `وريدية`, `وريدياً`, `الوريد`, `الوريدي`,
+ * `للوريد`, `للوريدي`, `بالوريد`, `ووريد`, `وللوريد`) without EVER falsely matching chemical salt suffixes
+ * like `هيدروكلوريد` (hydrochloride), `كلوريد` (chloride), or `فلوريد` (fluoride).
+ */
+const ARABIC_IV_ROUTE_RE =
+  /(?:^|[\s/(\-.,،])(?:ال|لل|بال|ولل|وبال|و)?وريد(?:ي|يه|يا|ين)?(?=$|[\s/)\-.,،])/;
+
 export function extractInjectableRoute(name: string, arabicName = ''): InjectableRouteKind {
   const en = (name || '').toLowerCase();
   const ar = normalizeArabicSearch(arabicName);
 
-  const hasIv = /\b(i\.?\s*v\.?|intravenous|inf\.?|infusion)\b/.test(en) || /(وريد|وريدي)/.test(ar);
+  const hasIv = /\b(i\.?\s*v\.?|intravenous|inf\.?|infusion)\b/.test(en) || ARABIC_IV_ROUTE_RE.test(ar);
   const hasIm = /\b(i\.?\s*m\.?|intramuscular)\b/.test(en) || /(عضل|عضلي)/.test(ar);
   const hasSc = /\b(s\.?\s*c\.?|subcutaneous)\b/.test(en) || /(تحت الجلد)/.test(ar);
 
@@ -622,6 +630,17 @@ function snapKnownComboStrength(
     if (canonical === '160/800mg' || canonical === '960mg') return '160/800mg';
     if (canonical === '80/400mg' || canonical === '480mg') return '80/400mg';
     if (canonical === '40/200mg/5ml' || canonical === '240mg/5ml') return '240mg/5ml';
+  }
+
+  // Piperacillin + Tazobactam (Tazocin / Piprataz: 4/0.5g === 4.5g, 2/0.25g === 2.25g)
+  if (canonicalActive === 'piperacillin+tazobactam') {
+    if (canonical === '500/4000mg' || canonical === '4500mg') return '4500mg';
+    if (canonical === '250/2000mg' || canonical === '2250mg') return '2250mg';
+  }
+
+  // Imipenem + Cilastatin (Tienam / Supranem: 500mg IV === 500/500mg)
+  if (canonicalActive === 'cilastatin+imipenem') {
+    if (canonical === '500mg' || canonical === '500/500mg') return '500/500mg';
   }
 
   return canonical;
@@ -1494,8 +1513,8 @@ const CLINICAL_SYNONYM_MAP: Record<
   kcl: { active: 'potassium chloride', defaultStrength: '15%', defaultRoute: 'injectable' },
   'potassium chloride': { active: 'potassium chloride' },
   xone: { brands: ['cefaxone', 'triaxone', 'ceftriaxone'], active: 'ceftriaxone', defaultRoute: 'injectable' },
-  adrenaline: { brands: ['adrenaline', 'epinephrine'], active: 'epinephrine', defaultRoute: 'injectable' },
-  epinephrine: { brands: ['epinephrine', 'adrenaline'], active: 'epinephrine', defaultRoute: 'injectable' },
+  adrenaline: { brands: ['adrenaline', 'epinephrine'], active: 'epinephrine', defaultStrength: '1mg/ml', defaultRoute: 'injectable' },
+  epinephrine: { brands: ['epinephrine', 'adrenaline'], active: 'epinephrine', defaultStrength: '1mg/ml', defaultRoute: 'injectable' },
   noradrenaline: { brands: ['noradrenaline', 'norepinephrine', 'levophrine'], active: 'norepinephrine', defaultRoute: 'injectable' },
   norepinephrine: { brands: ['norepinephrine', 'noradrenaline', 'levophrine'], active: 'norepinephrine', defaultRoute: 'injectable' },
   paracetamol: { brands: ['cetal', 'panadol', 'abimol', 'paramol', 'perfalgan'], active: 'paracetamol' },
@@ -1541,7 +1560,7 @@ const CLINICAL_SYNONYM_MAP: Record<
   methyldopa: { brands: ['aldomet'], active: 'methyldopa' },
   captopril: { brands: ['capoten', 'capotril'], active: 'captopril' },
   warfarin: { brands: ['marevan'], active: 'warfarin' },
-  labetalol: { brands: ['trandate', 'labipress'], active: 'labetalol' },
+  labetalol: { brands: ['trandate', 'labipress', 'rotalabtal'], active: 'labetalol' },
   oxytocin: { brands: ['syntocinon', 'oxytocin'], active: 'oxytocin' },
   misoprostol: { brands: ['misotac'], active: 'misoprostol' },
   'e-mox': { brands: ['emox', 'e-mox', 'biomox'], active: 'amoxicillin' },
@@ -1581,6 +1600,28 @@ const CLINICAL_SYNONYM_MAP: Record<
   nitrofurantoin: { brands: ['uvamine', 'mepafuran'], active: 'nitrofurantoin' },
   rifaximin: { brands: ['gastrobiotic', 'trencedia'], active: 'rifaximin' },
   hydrocortisone: { brands: ['solu-cortef', 'hydrocortisone', 'alfacort'], active: 'hydrocortisone' },
+  // ER Group 1 critical safety & clinical synonym mappings
+  lidocaine: { brands: ['lidocaine', 'debocaine', 'kahicaine', 'ultracaine'], active: 'lidocaine', defaultRoute: 'injectable' },
+  nitroprusside: { brands: ['nitriate', 'nipruss'], active: 'sodium nitroprusside', defaultRoute: 'injectable' },
+  'sodium nitroprusside': { brands: ['nitriate', 'nipruss'], active: 'sodium nitroprusside', defaultRoute: 'injectable' },
+  metoprolol: { brands: ['metopronad', 'betaloc', 'lopresor', 'selokenzoc'], active: 'metoprolol' },
+  imipenem: { brands: ['tienam', 'supranem', 'bacqure', 'spectopenem'], active: 'cilastatin+imipenem', defaultRoute: 'injectable' },
+  'imipenem-cilastatin': { brands: ['tienam', 'supranem', 'bacqure', 'spectopenem'], active: 'cilastatin+imipenem', defaultRoute: 'injectable' },
+  protamine: { brands: ['protam'], active: 'protamine sulfate', defaultRoute: 'injectable' },
+  'protamine sulfate': { brands: ['protam'], active: 'protamine sulfate', defaultRoute: 'injectable' },
+  esmolol: { brands: ['brevibloc'], active: 'esmolol', defaultRoute: 'injectable' },
+  isoproterenol: { brands: ['isoproternol'], active: 'isoproterenol', defaultRoute: 'injectable' },
+  isoprenaline: { brands: ['isoproternol'], active: 'isoproterenol', defaultRoute: 'injectable' },
+  'magnesium sulfate': { brands: ['magnesium sulfate', 'magnisol'], active: 'magnesium sulfate', defaultStrength: '10%', defaultRoute: 'injectable' },
+  'calcium chloride': { brands: ['calcium chloride'], active: 'calcium chloride', defaultRoute: 'injectable' },
+  'piperacillin-tazobactam': { brands: ['tazocin', 'piperacillin-tazobactam', 'advoctam', 'zocillin', 'piprataz'], active: 'piperacillin+tazobactam', defaultRoute: 'injectable' },
+  chlorpheniramine: { brands: ['chlorophenalex', 'pirafene', 'chlorpheniramine'], active: 'chlorpheniramine' },
+  pheniramine: { brands: ['avil'], active: 'pheniramine', defaultRoute: 'injectable' },
+  filgrastim: { brands: ['filgrastim', 'zarzio', 'neupogen', 'nivestim', 'geneleukim'], active: 'filgrastim', defaultRoute: 'injectable' },
+  nimodipine: { brands: ['nimodipine', 'nimo', 'futanorm', 'nimotask', 'brainal', 'nimotop'], active: 'nimodipine' },
+  nimotop: { brands: ['nimotop', 'nimodipine', 'nimo', 'futanorm', 'nimotask', 'brainal'], active: 'nimodipine' },
+  dabigatran: { brands: ['pradaxa', 'dabiserve', 'inhistrok', 'okandab'], active: 'dabigatran etexilate' },
+  acyclovir: { brands: ['zovirax', 'supraviran', 'aciclovir', 'acyclovir'], active: 'acyclovir' },
 };
 
 const COMBO_VARIANT_WORDS = [
@@ -1651,7 +1692,7 @@ function parseFormCues(text: string): ParsedFormCues {
   const ar = normalizeArabicSearch(text || '');
   const wantRoutes = new Set<DrugRouteSubtype>();
 
-  const wantIv = /\b(i\.?\s*v\.?|intravenous|bolus|infusion|inf\.?)\b/.test(en) || /(وريد|وريدي)/.test(ar);
+  const wantIv = /\b(i\.?\s*v\.?|intravenous|bolus|infusion|inf\.?)\b/.test(en) || ARABIC_IV_ROUTE_RE.test(ar);
   const wantIm = /\b(i\.?\s*m\.?|intramuscular)\b/.test(en) || /(عضل|عضلي)/.test(ar);
   const wantSc = /\b(s\.?\s*c\.?|subcutaneous|subq)\b/.test(en) || /(تحت الجلد)/.test(ar);
 
@@ -1663,7 +1704,7 @@ function parseFormCues(text: string): ParsedFormCues {
 
   const wantCream = /\bcream\b/.test(en) || /كريم/.test(ar);
   const wantOint = /\b(oint\.?|ointment)\b/.test(en) || /مرهم/.test(ar);
-  const wantGel = /\b(gel|emulgel)\b/.test(en) || /جل/.test(ar);
+  const wantGel = /\b(gel|emulgel)\b/.test(en) || /(?:^|[\s/(\-.,،])(?:ال|و)?جل(?=$|[\s/)\-.,،])/.test(ar);
   const wantSpray = /\b(spray|inhaler|puff|turbuhaler|evohaler|mdi|hfa)\b/.test(en) || /(بخاخ|بخه|سبراي)/.test(ar);
   const wantDrops = /\b(drops?|gtt)\b/.test(en) || /(نقط|قطره)/.test(ar);
   const wantSol = /\b(sol\.?|soln\.?|solution|lotion)\b/.test(en) || /(محلول|لوسيون|لوشن)/.test(ar);
@@ -1811,10 +1852,11 @@ function parseQueryStrengthHint(
   }
 
   // Also detect well-known bare numeric strength right after brand name: e.g. "Augmentin 457", "Augmentin 625", "Cetal 500", "Ator 80", "Concor 5", "Daflon 1000"
+  // Never treat weight-based dosing (e.g. "5 mcg/kg", "1.5 mg/kg", "25-30 mg/kg") as a bare product strength!
   let bareNumber: string | null = null;
   if (!canonical) {
     const bareM = combined.match(
-      /^[a-z\u0600-\u06ff-]+(?:\s+[a-z-]+){0,2}\s+(\d+(?:\.\d+)?)\b(?!\s*(?:times|مرات|ساع|ايام|أيام|يوم|days?|hrs?|hours?|weeks?|months?|years?|سن|شهور|tabs?|caps?|amps?|ml|kg))/i
+      /^[a-z\u0600-\u06ff-]+(?:\s+[a-z-]+){0,2}\s+(\d+(?:\.\d+)?)\b(?!\s*(?:times|مرات|ساع|ايام|أيام|يوم|days?|hrs?|hours?|weeks?|months?|years?|سن|شهور|tabs?|caps?|amps?|ml|kg|(?:[–-]\s*\d+(?:\.\d+)?\s*)?(?:mg|mcg|ug|µg|g|gm|ml|iu|units?)\s*\/\s*kg))/i
     );
     if (bareM) {
       const n = parseFloat(bareM[1]);
@@ -1884,7 +1926,8 @@ export function resolveClickedDrug(
   // Look up synonym entry for exact query name or first word
   const nameTokens = nameLower.split(/\s+/).filter(Boolean);
   const firstToken = nameTokens[0] || '';
-  const syn = CLINICAL_SYNONYM_MAP[nameLower] || CLINICAL_SYNONYM_MAP[firstToken];
+  const exactSyn = CLINICAL_SYNONYM_MAP[nameLower];
+  const syn = exactSyn || CLINICAL_SYNONYM_MAP[firstToken];
 
   // Extract form cues from query + scoped context clauses
   const formCues = parseFormCues(`${rawQuery} ${rightClause} ${leftClause}`);
@@ -1956,8 +1999,11 @@ export function resolveClickedDrug(
     brandPrefixesToTry.push({ prefix: nameLower, score: 420 });
   }
   // If multi-word query like "predsol forte" or "noradrenaline mylan" or "augmentin es-600",
-  // also include firstToken bucket at slightly lower base score so modifiers score the winner
-  if (nameTokens.length > 1 && firstToken.length >= 3) {
+  // also include firstToken bucket at slightly lower base score so modifiers score the winner.
+  // Skip when `nameLower` itself matched an exact multi-word CLINICAL_SYNONYM_MAP entry
+  // (e.g. "sodium nitroprusside", "calcium chloride", "magnesium sulfate") so a shared salt/cation
+  // first token ("sodium", "calcium", "magnesium") NEVER drags in unrelated drugs like NaCl 0.9%!
+  if (nameTokens.length > 1 && firstToken.length >= 3 && !exactSyn) {
     brandPrefixesToTry.push({ prefix: firstToken, score: 340 });
   }
   if (syn?.brands) {
@@ -2029,15 +2075,25 @@ export function resolveClickedDrug(
     else score -= 80;
 
     // 2. Exact multi-word query tokens check (e.g. "noradrenaline mylan" -> reward "mylan", penalize missing)
+    //    When the query matched an exact multi-word generic synonym whose canonical active ingredient
+    //    matches the candidate (e.g. "sodium nitroprusside" -> "nitriate"/"nipruss", "tranexamic acid" -> "kapron"),
+    //    reward the active match directly rather than penalizing the brand name for omitting the generic words.
     if (nameTokens.length > 1) {
-      let matchedTokens = 0;
-      for (const tk of nameTokens) {
-        if (new RegExp(`(?<![a-z0-9])${escapeRe(tk)}(?![a-z0-9])`).test(item.nameLower)) {
-          matchedTokens++;
+      const exactActiveMatch = Boolean(
+        exactSyn?.active && item.canonicalActiveKey === canonicalizeActiveKey(exactSyn.active)
+      );
+      if (exactActiveMatch) {
+        score += 120;
+      } else {
+        let matchedTokens = 0;
+        for (const tk of nameTokens) {
+          if (new RegExp(`(?<![a-z0-9])${escapeRe(tk)}(?![a-z0-9])`).test(item.nameLower)) {
+            matchedTokens++;
+          }
         }
+        if (matchedTokens === nameTokens.length) score += 120;
+        else score -= (nameTokens.length - matchedTokens) * 70;
       }
-      if (matchedTokens === nameTokens.length) score += 120;
-      else score -= (nameTokens.length - matchedTokens) * 70;
     }
 
     // 3. Sub-brand & combo modifier discipline!
@@ -2131,15 +2187,17 @@ export function resolveClickedDrug(
         score += routeExplicitMismatch ? 130 : 350;
       } else if (
         // Smart numerator match for fixed-dose injectables when user wrote e.g. "Clexane 40mg", "Clexane 80mg",
-        // "Danset 4mg IV", "Lasix 20mg IV", "Solu-Cortef 100mg", "Perfalgan 1g", "Voltaren 75mg IM"
+        // "Danset 4mg IV", "Lasix 20mg IV", "Solu-Cortef 100mg", "Perfalgan 1g", "Voltaren 75mg IM", or "Zarzio 30 MIU"
         !strengthHint.isRatio &&
-        strengthHint.massMg !== null &&
         item.routeSubtype === 'injectable' &&
         itemStrength &&
-        (() => {
-          const numMatch = itemStrength.match(/^(\d+(?:\.\d+)?)mg\/(\d+(?:\.\d+)?)?ml$/);
-          return Boolean(numMatch && Math.abs(parseFloat(numMatch[1]) - strengthHint.massMg) < 0.01);
-        })()
+        ((strengthHint.massMg !== null &&
+          (() => {
+            const numMatch = itemStrength.match(/^(\d+(?:\.\d+)?)mg\/(\d+(?:\.\d+)?)?ml$/);
+            return Boolean(numMatch && Math.abs(parseFloat(numMatch[1]) - strengthHint.massMg) < 0.01);
+          })()) ||
+          (effectiveCanonicalStrength.endsWith('iu') &&
+            itemStrength.startsWith(effectiveCanonicalStrength + '/')))
       ) {
         score += routeExplicitMismatch ? 120 : 320;
       } else if (isInjectedMultiAmpOrPctBottle) {

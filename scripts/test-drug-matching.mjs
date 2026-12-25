@@ -29,6 +29,7 @@ export {
   extractCanonicalStrength,
   formatStrengthDisplay,
   classifyRouteSubtype,
+  extractInjectableRoute,
   searchEgyptianDrugs,
   resolveClickedDrug,
   resolveDrugSheetEntry,
@@ -106,6 +107,11 @@ const strengthCases = [
   ['penicillin 1.2m iu vial', 'بنسلين', 'injectable', 'benzathine penicillin', '1200000iu'],
   ['test 0.5mg tab', '', 'oral_solid', 'test', '0.5mg'],
   ['test 500mcg tab', '', 'oral_solid', 'test', '0.5mg'],
+  ['tazocin 4.5 gm pd. for i.v. vial', 'تازوسين 4.5 جم فيال', 'injectable', 'piperacillin+tazobactam', '4500mg'],
+  ['piprataz 4/0.5 gm pd. i.v. vial', 'بيبراتاز 4/0.5 جم فيال', 'injectable', 'piperacillin+tazobactam', '4500mg'],
+  ['piprataz 2/0.25 gm pd. i.v. vial', '', 'injectable', 'piperacillin+tazobactam', '2250mg'],
+  ['tienam 500/500 mg vial for i.v. inf', 'تينام 500/500 مجم فيال', 'injectable', 'cilastatin+imipenem', '500/500mg'],
+  ['imipenem 500mg iv', '', 'injectable', 'cilastatin+imipenem', '500/500mg'],
 ];
 
 for (const [name, ar, route, ak, expected] of strengthCases) {
@@ -666,6 +672,798 @@ for (const sr of searchRegressions) {
     `top ${sr.mustIncludeTopN}: [${top.map((x) => x.name).join(' | ')}]`
   );
 }
+
+// ============================================================================
+// PART 7: ER Group 1 (rx-151 .. rx-161) Safety Fixes & Regression Suite
+// ============================================================================
+
+// 7A. Arabic IV Regex & Premixed Bag Route Unit Assertions
+check(
+  'Arabic IV regex: Lidocaine HCl + Epinephrine (هيدروكلوريد) is NOT falsely tagged iv_only',
+  mod.extractInjectableRoute(
+    'lidocaine hydrochloride 1% & epinephrine 0.01mg/ml 5 amp. 10 ml',
+    'ليدوكايين هيدروكلوريد 1% مع ابينفرين 0.01مجم/مل 5 امبولات 10 مل'
+  ) === 'both'
+);
+check(
+  'Arabic IV regex: NaCl irrigation (كلوريد) is NOT falsely tagged iv_only',
+  mod.extractInjectableRoute(
+    'sodium chloride 0.9% (otsuka) irrigation soln. 1000 ml',
+    'صوديوم كلوريد 0.9% اوتوسوكا محلول ترويه 1000 مل'
+  ) === 'both'
+);
+check(
+  'Arabic IV regex: genuine Arabic "للحقن في الوريد" still tags iv_only',
+  mod.extractInjectableRoute(
+    'ceftriaxone-sandoz 1 gm vial',
+    'سيفترياكسون 1جم فيال ساندوز للحقن في الوريد'
+  ) === 'iv_only'
+);
+check(
+  'Arabic IV regex: genuine Arabic "للحقن الوريدي" still tags iv_only',
+  mod.extractInjectableRoute(
+    'meronem 1 gm vial',
+    'ميرونيم 1جم فيال للحقن الوريدي'
+  ) === 'iv_only'
+);
+check(
+  'Arabic IV regex: genuine Arabic "عضل.وريد" (IM/IV) tags both',
+  mod.extractInjectableRoute(
+    'wincef 2gm vial',
+    'وينسيف 2جم فيال عضل.وريد'
+  ) === 'both'
+);
+check(
+  'Live DB Lidocaine+Epi (id=21810) injectableRoute === both (NOT iv_only)',
+  index.byId.get(21810)?.injectableRoute === 'both',
+  `got ${index.byId.get(21810)?.injectableRoute}`
+);
+check(
+  'Premixed bag route: Brevibloc Premixed 10mg/ml 250ml bag classifies as injectable',
+  mod.classifyRouteSubtype(
+    'brevibloc premixed 10mg/ml 250ml bag',
+    'بريفيبلوك بريميكسد 10مجم/مل 250 مل',
+    0,
+    'esmolol'
+  ) === 'injectable'
+);
+check(
+  'Live DB Brevibloc (id=15472) routeSubtype === injectable',
+  index.byId.get(15472)?.routeSubtype === 'injectable',
+  `got ${index.byId.get(15472)?.routeSubtype}`
+);
+
+// 7B. All 6 Critical Fixed Bugs + New ER Group 1 Click Resolution Assertions
+const erGroup1ClickCases = [
+  // Bug 1 (FATAL): Lidocaine IV must NEVER resolve to Lidocaine + Epinephrine!
+  {
+    label: 'Bug 1: Lidocaine 1.5 mg/kg IV -> plain Lidocaine (NEVER Epinephrine combo!)',
+    query: 'Lidocaine',
+    ctx: 'Lidocaine 1.5 mg/kg IV bolus for stable VT',
+    assert: (d) =>
+      d.canonicalActiveKey === 'lidocaine' &&
+      !d.nameLower.includes('epinephrine') &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Lidocaine 1% local infiltration -> plain Lidocaine 1%',
+    query: 'Lidocaine',
+    ctx: 'Lidocaine 1% local infiltration for pericardiocentesis',
+    assert: (d) =>
+      d.canonicalActiveKey === 'lidocaine' &&
+      d.canonicalStrength === '1%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Lidocaine 2% IV -> plain Lidocaine 2%',
+    query: 'Lidocaine',
+    ctx: 'Lidocaine 2% IV bolus',
+    assert: (d) =>
+      d.canonicalActiveKey === 'lidocaine' &&
+      d.canonicalStrength === '2%' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 2 (FATAL): Sodium Nitroprusside must NEVER resolve to Sodium Chloride 0.9%, and Nitroprusside must NEVER return null!
+  {
+    label: 'Bug 2a: Sodium Nitroprusside IV -> Nitriate/Nipruss (NEVER NaCl 0.9%!)',
+    query: 'Sodium Nitroprusside',
+    ctx: 'Sodium Nitroprusside IV infusion after beta-blockade',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium nitroprusside' &&
+      !d.nameLower.includes('sodium chloride') &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 2b: Sodium Nitroprusside 60mg IV -> Nipruss 60mg',
+    query: 'Sodium Nitroprusside',
+    ctx: 'Sodium Nitroprusside 60mg IV infusion',
+    assert: (d) =>
+      d.nameLower.startsWith('nipruss ') &&
+      d.canonicalActiveKey === 'sodium nitroprusside',
+  },
+  {
+    label: 'Bug 2c: Nitroprusside (bare) -> Nitriate 50mg (NEVER null!)',
+    query: 'Nitroprusside',
+    ctx: 'Nitroprusside IV infusion',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium nitroprusside' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Nitriate 50mg IV -> nitriate 50mg vial',
+    query: 'Nitriate',
+    ctx: 'Nitriate 50mg IV vial',
+    assert: (d) => d.nameLower.startsWith('nitriate ') && d.canonicalActiveKey === 'sodium nitroprusside',
+  },
+  {
+    label: 'Nipruss 60mg IV -> nipruss 60mg 5 amp',
+    query: 'Nipruss',
+    ctx: 'Nipruss 60mg IV infusion',
+    assert: (d) => d.nameLower.startsWith('nipruss ') && d.canonicalActiveKey === 'sodium nitroprusside',
+  },
+  // Bug 3 (HIGH): Metoprolol IV must open Metopronad 5mg/5ml IV (NEVER oral Lopresor 50mg!)
+  {
+    label: 'Bug 3: Metoprolol 5mg IV -> metopronad 5mg/5ml IV (NEVER oral Lopresor 50mg!)',
+    query: 'Metoprolol',
+    ctx: 'Metoprolol 5mg IV slow q5min × 3',
+    assert: (d) =>
+      d.nameLower.startsWith('metopronad ') &&
+      d.routeSubtype === 'injectable' &&
+      d.injectableRoute === 'iv_only',
+  },
+  {
+    label: 'Metoprolol 50mg PO -> lopresor 50mg oral tab',
+    query: 'Metoprolol',
+    ctx: 'Metoprolol 50mg PO BID',
+    assert: (d) => d.nameLower.startsWith('lopresor ') && d.routeSubtype === 'oral_solid' && d.canonicalStrength === '50mg',
+  },
+  {
+    label: 'Metoprolol 100mg PO -> betaloc 100mg (metoprolol tartrate)',
+    query: 'Metoprolol',
+    ctx: 'Metoprolol 100mg PO OD',
+    assert: (d) => d.nameLower.startsWith('betaloc ') && d.canonicalActiveKey === 'metoprolol tartrate',
+  },
+  {
+    label: 'Metopronad 5mg/5ml IV -> metopronad 5mg/5ml',
+    query: 'Metopronad',
+    ctx: 'Metopronad 5mg/5ml IV slow',
+    assert: (d) => d.nameLower.startsWith('metopronad ') && d.routeSubtype === 'injectable',
+  },
+  // Bug 4 (HIGH): Imipenem & Imipenem-Cilastatin must resolve cleanly (NEVER null!)
+  {
+    label: 'Bug 4a: Imipenem 500mg IV -> Tienam 500/500mg (NEVER null!)',
+    query: 'Imipenem',
+    ctx: 'Imipenem 500mg IV q6h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'cilastatin+imipenem' &&
+      d.canonicalStrength === '500/500mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 4b: Imipenem-Cilastatin 500mg IV -> Tienam 500/500mg (NEVER null!)',
+    query: 'Imipenem-Cilastatin',
+    ctx: 'Imipenem-Cilastatin 500mg IV q6h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'cilastatin+imipenem' &&
+      d.canonicalStrength === '500/500mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Supranem 500mg IV -> supranem 500/500mg',
+    query: 'Supranem',
+    ctx: 'Supranem 500mg IV q6h',
+    assert: (d) => d.nameLower.startsWith('supranem ') && d.canonicalActiveKey === 'cilastatin+imipenem',
+  },
+  // Bug 5 (HIGH): Protamine (bare) & Protamine Sulfate must resolve to Protam 10mg/ml (NEVER null!)
+  {
+    label: 'Bug 5a: Protamine 10mg/ml IV -> protam 10mg/ml (NEVER null!)',
+    query: 'Protamine',
+    ctx: 'Protamine 10mg/ml IV slow over 10 min',
+    assert: (d) =>
+      d.nameLower.startsWith('protam ') &&
+      d.canonicalActiveKey === 'protamine sulfate' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 5b: Protamine Sulfate 50mg IV -> protam 10mg/ml',
+    query: 'Protamine Sulfate',
+    ctx: 'Protamine Sulfate 50mg IV slow',
+    assert: (d) =>
+      d.nameLower.startsWith('protam ') &&
+      d.canonicalActiveKey === 'protamine sulfate' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Protam 10mg/ml IV -> protam 10mg/ml',
+    query: 'Protam',
+    ctx: 'Protam 10mg/ml IV antidote',
+    assert: (d) => d.nameLower.startsWith('protam ') && d.canonicalActiveKey === 'protamine sulfate',
+  },
+  // Bug 6 (MED): Esmolol/Brevibloc injectable, Isoprenaline/Isoproterenol, Nimodipine PO (NO illegal import!)
+  {
+    label: 'Bug 6a: Esmolol IV -> Brevibloc premixed bag classified as injectable',
+    query: 'Esmolol',
+    ctx: 'Esmolol 500 mcg/kg IV bolus then infusion',
+    assert: (d) =>
+      d.nameLower.startsWith('brevibloc ') &&
+      d.canonicalActiveKey === 'esmolol' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 6b: Brevibloc premixed bag -> injectable',
+    query: 'Brevibloc',
+    ctx: 'Brevibloc Premixed 10mg/ml 250ml bag',
+    assert: (d) =>
+      d.nameLower.startsWith('brevibloc ') &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 6c: Isoproterenol IV -> isoproternol hydrochloride 0.2mg/ml',
+    query: 'Isoproterenol',
+    ctx: 'Isoproterenol IV infusion for refractory Torsades',
+    assert: (d) =>
+      d.canonicalActiveKey === 'isoproterenol' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 6d: Isoprenaline IV -> isoproternol hydrochloride 0.2mg/ml (NEVER null!)',
+    query: 'Isoprenaline',
+    ctx: 'Isoprenaline IV infusion for pause-dependent Torsades',
+    assert: (d) =>
+      d.canonicalActiveKey === 'isoproterenol' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 6e: Nimodipine 60mg PO -> registered Nimodipine 30mg (NEVER illegal import!)',
+    query: 'Nimodipine',
+    ctx: 'Nimodipine 60mg PO q4h × 21 days for SAH',
+    assert: (d) =>
+      d.canonicalActiveKey === 'nimodipine' &&
+      d.routeSubtype === 'oral_solid' &&
+      d.price > 0 &&
+      !d.nameLower.includes('illegal import'),
+  },
+  {
+    label: 'Bug 6f: Nimodipine 30mg PO -> registered Nimodipine 30mg (NEVER illegal import!)',
+    query: 'Nimodipine',
+    ctx: 'Nimodipine 30mg PO q2h if hypotension',
+    assert: (d) =>
+      d.nameLower.startsWith('nimodipine 30mg') &&
+      d.price > 0 &&
+      !d.nameLower.includes('illegal import'),
+  },
+  {
+    label: 'Bug 6g: Nimotop 30mg PO -> prefers registered oral Nimodipine 30mg over illegal import',
+    query: 'Nimotop',
+    ctx: 'Nimotop 30mg PO',
+    assert: (d) =>
+      d.canonicalActiveKey === 'nimodipine' &&
+      d.routeSubtype === 'oral_solid' &&
+      d.price > 0 &&
+      !d.nameLower.includes('illegal import'),
+  },
+  {
+    label: 'Nimotop 0.2mg/ml IV -> registered Nimotop IV infusion (142 EGP)',
+    query: 'Nimotop',
+    ctx: 'Nimotop 0.2mg/ml IV infusion via central line',
+    assert: (d) =>
+      d.nameLower.startsWith('nimotop 0.2mg/ml') &&
+      d.routeSubtype === 'injectable' &&
+      d.price > 0,
+  },
+  {
+    label: 'Futanorm 30mg PO -> futanorm 30 mg 10 tabs',
+    query: 'Futanorm',
+    ctx: 'Futanorm 30mg PO',
+    assert: (d) => d.nameLower.startsWith('futanorm ') && d.canonicalStrength === '30mg' && d.price > 0,
+  },
+  {
+    label: 'Nimotask 10mg/50ml IV -> nimotask 10 mg i.v. inf. vial',
+    query: 'Nimotask',
+    ctx: 'Nimotask 10mg/50ml IV vial',
+    assert: (d) => d.nameLower.startsWith('nimotask ') && d.routeSubtype === 'injectable',
+  },
+  // Additional ER Group 1 verified drugs (rx-151 .. rx-161)
+  {
+    label: 'Labipress 5mg/ml IV -> labipress 5 mg/ml IV vial',
+    query: 'Labipress',
+    ctx: 'Labipress 5mg/ml IV bolus 20mg',
+    assert: (d) => d.nameLower.startsWith('labipress ') && d.routeSubtype === 'injectable' && d.canonicalStrength === '5mg/ml',
+  },
+  {
+    label: 'Rotalabtal 5mg/ml IV -> rotalabtal 5mg/ml IV vial',
+    query: 'Rotalabtal',
+    ctx: 'Rotalabtal 5mg/ml 20ml IV vial',
+    assert: (d) => d.nameLower.startsWith('rotalabtal ') && d.routeSubtype === 'injectable' && d.canonicalStrength === '5mg/ml',
+  },
+  {
+    label: 'Tridil 50mg/10ml IV -> tridil 5mg/ml amp',
+    query: 'Tridil',
+    ctx: 'Tridil 50mg/10ml IV infusion',
+    assert: (d) => d.nameLower.startsWith('tridil ') && d.canonicalStrength === '5mg/ml',
+  },
+  {
+    label: 'Nitroprinz 1mg/ml IV -> nitroprinz 1mg/ml 50ml IV',
+    query: 'Nitroprinz',
+    ctx: 'Nitroprinz 1mg/ml 50ml IV',
+    assert: (d) => d.nameLower.startsWith('nitroprinz ') && d.canonicalStrength === '1mg/ml',
+  },
+  {
+    label: 'Nitronal 1mg/ml IV -> nitronal 1mg/ml 50ml vial',
+    query: 'Nitronal',
+    ctx: 'Nitronal 1mg/ml 50ml IV',
+    assert: (d) => d.nameLower.startsWith('nitronal ') && d.canonicalStrength === '1mg/ml',
+  },
+  {
+    label: 'Isoptin 5mg/2ml IV -> isoptin 5mg/2ml IV amp',
+    query: 'Isoptin',
+    ctx: 'Isoptin 5mg/2ml IV slow',
+    assert: (d) => d.nameLower.startsWith('isoptin ') && d.routeSubtype === 'injectable' && d.canonicalStrength === '5mg/2ml',
+  },
+  {
+    label: 'Izoptomil 2.5mg/ml IV -> izoptomil 2.5mg/ml IV amp',
+    query: 'Izoptomil',
+    ctx: 'Izoptomil 2.5mg/ml IV amp',
+    assert: (d) => d.nameLower.startsWith('izoptomil ') && d.routeSubtype === 'injectable' && d.canonicalStrength === '2.5mg/ml',
+  },
+  {
+    label: 'Fentanyl IV -> fentanyl-hameln 0.1mg/2ml amp',
+    query: 'Fentanyl',
+    ctx: 'Fentanyl 25-50mcg IV analgesia',
+    assert: (d) => d.canonicalActiveKey === 'fentanyl' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Dobutamine 250mg/20ml IV -> dobutamine IV vial',
+    query: 'Dobutamine',
+    ctx: 'Dobutamine 250mg/20ml IV infusion',
+    assert: (d) => d.canonicalActiveKey === 'dobutamine' && d.routeSubtype === 'injectable' && d.canonicalStrength === '250mg/20ml',
+  },
+  {
+    label: 'Cardiomep 150mg/3ml IV -> cardiomep 150mg/3ml IV',
+    query: 'Cardiomep',
+    ctx: 'Cardiomep 150mg/3ml IV over 10 min',
+    assert: (d) => d.nameLower.startsWith('cardiomep ') && d.routeSubtype === 'injectable' && d.canonicalStrength === '150mg/3ml',
+  },
+  {
+    label: 'Amiron 150mg/3ml IV -> amiron 150mg/3ml IV',
+    query: 'Amiron',
+    ctx: 'Amiron 150mg/3ml IV',
+    assert: (d) => d.nameLower.startsWith('amiron ') && d.routeSubtype === 'injectable' && d.canonicalStrength === '150mg/3ml',
+  },
+  {
+    label: 'Cardionorm 150mg/3ml IV -> cardionorm 150mg/3ml IV',
+    query: 'Cardionorm',
+    ctx: 'Cardionorm 150mg/3ml IV',
+    assert: (d) => d.nameLower.startsWith('cardionorm ') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Ronecard 150mg/3ml IV -> ronecard 150mg/3ml IV',
+    query: 'Ronecard',
+    ctx: 'Ronecard 150mg/3ml IV',
+    assert: (d) => d.nameLower.startsWith('ronecard ') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Farcodarone 50mg/ml IV -> farcodarone concentrate 50mg/ml',
+    query: 'Farcodarone',
+    ctx: 'Farcodarone 50mg/ml IV',
+    assert: (d) => d.nameLower.startsWith('farcodarone ') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Magnesium Sulfate 2g IV -> magnesium sulfate 10% (eipico)',
+    query: 'Magnesium Sulfate',
+    ctx: 'Magnesium Sulfate 2g IV over 10 min for Torsades',
+    assert: (d) =>
+      d.canonicalActiveKey === 'magnesium sulfate' &&
+      d.canonicalStrength === '10%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Adenocor 6mg/2ml IV -> adenocor vial',
+    query: 'Adenocor',
+    ctx: 'Adenocor 6mg/2ml rapid IV push',
+    assert: (d) => d.nameLower.startsWith('adenocor ') && d.canonicalActiveKey === 'adenosine',
+  },
+  {
+    label: 'Caden 6mg/2ml IV -> caden 6mg/2ml vials',
+    query: 'Caden',
+    ctx: 'Caden 6mg/2ml rapid IV push',
+    assert: (d) => d.nameLower.startsWith('caden ') && d.canonicalActiveKey === 'adenosine',
+  },
+  {
+    label: 'Propofol IV -> propofol injectable',
+    query: 'Propofol',
+    ctx: 'Propofol IV sedation for cardioversion',
+    assert: (d) => d.canonicalActiveKey === 'propofol' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Ketamine IV -> ketamine injectable',
+    query: 'Ketamine',
+    ctx: 'Ketamine IV induction for RSI',
+    assert: (d) => d.canonicalActiveKey === 'ketamine' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Colchicine 0.5mg PO -> colchicine 500 mcg tab (NEVER 1mg or Inflacolch!)',
+    query: 'Colchicine',
+    ctx: 'Colchicine 0.5mg PO BID × 3 months for pericarditis',
+    assert: (d) => d.canonicalActiveKey === 'colchicine' && d.canonicalStrength === '0.5mg' && d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Colchiopo 0.6mg PO -> colchiopo 0.6mg tab',
+    query: 'Colchiopo',
+    ctx: 'Colchiopo 0.6mg PO OD',
+    assert: (d) => d.nameLower.startsWith('colchiopo ') && d.canonicalStrength === '0.6mg',
+  },
+  {
+    label: 'Indomethacin 25mg PO -> indomethacin 25mg caps',
+    query: 'Indomethacin',
+    ctx: 'Indomethacin 25mg PO TID',
+    assert: (d) => d.canonicalActiveKey === 'indomethacin' && d.canonicalStrength === '25mg' && d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Indocid 25mg PO -> indocid 25 mg caps',
+    query: 'Indocid',
+    ctx: 'Indocid 25mg PO TID',
+    assert: (d) => d.nameLower.startsWith('indocid ') && d.canonicalStrength === '25mg' && d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Rivo Micro 320mg PO -> rivo micro 320mg tab',
+    query: 'Rivo',
+    ctx: 'Rivo Micro 320mg PO q8h',
+    assert: (d) => d.nameLower.startsWith('rivo ') && d.canonicalStrength === '320mg' && d.canonicalActiveKey === 'acetylsalicylic acid',
+  },
+  {
+    label: 'Hemokapron 500mg/5ml IV -> hemokapron 500mg/5ml amp',
+    query: 'Hemokapron',
+    ctx: 'Hemokapron 500mg/5ml IV bolus',
+    assert: (d) => d.nameLower.startsWith('hemokapron ') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Mannitol 10% -> mannitol 10% IV infusion',
+    query: 'Mannitol 10%',
+    ctx: 'Mannitol 10% IV over 20 min',
+    assert: (d) => d.canonicalActiveKey === 'mannitol' && d.canonicalStrength === '10%' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Mannitol 20% -> mannitol 20% IV infusion',
+    query: 'Mannitol 20%',
+    ctx: 'Mannitol 20% IV over 20 min',
+    assert: (d) => d.canonicalActiveKey === 'mannitol' && d.canonicalStrength === '20%' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Phenytin 250mg/5ml IV -> phenytin 250mg/5ml amp',
+    query: 'Phenytin',
+    ctx: 'Phenytin 250mg/5ml IV in Normal Saline',
+    assert: (d) => d.nameLower.startsWith('phenytin ') && d.canonicalStrength === '250mg/5ml' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Konakion MM 10mg/ml IV -> konakion mm 10 mg/ml IV/oral amp',
+    query: 'Konakion MM',
+    ctx: 'Konakion MM 10mg/ml IV slow',
+    assert: (d) => d.nameLower.startsWith('konakion mm 10') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Acyclovir 10 mg/kg IV q8h -> registered Acyclovir IV vial (NEVER oral tab!)',
+    query: 'Acyclovir',
+    ctx: 'Acyclovir 10 mg/kg IV q8h over 1 hour for HSV encephalitis',
+    assert: (d) => d.canonicalActiveKey === 'acyclovir' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Supraviran 250mg IV -> supraviran 250mg i.v vial',
+    query: 'Supraviran',
+    ctx: 'Supraviran 250mg IV vial',
+    assert: (d) => d.nameLower.startsWith('supraviran ') && d.canonicalActiveKey === 'acyclovir' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Maxipime 2g IV -> maxipime 2gm vial',
+    query: 'Maxipime',
+    ctx: 'Maxipime 2g IV q8h for febrile neutropenia',
+    assert: (d) => d.nameLower.startsWith('maxipime ') && d.canonicalStrength === '2000mg',
+  },
+  {
+    label: 'Wincef 2g IV -> wincef 2gm vial',
+    query: 'Wincef',
+    ctx: 'Wincef 2g IV q8h',
+    assert: (d) => d.nameLower.startsWith('wincef ') && d.canonicalStrength === '2000mg',
+  },
+  {
+    label: 'Piperacillin-Tazobactam 4.5g IV -> combo 4500mg IV (NEVER plain Pipracil!)',
+    query: 'Piperacillin-Tazobactam',
+    ctx: 'Piperacillin-Tazobactam 4.5g IV q6h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'piperacillin+tazobactam' &&
+      d.canonicalStrength === '4500mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Advoctam 4.5g IV -> advoctam 4.5 gm IV',
+    query: 'Advoctam',
+    ctx: 'Advoctam 4.5g IV q6h',
+    assert: (d) => d.nameLower.startsWith('advoctam ') && d.canonicalActiveKey === 'piperacillin+tazobactam',
+  },
+  {
+    label: 'Meronem 1g IV -> meronem 1 gm i.v. vial',
+    query: 'Meronem',
+    ctx: 'Meronem 1g IV q8h',
+    assert: (d) => d.nameLower.startsWith('meronem ') && d.canonicalStrength === '1000mg' && d.injectableRoute === 'iv_only',
+  },
+  {
+    label: 'Amikin 500mg/2ml IV -> amikin 500mg/2ml vial',
+    query: 'Amikin',
+    ctx: 'Amikin 500mg/2ml IV q24h',
+    assert: (d) => d.nameLower.startsWith('amikin ') && d.canonicalStrength === '500mg/2ml',
+  },
+  {
+    label: 'Averozolid 600mg IV -> averozolid 200mg/100ml 300ml IV infusion',
+    query: 'Averozolid',
+    ctx: 'Averozolid 600mg IV q12h for NSTI',
+    assert: (d) => d.nameLower.startsWith('averozolid ') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Filgrastim 300mcg SC -> filgrastim sedico 300mcg vial',
+    query: 'Filgrastim',
+    ctx: 'Filgrastim 300mcg SC OD',
+    assert: (d) => d.canonicalActiveKey === 'filgrastim' && d.canonicalStrength === '0.3mg' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Filgrastim 5 mcg/kg SC -> adult 300mcg filgrastim (NEVER pediatric 120mcg Nivestim!)',
+    query: 'Filgrastim',
+    ctx: 'Filgrastim 5 mcg/kg SC OD in high-risk FN',
+    assert: (d) =>
+      d.canonicalActiveKey === 'filgrastim' &&
+      d.canonicalStrength === '0.3mg' &&
+      !d.nameLower.includes('120'),
+  },
+  {
+    label: 'Zarzio 30 MIU/0.5ml SC -> zarzio 30 miu/0.5ml',
+    query: 'Zarzio',
+    ctx: 'Zarzio 30 MIU/0.5ml SC',
+    assert: (d) => d.nameLower.startsWith('zarzio 30 miu'),
+  },
+  {
+    label: 'Neupogen 30 MIU SC -> neupogen 30miu/0.5ml',
+    query: 'Neupogen',
+    ctx: 'Neupogen 30 MIU SC',
+    assert: (d) => d.nameLower.startsWith('neupogen '),
+  },
+  {
+    label: 'Clindamycin 600mg IV -> dalacin c 600mg amp (antitoxin for NSTI)',
+    query: 'Clindamycin',
+    ctx: 'Clindamycin 600mg IV q8h for necrotizing fasciitis',
+    assert: (d) => d.canonicalActiveKey === 'clindamycin' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Dalacin C 600mg IV -> dalacin c 600mg i.m./i.v. 4 ml amp',
+    query: 'Dalacin C',
+    ctx: 'Dalacin C 600mg IV q8h',
+    assert: (d) => d.nameLower.startsWith('dalacin c 600mg') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Alfaclindamycin 600mg/4ml IV -> alfaclindamycin 600mg/4ml amp',
+    query: 'Alfaclindamycin',
+    ctx: 'Alfaclindamycin 600mg/4ml IV q8h',
+    assert: (d) => d.nameLower.startsWith('alfaclindamycin 600mg/4ml') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Sigmacortin 500mg IV -> sigmacortin 500mg vial',
+    query: 'Sigmacortin',
+    ctx: 'Sigmacortin 500mg IV',
+    assert: (d) => d.nameLower.startsWith('sigmacortin ') && d.canonicalStrength === '500mg',
+  },
+  {
+    label: 'Chlorpheniramine 10mg IV -> chlorophenalex 10mg/2ml amp',
+    query: 'Chlorpheniramine',
+    ctx: 'Chlorpheniramine 10mg IV slow for urticarial transfusion reaction',
+    assert: (d) =>
+      d.nameLower.startsWith('chlorophenalex ') &&
+      d.canonicalActiveKey === 'chlorpheniramine' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Chlorophenalex 10mg/2ml IV -> chlorophenalex 10mg/2ml',
+    query: 'Chlorophenalex',
+    ctx: 'Chlorophenalex 10mg/2ml IV',
+    assert: (d) => d.nameLower.startsWith('chlorophenalex ') && d.canonicalStrength === '10mg/2ml',
+  },
+  {
+    label: 'Pirafene 5mg/ml IV -> pirafene 5mg/ml amp',
+    query: 'Pirafene',
+    ctx: 'Pirafene 5mg/ml IV',
+    assert: (d) => d.nameLower.startsWith('pirafene 5mg/ml') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Pheniramine 45.5mg IM -> avil 45.5mg/2ml amp',
+    query: 'Pheniramine',
+    ctx: 'Pheniramine 45.5mg IM',
+    assert: (d) => d.nameLower.startsWith('avil ') && d.canonicalActiveKey === 'pheniramine',
+  },
+  {
+    label: 'Avil 45.5mg/2ml IM -> avil 45.5mg/2ml amp',
+    query: 'Avil',
+    ctx: 'Avil 45.5mg/2ml IM',
+    assert: (d) => d.nameLower.startsWith('avil ') && d.canonicalActiveKey === 'pheniramine',
+  },
+  {
+    label: 'Calcium Chloride 10% IV -> calcium chloride 100mg/ml amp (NEVER Ringer or Ca Gluconate!)',
+    query: 'Calcium Chloride',
+    ctx: 'Calcium Chloride 10% IV via central line only',
+    assert: (d) =>
+      d.canonicalActiveKey === 'calcium chloride' &&
+      d.canonicalStrength === '100mg/ml' &&
+      d.routeSubtype === 'injectable',
+  },
+];
+
+for (const tc of erGroup1ClickCases) {
+  const res = mod.resolveClickedDrug(index, tc.query, tc.ctx);
+  check(
+    `ER1 Click: ${tc.label}`,
+    Boolean(res && tc.assert(res)),
+    res
+      ? `got id=${res.id} "${res.name}" [str=${res.canonicalStrength}, route=${res.routeSubtype}, inj=${res.injectableRoute}, ak=${res.canonicalActiveKey}, price=${res.price}]`
+      : 'got null'
+  );
+}
+
+// 7C. ER Group 1 Strict Alternatives & Combo Snapping Assertions
+const tazocinDrug = mod.resolveClickedDrug(index, 'Tazocin', 'Tazocin 4.5g IV q6h');
+const tazocinAlts = tazocinDrug ? mod.getMarketAlternatives(index, tazocinDrug, 20) : [];
+check(
+  'Combo snap: Tazocin 4.5g alternatives include Piprataz 4/0.5g & NEVER plain Pipracil',
+  tazocinAlts.some((a) => a.name.toLowerCase().startsWith('piprataz ')) &&
+    tazocinAlts.some((a) => a.name.toLowerCase().startsWith('advoctam ')) &&
+    !tazocinAlts.some((a) => a.name.toLowerCase().startsWith('pipracil')),
+  `alts=[${tazocinAlts.map((a) => a.name).join(' | ')}]`
+);
+
+const pipratazDrug = mod.resolveClickedDrug(index, 'Piprataz', 'Piprataz 4/0.5g IV');
+const pipratazAlts = pipratazDrug ? mod.getMarketAlternatives(index, pipratazDrug, 20) : [];
+check(
+  'Combo snap: Piprataz 4/0.5g alternatives include Tazocin 4.5g',
+  pipratazAlts.some((a) => a.name.toLowerCase().startsWith('tazocin ')),
+  `alts=[${pipratazAlts.map((a) => a.name).join(' | ')}]`
+);
+
+const nimodipineDrug = mod.resolveClickedDrug(index, 'Nimodipine', 'Nimodipine 60mg PO');
+const nimodipineAlts = nimodipineDrug ? mod.getMarketAlternatives(index, nimodipineDrug, 20) : [];
+check(
+  'Nimodipine 30mg PO alternatives include registered Nimo & Futanorm and NEVER illegal-import Nimotop',
+  nimodipineAlts.some((a) => a.name.toLowerCase().startsWith('nimo 30')) &&
+    nimodipineAlts.some((a) => a.name.toLowerCase().startsWith('futanorm 30')) &&
+    !nimodipineAlts.some((a) => a.name.toLowerCase().includes('illegal import')),
+  `alts=[${nimodipineAlts.map((a) => a.name).join(' | ')}]`
+);
+
+const betalocDrug = mod.resolveClickedDrug(index, 'Metoprolol', 'Metoprolol 100mg PO');
+const betalocAlts = betalocDrug ? mod.getMarketAlternatives(index, betalocDrug, 20) : [];
+check(
+  'Metoprolol tartrate (Betaloc 100mg) keeps succinate ER (SelokenZoc) strictly separate in alternatives',
+  betalocAlts.some((a) => a.name.toLowerCase().startsWith('low press 100')) &&
+    !betalocAlts.some((a) => a.name.toLowerCase().startsWith('selokenzoc')),
+  `alts=[${betalocAlts.map((a) => a.name).join(' | ')}]`
+);
+
+const imipenemDrug = mod.resolveClickedDrug(index, 'Imipenem-Cilastatin', 'Imipenem-Cilastatin 500mg IV');
+const imipenemAlts = imipenemDrug ? mod.getMarketAlternatives(index, imipenemDrug, 20) : [];
+check(
+  'Imipenem-Cilastatin 500/500mg IV has >= 5 strict alternatives (Supranem, Bacqure, Spectopenem, etc.)',
+  imipenemAlts.length >= 5 && imipenemAlts.some((a) => a.name.toLowerCase().startsWith('supranem ')),
+  `count=${imipenemAlts.length}`
+);
+
+// 7D. Section 3A Token Presence & Zero-Glossary-Collision Guardrails
+const section3ATokens = [
+  'Esmolol', 'Brevibloc', 'Labipress', 'Rotalabtal', 'Metopronad',
+  'Sodium Nitroprusside', 'Nitroprusside', 'Nipruss', 'Nitriate',
+  'Tridil', 'Nitroprinz', 'Nitronal', 'Isoptin', 'Izoptomil', 'Fentanyl', 'Dobutamine',
+  'Cardiomep', 'Amiron', 'Cardionorm', 'Ronecard', 'Farcodarone',
+  'Magnesium Sulfate', 'Isoproterenol', 'Adenocor', 'Caden', 'Propofol', 'Ketamine',
+  'Colchiopo', 'Indomethacin', 'Indocid', 'Rivo',
+  'Hemokapron', 'Mannitol 10%', 'Mannitol 20%', 'Phenytin', 'Konakion', 'Konakion MM',
+  'Nimodipine', 'Nimotop', 'Futanorm', 'Nimotask', 'Supraviran',
+  'Maxipime', 'Wincef', 'Piperacillin-Tazobactam', 'Advoctam', 'Meronem',
+  'Imipenem', 'Imipenem-Cilastatin', 'Supranem', 'Amikin', 'Averozolid',
+  'Filgrastim', 'Neupogen', 'Zarzio', 'Dalacin C', 'Alfaclindamycin',
+  'Protamine', 'Protamine Sulfate', 'Protam',
+  'Sigmacortin', 'Chlorpheniramine', 'Chlorophenalex', 'Pirafene', 'Avil', 'Pheniramine', 'Calcium Chloride',
+];
+const tradeDrugSetLower = new Set(mod.EGYPTIAN_TRADE_DRUGS.map((d) => d.toLowerCase()));
+const glossaryTokenSetLower = new Set();
+for (const g of mod.BUILTIN_MEDICAL_GLOSSARY) {
+  glossaryTokenSetLower.add(g.term.trim().toLowerCase());
+  for (const a of g.aliases || []) glossaryTokenSetLower.add(a.trim().toLowerCase());
+}
+
+const missingSection3A = section3ATokens.filter((t) => !tradeDrugSetLower.has(t.toLowerCase()));
+check(
+  'All 67 verified Section 3A Egyptian tokens exist in EGYPTIAN_TRADE_DRUGS',
+  missingSection3A.length === 0,
+  `missing: ${missingSection3A.join(', ')}`
+);
+
+const collidingSection3A = section3ATokens.filter((t) => glossaryTokenSetLower.has(t.toLowerCase()));
+check(
+  'Zero case-insensitive collisions between new Section 3A tokens and medicalGlossary.ts',
+  collidingSection3A.length === 0,
+  `collisions: ${collidingSection3A.join(', ')}`
+);
+
+check(
+  'MgSO4 remains in medicalGlossary.ts (NOT in EGYPTIAN_TRADE_DRUGS) while Magnesium Sulfate is in EGYPTIAN_TRADE_DRUGS',
+  glossaryTokenSetLower.has('mgso4') &&
+    !tradeDrugSetLower.has('mgso4') &&
+    tradeDrugSetLower.has('magnesium sulfate')
+);
+
+const forbiddenUnregistered = [
+  'procainamide',
+  'nicardipine',
+  'clevidipine',
+  'fosphenytoin',
+  'indocin',
+  'etomidate',
+];
+const presentForbidden = forbiddenUnregistered.filter((t) => tradeDrugSetLower.has(t));
+check(
+  'Unregistered / non-Egyptian tokens are NOT added to EGYPTIAN_TRADE_DRUGS',
+  presentForbidden.length === 0,
+  `unexpectedly present: ${presentForbidden.join(', ')}`
+);
+
+// Part 7b: Clinical-Auditor 4 Repo-Level Fix Regressions
+const dabigatranRes = mod.resolveClickedDrug(
+  index,
+  'Dabigatran',
+  'مريض ماشي على Dabigatran وعنده نزيف مخي حاد (rx-136)'
+);
+check(
+  'Dabigatran click resolves to registered dabigatran etexilate (NOT NULL)',
+  Boolean(dabigatranRes) && /dabigatran/i.test(dabigatranRes.active),
+  `got ${dabigatranRes?.name} (${dabigatranRes?.active})`
+);
+
+const ibuClotRes = mod.resolveClickedDrug(
+  index,
+  'Ibuprofen',
+  'ممنوع NSAIDs زي Ibuprofen بعد جلطة القلب الحادة (Post-MI)!'
+);
+check(
+  'Arabic /جل/ word-boundary guard: Ibuprofen near "جلطة القلب" resolves to oral Ibuprofen (NOT ibutop gel!)',
+  Boolean(ibuClotRes) && ibuClotRes.routeSubtype === 'oral_solid' && !/gel/i.test(ibuClotRes.name),
+  `got ${ibuClotRes?.name} (${ibuClotRes?.routeSubtype})`
+);
+
+const acycloRegRes = mod.resolveClickedDrug(
+  index,
+  'Acyclovir',
+  'Acyclovir 10 mg/kg IV q8h من الأمبولات المسجّلة في مصر'
+);
+check(
+  'Arabic /جل/ word-boundary guard: Acyclovir IV near "المسجّلة" resolves to IV vial (NOT topical cream!)',
+  Boolean(acycloRegRes) && acycloRegRes.routeSubtype === 'injectable',
+  `got ${acycloRegRes?.name} (${acycloRegRes?.routeSubtype})`
+);
+
+const bareEpiRes = mod.resolveClickedDrug(
+  index,
+  'Epinephrine',
+  'Epinephrine هو الخط الأول في صدمة الحساسية المفرطة'
+);
+check(
+  'Bare Epinephrine click defaults to standard ER 1mg/ml (NOT 0.25mg/ml 4x weaker trap!)',
+  Boolean(bareEpiRes) && bareEpiRes.routeSubtype === 'injectable' && !/0\.25/.test(bareEpiRes.name),
+  `got ${bareEpiRes?.name} (${bareEpiRes?.canonicalStrength})`
+);
+
+const zarzio30Res = mod.resolveClickedDrug(
+  index,
+  'Zarzio',
+  'Zarzio 30 MIU SC في حالات Febrile Neutropenia عالية الخطورة'
+);
+check(
+  'Zarzio 30 MIU SC matches 30000000iu/0.5ml via IU/mL numerator match (NOT 48 MIU!)',
+  Boolean(zarzio30Res) && /30/i.test(zarzio30Res.name) && !/48/.test(zarzio30Res.name),
+  `got ${zarzio30Res?.name} (${zarzio30Res?.canonicalStrength})`
+);
 
 // Cleanup temp bundle
 fs.rmSync(tmpDir, { recursive: true, force: true });

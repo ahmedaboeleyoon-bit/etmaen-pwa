@@ -2035,6 +2035,555 @@ export const MEDICAL_GLOSSARY_EN: Record<string, GlossaryTermEnglishOverlay> = {
     clinicalNote:
       'Classic sawtooth waves in inferior leads (II, III, aVF) often conducting 2:1 at a regular ventricular rate near 150 bpm; follows the same anticoagulation and unstable-cardioversion principles as AF.',
   },
+  // --- ER Group 1 Additions (rx-151 .. rx-161, 137 terms) ---
+  'effective osmolality': {
+    englishMeaning: 'Active serum osmotic concentration driving cellular water shifts',
+    clinicalNote: 'Calculated as 2 × Na+ + (Glucose mg/dL ÷ 18). 2024 HHS diagnostic criteria: effective osmolality > 300 mOsm/kg (or total > 320); lower gradually (3–8, ideally ≤ 3 mOsm/kg/hr) to prevent cerebral edema and ODS!',
+  },
+  'corrected sodium': {
+    englishMeaning: 'True serum sodium adjusted for hyperglycemic water dilution',
+    clinicalNote: 'Add 1.6 mEq/L (up to 2.4 when glucose > 400 mg/dL) for every 100 mg/dL glucose above 100. An initial rise in measured Na+ as glucose falls is expected — do NOT switch reflexively to 0.45% NaCl on Na+ alone!',
+  },
+  'osmotic diuresis': {
+    englishMeaning: 'Excessive solute-driven urinary water and electrolyte loss',
+    clinicalNote: 'Drives the profound 8–12 L total-body water deficit in HHS via heavy glycosuria; explains why aggressive isotonic IV fluid resuscitation alone substantially lowers glucose and must precede insulin in pure HHS.',
+  },
+  'beta-hydroxybutyrate': {
+    englishMeaning: 'Primary circulating ketone body measured directly in blood',
+    clinicalNote: 'Gold-standard separator between pure HHS (< 3.0 mmol/L) and DKA or Mixed DKA/HHS (≥ 3.0 mmol/L) — elevated BOHB ≥ 3.0 mandates immediate DKA-protocol insulin (0.1 U/kg/hr) rather than delayed low-dose HHS insulin.',
+  },
+  'stanford type a': {
+    englishMeaning: 'Aortic dissection involving the ascending aorta (surgical emergency)',
+    clinicalNote: 'Involves the ascending aorta regardless of tear origin; carries extreme risk of cardiac tamponade, acute aortic regurgitation, and coronary occlusion — requires immediate cardiothoracic surgical repair with anti-impulse therapy as a bridge only!',
+  },
+  'stanford type b': {
+    englishMeaning: 'Aortic dissection confined distal to the left subclavian artery',
+    clinicalNote: 'Uncomplicated Type B is managed medically in ICU with strict anti-impulse control and serial imaging; complicated Type B (malperfusion, rupture, rapid expansion, refractory pain/HTN) mandates urgent TEVAR!',
+  },
+  debakey: {
+    englishMeaning: 'Anatomical dissection system: Type I (both), II (ascending), III (descending)',
+    clinicalNote: 'Types I and II involve the ascending aorta (corresponding to Stanford Type A -> emergent open surgery); Type III involves only the descending aorta (IIIa thoracic, IIIb thoracoabdominal -> Stanford Type B).',
+  },
+  'impulse control': {
+    englishMeaning: 'Rate-first hemodynamic strategy lowering aortic wall shear stress (dP/dt)',
+    clinicalNote: 'Golden sequence in acute aortic dissection: control HR ≤ 60 bpm FIRST with an IV beta-blocker, THEN lower SBP < 120 mmHg within ~20 min with IV vasodilator + opioid analgesia — NEVER give a pure vasodilator before beta-blockade!',
+  },
+  cta: {
+    englishMeaning: 'Contrast-enhanced CT vascular imaging of arterial anatomy',
+    clinicalNote: 'First-line gold-standard diagnostic imaging for stable acute aortic dissection, aneurysmal SAH vascular mapping, and triphasic evaluation of acute mesenteric ischemia.',
+  },
+  tee: {
+    englishMeaning: 'High-resolution echocardiogram via an esophageal ultrasound probe',
+    clinicalNote: 'Preferred bedside/OR imaging over CTA in hemodynamically unstable suspected aortic dissection (evaluates intimal flap, acute AR, and tamponade); also used to exclude left atrial thrombus before AF cardioversion.',
+  },
+  tte: {
+    englishMeaning: 'Standard surface ultrasound imaging of cardiac chambers, valves & pericardium',
+    clinicalNote: 'Rapidly detects pericardial effusion, tamponade physiology, acute aortic regurgitation, and ventricular dysfunction; however, a normal TTE NEVER rules out acute aortic dissection (proceed to CTA or TEE)!',
+  },
+  'intimal flap': {
+    englishMeaning: 'Torn inner aortic wall dividing blood flow into true and false lumens',
+    clinicalNote: 'Pathognomonic CTA/TEE hallmark of aortic dissection; pressurized expansion of the false lumen can compress branch vessels causing stroke, coronary, mesenteric, renal, or limb malperfusion.',
+  },
+  'pulse deficit': {
+    englishMeaning: 'Systolic BP difference > 20 mmHg between arms or asymmetric peripheral pulses',
+    clinicalNote: 'High-specificity bedside red flag for acute aortic dissection (and subclavian involvement); always measure bilateral arm blood pressures in patients with sudden severe chest or back pain — use the HIGHER reading to guide titration!',
+  },
+  malperfusion: {
+    englishMeaning: 'Acute end-organ ischemia from aortic branch-vessel compression by dissection flap',
+    clinicalNote: 'Presents as stroke, paraplegia, mesenteric/renal ischemia, or acute limb ischemia; immediately converts Stanford Type B dissection into complicated disease mandating urgent TEVAR or surgical revascularization.',
+  },
+  tevar: {
+    englishMeaning: 'Endovascular stent-graft repair of the descending thoracic aorta',
+    clinicalNote: 'First-line definitive intervention for complicated Stanford Type B aortic dissection (malperfusion, rupture, refractory pain/HTN), sealing the primary entry tear and re-expanding the true lumen.',
+  },
+  'add-rs': {
+    englishMeaning: '3-domain bedside risk score guiding D-dimer vs immediate CTA for aortic dissection',
+    clinicalNote: 'Scores high-risk conditions (e.g., Marfan), abrupt tearing pain, and exam findings (pulse deficit/new AR/neuro deficit): ADD-RS 0–1 + negative D-dimer helps rule out; ADD-RS ≥ 2 mandates direct CTA without waiting for D-dimer!',
+  },
+  'widened mediastinum': {
+    englishMeaning: 'Radiographic widening (> 8 cm on AP CXR) suggesting thoracic aortic injury/dissection',
+    clinicalNote: 'Classic CXR clue to acute aortic dissection or traumatic aortic rupture; CRITICAL RULE: up to 20–40% of dissections have a normal CXR — NEVER use normal CXR to exclude aortic dissection!',
+  },
+  'aortic regurgitation': {
+    englishMeaning: 'Acute diastolic regurgitant backflow through an incompetent aortic valve',
+    clinicalNote: 'New early diastolic murmur with acute pulmonary edema or shock in tearing chest pain strongly indicates Stanford Type A dissection extending into the aortic root — IABP is strictly contraindicated; emergent surgery required!',
+  },
+  'marfan syndrome': {
+    englishMeaning: 'Inherited fibrillin-1 connective tissue disorder predisposing to aortic aneurysm/dissection',
+    clinicalNote: 'Major high-risk predisposing factor in young patients (tall stature, arachnodactyly, lens ectopia); treat any sudden chest or back pain in a Marfan patient as acute aortic dissection until definitively ruled out by CTA!',
+  },
+  'torsades de pointes': {
+    englishMeaning: 'Twisting-axis polymorphic VT driven by QT prolongation',
+    clinicalNote: 'Sustained/unstable TdP requires IMMEDIATE unsynchronized defibrillation (do not delay for drugs!). Give IV MgSO4 2g even if serum Mg2+ is normal, optimize K+ > 4.0 mEq/L, stop QT-prolonging drugs, and AVOID Amiodarone/Procainamide in acquired long-QT TdP!',
+  },
+  'polymorphic vt': {
+    englishMeaning: 'Irregular wide-complex VT with continuously varying QRS morphology',
+    clinicalNote: 'Treated as unstable with immediate UNSYNCHRONIZED defibrillation (SYNC fails to track variable QRS). Split by baseline QTc: prolonged QT = Torsades (IV MgSO4, avoid Amiodarone); normal QT = acute myocardial ischemia until proven otherwise!',
+  },
+  'monomorphic vt': {
+    englishMeaning: 'Regular wide-complex VT with uniform beat-to-beat QRS morphology',
+    clinicalNote: 'Typically scar-related post-MI. Unstable with pulse -> immediate synchronized cardioversion (120–150 J biphasic); stable -> IV Amiodarone 150 mg over 10 min (or IV Procainamide where available — 0 IV in Egypt; never combine multiple antiarrhythmics indiscriminately!).',
+  },
+  'wide-complex tachycardia': {
+    englishMeaning: 'Fast cardiac rhythm (> 100 bpm) with prolonged QRS ≥ 120 ms',
+    clinicalNote: 'Golden ER rule: assume EVERY undifferentiated regular WCT is Ventricular Tachycardia until proven otherwise — NEVER give Verapamil or Diltiazem (can precipitate hemodynamic collapse or lethal VF)!',
+  },
+  'av dissociation': {
+    englishMeaning: 'Atria and ventricles beating independently on ECG',
+    clinicalNote: 'P waves marching through independently at a slower rate than wide QRS complexes — nearly 100% specific ECG confirmation of Ventricular Tachycardia over SVT with aberrancy.',
+  },
+  'brugada criteria': {
+    englishMeaning: '4-step ECG decision algorithm separating VT from SVT with aberrancy',
+    clinicalNote: 'Absence of RS across V1–V6, R-to-S nadir > 100 ms, AV dissociation, or classic VT morphology in V1/V6 favors VT; never delay synchronized cardioversion in an unstable patient to analyze algorithms!',
+  },
+  'capture beats': {
+    englishMeaning: 'Occasional narrow sinus-conducted or hybrid beats interrupting wide-complex VT',
+    clinicalNote: 'Occurs when a supraventricular impulse transiently captures the ventricles during AV dissociation; though infrequently seen, capture or fusion beats are virtually diagnostic of Ventricular Tachycardia.',
+  },
+  'overdrive pacing': {
+    englishMeaning: 'Temporary pacing above intrinsic rate (90–110 bpm) to shorten QT interval',
+    clinicalNote: 'Preferred definitive rhythm strategy for recurrent, pause- or bradycardia-dependent Torsades de Pointes refractory to IV MgSO4 (eliminates long-short triggering cycles).',
+  },
+  'r-on-t phenomenon': {
+    englishMeaning: 'Ventricular impulse or unsynchronized shock landing on the vulnerable T-wave peak',
+    clinicalNote: 'Precipitates polymorphic VT/TdP or sudden VF, especially when QTc is prolonged — the physiological reason SYNC mode is mandatory for cardioversion of regular rhythms with a pulse.',
+  },
+  wpw: {
+    englishMeaning: 'Accessory AV pathway syndrome (short PR, delta wave) risking lethal pre-excited AF',
+    clinicalNote: 'CRITICAL ER TRAP: in irregular wide-complex pre-excited AF (AF + WPW), AV-nodal blockers (Adenosine, Verapamil, Diltiazem, Digoxin, Amiodarone) are CONTRAINDICATED (trigger fatal VF!) — use synchronized cardioversion (or IV Procainamide where available — 0 IV in Egypt)!',
+  },
+  hypomagnesemia: {
+    englishMeaning: 'Depleted serum magnesium (< 1.7 mg/dL) driving arrhythmia & refractory K+/Ca2+ loss',
+    clinicalNote: 'Key trigger of QTc prolongation and Torsades de Pointes, and a classic hidden cause of refractory hypokalemia and hypocalcemia — always replete Mg2+ alongside K+/Ca2+!',
+  },
+  'electrical storm': {
+    englishMeaning: 'Three or more distinct episodes of sustained VT/VF or ICD shocks within 24 hours',
+    clinicalNote: 'Adrenergic-driven cardiac emergency requiring immediate sympathetic blockade (IV/PO non-selective beta-blocker + Amiodarone), deep sedation/intubation if refractory, electrolyte optimization, and urgent ischemia/EP management.',
+  },
+  'acute pericarditis': {
+    englishMeaning: 'Acute pericardial inflammation (≥ 2 of 4 clinical/ECG/echo criteria)',
+    clinicalNote: 'Pleuritic positional chest pain (better leaning forward), friction rub, diffuse concave ST elevation with PR depression, or new effusion. First-line (ACC 2025): high-dose NSAID/Aspirin + Colchicine (3 mo) + PPI — reserve low-dose steroids only for contraindications/failure!',
+  },
+  'beck\'s triad': {
+    englishMeaning: 'Hypotension, elevated JVP (distended neck veins) & muffled heart sounds',
+    clinicalNote: 'Classic bedside triad of acute cardiac tamponade, though all three features coexist in a minority of subacute cases — perform immediate bedside POCUS/echo whenever tamponade is suspected rather than waiting for the full triad!',
+  },
+  'pulsus paradoxus': {
+    englishMeaning: 'Exaggerated > 10 mmHg inspiratory fall in systolic blood pressure',
+    clinicalNote: 'Key physiological hallmark of cardiac tamponade caused by ventricular interdependence within a tense pericardial sac (also occurs in severe acute asthma, COPD, and tension pneumothorax).',
+  },
+  'electrical alternans': {
+    englishMeaning: 'Alternating QRS voltage amplitude from beat to beat on ECG',
+    clinicalNote: 'Caused by physical swinging of the heart inside a large pericardial effusion (often paired with low QRS voltage) — high-specificity ECG red flag for cardiac tamponade demanding immediate bedside echo!',
+  },
+  pericardiocentesis: {
+    englishMeaning: 'Emergent echo-guided catheter drainage of pericardial fluid/blood',
+    clinicalNote: 'Immediate definitive life-saving therapy for unstable cardiac tamponade — evacuating even 50 mL dramatically restores cardiac output! (Surgical drainage is required instead for aortic dissection, penetrating trauma, or clotted hemopericardium.)',
+  },
+  'pericardial friction rub': {
+    englishMeaning: 'High-pitched scratchy leathery sound from inflamed pericardial layers rubbing',
+    clinicalNote: 'Best heard with the diaphragm at the left lower sternal border while leaning forward at end-expiration; virtually pathognomonic for acute pericarditis, though notoriously evanescent from hour to hour.',
+  },
+  'pericardial effusion': {
+    englishMeaning: 'Abnormal fluid or blood accumulation within the pericardial space',
+    clinicalNote: 'Hemodynamic threat depends more on RATE of accumulation than total volume: rapid 150 mL hemorrhage causes lethal tamponade, whereas chronic 1 L effusions may be compensated. Avoid diuretics/nitrates once tamponade physiology appears!',
+  },
+  'pr depression': {
+    englishMeaning: 'Atrial injury ECG sign distinguishing acute pericarditis from STEMI',
+    clinicalNote: 'Diffuse PR-segment depression alongside widespread concave ST elevation — with reciprocal PR elevation and ST depression isolated to aVR/V1 — strongly favors acute pericarditis over localized STEMI.',
+  },
+  'spodick\'s sign': {
+    englishMeaning: 'Downsloping TP segment best seen in lead II and lateral precordial leads',
+    clinicalNote: 'Helpful ECG clue favoring acute pericarditis over STEMI — preventing catastrophic misadministration of thrombolytics or anticoagulants (which can provoke lethal hemopericardium)!',
+  },
+  pocus: {
+    englishMeaning: 'Clinician-performed bedside ultrasound for rapid emergency diagnosis & resuscitation',
+    clinicalNote: 'Rapidly confirms cardiac tamponade (RA systolic / RV diastolic collapse, plethoric non-collapsing IVC), differentiates TRALI vs TACO volume status, detects pneumothorax/free fluid, and guides emergent procedures.',
+  },
+  myopericarditis: {
+    englishMeaning: 'Pericarditis accompanied by myocardial injury (elevated Troponin)',
+    clinicalNote: 'High-risk feature mandating inpatient admission, continuous telemetry, exclusion of ACS, lower-dose anti-inflammatory NSAIDs, and strict exercise restriction for 3–6 months.',
+  },
+  'dressler syndrome': {
+    englishMeaning: 'Delayed immune-mediated pericarditis 2–6 weeks after MI or cardiac surgery',
+    clinicalNote: 'Treat with high-dose Aspirin plus Colchicine — avoid non-aspirin NSAIDs and corticosteroids in post-MI pericarditis as they impair myocardial scar healing and increase free-wall rupture risk.',
+  },
+  'kussmaul\'s sign': {
+    englishMeaning: 'Paradoxical jugular venous pressure elevation during inspiration',
+    clinicalNote: 'Reflects impaired right ventricular filling; classic bedside hallmark of constrictive pericarditis and right ventricular infarction (unlike pure cardiac tamponade, where JVP typically stays elevated without a true paradoxical rise).',
+  },
+  tbi: {
+    englishMeaning: 'Acute structural or functional brain injury from external mechanical force',
+    clinicalNote: 'Graded by post-resuscitation GCS: Mild (13–15), Moderate (9–12), Severe (≤ 8 -> intubate!). Cardinal ER goal is preventing secondary brain injury: strictly prevent hypoxia (SpO2 < 90%) and hypotension (keep SBP ≥ 100–110 mmHg)!',
+  },
+  concussion: {
+    englishMeaning: 'Transient functional brain dysfunction after head impact without structural bleed',
+    clinicalNote: 'Evaluate CT need via Canadian CT Head Rule / PECARN; after ruling out intracranial hemorrhage, advise 24–48h relative cognitive/physical rest with gradual return to play/learn (preventing second-impact injury) and strict red-flag return precautions.',
+  },
+  icp: {
+    englishMeaning: 'Pressure inside the rigid cranial vault (normal 5–15; treat > 20–22 mmHg)',
+    clinicalNote: 'Sustained ICP elevation compromises cerebral perfusion and precipitates fatal herniation; immediate ER bundle: head elevation 30° midline, normoxia/normocapnia, sedation/analgesia, osmotherapy (3% NaCl or Mannitol), and emergent neurosurgery.',
+  },
+  cpp: {
+    englishMeaning: 'Net blood pressure gradient perfusing brain tissue (MAP minus ICP)',
+    clinicalNote: 'Brain Trauma Foundation target in severe TBI is 60–70 mmHg; explains why even a single hypotensive episode dramatically doubles mortality — NEVER apply permissive hypotension in traumatic brain injury!',
+  },
+  'cushing\'s triad': {
+    englishMeaning: 'Ominous late reflex of critical ICP: hypertension, bradycardia & irregular breathing',
+    clinicalNote: 'Signals impending brainstem herniation (widening pulse pressure, reflex bradycardia, erratic respirations) — initiate emergent ICP-lowering bundle (30° head up, osmotherapy, airway protection, neurosurgical activation) STAT!',
+  },
+  herniation: {
+    englishMeaning: 'Catastrophic shift of brain tissue across dural compartments compressing the brainstem',
+    clinicalNote: 'Classic Uncal Herniation: unilateral fixed dilated ("blown") pupil (CN III compression) + contralateral hemiparesis + plunging GCS -> STAT osmotherapy (3% NaCl or Mannitol), 30° head up, brief rescue hyperventilation (PaCO2 30–35), and emergent neurosurgery!',
+  },
+  osmotherapy: {
+    englishMeaning: 'IV hyperosmolar therapy (3% Hypertonic Saline or Mannitol) reducing brain edema & ICP',
+    clinicalNote: 'Draws water across an intact blood-brain barrier to acutely reduce ICP and reverse herniation; strongly prefer 3% Hypertonic Saline over Mannitol in hypotensive or hypovolemic trauma patients (Mannitol causes osmotic diuresis/hypotension)!',
+  },
+  'canadian ct head rule': {
+    englishMeaning: 'High-sensitivity rule identifying minor TBI patients (GCS 13–15) who need Head CT',
+    clinicalNote: '5 high-risk surgical criteria (GCS < 15 at 2h, open/depressed or basilar skull fracture, ≥ 2 vomiting episodes, age ≥ 65) + 2 medium-risk (amnesia > 30 min, dangerous mechanism). NEVER apply to anticoagulated patients, coagulopathy, seizures, or age < 16!',
+  },
+  pecarn: {
+    englishMeaning: 'Validated pediatric head-injury CT decision rule (& pediatric ER research network)',
+    clinicalNote: 'Stratifies children (< 2y and ≥ 2y) with minor blunt head trauma into very-low-risk (safe to avoid CT radiation) vs observation vs immediate CT; PECARN also authored the landmark PECARN FLUID trial in pediatric DKA.',
+  },
+  'crash-3': {
+    englishMeaning: 'Landmark RCT proving early IV TXA (≤ 3h) cuts mortality in mild-to-moderate TBI',
+    clinicalNote: 'Give IV Tranexamic Acid (1g over 10 min then 1g over 8h) STRICTLY within 3 hours of injury for mild-to-moderate TBI (GCS 9–12 or GCS 13–15 with intracranial bleed on CT and reactive pupils); no benefit after 3 hours!',
+  },
+  'epidural hematoma': {
+    englishMeaning: 'Rapid arterial bleed between skull and dura (lens-shaped/biconvex on CT)',
+    clinicalNote: 'Typically middle meningeal artery tear from temporal fracture; biconvex hyperdensity that does NOT cross cranial suture lines; classic lucid interval before abrupt herniation -> emergent neurosurgical evacuation!',
+  },
+  'subdural hematoma': {
+    englishMeaning: 'Venous bleed beneath dura mater (crescent-shaped/concave on CT)',
+    clinicalNote: 'Caused by tearing of cortical bridging veins; crescentic hematoma crossing suture lines (bounded by falx/tentorium); high incidence in elderly, alcoholic, and anticoagulated patients even after trivial falls — reverse anticoagulation urgently!',
+  },
+  'basilar skull fracture': {
+    englishMeaning: 'Fracture of the cranial base heralded by Raccoon eyes, Battle sign, or CSF leak',
+    clinicalNote: 'Periorbital ecchymosis (Raccoon eyes), mastoid bruising (Battle sign), hemotympanum, or CSF rhinorrhea/otorrhea -> ABSOLUTE CONTRAINDICATION to blind nasogastric tube (NGT) or nasotracheal intubation (use oral route)!',
+  },
+  'midline shift': {
+    englishMeaning: 'Radiologic shift of brain structures across the midline from mass effect',
+    clinicalNote: 'Midline shift ≥ 5 mm on head CT is a critical neurosurgical threshold signaling high risk of cerebral herniation and urgent need for hematoma evacuation or decompressive surgery.',
+  },
+  evd: {
+    englishMeaning: 'Intraventricular neurosurgical catheter for continuous ICP monitoring & CSF drainage',
+    clinicalNote: 'Serves both as the gold-standard ICP monitor and therapeutic CSF drain — life-saving in severe TBI with refractory raised ICP and in aneurysmal SAH complicated by acute obstructive hydrocephalus.',
+  },
+  'decompressive craniectomy': {
+    englishMeaning: 'Surgical opening (craniotomy) or removal of skull bone flap to relieve mass effect/ICP',
+    clinicalNote: 'Craniotomy evacuates expanding epidural/subdural hematomas, while decompressive craniectomy leaves the bone flap off to relieve refractory intracranial hypertension and prevent fatal brainstem herniation.',
+  },
+  'lucid interval': {
+    englishMeaning: 'Deceptive transient window of normal alertness before abrupt neurologic crash',
+    clinicalNote: 'Classic red-flag pattern of expanding arterial Epidural Hematoma (EDH): brief initial LOC followed by apparent recovery, then sudden herniation and coma — never discharge prematurely without risk-stratified CT/observation!',
+  },
+  atls: {
+    englishMeaning: 'Standardized international trauma resuscitation framework (xABCDE primary survey)',
+    clinicalNote: 'Structured trauma workflow prioritizing exsanguinating hemorrhage control, airway with C-spine protection, breathing, circulation/MTP, disability (GCS/pupils), and exposure with hypothermia prevention.',
+  },
+  'diffuse axonal injury': {
+    englishMeaning: 'Severe shearing injury of cerebral white-matter tracts from rotational trauma',
+    clinicalNote: 'Classic cause of profound traumatic coma (low GCS) despite a deceptively near-normal initial non-contrast CT head; diagnosed definitively by brain MRI (SWI/FLAIR) showing microhemorrhages at gray-white junctions.',
+  },
+  'post-concussion syndrome': {
+    englishMeaning: 'Prolonged headache, dizziness, fatigue & cognitive symptoms lasting weeks post-concussion',
+    clinicalNote: 'Managed with reassurance, targeted symptom relief, and structured graded rehabilitation; however, new focal deficits or progressive worsening mandate repeat neuroimaging to rule out chronic subdural hematoma.',
+  },
+  anisocoria: {
+    englishMeaning: 'Asymmetric pupil sizes (> 1 mm difference) signaling possible CN III compression',
+    clinicalNote: 'In head trauma or sudden severe headache, a newly dilated non-reactive ("blown") pupil is an acute neurosurgical red flag for uncal herniation or a compressing posterior communicating artery aneurysm!',
+  },
+  'nexus criteria': {
+    englishMeaning: '5-item low-risk rule clinically clearing the cervical spine without imaging',
+    clinicalNote: 'No midline cervical tenderness, normal alertness, no intoxication, no focal neurologic deficit, and no distracting injury; failure of ANY single criterion mandates C-spine immobilization and CT imaging.',
+  },
+  sah: {
+    englishMeaning: 'Life-threatening bleeding into the subarachnoid space, typically from aneurysm rupture',
+    clinicalNote: 'Sudden thunderclap headache -> STAT non-contrast head CT (< 6h is ~98–100% sensitive; if > 6h and negative -> LP for xanthochromia/RBCs). Control SBP < 160 mmHg pre-securing, give ORAL Nimodipine 60 mg q4h, and arrange urgent coiling/clipping!',
+  },
+  'thunderclap headache': {
+    englishMeaning: 'Explosive "worst headache of life" peaking from zero to maximal intensity in < 60 seconds',
+    clinicalNote: 'Aneurysmal SAH until definitively excluded by urgent non-contrast CT (and LP if presenting > 6h); other must-not-miss mimics include CVST, cervical artery dissection, RCVS, and pituitary apoplexy.',
+  },
+  'hunt and hess': {
+    englishMeaning: '5-grade clinical severity & prognosis scale for aneurysmal SAH',
+    clinicalNote: 'Ranges from Grade I (mild headache/minimal nuchal rigidity, lowest mortality) through Grade V (deep coma/decerebrate posturing); closely predicts survival and guides ICU/neurosurgical urgency.',
+  },
+  'modified fisher': {
+    englishMeaning: 'CT hemorrhage grading scale (0–4) predicting post-SAH vasospasm & DCI risk',
+    clinicalNote: 'Scores subarachnoid clot thickness and presence of intraventricular hemorrhage (IVH); Grades 3 and 4 carry the highest risk of symptomatic cerebral vasospasm and Delayed Cerebral Ischemia (DCI).',
+  },
+  wfns: {
+    englishMeaning: 'Objective GCS-based SAH grading scale (Grades I–V)',
+    clinicalNote: 'Combines Glasgow Coma Scale score with focal motor deficit (Grade I = GCS 15 no deficit; Grade V = GCS 3–6), offering higher inter-rater reliability than Hunt and Hess.',
+  },
+  vasospasm: {
+    englishMeaning: 'Delayed cerebral arterial narrowing peaking days 4–14 after SAH',
+    clinicalNote: 'Major driver of post-SAH stroke and Delayed Cerebral Ischemia; prevent with ORAL/NG Nimodipine 60 mg q4h × 21 days plus strict euvolemia (avoid hypovolemia/hypotension, and NEVER give oral Nimodipine capsule liquid intravenously!).',
+  },
+  'delayed cerebral ischemia': {
+    englishMeaning: 'New focal deficit or ≥ 2-point GCS drop occurring days 3–14 after aneurysmal SAH',
+    clinicalNote: 'Leading preventable cause of disability in SAH survivors; managed with Nimodipine prophylaxis, strict euvolemia, and—once the aneurysm is secured—induced hypertension and endovascular rescue if refractory.',
+  },
+  xanthochromia: {
+    englishMeaning: 'Yellowish bilirubin discoloration of centrifuged CSF confirming true SAH',
+    clinicalNote: 'Requires 6–12 hours post-bleed for RBC breakdown into bilirubin; definitively distinguishes true subarachnoid hemorrhage from an iatrogenic traumatic lumbar puncture.',
+  },
+  'ottawa sah rule': {
+    englishMeaning: 'Nearly 100%-sensitive 6-criteria rule deciding who needs SAH workup for acute headache',
+    clinicalNote: 'In alert, neurologically intact adults with acute headache peaking ≤ 1h, ANY 1 of 6 features (age ≥ 40, neck pain/stiffness, witnessed LOC, exertional onset, thunderclap onset, limited neck flexion) mandates SAH evaluation.',
+  },
+  'sentinel headache': {
+    englishMeaning: 'Sudden severe "warning leak" headache days to weeks before catastrophic SAH',
+    clinicalNote: 'Occurs in 10–40% of aneurysmal SAH patients; misdiagnosing a sentinel headache as benign migraine or tension headache in the ER risks devastating fatal rebleeding days later!',
+  },
+  hydrocephalus: {
+    englishMeaning: 'Acute enlargement of cerebral ventricles from obstructed CSF drainage',
+    clinicalNote: 'Common early cause of sudden coma/declining GCS in aneurysmal SAH or intraventricular hemorrhage — rapidly reversible with emergent External Ventricular Drain (EVD) placement!',
+  },
+  'endovascular coiling': {
+    englishMeaning: 'Definitive obliteration of a ruptured brain aneurysm via catheter coils or open surgical clip',
+    clinicalNote: 'Urgent aneurysm securing (ideally within 24 hours) is the only definitive way to prevent fatal rebleeding in SAH — endovascular coiling is preferred when anatomically suitable, with microsurgical clipping for wide-necked or mass-effect lesions.',
+  },
+  'berry aneurysm': {
+    englishMeaning: 'Outpouching saccular arterial aneurysm at Circle of Willis bifurcations',
+    clinicalNote: 'Accounts for ~85% of spontaneous SAH (most often ACom, PCom, or MCA bifurcations); key risk factors include smoking, hypertension, polycystic kidney disease, and first-degree family history.',
+  },
+  'cerebral salt wasting': {
+    englishMeaning: 'Hypovolemic hyponatremia from CNS-driven renal sodium & water wasting',
+    clinicalNote: 'Crucial SAH/TBI diagnostic trap: unlike SIADH, CSW patients are VOLUME-DEPLETED — NEVER restrict fluids (precipitates catastrophic cerebral vasospasm/DCI!); treat with isotonic/hypertonic saline volume and sodium replacement!',
+  },
+  'hsv encephalitis': {
+    englishMeaning: 'Life-threatening hemorrhagic necrotizing temporal-lobe viral encephalitis (usually HSV-1)',
+    clinicalNote: 'Mortality ~70% untreated! Fever + altered behavior/personality/mentation + focal deficits or seizures -> start empiric IV Acyclovir 10 mg/kg q8h IMMEDIATELY in the ER — NEVER delay waiting for MRI or CSF PCR!',
+  },
+  encephalitis: {
+    englishMeaning: 'Direct acute inflammation of brain parenchyma causing altered cognition/behavior',
+    clinicalNote: 'Distinguished clinically from meningitis by parenchymal brain dysfunction (confusion, personality change, behavioral disturbance, seizures, focal deficits); initiate empiric IV Acyclovir PLUS bacterial meningitis coverage until excluded!',
+  },
+  hsv: {
+    englishMeaning: 'Neurotropic DNA herpesvirus causing mucocutaneous lesions and lethal CNS encephalitis',
+    clinicalNote: 'HSV-1 causes > 90% of adult sporadic fatal encephalitis (usually WITHOUT active oral cold sores!); HSV-2 causes genital herpes, recurrent lymphocytic meningitis, and catastrophic neonatal disseminated/CNS infection.',
+  },
+  csf: {
+    englishMeaning: 'Fluid bathing the brain and spinal cord sampled via lumbar puncture',
+    clinicalNote: 'Classic HSV encephalitis CSF profile: lymphocytic pleocytosis, mildly raised protein, NORMAL glucose, and often elevated RBCs (hemorrhagic temporal necrosis) — though early CSF can be deceptively normal!',
+  },
+  'csf pcr': {
+    englishMeaning: 'Gold-standard molecular assay detecting viral DNA (HSV-1/2) in CSF',
+    clinicalNote: '> 95% sensitive and specific for HSV encephalitis, but CRITICAL TRAP: can be falsely negative in the first 24–72 hours! If clinical/MRI suspicion stays high, continue IV Acyclovir and repeat LP/PCR in 3–7 days!',
+  },
+  lpds: {
+    englishMeaning: 'Focal periodic sharp-wave EEG discharges classically localized to the temporal lobe',
+    clinicalNote: 'Highly characteristic EEG hallmark of acute HSV encephalitis (alongside focal temporal slowing) and associated with high seizure/non-convulsive status epilepticus risk.',
+  },
+  'crystal nephropathy': {
+    englishMeaning: 'Acute obstructive renal injury from insoluble drug crystals precipitating in renal tubules',
+    clinicalNote: 'Key preventable complication of high-dose IV Acyclovir (10 mg/kg q8h): ALWAYS infuse slowly over ≥ 1 hour, maintain vigorous IV hydration/urine output, and adjust dosing for renal function (CrCl)!',
+  },
+  pleocytosis: {
+    englishMeaning: 'Abnormal elevation of white blood cells in CSF confirming CNS inflammation',
+    clinicalNote: 'Lymphocytic predominance with normal glucose favors viral encephalitis/meningitis (e.g., HSV) or partially treated/TB meningitis, whereas neutrophilic predominance with low glucose favors acute bacterial meningitis.',
+  },
+  'autoimmune encephalitis': {
+    englishMeaning: 'Antibody-mediated parenchymal brain inflammation mimicking viral encephalitis',
+    clinicalNote: 'Key differential when HSV PCR is negative: subacute psychiatric/behavioral psychosis, refractory seizures, dyskinesias, and autonomic instability (screen young women for ovarian teratoma); treated with IV steroids/IVIG/plasmapheresis once infection is excluded.',
+  },
+  'febrile neutropenia': {
+    englishMeaning: 'Single temp ≥ 38.3°C (or ≥ 38.0°C ≥ 1h) plus ANC < 500 cells/µL (or falling < 500)',
+    clinicalNote: 'Oncologic sepsis emergency: draw blood cultures and administer an IV anti-pseudomonal beta-lactam (Cefepime, Piperacillin-Tazobactam, or Meropenem) within < 60 minutes — NEVER wait for CBC in toxic post-chemo patients, and STRICTLY avoid rectal exams/thermometers/suppositories!',
+  },
+  neutropenia: {
+    englishMeaning: 'Reduced circulating neutrophils (< 1,500; severe < 500; profound < 100 cells/µL)',
+    clinicalNote: 'Blunts classic inflammatory signs (minimal pus, erythema, fluctuance, or CXR infiltrates) — fever alone (or hypothermia/tachycardia) may be the ONLY early warning of fulminant bacteremia!',
+  },
+  mascc: {
+    englishMeaning: 'Validated 0–26 risk stratification score for Febrile Neutropenia complications',
+    clinicalNote: 'Score < 21 defines high-risk FN mandating inpatient IV anti-pseudomonal antibiotics; score ≥ 21 identifies low-risk candidates (confirm with CISNE in solid-tumor patients before considering outpatient oral therapy).',
+  },
+  cisne: {
+    englishMeaning: 'Solid-tumor stability risk index complementing MASCC for outpatient FN safety',
+    clinicalNote: 'Recommended by ASCO/IDSA alongside MASCC for seemingly stable solid-tumor FN patients: Class I (0 pts) is truly low-risk, whereas Class III (≥ 3 pts) predicts major complications requiring inpatient IV therapy even if MASCC ≥ 21.',
+  },
+  'g-csf': {
+    englishMeaning: 'Biologic myeloid growth factor class accelerating marrow neutrophil recovery',
+    clinicalNote: 'Primary role is chemotherapy prophylaxis (regimens with ≥ 20% FN risk) or high-risk complicated FN (prolonged profound ANC < 100, septic shock, pneumonia) — NOT routinely added to uncomplicated low-risk FN.',
+  },
+  typhlitis: {
+    englishMeaning: 'Life-threatening necrotizing cecal/right-colon inflammation in severe neutropenia',
+    clinicalNote: 'Fever + RLQ abdominal pain + diarrhea + CT cecal wall thickening > 4 mm -> bowel rest, IV fluids, anti-pseudomonal + ANAEROBIC coverage (Meropenem, Pip-Tazo, or Cefepime + Metronidazole), surgical consult, and avoid colonoscopy!',
+  },
+  mucositis: {
+    englishMeaning: 'Painful cytotoxic breakdown of oral and gastrointestinal mucosal barriers',
+    clinicalNote: 'Major portal for bloodstream translocation (viridans streptococci, Gram-negatives, anaerobes) in oncology patients — severe mucositis in febrile neutropenia is a key IDSA indication to consider adding empiric IV Vancomycin!',
+  },
+  clabsi: {
+    englishMeaning: 'Bloodstream infection originating from an indwelling central venous catheter or Port-a-Cath',
+    clinicalNote: 'In febrile neutropenia with a central line/port, obtain paired central + peripheral blood cultures and add empiric IV Vancomycin if exit-site erythema/purulence, tunnel tenderness, or rigors upon flushing occur!',
+  },
+  esbl: {
+    englishMeaning: 'Multidrug-resistant Gram-negative Enterobacterales hydrolyzing most cephalosporins',
+    clinicalNote: 'Highly prevalent in Egyptian hospital and oncology settings; resistant to Ceftriaxone and often Cefepime — escalate immediately to a Carbapenem (Meropenem/Imipenem) in septic shock or known prior ESBL colonization!',
+  },
+  'tumor lysis syndrome': {
+    englishMeaning: 'Massive lysis of cancer cells releasing lethal K+, phosphate, uric acid & causing AKI',
+    clinicalNote: 'Cairo-Bishop hallmarks: hyperkalemia, hyperphosphatemia, hyperuricemia, and secondary hypocalcemia -> aggressive IV hydration, continuous ECG monitoring, hyperkalemia management, and Allopurinol/Rasburicase!',
+  },
+  'chemotherapy nadir': {
+    englishMeaning: 'Lowest point of neutrophil and platelet counts occurring 7–14 days post-chemotherapy',
+    clinicalNote: 'Peak window of vulnerability for life-threatening Neutropenic Sepsis — ask EVERY oncology ER patient the exact date of their last chemotherapy cycle!',
+  },
+  'necrotizing fasciitis': {
+    englishMeaning: 'Fulminant deep fascial & soft-tissue necrosis spreading rapidly along tissue planes',
+    clinicalNote: 'TRUE SURGICAL EMERGENCY: immediate operative debridement + empiric broad-spectrum IV beta-lactam (Meropenem/Pip-Tazo) + MRSA agent (Vancomycin/Linezolid) + Clindamycin (anti-toxin) — NEVER delay OR for imaging or LRINEC!',
+  },
+  lrinec: {
+    englishMeaning: '6-lab scoring adjunct (CRP, WBC, Hb, Na+, Cr, glucose) for necrotizing fasciitis',
+    clinicalNote: 'Score ≥ 6 raises suspicion and ≥ 8 strongly supports NSTI; CRITICAL TRAP: sensitivity is only ~50–70% — a low LRINEC score (< 6) NEVER rules out Necrotizing Fasciitis or justifies delaying surgical exploration!',
+  },
+  'pain out of proportion': {
+    englishMeaning: 'Severe intractable pain vastly exceeding deceptively benign early surface exam findings',
+    clinicalNote: 'Hallmark early clinical red flag of BOTH Necrotizing Fasciitis (mild erythema, unbearable pain beyond margins) and Acute Mesenteric Ischemia (soft non-tender abdomen, agonizing pain), as well as Acute Compartment Syndrome!',
+  },
+  crepitus: {
+    englishMeaning: 'Crackling sensation of trapped subcutaneous gas (also: articular grinding in OA)',
+    clinicalNote: 'Subcutaneous crepitus is a high-specificity (though late/insensitive) red flag for gas-forming Necrotizing Fasciitis, Gas Gangrene, or pneumothorax/airway rupture; in orthopedics, articular crepitus indicates osteoarthritis or fracture.',
+  },
+  'surgical debridement': {
+    englishMeaning: 'Surgical removal of dead, devitalized, or infected fascia and soft tissue',
+    clinicalNote: 'The ONLY definitive cure for Necrotizing Fasciitis (antibiotics cannot penetrate thrombosed necrotic fascia; delay > 6–12h sharply increases mortality, with mandatory 24h second-look OR); also essential in deep diabetic foot and contaminated wounds.',
+  },
+  'hemorrhagic bullae': {
+    englishMeaning: 'Dark purple blood-filled blisters signifying dermal thrombosis & deep tissue necrosis',
+    clinicalNote: 'Ominous late "hard sign" distinguishing Necrotizing Fasciitis from simple cellulitis — mandates emergent surgical consultation and operative debridement!',
+  },
+  'dishwater fluid': {
+    englishMeaning: 'Classic NSTI intraoperative findings: gray watery exudate & effortless fascial dissection',
+    clinicalNote: 'Dull gray non-bleeding fascia, murky foul "dishwater" fluid without frank pus, and effortless blunt finger sweep along the deep fascial plane (positive Finger Test) confirm Necrotizing Fasciitis.',
+  },
+  'toxic shock syndrome': {
+    englishMeaning: 'Fulminant exotoxin-driven distributive shock & multiorgan failure (GAS / Staph aureus)',
+    clinicalNote: 'Frequently complicates Type II Necrotizing Fasciitis; requires immediate protein-synthesis inhibition with IV Clindamycin (or Linezolid) alongside beta-lactam therapy, aggressive resuscitation, source control, and adjunct IVIG in severe Streptococcal TSS.',
+  },
+  'gas gangrene': {
+    englishMeaning: 'Rapidly progressive clostridial skeletal muscle necrosis with subcutaneous gas',
+    clinicalNote: 'Follows deep soil-contaminated trauma or vascular ischemia: excruciating pain, bronze skin discoloration, crepitus, and rapid shock/hemolysis -> emergent surgical debridement plus high-dose Penicillin/Pip-Tazo/Meropenem + Clindamycin!',
+  },
+  'compartment syndrome': {
+    englishMeaning: 'Critical intracompartmental pressure halting capillary perfusion & risking limb loss',
+    clinicalNote: 'Early hallmarks are pain out of proportion and severe pain on passive stretch of compartment muscles — pulselessness is a LATE, irreversible sign! Remove all tight casts/dressings immediately and perform emergent fasciotomy!',
+  },
+  'acute mesenteric ischemia': {
+    englishMeaning: 'Abrupt critical drop in mesenteric arterial or venous blood flow causing bowel ischemia',
+    clinicalNote: 'Classic early clue: excruciating abdominal pain OUT OF PROPORTION to a soft, benign exam (especially in AF or atherosclerosis) -> STAT triphasic CT Angiography, IV resuscitation, systemic IV UFH, broad-spectrum antibiotics, and emergent vascular/surgical intervention!',
+  },
+  sma: {
+    englishMeaning: 'Primary arterial trunk supplying the small bowel and proximal two-thirds of the colon',
+    clinicalNote: 'Acute SMA embolism (most commonly cardioembolic from AF) accounts for ~50% of Acute Mesenteric Ischemia cases, typically presenting with sudden catastrophic pain and forceful bowel emptying.',
+  },
+  nomi: {
+    englishMeaning: 'Bowel ischemia driven by severe splanchnic vasoconstriction without arterial thrombus',
+    clinicalNote: 'Occurs in low-flow shock (cardiogenic/septic, hemodialysis hypotension, high-dose alpha-vasopressors, Digoxin); primary therapy is restoring systemic perfusion, weaning vasoconstrictors where possible, and catheter vasodilator/surgery if necrotic.',
+  },
+  'mesenteric venous thrombosis': {
+    englishMeaning: 'Venous outflow thrombosis of the mesenteric/portal veins causing bowel congestion & ischemia',
+    clinicalNote: 'Typically subacute over days in thrombophilia, cirrhosis, malignancy, or intra-abdominal infection; immediate systemic anticoagulation (IV UFH) is primary therapy, reserving surgery for frank peritonitis or infarction.',
+  },
+  'pneumatosis intestinalis': {
+    englishMeaning: 'CT finding of gas dissecting into the ischemic bowel wall and/or hepatic portal veins',
+    clinicalNote: 'Ominous late radiographic hallmark of transmural bowel infarction/necrosis in acute mesenteric ischemia — mandates emergent surgical laparotomy and necrotic bowel resection!',
+  },
+  'bowel infarction': {
+    englishMeaning: 'Irreversible transmural intestinal death from prolonged ischemia or strangulation',
+    clinicalNote: 'Heralded by peritoneal signs (rigidity/rebound), climbing serum lactate, metabolic acidosis, hematochezia, and septic shock — demands immediate operative resection with damage-control resuscitation.',
+  },
+  'second-look laparotomy': {
+    englishMeaning: 'Scheduled 24–48h re-operation assessing viability of borderline ischemic bowel or fascia',
+    clinicalNote: 'Standard damage-control principle in acute mesenteric ischemia (preserving viable bowel to avoid short-gut syndrome) and necrotizing fasciitis (catching any residual spreading fascial necrosis).',
+  },
+  hematochezia: {
+    englishMeaning: 'Fresh bright-red or maroon rectal bleeding per anus',
+    clinicalNote: 'Typically reflects lower GI bleeding (diverticulosis, angiodysplasia) or late mucosal sloughing in acute mesenteric ischemia; in hemodynamically unstable hematochezia, ALWAYS exclude brisk upper GI bleeding (10–15% of cases)!',
+  },
+  trali: {
+    englishMeaning: 'Immune-mediated non-cardiogenic pulmonary edema developing within 6h of transfusion',
+    clinicalNote: 'Acute hypoxemia (P/F ≤ 300) + bilateral infiltrates WITHOUT volume overload (normal JVP/BNP, often fever & hypotension) -> STOP transfusion, supportive O2/ventilation, AVOID diuretics (may worsen hypotension!), and notify blood bank!',
+  },
+  taco: {
+    englishMeaning: 'Hydrostatic cardiogenic pulmonary edema from volume overload during/after transfusion',
+    clinicalNote: 'Key contrast with TRALI: presents with HYPERTENSION, elevated JVP, crackles, and high BNP (especially elderly/HF/CKD) -> STOP transfusion, sit upright, O2/CPAP, and give IV Furosemide (Lasix)!',
+  },
+  ahtr: {
+    englishMeaning: 'Rapid complement-mediated intravascular hemolysis from ABO-incompatible transfusion',
+    clinicalNote: 'Abrupt fever, chills, flank/back pain, hypotension, red/brown hemoglobinuria, and DIC within minutes -> STOP transfusion STAT, keep IV open with aggressive 0.9% NaCl (target UOP ≥ 100 mL/hr), verify bedside ID, and send blood + bag + DAT to blood bank!',
+  },
+  fnhtr: {
+    englishMeaning: 'Benign cytokine/anti-leukocyte fever rise ≥ 1°C during transfusion without hemolysis',
+    clinicalNote: 'Most common transfusion reaction, yet a diagnosis of EXCLUSION: ALWAYS stop transfusion first to rule out AHTR and bacterial sepsis (clerical check + hemolysis/DAT screen), then treat with Paracetamol; prevented by leukoreduced products.',
+  },
+  dhtr: {
+    englishMeaning: 'Anamnestic extravascular hemolysis appearing 3–14 days after RBC transfusion',
+    clinicalNote: 'Driven by recall non-ABO alloantibodies (e.g., Kidd, Rh, Kell): unexplained Hb drop, mild jaundice, elevated indirect bilirubin/LDH, and positive DAT; manage supportively and issue antigen-negative RBCs for future transfusions.',
+  },
+  mtp: {
+    englishMeaning: 'Balanced 1:1:1 emergency blood-component resuscitation protocol (also: 1st MTP joint in gout)',
+    clinicalNote: 'In exsanguinating hemorrhage: balanced 1:1:1 PRBC:FFP:Platelets release + early TXA (≤ 3h in trauma/PPH ONLY, not routine GI bleed!) + active warming + IV Calcium + Fibrinogen/Cryo to break the Lethal Diamond! (In MSK/gout: refers to the 1st metatarsophalangeal joint.)',
+  },
+  cryoprecipitate: {
+    englishMeaning: 'Concentrated plasma fraction rich in Fibrinogen, Factor VIII, vWF & Factor XIII',
+    clinicalNote: 'Indicated (typically 10 units / 1–2 adult pools) in MTP, PPH, or DIC whenever serum Fibrinogen falls < 150–200 mg/dL to restore stable clot formation.',
+  },
+  'direct antiglobulin test': {
+    englishMeaning: 'Laboratory assay detecting antibodies or complement bound directly to patient RBCs',
+    clinicalNote: 'Key confirmatory workup for Acute and Delayed Hemolytic Transfusion Reactions (AHTR/DHTR), as well as neonatal ABO/Rh isoimmune hemolysis and autoimmune hemolytic anemia.',
+  },
+  'citrate toxicity': {
+    englishMeaning: 'Acute hypocalcemia caused by blood-bag citrate chelating ionized calcium during MTP',
+    clinicalNote: 'Causes myocardial depression, refractory hypotension, QTc prolongation, and worsened coagulopathy during rapid transfusion — administer IV Calcium Gluconate peripherally or Calcium Chloride 10% (CENTRAL LINE ONLY!) targeting Ionized Ca > 1.0–1.2 mmol/L!',
+  },
+  'lethal diamond': {
+    englishMeaning: 'Self-amplifying hemorrhagic shock killers: hypothermia, acidosis, coagulopathy & hypocalcemia',
+    clinicalNote: 'Modern update to the classic Lethal Triad adding hypocalcemia (from shock + citrate toxicity); break all four simultaneously with blood warmers, 1:1:1 MTP, early TXA, hemorrhage control, and IV Calcium!',
+  },
+  'type and crossmatch': {
+    englishMeaning: 'Pre-transfusion ABO/Rh typing, antibody screening & donor-recipient compatibility check',
+    clinicalNote: 'In exsanguinating shock, NEVER delay transfusion awaiting crossmatch — immediately release uncrossmatched Group O PRBCs (O-negative for females of childbearing potential; O-positive acceptable for adult males/postmenopausal females).',
+  },
+  hemoglobinuria: {
+    englishMeaning: 'Dark red/cola urine with dipstick-positive blood but few intact RBCs on microscopy',
+    clinicalNote: 'Bedside red flag for brisk intravascular hemolysis (AHTR, G6PD crisis) carrying high risk of pigment-induced acute tubular necrosis (AKI) — initiate vigorous isotonic IV hydration immediately!',
+  },
+  haptoglobin: {
+    englishMeaning: 'Plasma protein that binds free hemoglobin and drops sharply during hemolysis',
+    clinicalNote: 'Undetectable or markedly decreased serum Haptoglobin paired with elevated LDH and indirect bilirubin strongly confirms active hemolysis (e.g., AHTR, DHTR, G6PD, HELLP).',
+  },
+  leukoreduction: {
+    englishMeaning: 'Filtration removing donor leukocytes from cellular blood products',
+    clinicalNote: 'Substantially reduces FNHTR, CMV transmission, and HLA alloimmunization; note that leukoreduction alone does NOT prevent fatal TA-GVHD (gamma irradiation is still required for immunocompromised hosts!).',
+  },
+  'abo incompatibility': {
+    englishMeaning: 'Fatal mismatch between donor RBC A/B antigens and preformed recipient anti-A/B IgM',
+    clinicalNote: 'Primary cause of Acute Hemolytic Transfusion Reaction (AHTR), almost always driven by clerical/bedside patient-ID errors — strictly prevented by mandatory two-person bedside verification of patient identity and unit label!',
+  },
+  'ta-gvhd': {
+    englishMeaning: 'Nearly universally fatal donor T-cell attack on immunocompromised transfusion recipients',
+    clinicalNote: 'High risk in hematologic malignancies, stem-cell transplant, severe immunodeficiency, and directed blood donations from first-degree relatives — prevented ONLY by gamma-irradiated cellular blood products!',
+  },
+  teg: {
+    englishMeaning: 'Point-of-care viscoelastic whole-blood clotting assay guiding targeted MTP therapy',
+    clinicalNote: 'Rapidly visualizes clot initiation, kinetics, fibrin/platelet strength, and fibrinolysis in real time — enables goal-directed replacement of FFP, Platelets, Cryoprecipitate, and TXA during massive hemorrhage.',
+  },
+  'septic transfusion reaction': {
+    englishMeaning: 'Acute transfusion-transmitted bacterial sepsis (highest risk with room-temp Platelets)',
+    clinicalNote: 'Abrupt high fever (≥ 39°C or rise ≥ 2°C), rigors, and rapid septic shock during transfusion -> STOP transfusion STAT, draw cultures from BOTH patient and blood bag, and start immediate broad-spectrum IV antibiotics!',
+  },
+  'abc score': {
+    englishMeaning: '4-point bedside trauma score triggering Massive Transfusion Protocol activation',
+    clinicalNote: '1 point each for penetrating mechanism, SBP ≤ 90 mmHg, HR ≥ 120 bpm, and positive FAST exam — score ≥ 2 rapidly predicts massive transfusion need without waiting for lab results!',
+  },
 };
 
 export function getLocalizedGlossaryTerm(

@@ -3116,4 +3116,568 @@ export const RX_TEMPLATES_EN_PART2: Record<string, RxTemplateTranslation> = {
       'Internal hemorrhage or sudden mental status drop post-thrombolysis (STOP infusion STAT & CT Brain!)',
     ],
   },
+
+  // ============================================================================
+  // PART 7: ER GROUP 1 CRITICAL PROTOCOLS — VERA HEALTH VERIFIED (rx-151 .. rx-161)
+  // ============================================================================
+
+  'rx-151': {
+    "title": "Adult Hyperosmolar Hyperglycemic State (HHS — ADA/EASD/JBDS 2024)",
+    "complaint": "ADA/EASD/JBDS 2024 criteria: plasma glucose ≥ 600 mg/dL (33.3 mmol/L) + effective osmolality > 300 mOsm/kg (2xNa + Glucose/18) or total > 320 mOsm/kg + beta-hydroxybutyrate < 3.0 mmol/L (or urine ketones < 2+) + no significant acidosis (pH ≥ 7.30 & HCO3 ≥ 15 mmol/L) — altered mental status is NO LONGER required for diagnosis! Severe dehydration; hunt precipitants STAT",
+    "prescription": [
+      {
+        "drug": "1) IV Fluid Resuscitation FIRST Before Insulin: Normal Saline 0.9% or Balanced Crystalloid (Ringer Lactate)",
+        "dose": "Start STAT at **500–1,000 mL/hr for the first 2–4 hr** in adults without cardiac/renal compromise (replace estimated deficit over **24–48 hr**; JBDS: ~50% in first 8–12 hr, remainder over 12–24 hr) · **Older adults / HF / ESKD:** cautious small boluses (**~250 mL**) with frequent reassessment of BP, lungs, oxygenation, and urine output · **When to use 0.45% NaCl?** NEVER solely for expected initial Na+ rise as glucose drops — appropriate **ONLY** when osmolality is not declining despite adequate positive fluid balance and insulin · **Add Dextrose 5% or 10%:** once glucose approaches **< 250 mg/dL** (**< 14 mmol/L** JBDS) to continue insulin until hyperosmolality resolves without hypoglycemia!",
+        "duration": "Continuous 24–48 hr guided by osmolality",
+        "egpNote": "Egypt market: Sodium Chloride 0.9%, Ringer Lactate, Sodium Chloride 0.45% (El Nasr / Otsuka / Ultimate / Mottahedoon 500mL), and Glucose 5%/10% are registered — NEVER use 0.18% NaCl or D4.3%!"
+      },
+      {
+        "drug": "2) Potassium Before Insulin (K+ < 3.5 Hold Rule!) + Corrected Sodium (rx-84)",
+        "dose": "Check K+, Na+, Urea/Cr, VBG, beta-OHB, CBC, and ECG before insulin: **If K+ < 3.5 mmol/L:** **HOLD insulin completely** and replace KCl with cardiac monitoring until K+ ≥ 3.5 (peripheral max **≤ 10 mEq/hr**!) · **If K+ 3.5–5.0:** add **20–30 mmol/L** to IV fluids after confirming urine output (goal **4.0–5.0 mmol/L**) · **If K+ > 5.0:** hold K+ and recheck **q2–4h** (if hyperkalemic with ECG changes treat STAT — **rx-43**!) · **Corrected Na+ (rx-84):** add **+1.6 mEq/L** per 100 mg/dL glucose > 100, and **+2.4 mEq/L** when glucose **> 400 mg/dL**!",
+        "duration": "With IV fluids; recheck q2–4h",
+        "egpNote": "4 Egyptian KCl ampoule strengths (matching rx-44 & rx-112): 15% 5mL (= 10 mEq), 15% 10mL (= 20 mEq), 1.5% Otsuka 25mL (= 5 mEq), 3% Otsuka 25mL (= 10 mEq) — NEVER IV push and avoid premixed KCl+D5% bags while hyperglycemic (use NS or KCl 0.3% IV + NS)!"
+      },
+      {
+        "drug": "3) Delayed Half-DKA-Dose IV Regular Insulin: Actrapid / Insuman Rapid / Insulinagypt R (0.05 U/kg/hr)",
+        "dose": "In **pure HHS** (no significant ketonemia/acidosis): **delay insulin until after initial fluid resuscitation**, starting once glucose stops falling adequately with fluids alone or osmolality plateaus, at a fixed rate of **0.05 U/kg/hr IV with NO bolus** (Egypt prep: **50 U Actrapid in 50 mL NS = 1 U/mL**; e.g., 70 kg = **3.5 mL/hr**!) · Once glucose reaches **~250 mg/dL**, add Dextrose and **maintain ~0.05 U/kg/hr** titrated to osmolality & glucose trajectory · **Safe correction limits:** glucose fall **≤ 90–120 mg/dL/hr**, Na+ fall **≤ 10 mmol/L in 24 hr**, and osmolality fall **≤ 3 mOsm/kg/hr** (3–8 max JBDS; 2024 consensus favors ≤ 3!).",
+        "duration": "Until HHS resolution criteria met",
+        "egpNote": "Egypt market: Actrapid HM 100 IU/mL, Insuman Rapid 100 IU/mL, Insulinagypt R 100 IU/mL, or Human Insulin R Vacsera-Bioton — verify 0.05 U/kg/hr (NOT 0.1!) in pure HHS!"
+      },
+      {
+        "drug": "4) Mandatory VTE Prophylaxis: Clexane 40mg SC OD + Precipitant Workup",
+        "dose": "Severe hyperosmolarity carries extreme DVT/PE and arterial thrombosis risk → start **prophylactic LMWH (Clexane / Lowparin / Exapine 40mg/0.4mL SC OD)** unless therapeutic anticoagulation is indicated or bleeding contraindication exists (use mechanical prophylaxis if bleeding; if **CrCl < 30:** **UFH 5,000 IU SC q8–12h**) + aggressively investigate and treat precipitants (**infection/pneumonia/UTI, MI rx-41, stroke, drugs, thrombosis**).",
+        "duration": "Throughout hospital stay",
+        "egpNote": "5x Egypt trap if UFH needed for CrCl < 30: Heparin vial (Leo/Nile/CID) = 5,000 IU/mL x 5mL (25,000 IU/vial!), and Cal-Heparine 5,000 IU is SC ONLY!"
+      }
+    ],
+    "alternatives": [
+      "**Mixed DKA/HHS:** If significant ketonemia (**beta-OHB ≥ 3.0 mmol/L**) or acidosis (**pH < 7.30 or HCO3 < 15**), mortality is higher → manage per **Adult DKA protocol (rx-44)** with earlier IV insulin at **0.1 U/kg/hr** once K+ ≥ 3.5! (For pediatrics see **rx-94**.)",
+      "**Resolution & SC Transition (ADA/EASD/JBDS 2024):** effective/total osmolality **< 300 mOsm/kg** + restored volume with **UOP ≥ 0.5 mL/kg/hr** + baseline mental status + **glucose < 15 mmol/L (270 mg/dL)** → transition to **SC basal-bolus** with **2–4 hr basal overlap** before stopping IV insulin!",
+      "**Phosphate:** Routine replacement is NOT recommended; reserve for clinically significant severe hypophosphatemia (**< 1.0 mg/dL** with respiratory/cardiac/muscle weakness — 0 K-Phos SKUs in Egypt; only **Glycophos** in selected tertiary ICUs)."
+    ],
+    "neverDo": [
+      "NEVER reflexively start **0.1 U/kg/hr** insulin or start insulin before fluids in pure HHS (precipitous osmolality drop triggers **vascular collapse and Cerebral Edema!**).",
+      "NEVER start insulin if **K+ < 3.5 mmol/L**, NEVER give KCl IV push, NEVER exceed **10 mEq/hr peripherally**, and confirm urine output first!",
+      "NEVER switch to **0.45% NaCl** solely for expected initial Na+ rise (calculate corrected Na+ **rx-84** and track osmolality!), and NEVER stop insulin solely because glucose hits **250 mg/dL** (add dextrose until hyperosmolality resolves!).",
+      "NEVER allow rapid drops in glucose (**> 90–120 mg/dL/hr**), Na+ (**> 10 mmol/L/24 hr**), or osmolality (**> 3 mOsm/kg/hr**); NEVER give routine **NaHCO3** or unmonitored fluid loads in HF/ESKD/frailty; and NEVER omit precipitant workup (infection, MI, stroke) or VTE prophylaxis (LMWH)!"
+    ],
+    "disposition": "Immediate ICU / HDU admission with hourly bedside glucose, electrolytes/Cr/VBG/osmolality q2–4h, strict fluid balance and urine output monitoring, and precipitant treatment.",
+    "patientAdvice": [
+      "Follow Sick Day Rules: monitor blood glucose frequently during any illness, fever, or vomiting, maintain hydration, and contact a clinician early before severe hyperglycemia develops.",
+      "Post-discharge: review diabetes regimen with Internal Medicine/Endocrinology and watch for leg swelling or dyspnea."
+    ],
+    "redFlags": [
+      "Worsening mentation, seizures, severe headache, or bradycardia during correction (suspected Cerebral Edema or overly rapid osmolality drop!)",
+      "K+ < 3.5 mmol/L, oliguria/anuria, or pulmonary edema during fluid resuscitation",
+      "Chest pain or ECG changes (concomitant MI — rx-41), focal weakness (stroke), or leg swelling/dyspnea (DVT/PE)",
+      "Rising beta-OHB ≥ 3.0 mmol/L or falling pH < 7.30 (Mixed DKA/HHS — switch to rx-44 protocol!)"
+    ]
+  },
+
+  'rx-152': {
+    "title": "Acute Aortic Dissection (ACC/AHA 2022 & ESC 2024)",
+    "complaint": "Abrupt severe tearing/ripping migrating chest, back, or abdominal pain, syncope/shock, limb pulse or BP differential, new neurological deficit, or new diastolic AR murmur (normal CXR or nondiagnostic ECG does NOT exclude dissection!)",
+    "prescription": [
+      {
+        "drug": "1) Monitoring + Arterial Line + IV Opioid Analgesia (Morphine / Fentanyl) + Emergent Imaging (CTA vs Bedside TEE)",
+        "dose": "2 large-bore IVs + bilateral arm BP + **mandatory Arterial Line** + immediate IV opioid analgesia to blunt sympathetic surge: **Morphine 2–10 mg/70 kg IV** over 3–5 min (start **2–4mg** titrated — **2x Egypt trap: 10mg/mL vs 20mg/mL!**) or **Fentanyl 25–50 mcg IV** (Fentanyl-Hameln 100mcg/2mL) · **Imaging:** stable patient → **CTA Chest + Abdomen + Pelvis** STAT; unstable or CTA unavailable → **Bedside TEE** preferred (TTE detects tamponade/AR/LV dysfunction, but **negative TTE does NOT exclude dissection!**) + type & cross-match and call Cardiothoracic Surgery STAT!",
+        "duration": "Immediate within minutes STAT",
+        "egpNote": "2x Egypt trap: Morphine amps come in BOTH 10mg/mL and 20mg/mL — double-check concentration before drawing! Never delay workup for normal CXR."
+      },
+      {
+        "drug": "2) Mandatory Anti-Impulse Step 1: IV Beta-Blocker FIRST to HR ≤ 60 bpm Before Any Vasodilator!",
+        "dose": "Control **HR ≤ 60 bpm** (ESC 2024; 60–80 ACC/AHA) FIRST to cut dP/dt shear stress: **(A) Labetalol IV (practical Egypt ER 1st-line — Labipress 5mg/mL IV or Rotalabtal 5mg/mL IV!):** **20mg IV** over 2 min then **40–80mg q10min** (or **1–2 mg/min** infusion; **max 300mg cumulative!**) · **(B) Esmolol IV (Brevibloc Premixed 10mg/mL 250mL bag in cardiac centers):** **0.5–1 mg/kg IV** load over 1 min (0.05–0.1 mL/kg from bag!) then **50–300 mcg/kg/min** · **(C) Practical Egypt alternative:** **Metoprolol IV (Metopronad 5mg/5mL):** **5mg slow IV q5min x 3** · **Beta-blocker contraindications:** bradycardia, advanced AV block, cardiogenic shock, overt HF, or severe asthma!",
+        "duration": "Continuous until OR or ICU stabilization",
+        "egpNote": "Critical Egypt traps (matching rx-89): (1) Trandate is ORAL 200mg ONLY (0 IV!) — registered IV vials are Labipress 5mg/mL IV & Rotalabtal 5mg/mL IV! (2) Brevibloc is a 250mL Premixed bag ONLY (~1,134 EGP, no 10mL bolus amps)! (3) Betaloc/Lopresor are oral ONLY — sole IV brand is Metopronad 5mg/5mL!"
+      },
+      {
+        "drug": "3) Anti-Impulse Step 2 (ONLY After HR ≤ 60): SBP < 120 Within ~20 min via Nitroglycerin IV or Nitroprusside (ICU)",
+        "dose": "**ONLY AFTER HR ≤ 60 bpm** and **SBP remains ≥ 120 mmHg:** lower to **SBP < 120 mmHg within ~20 min** (AHA/ACC 2025) or lowest preserving end-organ perfusion (slightly higher tolerated in malperfusion!) using actual Egypt-registered IV agents: **(A) Nitroglycerin IV (Tridil 50mg/10mL or Nitroprinz / Nitronal 50mg/50mL):** start **10–20 mcg/min** and titrate · **(B) Sodium Nitroprusside IV (Nipruss 60mg / Nitriate 50mg — ICU ONLY, wrap tubing from light, watch cyanide toxicity):** **0.25–0.5 mcg/kg/min** titrated · **Egypt note:** US guideline drugs **Nicardipine IV** and **Clevidipine IV** are **UNREGISTERED IV in Egypt (0)!**",
+        "duration": "Within 20 min then continuous ICU titration",
+        "egpNote": "5x Egypt trap (matching rx-89): Tridil 50mg/10mL (= 5mg/mL) vs Nitroprinz / Nitronal 50mg/50mL (= 1mg/mL)! Nicardipine is oral caps only in Egypt (Pelcard SR 50mg) and Clevidipine is 0!"
+      },
+      {
+        "drug": "4) Definitive Surgical Pathway by Stanford Classification (Type A Immediate OR · Type B by Complications)",
+        "dose": "**Stanford Type A (any ascending aorta involvement):** **Immediate Cardiothoracic Surgery / urgent open repair** — medical therapy is ONLY a bridge to OR! · **Uncomplicated Type B:** **ICU** + optimal medical therapy + serial imaging/exams + early vascular surgery involvement (emergent TEVAR is NOT default) · **Complicated Type B** (rupture, organ malperfusion, rapid expansion, refractory pain/HTN): **urgent TEVAR** (or open repair if anatomy unsuitable).",
+        "duration": "Immediate Surgery / Vascular activation"
+      }
+    ],
+    "alternatives": [
+      "If beta-blockers are strictly contraindicated (severe asthma/bronchospasm) and **LVEF > 40%**: use **Verapamil IV (Isoptin 5mg/2mL or Izoptomil 2.5mg/mL)** for rate control — **Diltiazem IV is UNREGISTERED in Egypt (0 — matching rx-45)!**",
+      "If Type A dissection presents with **Cardiac Tamponade (rx-154):** immediate surgical repair is definitive; avoid needle pericardiocentesis except as a last-resort minimal-volume tap in imminent arrest because sudden BP surges worsen rupture!"
+    ],
+    "neverDo": [
+      "NEVER give a **pure vasodilator BEFORE beta-blockade** (Nitroglycerin IV or Nitroprusside IV — or Nicardipine/Clevidipine internationally) and NEVER give **Hydralazine** (unpredictable vasodilation triggers reflex tachycardia, increases dP/dt shear, and ruptures the aorta!).",
+      "NEVER give **empiric anticoagulation (Heparin / LMWH — see rx-97!) or thrombolysis** before excluding aortic dissection (instant fatal hemorrhage!), and avoid therapeutic anticoagulation in confirmed dissection unless compelling multidisciplinary indication.",
+      "NEVER place an **IABP** in acute severe aortic regurgitation (**Acute Severe AR**), and NEVER give **NSAIDs** (worsen HTN and renal injury!).",
+      "NEVER exclude aortic dissection based on a **normal CXR**, **normal/ACS-like ECG**, or **negative TTE**!"
+    ],
+    "disposition": "Stanford Type A: immediate Cardiothoracic OR transfer; Stanford Type B: immediate ICU admission with Arterial Line and urgent Vascular Surgery consult (emergent TEVAR for Complicated Type B).",
+    "patientAdvice": [
+      "After repair or stabilized Type B dissection: strict lifelong BP and HR control, avoid heavy lifting or isometric straining, and attend scheduled serial CTA/MRA surveillance."
+    ],
+    "redFlags": [
+      "Hypotension, syncope, or elevated JVP (aortic rupture or cardiac tamponade — rx-154!)",
+      "Limb BP differential, pulseless/cold limb (limb malperfusion — rx-97!), or stroke/paraplegia (spinal cord ischemia)",
+      "New diastolic murmur with acute pulmonary edema (acute severe AR) or myocardial infarction (MI)",
+      "Severe abdominal pain or anuria (mesenteric/renal malperfusion) or refractory pain/hypertension"
+    ]
+  },
+
+  'rx-153': {
+    "title": "Adult VT with a Pulse & Torsades de Pointes (AHA/ERC 2025)",
+    "complaint": "Wide-complex tachycardia (QRS ≥ 120 ms) with palpable pulse — assume VT until proven otherwise! Immediately triage into unstable, stable monomorphic, or polymorphic / Torsades de Pointes",
+    "prescription": [
+      {
+        "drug": "1) Unstable VT or Sustained Polymorphic VT / TdP: Immediate Shock STAT (Synchronized Monomorphic · Unsynchronized Polymorphic!)",
+        "dose": "**Instability signs:** hypotension/shock (AHA **SBP < 80** · ERC/ESC **SBP < 90** w/ poor perfusion), altered mentation/syncope, ischemic chest pain, or acute HF/pulmonary edema · **(A) Unstable Monomorphic VT with pulse:** immediate **Synchronized Cardioversion 120–150 J** with stepwise escalation (brief sedation if conscious without delaying shock! If refractory: **Amiodarone 300mg IV over 10–20 min**, then repeat cardioversion — ERC 2025) · **(B) Sustained Polymorphic VT or Torsades de Pointes:** treated as **UNSTABLE regardless of apparent BP** → immediate **UNSYNCHRONIZED max-energy defibrillation (200J Biphasic)** since sync fails on changing QRS morphology — **NEVER delay shock to mix MgSO4!**",
+        "duration": "Immediate electrical rescue STAT",
+        "egpNote": "3x Egypt sedation trap (matching rx-46): Midazolam comes in BOTH 5mg/mL and 15mg/3mL — never delay shock for sedation in unstable patients! If pulseless, start ACLS STAT (rx-77)."
+      },
+      {
+        "drug": "2) Stable Monomorphic VT: Amiodarone IV or Plain Lidocaine IV (Procainamide IV & Sotalol IV = 0 in Egypt!)",
+        "dose": "**NEVER combine multiple antiarrhythmics!** Pick one agent (or sedated elective synchronized cardioversion): **(A) Amiodarone IV (practical Egypt 1st-line — Cardiomep / Amiron / Cardionorm / Ronecard / Farcodarone 150mg/3mL):** **150mg IV in 100mL D5W over 10 min** (repeat PRN) → **1 mg/min x 6 hr** → **0.5 mg/min x 18 hr** · **(B) Plain Lidocaine IV (useful in acute ischemia or QT prolongation!):** **1–1.5 mg/kg IV** bolus, then **0.5–0.75 mg/kg PRN** (max 3 mg/kg), maintenance **1–4 mg/min** · **Global note:** **Procainamide IV** (10–15 mg/kg over 20 min) and **Sotalol IV** (100mg) cited in AHA/ERC are **UNREGISTERED IV in Egypt (0)!**",
+        "duration": "First 24 hr on CCU telemetry",
+        "egpNote": "Fatal Egypt traps (matching rx-45 & rx-77): (1) Cordarone is ORAL 200mg ONLY (registered IV = Cardiomep / Amiron / Cardionorm / Ronecard 150mg/3mL or Farcodarone 50mg/mL)! (2) Use PLAIN Lidocaine ONLY (Pharco B / Otsuka / Kahicaine / Debocaine) — NEVER Lidocaine + Epinephrine amps!"
+      },
+      {
+        "drug": "3) Torsades de Pointes (Long-QT TdP): MgSO4 10% IV (2g Even If Mg Normal!) + K+ > 4.0 + Overdrive Pacing / Isoproterenol",
+        "dose": "**(A) Magnesium (NEVER delay shock in sustained TdP!):** **Magnesium Sulfate 10% (2g = 20 mL = two EIPICO 10mL amps)** IV/IO over **1–2 min** in emergency or **10 min** if stable (repeatable once — **give EVEN IF serum Mg is normal!**) · **(B) Fix triggers:** stop all QT-prolonging drugs, optimize **K+ > 4.0 mmol/L** (> 4.5 ESC — see **rx-112**!) and Mg2+ · **(C) Recurrent pause-dependent TdP:** **Temporary Overdrive Pacing** is preferred; or **Isoproterenol IV ~5 mcg/min** titrated for **ACQUIRED long-QT TdP with bradycardia/pauses ONLY** (**CONTRAINDICATED in Congenital LQTS or ischemia!**).",
+        "duration": "Emergent STAT & CCU monitoring",
+        "egpNote": "4 Egyptian MgSO4 10% strengths (0 of 50% in Egypt — matching rx-73 & rx-112!): EIPICO 10% 10mL (= 1g; 2g = 2 amps!) vs Otsuka 10% 25mL (= 2.5g — 2 amps = 5g overdose!) vs Magnisol 0.5g/5mL vs Diasporal Forte 640mg! Sole Isoproterenol SKU (0.2mg/mL) is cardiac-ICU only — Overdrive Pacing is practical Egypt backup!"
+      },
+      {
+        "drug": "4) Adenosine IV Trial (Adenocor / Caden 6mg/2mL ONLY) — One Strict Condition ONLY!",
+        "dose": "**Adenosine 6mg → 12mg rapid IV push + 20mL flush** is permitted **ONLY** for **stable, regular, monomorphic WCT** when **SVT with aberrancy** is genuinely plausible (see **rx-45**) — **NEVER in irregular, polymorphic, unstable WCT, or suspected pre-excited AF (WPW)!**",
+        "duration": "Under continuous ECG monitoring",
+        "egpNote": "Fatal Egypt trap (matching rx-45): Adenocor / Caden 6mg/2mL ONLY — NEVER inject IM Adenosin Forte or Epinosine B Forte (ATP + B12) IV!"
+      }
+    ],
+    "alternatives": [
+      "In **Normal-QT Polymorphic VT:** most commonly **acute coronary ischemia / STEMI (rx-41)** → unsynchronized defib if sustained + **urgent PCI evaluation** + beta-blocker (if tolerated) or **plain Lidocaine IV** (or Amiodarone IV) + K+/Mg2+ optimization.",
+      "In **Congenital Long-QT Syndrome** with recurrent TdP: **beta-blockers + MgSO4 10% + K+ > 4.0 + Overdrive Pacing** — strictly AVOID Isoproterenol!"
+    ],
+    "neverDo": [
+      "NEVER give **Verapamil (Isoptin)** or **Diltiazem** in undifferentiated wide-complex tachycardia (severe hypotension, collapse, and deterioration to VF!).",
+      "NEVER give **Amiodarone IV, Sotalol, or Procainamide** in **acquired long-QT Torsades de Pointes** (prolongs QT further and fuels TdP storm!), and NEVER give **Isoproterenol** in **Congenital LQTS** or acute ischemia!",
+      "NEVER delay **unsynchronized defibrillation** in sustained polymorphic VT / TdP to prepare MgSO4 or attempt sync, and NEVER stack multiple antiarrhythmics in stable monomorphic VT!",
+      "NEVER give **Adenosine** in irregular, polymorphic, unstable, or suspected **pre-excited AF (WPW)**, and NEVER inject **Lidocaine + Epinephrine**, **MgSO4 50%**, or **IM Adenosin Forte** IV!"
+    ],
+    "disposition": "Immediate CCU / ICU admission for all VT and Torsades with continuous telemetry, electrolyte repletion, echo, and urgent Cardiology/PCI (if ischemic) or Electrophysiology (EP / ICD) consult.",
+    "patientAdvice": [
+      "Strictly avoid QT-prolonging medications (certain macrolides/fluoroquinolones, antiemetics, antipsychotics), maintain regular K+/Mg2+ checks, and follow up closely with Electrophysiology."
+    ],
+    "redFlags": [
+      "Loss of pulse or unresponsiveness (switch immediately to ACLS — rx-77!)",
+      "Electrical Storm (≥ 3 VT/VF episodes within 24 hr — emergent CCU/EP!)",
+      "Chest pain or STEMI ECG changes (acute ischemia requiring emergent PCI — rx-41!)",
+      "Hypotension (SBP < 90/80), pulmonary edema, or QTc > 500 ms with recurrent TdP"
+    ]
+  },
+
+  'rx-154': {
+    "title": "Acute Pericarditis & Cardiac Tamponade (ACC 2025 / ESC)",
+    "complaint": "Acute Pericarditis (≥ 2 of 4: pleuritic/positional chest pain better leaning forward, pericardial friction rub, diffuse concave ST elevation + PR depression with reciprocal PR elevation in aVR, new/worsening effusion) · Tamponade: Beck triad (hypotension, elevated JVP, muffled heart sounds — often incomplete!), pulsus paradoxus, tachycardia, narrow pulse pressure, shock",
+    "prescription": [
+      {
+        "drug": "1) Cardiac Tamponade (Fatal Emergency!): Bedside Echo + Urgent Pericardiocentesis",
+        "dose": "**Bedside Echo findings:** RA systolic collapse, RV early-diastolic collapse, dilated non-collapsible IVC, respiratory inflow variation, swinging heart (**hemodynamic diagnosis: rapid blood accumulation causes tamponade even with small effusion!**) · **Definitive therapy:** **urgent echo/fluoro-guided Pericardiocentesis** using plain Lidocaine 1–2% local anesthesia · **Surgical drainage mandatory for:** aortic dissection (**rx-152**), penetrating trauma, purulent infection, clotted hemopericardium, or loculated/malignant effusion · **Temporary bridge ONLY:** cautious **Normal Saline 0.9% bolus (250–500 mL ONLY!)** if hypotensive without pulmonary edema (vasopressors as bridge ONLY!).",
+        "duration": "Emergent lifesaving STAT",
+        "egpNote": "Egypt trap: use PLAIN Lidocaine 1–2% for local infiltration (NEVER Lidocaine + Epinephrine), and remember Tamponade is a core 5Ts cause of PEA arrest (rx-77)!"
+      },
+      {
+        "drug": "2) Low-Risk Acute Pericarditis (After Excluding STEMI & High-Risk Features): Mandatory Colchicine x 3 Months (ICAP / ACC 2025)",
+        "dose": "Mandatory adjunct with NSAID/Aspirin (**ICAP trial** cut recurrence from **37.5% to 16.7%**): **≤ 70 kg:** **0.5mg PO OD** · **> 70 kg:** **0.5mg PO BID** for **3 full months (NO taper!)** — **contraindicated in CrCl < 15 mL/min, severe hepatic impairment, or fatal CYP3A4/P-gp interactions (Clarithromycin, Cyclosporine — see rx-21!)**.",
+        "duration": "3 full months (no taper)",
+        "egpNote": "3-strength & combo Egypt trap (matching rx-21!): verify 0.5mg tabs (Colchicine El Nasr 500mcg / Colmediten / Gouryst) or 0.6mg (Colchiopo 0.6mg) — NOT 1mg (Colchiopo 1mg)! NEVER use Inflacolch (+ Dicycloverine), Goutyless, or Uricol/Urosolvine sachets!"
+      },
+      {
+        "drug": "3) High-Dose Anti-Inflammatory NSAID or Aspirin + Mandatory PPI (Controloc 40mg / Omeprazole 20mg PO) — CRP-Guided Taper!",
+        "dose": "Choose ONE until symptom resolution & **CRP normalization** (typically 1–2 wk), then taper: **(A) Ibuprofen (Brufen / Profinal / Alphafen 600–800mg):** **600–800mg PO q8h** → taper by **200–400mg q1–2wk** (**avoid post-MI, advanced CKD, HF, active GI bleed, or pregnancy > 20 wk!**) · **(B) or Aspirin (preferred post-MI / CAD — rx-41!):** **750–1000mg PO q8h** → taper by **250–500mg q1–2wk** · **+ Mandatory PPI gastroprotection:** **Omeprazole 20mg PO** or **Pantoprazole 40mg (Controloc 40mg / Zurcal 40mg / Peptoloc 40mg) PO OD** before meals!",
+        "duration": "1–2 wk then CRP-guided taper",
+        "egpNote": "Egypt traps: (1) Aspegic is injectable vials ONLY (0 oral sachets!) — for high-dose oral Aspirin use Aspirin 500mg, Rivo Micro 320mg, Ecoprin 325mg, or Aspocid 300mg, NOT Aspocid 75mg (10–13 tabs/dose!)! (2) Ibuprofen IV is 0 in Egypt — inpatient NPO fallback: Indocid (NOT Indocin!) or Liometacen 50mg/2mL IV cautiously (avoid in CAD/elderly!)."
+      },
+      {
+        "drug": "4) Corticosteroids (Solupred / Prednisolone) — STRICTLY Last-Resort 2nd-Line at Low-to-Moderate Dose ONLY!",
+        "dose": "**FORBIDDEN as 1st-line!** Restrict strictly to NSAID contraindication/intolerance, failure of NSAID + Colchicine, systemic autoimmune disease, or selected pregnancy — AFTER **excluding TB pericarditis and bacterial infection**! Dose: **Prednisone / Prednisolone 0.2–0.5 mg/kg/d** + **Colchicine** + very slow taper (**high-dose steroids like 1 mg/kg/d significantly increase recurrence & steroid dependence!**).",
+        "duration": "Very slow CRP-guided taper"
+      }
+    ],
+    "alternatives": [
+      "**Critical Pericarditis vs STEMI ECG Distinction (rx-41):** STEMI shows convex/horizontal ST elevation in a contiguous coronary territory with **reciprocal ST depression** outside aVR/V1, dynamic evolution, and regional wall-motion abnormality; **Troponin elevation** can occur in **Myopericarditis** → admit, assess LV function on echo, and rule out ACS!",
+      "**High-Risk Admission Criteria (Do NOT Discharge!):** fever **> 38°C**, subacute onset, large effusion or tamponade physiology, failure to improve after ~1 wk NSAID, suspected **Myopericarditis / LV dysfunction**, immunosuppression, trauma, **oral anticoagulation**, or suspected bacterial/TB/malignant etiology!"
+    ],
+    "neverDo": [
+      "In **Cardiac Tamponade:** NEVER give **diuretics (Lasix)** or **nitrates** (preload-dependent → immediate hemodynamic collapse!), and NEVER apply **aggressive positive-pressure ventilation / high PEEP** prior to drainage (obliterates venous return → PEA arrest!).",
+      "NEVER prescribe **corticosteroids as 1st-line** or high-dose (**1 mg/kg/d**) in acute pericarditis (dramatically raises recurrence & catastrophic in TB/bacterial cases!), and NEVER give **Ibuprofen / NSAIDs** in **post-MI pericarditis** (impairs scar healing — use **Aspirin**!).",
+      "NEVER combine **Colchicine** with **Clarithromycin / Cyclosporine** or give in **CrCl < 15**, NEVER dispense **Inflacolch** or **Colchiopo 1mg** mistakenly for 0.5mg, and NEVER prescribe **Aspocid 75mg** for high-dose pericarditis therapy!",
+      "NEVER discharge acute pericarditis with any high-risk feature (fever > 38°C, elevated Troponin, large effusion, or oral anticoagulation) or before excluding STEMI (rx-41) and Aortic Dissection (rx-152)!"
+    ],
+    "disposition": "Cardiac tamponade or any high-risk feature (fever > 38°C, Myopericarditis, large effusion, oral anticoagulation, immunosuppression, trauma, suspected TB/bacterial/malignant): immediate CCU/Cardiology admission; stable low-risk: outpatient Colchicine x 3 mo + NSAID/Aspirin + PPI with Cardiology & CRP follow-up in 1 wk.",
+    "patientAdvice": [
+      "Strictly restrict strenuous exercise/sports until symptoms resolve and CRP & echo normalize (and ≥ 3 mo for athletes or in Myopericarditis).",
+      "Complete the full 3-month Colchicine course with PPI gastroprotection without abrupt cessation to prevent recurrence; stop Colchicine immediately if severe diarrhea develops."
+    ],
+    "redFlags": [
+      "Hypotension, dizziness/syncope, worsening dyspnea, or distended neck veins (Cardiac Tamponade — emergent drainage!)",
+      "Fever > 38°C, elevated Troponin, or focal STEMI ECG changes (rx-41)",
+      "Tearing back pain or inter-arm BP differential (Aortic Dissection — rx-152!)",
+      "Failure to improve after 7d of therapy, severe diarrhea on Colchicine, or melena (GI bleed)"
+    ]
+  },
+
+  'rx-155': {
+    "title": "Acute Traumatic Brain Injury, Concussion & Elevated ICP (ACEP 2023 / CRASH-3 / BTF)",
+    "complaint": "Acute blunt head trauma (GCS 3–15), concussion, suspected skull fracture, or signs of elevated ICP / herniation (pupillary asymmetry, repeated vomiting, declining GCS, or Cushing triad)",
+    "prescription": [
+      {
+        "drug": "1) ATLS Stabilization & BTF Secondary-Injury Targets + CCHR Head CT Rule (INVALID on Anticoagulants!)",
+        "dose": "**Airway & C-spine:** Intubate STAT for **GCS ≤ 8**, airway loss, refractory hypoxemia, or rapid decline · **BTF physiological targets (NO permissive hypotension — rx-88!):** Maintain **SBP ≥ 100 mmHg (age 50–69)** and **≥ 110 mmHg (age 15–49 or > 70)**, **SpO2 ≥ 94%** (avoid < 90%), and **PaCO2 35–40 mmHg** (**NO routine hyperventilation!** Brief PaCO2 30–35 mmHg ONLY as a temporary rescue bridge for impending herniation!) + elevate HOB **30°**, keep neck midline, loosen tight collars/ties + **isotonic fluids ONLY (Normal Saline 0.9%)** and strict normothermia/euglycemia (**Perfalgan 1g IV** for fever) · **Non-contrast CT Head:** ALWAYS for **GCS 9–12** and **3–8**; in **GCS 13–15** with LOC/amnesia/disorientation apply **Canadian CT Head Rule (CCHR)** (**NOT valid to omit CT in patients on anticoagulants or non-aspirin antiplatelets → mandatory CT, rx-136!**): **High-risk:** GCS < 15 at 2h, suspected open/depressed skull fracture, basilar skull fracture signs (hemotympanum, raccoon eyes, CSF oto/rhinorrhea, Battle sign), ≥ 2 vomiting episodes, age ≥ 65 · **Medium-risk:** retrograde amnesia ≥ 30 min, or dangerous mechanism (pedestrian struck, vehicle ejection, fall from height).",
+        "duration": "Immediate STAT assessment & close neuro checks"
+      },
+      {
+        "drug": "2) Tranexamic Acid — CRASH-3: Kapron / Hemokapron 500mg/5mL (Strictly Within ≤ 3 Hours Only!)",
+        "dose": "**Dose:** **1g (= 2 amps 500mg/5mL) IV over 10 min**, then **1g IV infusion over 8 hours** — MUST start **≤ 3 hours** from injury! · **Strict eligibility:** Adult acute TBI ≤ 3h with **mild-to-moderate TBI (GCS 9–12)** OR **mild TBI (GCS 13–15) WITH CT-proven intracranial hemorrhage** (**NOT for uncomplicated concussion with normal CT!**). Severe TBI (**GCS 3–8**): no clear mortality benefit (RR 0.99); NEVER delay airway, CT, osmotherapy, or neurosurgery for TXA! Adjust for renal impairment; avoid in active thrombosis or SAH (**rx-156**).",
+        "duration": "10-min load then 8-hr infusion (≤ 3h window only)",
+        "egpNote": "Egypt market (matches rx-88): Kapron / Hemokapron ampoules are 500mg/5mL (2 ampoules = 1g)!"
+      },
+      {
+        "drug": "3) Elevated ICP / Suspected Herniation Osmotherapy (Do NOT Wait for ICP Monitor!): 3% NaCl or 20% Mannitol",
+        "dose": "**Hypertonic Saline 3% NaCl:** **2–5 mL/kg IV over 10–20 min** (practical adult bolus 150–250 mL; peripheral-IV safe — **rx-84**). **PREFERRED over Mannitol when hypotensive, hypovolemic, or renally impaired!** (Hold further bolus if Na+ > 155–160 mmol/L, severe hyperchloremic acidosis, or volume overload) · **OR 20% Mannitol:** **0.5 g/kg IV over 15–20 min** (range **0.25–1 g/kg** = **2.5–5 mL/kg of 20% Mannitol** vs **5–10 mL/kg of 10% Mannitol!**) — avoid in hypotension, hypovolemia, renal failure/anuria, pulmonary edema, or serum osmolality ≥ 320 mOsm/kg.",
+        "duration": "Immediate STAT rescue for herniation signs",
+        "egpNote": "Egypt traps (matches rx-84 & rx-94): 23.4% NaCl = 0 in Egypt — use registered 3% NaCl (Otsuka / Ultimate / Mottahedoon 250/500mL)! Watch the 2x trap between Mannitol 10% and Mannitol 20%, and inspect/warm bottles for crystals before infusion!"
+      },
+      {
+        "drug": "4) 7-Day Early Seizure Prophylaxis (Severe TBI Only): Tiratam (Levetiracetam 500mg/5mL) + Urgent Reversal (rx-136)",
+        "dose": "**Severe TBI (GCS ≤ 8) / ICH ONLY:** **Levetiracetam IV (Tiratam 500mg/5mL):** load **1000–1500mg (or 20 mg/kg) IV**, then **500mg IV/PO q12h x 7 days ONLY** (preferred over Phenytoin IV for equal efficacy with fewer side effects/interactions; does NOT prevent late epilepsy; **NOT routine in mild TBI / uncomplicated concussion!**) · **Immediate Anticoagulant Reversal in TBI with ICH (rx-136 & rx-47):** Warfarin → **4F-PCC** (or **FFP 15 mL/kg** fallback) + **Konakion MM / Phytovit MM 10mg slow IV** (NEVER IM!) · Dabigatran → **Idarucizumab** (tertiary center) · FXa inhibitors → **Andexanet / 4F-PCC** · Heparin → **Protamine (Protam 10mg/mL)**; avoid routine platelet transfusion for antiplatelets unless neurosurgery protocol!",
+        "duration": "7d seizure prophylaxis + immediate STAT reversal",
+        "egpNote": "Egypt traps (matches rx-46 & rx-136): Keppra has 0 IV SKUs in Egypt — use Tiratam 500mg/5mL! If Phenytoin IV (Phenytin 100mg/2mL vs 250mg/5mL) is used as fallback: dilute in Normal Saline ONLY, <= 50 mg/min, and NEVER inject IM even if Phentolept is labeled IM (Fosphenytoin = 0 in Egypt)!"
+      }
+    ],
+    "alternatives": [
+      "If **Tiratam IV** is unavailable for 7-day severe-TBI prophylaxis: fallback **Phenytin IV (Phenytoin 20 mg/kg IV)** in **Normal Saline ONLY** at ≤ 50 mg/min (≤ 25 mg/min elderly/cardiac under ECG monitoring; NEVER IM — **rx-46**).",
+      "Uncomplicated mild TBI / concussion (**GCS 15**, normal CT or CCHR-negative, reliable observer): safe discharge with **graded return to cognitive/physical activity** (NOT prolonged strict dark-room rest!) + written red-flag sheet + **Cetal / Panadol (Paracetamol)** for headache (avoid NSAIDs/Aspirin first 24–48h)."
+    ],
+    "neverDo": [
+      "NEVER give **corticosteroids (Dexamethasone / Methylprednisolone)** in acute TBI or traumatic raised ICP (**CRASH trial** proved **increased mortality** — Class III Harm! Steroids are for brain tumor edema, NOT trauma!).",
+      "NEVER use **routine prophylactic hyperventilation (PaCO2 < 35)** (causes cerebral vasoconstriction/ischemia!), NEVER give hypotonic fluids or routine **D5W**, and NEVER apply **permissive hypotension** in TBI (**rx-88**).",
+      "NEVER use **CCHR** to skip head CT in patients on **anticoagulants or non-aspirin antiplatelets** (**rx-136**), NEVER give **Kapron IV (TXA)** in uncomplicated concussion with normal CT or > 3h post-injury, and NEVER inject **Phenytin / Phentolept** or **Konakion MM** intramuscularly (IM)!"
+    ],
+    "disposition": "Immediate Neurosurgery consult and **Neuro-ICU** admission for any ICH, skull fracture, **GCS < 15**, anticoagulant-associated bleed, or persistent symptoms; safe discharge for uncomplicated **GCS 15** concussion with reliable adult supervision for 24–48h and clear return instructions.",
+    "patientAdvice": [
+      "After uncomplicated concussion: follow a gradual, step-by-step return to daily, school/work, and physical activity (avoid prolonged strict bed rest in the dark) and ease back briefly if symptoms flare.",
+      "Have a reliable adult monitor the patient closely for the first 24–48 hours; avoid sedatives, alcohol, driving, and contact sports until medically cleared."
+    ],
+    "redFlags": [
+      "Worsening severe headache unresponsive to analgesia or repeated vomiting (>= 2 episodes)",
+      "Increasing drowsiness, confusion, agitation, difficulty waking, or GCS drop >= 2 points",
+      "Unequal pupils, focal weakness or slurred speech, seizures, or clear fluid/blood leaking from the nose or ear (CSF)"
+    ]
+  },
+
+  'rx-156': {
+    "title": "Subarachnoid Hemorrhage & Thunderclap Headache (AHA/ASA 2023 aSAH)",
+    "complaint": "Sudden severe thunderclap headache peaking within seconds to minutes (worst headache of life) with or without syncope, neck stiffness, photophobia, vomiting, CN III palsy, or depressed GCS",
+    "prescription": [
+      {
+        "drug": "1) Thunderclap Diagnostic Pathway: Head CT < 6h vs LP > 6h (Xanthochromia) + Urgent CTA!",
+        "dose": "**Non-contrast CT Brain STAT:** Performed **< 6 hours** from onset in an alert, neurologically intact patient (high-quality CT read by experienced radiologist) yields **98.7% sensitivity** and generally excludes SAH (*caution:* severe anemia, motion artifact, uncertain onset time, or focal deficit carries residual risk → investigate further!) · **Negative/nondiagnostic CT > 6 hours:** Mandatory **Lumbar Puncture (LP)** for CSF RBCs + **xanthochromia** (**AHA/ASA preferred over CTA alone** — CTA detects aneurysms/incidentalomas, NOT subarachnoid blood!) · **Once SAH is confirmed (CT or LP):** Urgent **brain CTA** (and **DSA** if CTA negative/equivocal) to localize ruptured aneurysm + immediate Neurosurgery / Neurointerventional activation!",
+        "duration": "Emergent STAT diagnostic workup"
+      },
+      {
+        "drug": "2) Controlled BP Lowering (SBP < 160 Pre-Securing) with Labipress 5mg/mL IV / Rotalabtal 5mg/mL IV + Euvolemia & Analgesia!",
+        "dose": "**BP target prior to aneurysm obliteration:** Controlled gradual lowering of severe HTN to practical **SBP < 160 mmHg**, strictly **minimizing BP variability** and avoiding hypotension (**NEVER MAP < 65 mmHg!**) · **Actual Egypt IV agent:** **Labetalol IV (Labipress 5mg/mL IV / Rotalabtal 5mg/mL IV — NOT oral Trandate!):** **20mg IV bolus** → **20–80mg q10min** or **1–2 mg/min** (max 300mg), or **Esmolol IV (Brevibloc)** in ICU · **Fluids:** **Normal Saline 0.9%** for strict **Euvolemia ONLY (NO Triple-H or prophylactic hypervolemia!)** + analgesia, antiemetics, and stool softener to prevent Valsalva rebleeding: **Perfalgan 1g IV** + cautious **Fentanyl 25–50mcg IV** + **Danset 4mg IV** + **Sedalac / Duphalac**.",
+        "duration": "Immediate STAT until aneurysm secured",
+        "egpNote": "Egypt market (matches rx-89): Nicardipine IV & Clevidipine IV = 0 in Egypt! Trandate is oral 200mg ONLY — use registered IV Labetalol: Labipress 5mg/mL or Rotalabtal 5mg/mL!"
+      },
+      {
+        "drug": "3) Enteral Nimodipine (60mg PO/NGT q4h x 21d) — Class I Mandatory (BOXED WARNING: NEVER Inject Oral Capsule IV!)",
+        "dose": "**Mandatory regimen (AHA/ASA 2023):** **Nimodipine 60mg (= 2 x 30mg tabs/caps) PO or via NGT q4h x 21 days** started as early as feasible (improves functional outcome & reduces delayed cerebral ischemia/DCI!) · **Registered Egypt oral brands:** **Nimodipine 30mg (Pharco)**, **Nimo 30mg**, or **Futanorm 30mg** (**avoid illegal-import Nimotop 30mg tabs!**) · **If hypotension develops:** Correct hypovolemia and reduce other antihypertensives first → if persistent, **split dose to 30mg q2h** and avoid unnecessary interruption! Reduce dose in cirrhosis and monitor CYP3A4 inhibitors.",
+        "duration": "q4h for full 21 days",
+        "egpNote": "FATAL BOXED WARNING: NEVER aspirate liquid from oral Nimodipine capsules for IV injection (fatal hypotension & cardiac arrest)! Registered dedicated IV vials (Nimotask 10mg/50mL / Brainal 0.02% / Nimotop 0.2mg/mL IV) are ICU fallback ONLY via central line when enteral administration is impossible!"
+      },
+      {
+        "drug": "4) Immediate Anticoagulation Reversal (rx-136) + Urgent Aneurysm Repair (Coiling / Clipping < 24h) & EVD!",
+        "dose": "**Immediate anticoagulation reversal (do NOT delay for full drug levels!):** Warfarin → **4F-PCC** (or **FFP 15 mL/kg** Egypt fallback) + **Konakion MM / Phytovit MM 10mg slow IV** (NEVER IM! — **rx-136**) · Dabigatran → **Idarucizumab 5g IV** · FXa inhibitors → **Andexanet / 4F-PCC** · Heparin → **Protam 10mg/mL**; avoid reflexive platelet transfusion · **Definitive care:** Urgent transfer to 24h Neurosurgery / Neurointerventional center for **endovascular coiling or surgical clipping as early as feasible (preferably < 24 hours)** + **emergent EVD** for acute hydrocephalus, IVH, or neurologic decline!",
+        "duration": "Urgent within < 24 hours"
+      }
+    ],
+    "alternatives": [
+      "Selective seizure prophylaxis (NOT routine for all!): Consider **7-day prophylaxis ONLY** in high-risk aSAH (ruptured **MCA** aneurysm, parenchymal **ICH**, high-grade aSAH, hydrocephalus, cortical infarct, or depressed/fluctuating neuro exam) using **Tiratam (Levetiracetam IV 1000mg load then 500mg q12h x 7d)** — **AVOID Phenytoin IV** (excess morbidity/cognitive harm + CYP3A4 induction lowers Nimodipine levels!).",
+      "Symptomatic **Delayed Cerebral Ischemia (DCI — days 4–14):** Manage in Neuro-ICU with controlled **induced hypertension** ONLY (BP augmentation reserved strictly for symptomatic DCI — NEVER prophylactic hypervolemia/Triple-H!).",
+      "Once SAH is definitively excluded (CT < 6h or negative LP) along with dangerous secondary causes (RCVS / CVST / arterial dissection): treat primary headache / migraine per **rx-52**."
+    ],
+    "neverDo": [
+      "FATAL BOXED WARNING: **NEVER aspirate oral Nimodipine capsule fluid and inject it IV** (cardiovascular collapse/arrest!), NEVER substitute CTA alone for **LP xanthochromia** to rule out SAH > 6h, and NEVER dismiss thunderclap headache as benign migraine (**rx-52**) without CT/LP!",
+      "NEVER give routine **Kapron IV (Tranexamic Acid IV / TXA)** in aSAH (**ULTRA RCT** proved no 6-month functional benefit: 60% vs 64% — AHA/ASA 2023 Class III No Benefit!).",
+      "NEVER use **prophylactic hypervolemia or Triple-H therapy** (strict isotonic **Euvolemia ONLY**!), NEVER give routine seizure prophylaxis to all aSAH patients, and **AVOID Phenytoin IV (Phenytin)** in aSAH (worsens outcomes & drops Nimodipine via CYP3A4!).",
+      "NEVER permit **MAP < 65 mmHg** or wide BP swings, and NEVER give **Aspirin, NSAIDs, or Heparin/Clexane** prior to aneurysm obliteration!"
+    ],
+    "disposition": "Immediate transfer/admission to a 24-hour Neurosurgery & Neurointerventional **Neuro-ICU** for urgent **coiling or clipping (< 24h)**, **EVD** capability, and close monitoring for hydrocephalus and DCI.",
+    "patientAdvice": [
+      "Maintain strict quiet bed rest, avoid straining (use prescribed stool softener), and adhere strictly to every 4-hour Nimodipine doses for the full 21 days to prevent delayed vasospasm.",
+      "First-degree relatives of patients with >= 2 affected family members should discuss aneurysm screening with a neurosurgeon."
+    ],
+    "redFlags": [
+      "Sudden drop in consciousness or recurrent thunderclap headache with vomiting (aneurysm rebleeding or acute hydrocephalus needing STAT EVD!)",
+      "New limb weakness, slurred speech, or confusion between days 4 and 14 (cerebral vasospasm / DCI!)",
+      "Severe hypotension (MAP < 65) after Nimodipine, new seizure, or sudden pupillary dilation"
+    ]
+  },
+
+  'rx-157': {
+    "title": "Acute Viral Encephalitis — HSV (EAN/ESCMID 2026)",
+    "complaint": "Cortical/cerebral dysfunction: altered consciousness or cognition, confusion/agitation/psychosis/personality or behavioral change, speech or memory impairment, focal deficit, or new-onset seizures (including nonconvulsive) with or without fever/meningismus — absence of fever or seizures does NOT exclude HSV!",
+    "prescription": [
+      {
+        "drug": "1) Empiric Acyclovir IV STAT (< 6 Hours — NEVER Wait for LP, CT, MRI, or PCR!) + IV Hydration & Renal Table!",
+        "dose": "**Dose:** **Acyclovir IV (Zovirax / Aciclovir Mylan / Supraviran):** **10 mg/kg IV q8h infused slowly over ≥ 1 hour** (**use Ideal or Adjusted Body Weight in severe obesity** — max 10 mg/kg/dose or 30 mg/kg/day) · **Mandatory renal protection:** Adequate **Normal Saline 0.9%** maintenance hydration before/during infusion + **daily Cr/BUN** + avoid nephrotoxins (prevents **crystal nephropathy AKI** & neurotoxicity!) · **CrCl renal adjustment (at 10 mg/kg):** **CrCl > 50 → q8h** · **CrCl 25–50 → q12h** · **CrCl 10–25 → q24h** · **CrCl < 10 → 5 mg/kg q24h** · **HD → dose post-dialysis** · **Duration:** **14–21 days IV** (immunocompetent improved by day 14 → 14d; immunocompromised/severe/incomplete recovery → **≥ 21d** + repeat CSF PCR until clear — **oral Acyclovir is NEVER an acceptable initial substitute!**).",
+        "duration": "14–21 days full IV course",
+        "egpNote": "Egypt 2x vial trap: registered IV Acyclovir vials (Zovirax 250/500mg IV / Aciclovir Mylan / Supraviran 250mg IV) come in BOTH 250mg and 500mg vials — verify vial strength before mixing, NEVER infuse rapidly (< 1h), and NEVER start with oral tablets!"
+      },
+      {
+        "drug": "2) Concurrent Empiric Bacterial Meningitis Coverage Until Excluded (rx-87): Cefaxone 2g IV + Vancomycin IV ± Ampicillin IV!",
+        "dose": "**Ceftriaxone (Cefaxone 2g IV vial ONLY!):** **2g IV q12h** + **Vancomycin IV** (**25–30 mg/kg** load over 1.5–2h then 15–20 mg/kg q8–12h) + **Ampicillin (Epicocillin / Ampicillin-Nile) 2g IV q4h** for *Listeria* risk (**age ≥ 50, pregnancy, immunocompromise, alcoholism, or cirrhosis — rx-87!**) · Discontinue antibacterials ONLY once bacterial meningitis is definitively excluded (remember: lymphocytic CSF alone does NOT exclude partially treated bacterial meningitis or *Listeria*!).",
+        "duration": "Immediate STAT until bacterial meningitis excluded",
+        "egpNote": "Egypt traps (matches rx-87): Cefaxone IM vial contains Lidocaine (FATAL IV — use IV vial ONLY!), and NEVER mix Cefaxone in the same IV line with Ringer Lactate (Calcium precipitation)!"
+      },
+      {
+        "drug": "3) Diagnostic Workup (LP + Brain MRI + EEG) & The Early HSV PCR (< 72h) False-Negative Trap!",
+        "dose": "**Lumbar Puncture (LP):** Opening pressure, cell count/diff, protein & glucose (with paired blood glucose), Gram stain/culture, **HSV-1/2 PCR**, and **VZV PCR** (obtain **CT before LP ONLY** if mass effect/papilledema, focal deficit, markedly reduced consciousness, immunocompromise, or recent seizure — **NEVER delay Acyclovir IV or antibiotics for CT/LP!**) · **CRITICAL PCR TRAP:** **Early CSF HSV PCR (< 72 hours) can be FALSE NEGATIVE!** NEVER stop Acyclovir IV after a single early negative PCR if clinical suspicion persists → **repeat LP + HSV PCR in 3–7 days** (Acyclovir IV does NOT immediately invalidate CSF PCR!) · **Brain MRI (DWI/T2/FLAIR)** strongly preferred over CT: classic asymmetric **mesial temporal & inferior frontal lobe** involvement (normal early MRI does NOT exclude HSV!) + **continuous EEG** if nonconvulsive seizures or unexplained encephalopathy suspected!",
+        "duration": "Diagnostic workup & inpatient monitoring"
+      },
+      {
+        "drug": "4) Seizure Control (rx-46) & Neurocritical Support — NO Routine Steroids (EAN/ESCMID 2026)!",
+        "dose": "For temporal lobe seizures or status epilepticus: benzodiazepine + **Tiratam (Levetiracetam IV 500mg/5mL)** per **rx-46** · **Corticosteroids (EAN/ESCMID 2026):** **NOT recommended routinely** in viral/HSV encephalitis! Consider **ONLY** with neurocritical input for **severe cerebral edema, mass effect, or impending herniation** alongside osmotherapy (**3% NaCl / Mannitol — rx-155**).",
+        "duration": "As clinically indicated in Neuro-ICU"
+      }
+    ],
+    "alternatives": [
+      "Key distinction — **Encephalitis vs Meningitis:** Encephalitis presents with **cortical parenchymal dysfunction** (personality/behavioral change, acute psychosis easily misdiagnosed as psychiatric in ER — see **rx-149**!, speech/memory disturbance, altered consciousness, focal deficits, or seizures), whereas isolated meningitis preserves baseline cognition.",
+      "If repeat HSV/VZV PCR and infectious studies remain negative with ongoing behavioral/seizure syndrome: engage Neurology early for **autoimmune encephalitis** testing (anti-NMDAR, LGI1) and VZV vasculopathy (VZV also requires IV Acyclovir).",
+      "Severe beta-lactam anaphylaxis (for concurrent bacterial coverage): **Meropenem 2g IV q8h** (also covers *Listeria* — matches **rx-87**)."
+    ],
+    "neverDo": [
+      "NEVER delay **Acyclovir IV** waiting for LP, CT, MRI, or PCR (target **< 6 hours** — every hour increases mortality & permanent brain injury!), and NEVER stop Acyclovir IV after a **single early negative CSF HSV PCR (< 72h)** when suspicion persists (repeat LP in 3–7d!).",
+      "NEVER substitute **oral Acyclovir or Valacyclovir** initially for suspected HSV encephalitis!",
+      "NEVER dose **Acyclovir IV** on total actual body weight in severe obesity (use **Ideal/Adjusted Body Weight**!), NEVER infuse rapidly (< 1h) or without **IV hydration & CrCl renal adjustment** (crystal nephropathy AKI!), and NEVER omit **Ampicillin IV** in *Listeria* risk or assume lymphocytic CSF excludes bacterial meningitis!",
+      "NEVER give **routine corticosteroids** in HSV encephalitis without mass effect/impending herniation (EAN/ESCMID 2026), and NEVER inject **Cefaxone IM** IV or mix **Cefaxone 2g IV** with **Ringer Lactate** in the same line (**rx-87**)!"
+    ],
+    "disposition": "Immediate **Neuro-ICU / ICU** or high-dependency neurology/infectious admission with daily Cr/BUN and urine output monitoring, **Brain MRI**, **EEG**, and completion of full **14–21d IV** therapy.",
+    "patientAdvice": [
+      "Complete the full 14–21 day inpatient IV Acyclovir course without interruption; switching early to oral tablets risks life-threatening relapse.",
+      "Monitor urine output daily and report any new confusion, behavioral or speech changes, or seizure-like episodes immediately during treatment or recovery."
+    ],
+    "redFlags": [
+      "Rapidly worsening coma or pupillary dilation (temporal lobe edema / uncal herniation — STAT osmotherapy and Neuro-ICU!)",
+      "Recurrent seizures or persistent unexplained unresponsiveness (nonconvulsive status epilepticus — continuous EEG and rx-46!)",
+      "Rising serum creatinine or oliguria during IV Acyclovir (crystal nephropathy — hydrate and re-adjust renal dosing STAT!)"
+    ]
+  },
+
+  'rx-158': {
+    "title": "Febrile Neutropenia — Oncology ER (ASCO/IDSA / NCCN / ECIL-10)",
+    "complaint": "Oncology/post-chemotherapy patient with fever (single oral temp >= 38.3°C OR >= 38.0°C sustained >= 1 hour) + ANC < 500/uL (or expected to fall < 500/uL within 48h) — DOOR-TO-ANTIBIOTIC < 60 MINUTES!",
+    "prescription": [
+      {
+        "drug": "1) Golden Hour (< 60 Min): 2 Sets Blood Cultures (Peripheral + Every Port/Line Lumen) → STAT IV Antipseudomonal Monotherapy!",
+        "dose": "Draw **2 sets of blood cultures STAT** (peripheral vein + **every central line / Port-a-Cath lumen**) + CBC/diff, renal/hepatic panel, Lactate — **NEVER delay first IV antibiotic waiting for CBC/ANC, cultures, or imaging!** · **Select ONE renally-adjusted IV Antipseudomonal β-Lactam Monotherapy:** **(A) Cefepime 2g IV (Maxipime 2g IV / Cefepime 2g IV):** **2g IV q8h** *(CrCl 30–60: 2g q12h · 11–29: 2g q24h · < 11: 1g q24h — watch **Cefepime neurotoxicity/encephalopathy** if unadjusted!)* · **(B) OR Piperacillin-Tazobactam (Tazocin / Advoctam / Piprataz 4.5g — NOT plain Pipracil!):** **4.5g IV q6h** *(CrCl 20–40: 2.25g q6h · < 20: 2.25g q8h · HD: 2.25g q12h + 0.75g post-HD — **avoid pairing with Vancomycin** due to synergistic **AKI trap**, see **rx-78**!)* · **(C) OR Meropenem (Meronem / Meropenem 1g):** **1g IV q8h** *(preferred in **septic shock** or known/suspected **ESBL** colonization/infection! CrCl 26–50: 1g q12h · 10–25: 500mg q12h · < 10: 500mg q24h)*.",
+        "duration": "First IV dose within < 60 min of arrival",
+        "egpNote": "Egypt market traps: (1) Pipracil 2g/4g is plain Piperacillin WITHOUT Tazobactam — use Tazocin / Advoctam / Piprataz 4.5g ONLY! (2) Verify vial strengths: Cefepime 500mg/1g/2g & Meropenem 500mg/1g! (3) Avoid Tazocin + Vancomycin AKI trap (rx-78) — prefer Cefepime or Meropenem whenever Vancomycin is added!"
+      },
+      {
+        "drug": "2) Targeted Escalation ONLY (NO Routine Vancomycin or Aminoglycoside!)",
+        "dose": "**Add Vancomycin IV (Vancomix / Vancolon 1g: 25–30 mg/kg load over 1.5–2h then 15–20 mg/kg q8–12h) ONLY for:** hemodynamic instability / septic shock, suspected catheter-related BSI / tunnel infection, pneumonia, skin/soft-tissue infection (SSTI), known/suspected MRSA colonization, or Gram+ blood culture (**de-escalate/stop once ruled out!**) · **Anaerobic coverage (Pip-Tazo or Meropenem, OR Cefepime + Flagyl 500mg IV q8h):** intra-abdominal pain, **neutropenic enterocolitis (typhlitis)**, or perirectal/biliary infection · **Second antipseudomonal — Amikacin 500mg/2mL (Amikin 500mg/2mL — 15 mg/kg IV q24h, CrCl-adjusted):** **ONLY** in septic shock, hemodynamic instability, or suspected MDR Gram-negative (NOT routine — nephrotoxicity; 4 Egypt strengths: 100/250/500/1000mg!) · **Empiric antifungal** (e.g., Caspofungin / Micafungin / AmBisome / Voriconazole with Oncology/ID): persistent or recurrent fever after **4–7 days** of antibacterials in prolonged high-risk neutropenia.",
+        "duration": "Targeted escalation with daily reassessment"
+      },
+      {
+        "drug": "3) Low-Risk Outpatient Oral Pathway (MASCC ≥ 21 + CISNE 0 + ≥ 4h ED Observation): Cipro 500mg + Augmentin 1g PO",
+        "dose": "**Strict eligibility criteria (ALL required):** **MASCC ≥ 21** (and **CISNE 0** in solid tumors), clinically stable, no focal high-risk infection or organ dysfunction, expected neutropenia **< 7 days**, tolerating PO, reliable transport/follow-up, **NO recent fluoroquinolone prophylaxis**, AND stable **≥ 4 hours** of ED observation · **Oral regimen:** **Ciprofloxacin (Ciprofar / Ciprocin) 500mg PO BID** + **Augmentin (Amoxicillin-Clavulanate) 875/125mg (1g) PO BID** *(penicillin allergy: Ciprofloxacin 500mg BID + Clindamycin 300–450mg PO q8h)*.",
+        "duration": "Discharge after ≥ 4h obs & 24h follow-up"
+      },
+      {
+        "drug": "4) G-CSF (Filgrastim 300mcg SC / 480mcg SC) — Non-Routine (High-Risk Complications ONLY!)",
+        "dose": "**ASCO 2026:** NOT routine for established uncomplicated FN! Consider **Filgrastim 300mcg SC** (or **480mcg SC** if weight ≥ 60–75 kg; 5 mcg/kg/day) **ONLY in high-risk complications:** expected prolonged neutropenia **≥ 10 days**, profound **ANC ≤ 100**, **age ≥ 65**, pneumonia, hypotension/sepsis, multiorgan dysfunction, or invasive fungal infection *(primary prophylaxis applies if chemotherapy regimen FN risk ≥ 20%)*.",
+        "duration": "Daily SC until ANC recovery (per Oncology)",
+        "egpNote": "Egypt 1.6x unit conversion trap: 30 MIU = 300 mcg (Zarzio 30 MIU/0.5mL / Neupogen 30 MIU/0.5mL / Filgrastim Sedico 300mcg) vs 48 MIU = 480 mcg (Zarzio 48 MIU/0.5mL) — always verify exact mcg dose!"
+      }
+    ],
+    "alternatives": [
+      "In **Septic Shock / Hypotension:** Activate Sepsis Hour-1 Bundle (**rx-78**) immediately — balanced crystalloids (**Ringer Lactate**) + early **Noradrenaline (Levophrine 4mg/4mL vs Mylan 8mg/4mL 2x trap!)** for MAP ≥ 65 + **Meropenem 1g IV + Vancomycin IV ± Amikacin 500mg/2mL**!",
+      "In **severe beta-lactam anaphylaxis:** **Aztreonam (Lactreonam 1–2g IV q8h) + Vancomycin IV** (Aztreonam has zero Gram-positive coverage!)."
+    ],
+    "neverDo": [
+      "STRICT ABSOLUTE BAN: **NO rectal temperatures, NO digital rectal exam (PR), NO rectal suppositories, and NO enemas or rectal instrumentation!** (Breaches fragile neutropenic mucosa causing fatal polymicrobial bacteremia & septic shock!).",
+      "NEVER delay the first IV antipseudomonal dose **> 60 minutes** waiting for CBC/ANC or imaging, and NEVER wait for hypotension before treating!",
+      "NEVER add **Vancomycin or Amikacin routinely** without clear indication, NEVER prescribe plain **Pipracil** instead of **Tazocin**, NEVER pair **Tazocin + Vancomycin** when Cefepime or Meropenem is available (**rx-78**), and NEVER forget **CrCl adjustment for Cefepime** (causes neurotoxicity/encephalopathy)!"
+    ],
+    "disposition": "Immediate inpatient Oncology / Isolation / **ICU** admission for all high-risk FN (MASCC < 21, hematologic malignancy, expected neutropenia ≥ 7d, hemodynamic instability, focal infection, or unreliable follow-up); carefully selected low-risk patients (**MASCC ≥ 21 + CISNE 0**) may discharge on oral Cipro + Augmentin ONLY after **≥ 4h** ED observation with confirmed 24h oncology follow-up.",
+    "patientAdvice": [
+      "Any fever >= 38.0°C during chemotherapy is a medical emergency; go directly to the ER immediately and alert triage that you are on chemotherapy so IV antibiotics begin within 60 minutes.",
+      "Measure temperature orally or under the arm only (never rectally), strictly avoid rectal suppositories or enemas, and do not take antipyretics to mask a fever without immediate ER evaluation."
+    ],
+    "redFlags": [
+      "Hypotension (SBP < 90 or MAP < 65), tachypnea, rigors, or confusion (septic shock — ICU and rx-78 STAT!)",
+      "Severe abdominal pain, diarrhea, or perianal pain (neutropenic enterocolitis / typhlitis or perirectal abscess — add anaerobic coverage and CT!)",
+      "Port-a-Cath / central line erythema or pus, new hypoxia/pneumonia, or persistent fever > 4–7 days (antifungal evaluation!)"
+    ]
+  },
+
+  'rx-159': {
+    "title": "Necrotizing Fasciitis & Fournier Gangrene (NSTI — GAIS 2026 / WSES)",
+    "complaint": "Severe pain out of proportion to skin exam with rapid spread of erythema/edema/induration, hemorrhagic bullae, ecchymosis/skin anesthesia/necrosis, crepitus, dishwater fluid, systemic toxicity, or perineal/scrotal necrosis (Fournier Gangrene)",
+    "prescription": [
+      {
+        "drug": "1) Immediate Surgical Exploration & Debridement (< 6h) + Shock Resuscitation — LRINEC Pitfall (NEVER Rule Out!)",
+        "dose": "**STAT Clinical Surgical Decision:** Mark erythema borders with a pen and call General Surgery / Plastics / Urology (for **Fournier Gangrene**) for urgent operative exploration and radical debridement **ideally < 6 hours** (a negative exploration is vastly preferable to a missed fatal NSTI!) with **planned re-exploration q12–24h** until no necrotic tissue remains, plus **deep OR tissue Gram stain & cultures** (NOT superficial swabs!) · **LRINEC Score Pitfall:** Adjunct ONLY — **NEVER use a low LRINEC score to rule out NSTI** (sensitivity only **68.2% at ≥ 6** and **40.8% at ≥ 8**, and especially poor in immunocompromised patients — Fernando 2018 / WSES!), and absence of fever, hypotension, crepitus, or necrosis **does NOT exclude NSTI!** · **Parallel Resuscitation (rx-78):** 2 large-bore IVs + 2 blood cultures + **Ringer Lactate** + **Noradrenaline (Levophrine 4mg/4mL)** targeting **MAP ≥ 65 mmHg** + IV analgesia and metabolic/glycemic control.",
+        "duration": "Immediate STAT resuscitation & OR debridement < 6h",
+        "egpNote": "2x Egypt trap (matches rx-78): Noradrenaline amps come in BOTH Levophrine / Mirola 4mg/4mL vs Mylan / Vitaris 8mg/4mL — check ampoule strength before mixing!"
+      },
+      {
+        "drug": "2) Empiric Triple IV Antibiotics (Pillars 1 + 2 STAT): Broad Gram-Neg/Anaerobe + MRSA — Tazocin+Vancomycin AKI Trap!",
+        "dose": "Start IMMEDIATELY in ER without waiting for OR or imaging:\n• **Pillar 1 (Gram-negative + Anaerobes):** **Piperacillin-Tazobactam 4.5g IV q6h** (**Tazocin / Advoctam / Piprataz 4.5g** — adjust per **CrCl — rx-148!**) **OR** **Meropenem 1g IV q8h** (**Meronem / Meropenem-Eva 1g** — renally adjusted; or **Imipenem-Cilastatin — Tienam / Supranem 500mg IV q6h**)\n• **Pillar 2 (MRSA / Strep):** **Vancomycin** loading dose **20–35 mg/kg IV once** in critically ill (max 3g over 1.5–2h to prevent Red Man Syndrome) → **15–20 mg/kg IV q8–12h** (target AUC/MIC 400–600) **OR** **Linezolid 600mg IV q12h** (**Averozolid IV 300mL / Zyvoxenam IV 300mL / Zyvox IV 300mL**)\n• **Synergistic AKI Trap (rx-78):** Combining **Tazocin + Vancomycin** markedly increases AKI risk → prefer **Meropenem + Vancomycin**, or **Tazocin + Linezolid** (**Linezolid 600mg IV q12h** provides both MRSA coverage AND protein-synthesis antitoxin activity, so it can substitute for Vancomycin + Clindamycin especially in renal impairment!).",
+        "duration": "Immediate STAT until stabilization & deep OR culture de-escalation",
+        "egpNote": "Egypt market traps: (1) Pipracil is PLAIN Piperacillin WITHOUT Tazobactam — use Tazocin / Advoctam / Piprataz 4.5g! (2) 3x volume trap in Linezolid IV (Averozolid / Zyvoxenam / Zyvox): 100mL bottle = ONLY 200mg, whereas adult 600mg dose = full 300mL bottle! (3) Verify Vancomycin (500mg vs 1g) and Meropenem (500mg vs 1g) vial strengths!"
+      },
+      {
+        "drug": "3) Mandatory Pillar 3 (Antitoxin): Clindamycin IV (Dalacin C 600mg IV / Alfaclindamycin 600mg IV) — NEVER Monotherapy!",
+        "dose": "**Clindamycin 600–900mg IV q8h** (or **600mg IV q6h**) slow IV infusion over **20–40 min** (**NEVER rapid IV push** — hypotension/cardiac arrest!) — suppresses GAS and S. aureus superantigen exotoxin synthesis even in stationary phase (mandatory alongside beta-lactam; **NEVER use as monotherapy!** If starting **Linezolid 600mg IV q12h**, it covers both MRSA and antitoxin inhibition).",
+        "duration": "48–72h until shock resolution & clinical stability",
+        "egpNote": "Egypt market trap: Clindam is ORAL CAPSULES ONLY in Egypt (0 injectables)! Registered IV/IM amps are Dalacin C 600mg IV (4mL) and Alfaclindamycin IV in 3 strengths (300mg/2mL, 600mg/4mL, 900mg/6mL) — verify strength before drawing!"
+      },
+      {
+        "drug": "4) Aquatic Exposures (Seawater/Vibrio & Freshwater/Aeromonas) + Targeted GAS/STSS & Selective IVIG",
+        "dose": "• **Seawater / raw seafood / Red Sea or Mediterranean wound (esp. cirrhosis — Vibrio vulnificus):** **Doxycycline 100mg q12h** + **Ceftriaxone 1–2g IV q24h** (**Cefaxone 2g IV** IV-vial ONLY; or Cefotaxime)\n• **Freshwater / soil / leeches (Aeromonas):** **Doxycycline 100mg q12h** + **Ciprofloxacin 400mg IV q8–12h** (or **Ceftriaxone** / **Cefepime — Maxipime 2g IV q8h**)\n• **Confirmed GAS / STSS:** Narrow to **Penicillin G IV + Clindamycin IV** (NEVER Clindamycin monotherapy!) · **IVIG:** **NOT routine** for all NSTI; consider with ID/ICU **ONLY for refractory Streptococcal Toxic Shock Syndrome (STSS)** shock/organ failure — and NEVER delay OR or antibiotics for it!",
+        "duration": "Tailored to exposure, deep OR cultures, & ICU response",
+        "egpNote": "Critical Egypt trap: Doxycycline IV = 0 (unregistered in Egypt)! Give enteral Vibramycin / Doxymycin 100mg PO/NG q12h (if gut usable) OR Egypt's actual IV regimen: Ciprofloxacin IV (Ciprocin 10mg/mL IV — 40mL = 400mg) + Cefaxone 2g IV (IV-vial ONLY, NEVER IM, NEVER mix with Ringer Lactate without line flush!) or Maxipime 2g IV!"
+      }
+    ],
+    "alternatives": [
+      "Renal-safer alternatives to **Tazocin + Vancomycin** to avoid synergistic AKI (**rx-78**): **Cefepime 2g IV q8h (Maxipime 2g) + Flagyl 500mg IV q8h + Vancomycin**, or **Meropenem 1g IV q8h + Vancomycin + Clindamycin**, or **Tazocin 4.5g IV q6h + Linezolid 600mg IV q12h**.",
+      "For acute scrotal/perineal pain & swelling: immediately distinguish **Fournier Gangrene** (rapid spread, severe pain out of proportion, bullae/ecchymosis/crepitus, systemic toxicity = immediate OR!) from **Acute Testicular Torsion (rx-98)** or **Acute Prostatitis / Epididymo-orchitis (rx-130)**, and on limbs distinguish from **Non-Purulent Cellulitis (rx-69)**."
+    ],
+    "neverDo": [
+      "NEVER use a **low LRINEC score** to rule out NSTI (sensitivity only 68.2% at ≥ 6 and 40.8% at ≥ 8!), and NEVER exclude NSTI because fever, crepitus, or skin necrosis is absent!",
+      "NEVER delay **surgical exploration/debridement (< 6h)** waiting for CT, MRI, or labs, and NEVER let **Hyperbaric Oxygen (HBO)** or **IVIG** delay surgery or empiric IV antibiotics!",
+      "NEVER treat **Fournier Gangrene** with antibiotics alone without emergent surgical debridement and planned re-exploration q12–24h, and NEVER use **Clindamycin monotherapy**!",
+      "Egypt formulary traps: NEVER use plain **Pipracil** instead of **Tazocin / Advoctam / Piprataz 4.5g**; watch the **Linezolid IV** 3x trap (100mL = 200mg vs 300mL = 600mg); NEVER order **Doxycycline IV** (0 in Egypt) or **Clindam** as IV; NEVER mix **Cefaxone IV** with **Ringer Lactate** in the same line without flushing (**rx-78**); and NEVER omit **CrCl** renal adjustment for Tazocin/Meropenem/Vancomycin!"
+    ],
+    "disposition": "Emergent General Surgery consult (plus Urology/Plastics for **Fournier Gangrene**) for immediate OR debridement **< 6 hours**, **planned re-exploration q12–24h**, and immediate **ICU** admission.",
+    "patientAdvice": [
+      "This is a rapidly spreading, life- and limb-threatening deep tissue infection whose definitive treatment is immediate surgical removal of infected tissue alongside potent IV antibiotics.",
+      "Patients routinely require more than one planned surgical cleaning procedure every 12–24 hours in the ICU until complete infection control is confirmed."
+    ],
+    "redFlags": [
+      "Severe pain out of proportion to skin appearance or rapid margin spread over hours (see rx-69!)",
+      "Hemorrhagic bullae, dusky ecchymosis/necrosis, skin anesthesia, crepitus, or gray dishwater fluid",
+      "Hypotension, marked tachycardia, rising lactate, confusion, or rapidly progressing perineal/scrotal pain and swelling (Fournier Gangrene)"
+    ]
+  },
+
+  'rx-160': {
+    "title": "Acute Mesenteric Ischemia (AMI — ESVS 2025 / CIRSE 2025 / WSES)",
+    "complaint": "Sudden severe abdominal pain out of proportion to a benign soft abdominal exam, especially in patients with atrial fibrillation (AF), atherosclerosis/recent MI, low-flow shock, or hypercoagulable states",
+    "prescription": [
+      {
+        "drug": "1) Gold-Standard STAT Diagnosis: Multiphasic IV-Contrast CTA WITHOUT Oral Contrast + Parallel Stabilization!",
+        "dose": "• **Immediate Definitive Imaging:** **Multiphasic IV-Contrast CTA** (arterial + portal-venous phases) **WITHOUT oral contrast** (oral contrast delays diagnosis and obscures bowel wall enhancement!) — **NEVER delay IV-contrast CTA for moderate creatinine elevation** when AMI is seriously suspected (missed AMI carries 60–80% mortality; survival benefit far outweighs contrast risk!)\n• **Parallel ER Stabilization (Do NOT wait for CTA!):** Strict **NPO** + **NGT decompression** if vomiting/ileus/distension + isotonic crystalloid resuscitation (**Ringer Lactate** or **Normal Saline 0.9%**), correct acidosis/electrolytes/hypoxemia + **IV opioid analgesia STAT** (**Fentanyl 25–50mcg IV** or **Morphine 2–4mg IV** — **do NOT withhold analgesia!**).",
+        "duration": "Immediate STAT without delay",
+        "egpNote": "Watch Egypt's 2x Morphine ampoule trap (10mg/mL vs 20mg/mL)! Remember that a normal lactate, plain abdominal X-ray, or ultrasound NEVER rules out early AMI!"
+      },
+      {
+        "drug": "2) Immediate Full-Dose IV Anticoagulation: Unfractionated Heparin (UFH) Bolus + Infusion (Exclude Bleeding & Dissection!)",
+        "dose": "**Heparin 80 IU/kg IV bolus** (~5,000 IU = **1 mL ONLY!**) followed by **18 IU/kg/hr IV infusion** (target aPTT 1.5–2.5x normal) — initiate immediately unless active/prohibitive bleeding or suspected **Aortic Dissection (rx-152)**! Central definitive therapy in **Mesenteric Venous Thrombosis (MVT)** and vital adjunct in **Arterial AMI (Embolism / Thrombosis) & NOMI** to prevent thrombus propagation (short half-life allows rapid reversal for OR!).",
+        "duration": "Immediate STAT continuing through definitive management",
+        "egpNote": "5x Egypt trap (matches rx-97 & rx-150): Heparin vial (Leo / Nile / CID / Allmed) is 5,000 IU/mL x 5mL = 25,000 IU/vial (5,000 IU = 1mL ONLY, NOT the whole vial!) — Cal-Heparine is SC ONLY, NEVER IV! Registered antidote: Protam 10mg/mL (1mg neutralizes ~100 IU slow IV, max 50mg)!"
+      },
+      {
+        "drug": "3) Early Broad-Spectrum Enteric IV Antibiotics STAT (Gram-Negatives + Anaerobes for Bacterial Translocation!)",
+        "dose": "Gut mucosal barrier breakdown drives rapid bacterial translocation → start immediately:\n• **Cefaxone 2g IV q24h** (IV-vial ONLY!) **+** **Flagyl 500mg IV q8h**\n• **OR** **Piperacillin-Tazobactam 4.5g IV q6h** (**Tazocin / Advoctam / Piprataz 4.5g** — adjust per **CrCl — rx-148!**)\n• **OR** **Meropenem 1g IV q8h** (**Meronem / Meropenem-Eva 1g** — renally adjusted in septic shock or ESBL risk!).",
+        "duration": "Immediate STAT & continue per bowel viability/cultures",
+        "egpNote": "Egypt traps (matches rx-91 & rx-148): (1) Use Cefaxone IV-vial ONLY (NEVER IM lidocaine vial!) and NEVER infuse in the same line with Ringer Lactate without 0.9% NaCl flush (Ca2+ precipitate!); (2) Pipracil is plain Piperacillin without Tazobactam — use Tazocin / Advoctam / Piprataz 4.5g!"
+      },
+      {
+        "drug": "4) 4-Subtype Pathway + Minimize Splanchnic Vasopressors + Urgent Disposition (Laparotomy vs Endovascular — ESVS/CIRSE 2025)",
+        "dose": "• **4 Subtypes:** **(1) Arterial Embolism (AF)** → embolectomy / aspiration; **(2) Arterial Thrombosis (atherosclerosis)** → stenting / surgical bypass; **(3) NOMI (shock/vasoconstrictors)** → restore perfusion, minimize vasoconstrictors, IR intra-arterial vasodilator; **(4) MVT (hypercoagulable/cirrhosis)** → immediate **UFH**!\n• **Vasopressor Discipline:** Correct hypovolemia first and **minimize splanchnic vasopressors** whenever avoidable; if shock persists, use lowest effective **Noradrenaline (Levophrine 4mg/4mL)** (or **Dobutamine** for low-output NOMI), and **AVOID Digoxin and potent alpha-agonists** in NOMI and AMI-AF!\n• **Definitive Action:** **Peritonitis, free air, clear bowel necrosis, or rapid organ failure (rx-91) → IMMEDIATE emergency laparotomy** (combine revascularization + resection of dead bowel + **planned second-look laparotomy!**) · **No peritonitis & no definite necrosis → urgent endovascular revascularization** (aspiration embolectomy / SMA stenting) or open/hybrid revascularization per anatomy & center expertise!",
+        "duration": "Emergent Surgery / Vascular / IR decision STAT",
+        "egpNote": "2x Egypt trap (rx-78): Noradrenaline amps come as Levophrine 4mg/4mL vs Mylan 8mg/4mL! Tertiary IR vasodilator option for NOMI: intra-arterial Papaverine (Vasorin 60mg/2mL via SMA catheter only)."
+      }
+    ],
+    "alternatives": [
+      "For **Mesenteric Venous Thrombosis (MVT)** without peritonitis or bowel necrosis: initial non-operative management with **IV UFH**, bowel rest (NPO/NGT), fluids, broad-spectrum IV antibiotics, and serial abdominal exams — proceeding immediately to laparotomy if peritoneal signs or deterioration develop.",
+      "If bloody hematochezia develops as a late sign of colonic/mesenteric infarction: rapidly distinguish from non-ischemic lower GI bleeding (**rx-148**) via STAT multiphasic CTA!"
+    ],
+    "neverDo": [
+      "NEVER rule out early AMI based on a **normal serum lactate** (late marker of established necrosis!) or a normal **plain abdominal X-ray or ultrasound**!",
+      "NEVER delay **IV-contrast multiphasic CTA** for **moderate creatinine elevation** when AMI is seriously suspected, and NEVER give **oral contrast** before CTA (delays diagnosis & degrades image quality)!",
+      "NEVER give **Digoxin** or **potent alpha-agonists** (or Vasopressin) in **NOMI** or **AMI with AF** (exacerbates severe splanchnic vasoconstriction and bowel infarction)!",
+      "NEVER give **Heparin** before excluding **Aortic Dissection (rx-152)** or active major hemorrhage (**rx-97**); NEVER inject **Cal-Heparine** IV (SC ONLY!) or draw the entire 5mL Heparin vial (25,000 IU — 5x trap!); NEVER mix **Cefaxone 2g IV** with **Ringer Lactate** without flushing (**rx-91**); and NEVER withhold IV opioid analgesia!"
+    ],
+    "disposition": "Immediate multidisciplinary consult (**General Surgery + Vascular Surgery + Interventional Radiology**) and **ICU** admission: emergent **laparotomy (+ planned second-look)** for peritonitis/free air/necrosis, or urgent **endovascular/open revascularization** if no peritonitis.",
+    "patientAdvice": [
+      "Acute mesenteric ischemia is a high-mortality vascular and surgical emergency where every minute counts to salvage the bowel; fasting, IV fluids, and contrast CT angiography are urgently required.",
+      "After stabilization and discharge (especially with AF or mesenteric venous thrombosis): strict adherence to long-term anticoagulation and vascular/cardiology follow-up is essential to prevent recurrence."
+    ],
+    "redFlags": [
+      "Sudden severe abdominal pain out of proportion to a soft benign exam in a patient with AF, vascular disease, or low-flow shock",
+      "Development of peritonitis/guarding, free intraperitoneal air, bloody diarrhea, or rapidly rising lactate/acidosis (transmural infarction — immediate laparotomy!)",
+      "Refractory hypotension or rapidly progressing multi-organ failure despite fluid resuscitation"
+    ]
+  },
+
+  'rx-161': {
+    "title": "Acute Transfusion Reactions & Massive Transfusion Protocol (MTP — BSH 2023 / EU Trauma / Egypt ADAPTE)",
+    "complaint": "Acute reaction during or after blood transfusion (fever, rigors, chest/back pain, hypotension, dyspnea, urticaria, dark urine, or DIC oozing) · or ongoing life-threatening hemorrhage requiring immediate MTP activation",
+    "prescription": [
+      {
+        "drug": "1) Universal First 60 Seconds for ANY Suspected Reaction: STOP + NEW 0.9% NaCl Tubing + Clerical Check + Clean Peripheral Labs!",
+        "dose": "• **1) STOP Transfusion IMMEDIATELY!** Disconnect the blood bag **and old tubing** — **NEVER flush the original blood tubing into the patient!**\n• **2) Keep IV line open with 0.9% Normal Saline via NEW IV tubing** (use a separate IV line for resuscitation/meds — **NEVER run Ringer Lactate or D5W in a blood line!**)\n• **3) Assess ABCs** + continuous SpO2/ECG + repeat BP/HR/RR/Temp immediately\n• **4) Bedside Clerical ID Check with a 2nd clinician:** patient wristband, compatibility label, ABO/Rh, unit number, and expiry!\n• **5) Notify Blood Bank & senior clinician immediately** and **quarantine** the implicated unit, tubing, and co-components\n• **6) Draw CLEAN peripheral post-reaction blood sample (NOT from the infusion line!):** repeat group & screen/crossmatch, **DAT (Coombs)**, CBC, bilirubin, LDH, haptoglobin, Cr, electrolytes (K+/Ca2+), PT/INR, aPTT, fibrinogen + **urine for hemoglobinuria** + return bag/tubing to blood bank (+ peripheral, line & bag cultures if sepsis suspected!).",
+        "duration": "Mandatory first 60 seconds STAT"
+      },
+      {
+        "drug": "2) Lethal Reactions: AHTR (ABO Hemolysis) + Anaphylaxis (Epinephrine 0.5mg IM) + Transfusion Sepsis (Immediate IV Abx!)",
+        "dose": "• **AHTR (Acute Hemolytic — ABO mismatch):** Fever, rigors, chest/back/infusion-site pain, hypotension, dark urine, DIC oozing → **STOP permanently** + aggressive **0.9% NaCl** targeting **UO 1–2 mL/kg/h** (avoid pulmonary edema!) + **Noradrenaline (Levophrine 4mg/4mL)** if shock persists + monitor K+/Cr/Ca2+/coags (**rx-43**) + treat DIC with platelets/FFP/cryo/fibrinogen + **early nephrology consult** if AKI/hyper-K!\n• **Anaphylactic Reaction (often NO fever!):** Rapid hypotension, wheeze, stridor, angioedema, collapse → **STOP permanently** + **Epinephrine 0.5mg IM (1mg/mL = 1:1000) anterolateral thigh q5min PRN** 1st-line (**rx-35** — antihistamines and **Solu-Cortef 100–200mg IV** are ADJUNCTS ONLY, NEVER substitutes for Epinephrine!) + **check IgA level post-reaction (IgA deficiency!)**\n• **Transfusion Sepsis (highest risk with room-temp Platelets!):** High fever, rigors, severe shock/DIC; inspect bag for clots/discoloration → **STOP permanently** + draw **peripheral + line + bag cultures** + **immediate broad-spectrum IV antibiotics** (**Vancomycin + Cefepime 2g / Tazocin 4.5g / Meropenem 1g — do NOT wait for cultures! — rx-78**) + recall co-components.",
+        "duration": "Immediate STAT resuscitation & ICU admission",
+        "egpNote": "Egypt traps (matches rx-35 & rx-78): (1) 4x Epinephrine trap: verify 1mg/mL (1:1000), NOT Epinephrine-Misr 0.25mg/mL! (2) 5x Hydrocortisone trap: Solu-Cortef 100mg vs Sigmacortin 500mg! (3) 2x Noradrenaline trap: Levophrine 4mg/4mL vs Mylan 8mg/4mL!"
+      },
+      {
+        "drug": "3) Critical Differentiation: TRALI (≤ 6h — NO Routine Diuretics!) vs TACO (≤ 12h — IV Lasix, Upright, & NIV!)",
+        "dose": "• **TRALI (≤ 6h):** Acute hypoxemia + bilateral noncardiogenic pulmonary edema + hypotension/fever **WITHOUT fluid overload** → **STOP permanently** + high-flow O2 + **lung-protective ventilation / ICU** — **NEVER give routine diuretics (Lasix IV)** (permeability capillary leak → diuretics worsen hypovolemia, hypotension, and AKI!)\n• **TACO (≤ 12h):** Acute dyspnea/pulmonary edema + **HYPERTENSION** + **raised JVP** + positive fluid balance / cardiac or renal disease + elevated **BNP / NT-proBNP** → stop/slow transfusion + **upright positioning** + O2 / **NIV (rx-42)** + **Furosemide (Lasix IV) 20–40mg IV slow** when BP and renal perfusion permit.",
+        "duration": "Immediate STAT respiratory/ICU care",
+        "egpNote": "2x Egypt Furosemide IV trap: verify ampoule strength before drawing — 20mg/2mL (Lasix 20mg/2mL / Lasiphar 20) vs 40mg/4mL (Furosemide Sedico 40mg/4mL IV / Furosemide-Alex 40mg IV / Lasiphar 40mg/4mL)!"
+      },
+      {
+        "drug": "4) Mild Reactions ONLY (FNHTR & Mild Allergic) & Strict Restart Rules — Diphenhydramine IV = 0 in Egypt!",
+        "dose": "• **FNHTR (isolated temp rise ≥ 1°C, < 39°C, NO hypotension, hypoxemia, hemolysis, or sepsis):** Stop initially and exclude AHTR, sepsis, and TRALI first → **Cetal 500–1000mg PO** or **Perfalgan 1g IV**; isolated mild fever may ONLY be resumed under strict senior review and hospital policy.\n• **Mild Allergic / Urticarial (isolated pruritus/limited hives, NO fever, respiratory symptoms, angioedema, or hypotension):** Temporarily stop → antihistamine (**Chlorpheniramine 10mg slow IV: Chlorophenalex 10mg/2mL or Pirafene 5mg/mL**, or PO **Zyrtec 10mg / Telfast 180mg**; or **Avil 45.5mg/2mL** IM / cautious diluted adult IV only); if fully resolved and truly isolated, may restart slowly under direct observation.\n• **Hard Rule:** **NEVER restart transfusion** after moderate/severe reaction, AHTR, TRALI, sepsis, or anaphylaxis!",
+        "duration": "Single dose with direct bedside monitoring",
+        "egpNote": "Egypt market trap: Diphenhydramine IV = 0 (unregistered IV in Egypt)! Use IV-labeled Chlorophenalex 10mg/2mL or Pirafene 5mg/mL (Chlorpheniramine IV), IM-labeled Avil 45.5mg/2mL (avoid IV < 12y), or oral Zyrtec 10mg / Telfast 180mg!"
+      },
+      {
+        "drug": "5) Adult Massive Transfusion Protocol (MTP — 1:1:1) & Lethal Diamond (Calcium + Warming + Fibrinogen + TXA ≤ 3h)",
+        "dose": "• **Activation Triggers (NEVER wait for 10 units in 24h!):** Ongoing life-threatening hemorrhage, **ABC score ≥ 2** (penetrating, FAST+, SBP ≤ 90, HR ≥ 120), or **≥ 3 PRBC units in 1 hour** (**rx-88** & **rx-40**)!\n• **Balanced Ratio → Goal-Directed:** Start **1:1:1 (PRBC : FFP : Platelets)** immediately (PROPPR: superior hemostasis & fewer exsanguination deaths vs 1:1:2) → transition rapidly to **lab / TEG / ROTEM goal-directed therapy q30–60 min**!\n• **Fibrinogen Target > 1.5–2.0 g/L:** Early **Cryoprecipitate** (blood bank ONLY) or Fibrinogen concentrate in severe hemorrhage / PPH (**rx-40**)\n• **TXA (Kapron / Hemokapron 500mg/5mL):** **1g (= 2 amps) IV over 10 min → 1g over 8h within ≤ 3h** in **TRAUMA (rx-88) and PPH (rx-40) ONLY** — **NOT routinely in non-traumatic bleeds (e.g. GI hemorrhage)!**\n• **Lethal Diamond:** (1) **Ionized Calcium (iCa2+ > 1.0–1.2 mmol/L)** for citrate toxicity: monitor frequently and replace with **Calcium Chloride 10%** (**CENTRAL line ONLY!** 3x elemental Ca) or **Calcium Gluconate 10%** (**10–30mL slow peripheral IV** — safer peripherally; 1/3 elemental Ca); (2) **Active Warming** of patient, fluids, and blood targeting **core temp > 36°C**; (3) correct **acidosis & hyperkalemia (rx-43)** plus definitive surgical/IR/endoscopic hemorrhage control!",
+        "duration": "Continuous with q30–60 min labs until hemorrhage controlled",
+        "egpNote": "Egypt traps (matches rx-43, rx-88, rx-112): (1) Kapron / Hemokapron is 500mg/5mL (1g = 2 amps); (2) Calcium Chloride 10% is CENTRAL LINE ONLY (severe necrosis if extravasated!), Calcium Gluconate 10% for peripheral IV (NEVER Cal-D B12!), and NEVER infuse Calcium in the blood line (clots PRBCs!); (3) Cryoprecipitate is blood-bank supply only (0 retail SKUs)!"
+      }
+    ],
+    "alternatives": [
+      "For confirmed severe **IgA deficiency** after transfusion anaphylaxis: future transfusions require **washed cellular components (Washed PRBCs)** or IgA-deficient donor blood coordinated in advance with the blood bank.",
+      "If **TEG/ROTEM** is unavailable during MTP: guide ongoing replacement with serial **CBC, INR/aPTT, Fibrinogen, and VBG (iCa2+, K+, pH, lactate) q30–60 min** alongside definitive surgical/IR hemostasis."
+    ],
+    "neverDo": [
+      "NEVER continue a suspected severe transfusion reaction waiting for blood bank confirmation, NEVER **flush the original blood tubing** into the patient, and NEVER assume fever is **FNHTR** before ruling out **AHTR** and **Sepsis**!",
+      "NEVER give **routine diuretics (Lasix IV)** for **TRALI** (worsens hypotension/AKI!), NEVER treat **Anaphylaxis** with antihistamines or steroids alone instead of immediate **Epinephrine 0.5mg IM** (**rx-35**), and NEVER delay broad-spectrum IV antibiotics in **Transfusion Sepsis** waiting for cultures!",
+      "NEVER restart transfusion after a moderate/severe reaction, AHTR, TRALI, sepsis, or anaphylaxis, and NEVER draw post-reaction labs from the transfusion line (must be a clean peripheral venipuncture!)!",
+      "In **MTP**: NEVER wait for **10 units in 24h** to activate MTP; NEVER run MTP without **ionized calcium replacement, active warming (> 36°C), fibrinogen targeting, and serial labs**; NEVER give **routine TXA** in non-traumatic bleeding (e.g. GI bleed); and NEVER inject **Calcium Chloride 10% peripherally**, use **Cal-D B12**, or run **Ringer Lactate / D5W / Calcium** through a blood line!"
+    ],
+    "disposition": "Immediate **ICU** admission for all AHTR, TRALI, severe TACO, Anaphylaxis, Transfusion Sepsis, and MTP cases, with mandatory formal Hemovigilance & Blood Bank reporting.",
+    "patientAdvice": [
+      "Alert the nurse or doctor immediately if you experience any chills, fever, shortness of breath, itching, dizziness, or back/chest pain during or in the hours following a blood transfusion.",
+      "If a severe allergic reaction, IgA deficiency, or red cell alloantibody is confirmed, carry your medical alert card and notify every hospital prior to any future transfusion."
+    ],
+    "redFlags": [
+      "Sudden fever with rigors, chest/back pain, hypotension, dark red/brown urine, or oozing from IV sites (AHTR or Transfusion Sepsis!)",
+      "Acute dyspnea and hypoxemia within 6h without fluid overload (TRALI) or within 12h with hypertension and raised JVP (TACO)",
+      "Massive hemorrhage with ABC score >= 2 or >= 3 PRBC units/hr, or ionized hypocalcemia (< 1.0 mmol/L) and hypothermia (< 36°C) during MTP"
+    ]
+  },
 };

@@ -54,6 +54,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         navigateFallbackDenylist: [/^\/api\//, /^\/data\//],
         cleanupOutdatedCaches: true,
@@ -130,13 +131,17 @@ export default defineConfig({
           if (norm.includes('/src/data/pediatricsCurriculum')) {
             return 'data-pediatrics';
           }
+          if (norm.includes('/src/data/rxTemplates')) {
+            return 'data-rx';
+          }
+          if (norm.includes('/src/data/medicalGlossary')) {
+            return 'data-glossary';
+          }
           if (
             norm.includes('/src/data/seedTopics') ||
             norm.includes('/src/data/extraSeedTopics') ||
             norm.includes('/src/data/topicStationsMap') ||
-            norm.includes('/src/data/rxTemplates') ||
             norm.includes('/src/data/egyptianDrugFormulary') ||
-            norm.includes('/src/data/medicalGlossary') ||
             norm.includes('/src/data/proceduresData')
           ) {
             return 'data-medical';

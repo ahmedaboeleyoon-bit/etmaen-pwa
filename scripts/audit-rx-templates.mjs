@@ -44,7 +44,7 @@ function assert(cond, msg) {
 
 // 1. Count & category checks
 assert(Array.isArray(RX_CATEGORIES) && RX_CATEGORIES.length === 8, `Expected 8 RX_CATEGORIES, got ${RX_CATEGORIES?.length}`);
-assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 150, `Expected 150 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
+assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 161, `Expected 161 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
 
 const categorySet = new Set(RX_CATEGORIES);
 const idSet = new Set();
@@ -79,8 +79,8 @@ for (const rx of RX_TEMPLATES) {
   assert(Array.isArray(rx.redFlags) && rx.redFlags.length >= 1, `${rx.id}: empty redFlags`);
 }
 
-// 2. Verify all IDs rx-01 .. rx-150 exist (preserves favorites & shift notes for rx-01..rx-40)
-for (let i = 1; i <= 150; i++) {
+// 2. Verify all IDs rx-01 .. rx-161 exist (preserves favorites & shift notes for rx-01..rx-40)
+for (let i = 1; i <= 161; i++) {
   const expectedId = `rx-${String(i).padStart(2, '0')}`;
   assert(byId.has(expectedId), `Missing expected sequential ID: ${expectedId}`);
 }
@@ -619,7 +619,7 @@ function rxFullText(id) {
   }
 }
 
-// Rule 80: Zero unbalanced ** markdown bold markers across all 150 Rx + zero raw ** in plain-text fields + zero non-Egyptian/misspelled legacy brands
+// Rule 80: Zero unbalanced ** markdown bold markers across all 161 Rx + zero raw ** in plain-text fields + zero non-Egyptian/misspelled legacy brands
 {
   for (const rx of RX_TEMPLATES) {
     const fields = [rx.title, rx.complaint, rx.disposition, ...(rx.alternatives||[]), ...(rx.neverDo||[]), ...(rx.patientAdvice||[]), ...(rx.redFlags||[]), ...rx.prescription.flatMap((p) => [p.drug, p.dose, p.duration, p.egpNote||''])];
@@ -644,6 +644,104 @@ function rxFullText(id) {
   assert(legacyHits.length === 0, `Rule 80b FAIL: found non-Egyptian/misspelled legacy brand names: ${Array.from(new Set(legacyHits)).join(', ')}`);
 }
 
+// Rule 81: rx-151 Adult HHS -> osmolality >300/>320 + fluids first 500-1000 + delayed 0.05 u/kg/hr insulin + K+ <3.5 + corrected Na+ +2.4 + osmolality <=3 + LMWH VTE
+{
+  const full = rxFullText('rx-151');
+  assert(/300 mOsm\/kg/i.test(full) && /320 mOsm\/kg/i.test(full) && /500–1,000 ml\/hr/i.test(full), 'Rule 81a FAIL: rx-151 HHS missing 2024 osmolality thresholds or 500-1000 ml/hr fluids');
+  assert(/0\.05 u\/kg\/hr/i.test(full) && /K\+ < 3\.5/i.test(full) && /\+2\.4/i.test(full) && /≤ 3 mOsm\/kg\/hr/i.test(full) && /LMWH|Clexane/i.test(full), 'Rule 81b FAIL: rx-151 HHS missing 0.05 u/kg/hr insulin, K+<3.5 hold, corrected Na+ +2.4, <=3 mOsm/kg/hr ceiling, or LMWH VTE prophylaxis');
+}
+
+// Rule 82: rx-152 Acute Aortic Dissection -> HR <= 60 first + SBP < 120 in 20m + Arterial Line + Egypt IV BB (Labipress/Rotalabtal/Brevibloc/Metopronad) + no Nicardipine/Clevidipine IV + Hydralazine/IABP bans
+{
+  const full = rxFullText('rx-152');
+  const drugs = rxDrugsText('rx-152');
+  assert(/HR ≤ 60/i.test(full) && /SBP < 120/i.test(full) && /20 دقيقة/i.test(full) && /Arterial Line/i.test(full), 'Rule 82a FAIL: rx-152 missing HR<=60 first, SBP<120 within 20 min, or Arterial Line');
+  assert(/Labipress/i.test(drugs) && /Brevibloc/i.test(drugs) && /Metopronad/i.test(drugs) && /Tridil/i.test(full) && /Nitronal/i.test(full), 'Rule 82b FAIL: rx-152 missing Egypt-registered IV beta-blockers or Tridil/Nitronal 5x trap');
+  assert(/Hydralazine/i.test(byId.get('rx-152').neverDo.join(' ')) && /IABP/i.test(byId.get('rx-152').neverDo.join(' ')) && /Type A/i.test(full) && /TEVAR/i.test(full), 'Rule 82c FAIL: rx-152 missing Hydralazine/IABP bans or Type A/TEVAR disposition');
+}
+
+// Rule 83: rx-153 VT w/ Pulse & TdP -> 120-150J sync vs unsync defib + MgSO4 10% 2g (NEVER 50%) + K+>4.0 + Overdrive/Isoproterenol + Egypt Amiodarone IV/plain Lidocaine + NO Verapamil/Diltiazem
+{
+  const full = rxFullText('rx-153');
+  const drugs = rxDrugsText('rx-153');
+  const neverText = byId.get('rx-153').neverDo.join(' ');
+  assert(/120–150 J/i.test(full) && /Unsynchronized/i.test(full) && /Magnesium Sulfate 10%/i.test(drugs) && !/50%/.test(drugs), 'Rule 83a FAIL: rx-153 missing 120-150J sync, unsynchronized TdP defib, or Egypt MgSO4 10% (no 50%)');
+  assert(/Cardiomep|Amiron|Cardionorm/i.test(drugs) && /Lidocaine/i.test(drugs) && /K\+ > 4\.0/i.test(full) && /Overdrive Pacing/i.test(full) && /Isoproterenol/i.test(full), 'Rule 83b FAIL: rx-153 missing Egypt Amiodarone IV/plain Lidocaine, K+>4.0, Overdrive Pacing, or Isoproterenol');
+  assert(/Verapamil/i.test(neverText) && /Diltiazem/i.test(neverText) && /Amiodarone/i.test(neverText) && /Congenital LQTS/i.test(neverText), 'Rule 83c FAIL: rx-153 neverDo missing Verapamil/Diltiazem, Amiodarone in acquired TdP, or Congenital LQTS Isoproterenol bans');
+}
+
+// Rule 84: rx-154 Acute Pericarditis & Tamponade -> Colchicine 0.5mg x 3m + Ibuprofen/Aspirin high-dose + PPI + CRP taper + steroids 2nd-line only + Tamponade Pericardiocentesis/no diuretics-nitrates-PPV
+{
+  const full = rxFullText('rx-154');
+  const neverText = byId.get('rx-154').neverDo.join(' ');
+  assert(/Colchicine/i.test(full) && /≤ 70 كجم/i.test(full) && /3 شهور/i.test(full) && /600–800mg/i.test(full) && /750–1000mg/i.test(full) && /CRP/i.test(full), 'Rule 84a FAIL: rx-154 missing Colchicine weight-based 3m regimen, high-dose Ibuprofen/Aspirin, or CRP taper');
+  assert(/Aspirin 500mg/i.test(full) && /Aspocid 75mg/i.test(full) && /0\.2–0\.5 mg\/kg/i.test(full) && /Pericardiocentesis/i.test(full) && /250–500 ml/i.test(full), 'Rule 84b FAIL: rx-154 missing Egypt Aspirin 500mg vs 75mg trap, low-dose steroid rule, or Tamponade Pericardiocentesis/250-500ml bridge');
+  assert(/Diuretics|المدرات/i.test(neverText) && /Nitrates|النيترات/i.test(neverText) && /PEEP/i.test(neverText) && /1 mg\/kg/i.test(neverText), 'Rule 84c FAIL: rx-154 neverDo missing Tamponade diuretic/nitrate/PEEP bans or high-dose steroid ban');
+}
+
+// Rule 85: rx-155 Acute TBI -> CCHR + CRASH-3 <=3h + BTF targets + 3% NaCl/Mannitol 10%/20% + Tiratam 7d + CRASH steroid ban
+{
+  const full = rxFullText('rx-155');
+  const never = byId.get('rx-155').neverDo.join(' ');
+  assert(/CCHR/i.test(full) && /Kapron|Hemokapron/i.test(full) && /3 ساعات/i.test(full), 'Rule 85a FAIL: rx-155 missing CCHR or CRASH-3 TXA <=3h');
+  assert(/3% NaCl/i.test(full) && /Mannitol 10%/i.test(full) && /Mannitol 20%/i.test(full) && /Tiratam/i.test(full), 'Rule 85b FAIL: rx-155 missing osmotherapy 10%/20% trap or Tiratam');
+  assert(/CRASH/i.test(never) && /الكورتيزون|Dexamethasone/i.test(never) && /Hyperventilation|فرط التهوية/i.test(never), 'Rule 85c FAIL: rx-155 neverDo missing CRASH steroid ban or routine hyperventilation ban');
+}
+
+// Rule 86: rx-156 SAH -> CT <6h vs LP xanthochromia + Labipress/Rotalabtal + Nimodipine 60mg q4h x21d + NO oral-to-IV + NO ULTRA TXA / Triple-H / Phenytoin
+{
+  const full = rxFullText('rx-156');
+  const never = byId.get('rx-156').neverDo.join(' ');
+  assert(/98\.7%/i.test(full) && /Xanthochromia/i.test(full) && /Labipress|Rotalabtal/i.test(full) && /SBP < 160/i.test(full), 'Rule 86a FAIL: rx-156 missing CT <6h / LP xanthochromia / BP control');
+  assert(/Nimodipine 60mg/i.test(full) && /21 يوماً/i.test(full) && /30mg q2h/i.test(full), 'Rule 86b FAIL: rx-156 missing enteral Nimodipine 60mg q4h x21d or 30mg q2h hypotension split');
+  assert(/ULTRA/i.test(never) && /Triple-H/i.test(never) && /Phenytoin/i.test(never) && /Nimodipine/i.test(never), 'Rule 86c FAIL: rx-156 neverDo missing Nimodipine IV ban, ULTRA TXA ban, Triple-H ban, or Phenytoin ban');
+}
+
+// Rule 87: rx-157 HSV Encephalitis -> Acyclovir 10mg/kg IV q8h <6h + CrCl table + 250/500mg + rx-87 co-coverage + <72h PCR repeat + 14-21d IV + NO oral / NO routine steroids
+{
+  const full = rxFullText('rx-157');
+  const never = byId.get('rx-157').neverDo.join(' ');
+  assert(/10 mg\/kg IV q8h/i.test(full) && /250mg/i.test(full) && /500mg/i.test(full) && /CrCl/i.test(full), 'Rule 87a FAIL: rx-157 missing Acyclovir 10mg/kg IV q8h, 250/500mg vial trap, or CrCl adjustment');
+  assert(/72 ساعة/i.test(full) && /3–7 أيام/i.test(full) && /14–21 يوماً/i.test(full) && /rx-87/i.test(full), 'Rule 87b FAIL: rx-157 missing early <72h PCR repeat rule, 14-21d IV duration, or rx-87 link');
+  assert(/فموي/i.test(never) && /كورتيزون/i.test(never) && /Ringer Lactate/i.test(never), 'Rule 87c FAIL: rx-157 neverDo missing oral Acyclovir ban, routine steroid ban, or Cefaxone+Ringer ban');
+}
+
+// Rule 88: rx-158 Febrile Neutropenia -> <60m IV antipseudomonal + CrCl + NO plain Pipracil + Tazocin+Vanc AKI + MASCC>=21/CISNE 0 + Filgrastim MIU trap + STRICT rectal/PR ban
+{
+  const full = rxFullText('rx-158');
+  const never = byId.get('rx-158').neverDo.join(' ');
+  assert(/38\.3/i.test(full) && /ANC < 500/i.test(full) && /60 دقيقة/i.test(full), 'Rule 88a FAIL: rx-158 missing fever/ANC definition or <60 min golden hour');
+  assert(/Cefepime/i.test(full) && /Tazocin/i.test(full) && /Meropenem/i.test(full) && /MASCC ≥ 21/i.test(full) && /CISNE 0/i.test(full) && /30 MIU/i.test(full) && /48 MIU/i.test(full), 'Rule 88b FAIL: rx-158 missing core antibiotics, MASCC/CISNE, or Filgrastim MIU/mcg trap');
+  assert(/PR Exam|الفحص الشرجي/i.test(never) && /لبوس شرجي|Suppositories/i.test(never) && /Pipracil/i.test(never) && /Vancomycin/i.test(never), 'Rule 88c FAIL: rx-158 neverDo missing rectal/PR/suppository ban, Pipracil trap, or no-routine-Vancomycin rule');
+}
+
+// Rule 89: rx-159 NSTI & Fournier -> <6h OR + q12-24h re-exploration + LRINEC pitfall + triple IV abx + Linezolid 300ml & Dalacin C / Alfaclindamycin + 0 Doxy IV + NO Clindamycin monotherapy / plain Pipracil
+{
+  const full = rxFullText('rx-159');
+  const never = byId.get('rx-159').neverDo.join(' ');
+  assert(/LRINEC/i.test(full) && /68\.2%/.test(full) && /40\.8%/.test(full) && /< 6 ساعات/i.test(full) && /12–24 ساعة/i.test(full), 'Rule 89a FAIL: rx-159 missing LRINEC sensitivity pitfall, <6h OR rule, or q12-24h planned re-exploration');
+  assert(/Tazocin|Advoctam|Piprataz/i.test(full) && /Meropenem/i.test(full) && /Vancomycin/i.test(full) && /Linezolid/i.test(full) && /300ml/i.test(full) && /Clindamycin/i.test(full) && /Dalacin C/i.test(full) && /Doxycycline IV = 0/i.test(full), 'Rule 89b FAIL: rx-159 missing triple IV coverage, Linezolid 300ml trap, Dalacin C IV, or 0 Doxycycline IV Egypt note');
+  assert(/LRINEC/i.test(never) && /Monotherapy/i.test(never) && /Pipracil/i.test(never) && /Fournier/i.test(never) && /HBO|IVIG/i.test(never) && /Ringer Lactate/i.test(never), 'Rule 89c FAIL: rx-159 neverDo missing LRINEC ban, Clindamycin monotherapy ban, Pipracil ban, Fournier abx-only ban, HBO/IVIG delay ban, or Cefaxone+Ringer ban');
+}
+
+// Rule 90: rx-160 AMI -> 4 subtypes + multiphasic CTA no oral contrast + normal lactate pitfall + UFH 5x trap/Cal-Heparine/Protam + enteric abx + avoid Digoxin/alpha-agonists + Laparotomy vs Endovascular
+{
+  const full = rxFullText('rx-160');
+  const never = byId.get('rx-160').neverDo.join(' ');
+  assert(/CTA/i.test(full) && /بدون صبغة فموية/i.test(full) && /NOMI/i.test(full) && /MVT/i.test(full) && /Second-Look/i.test(full) && /Endovascular/i.test(full), 'Rule 90a FAIL: rx-160 missing multiphasic CTA no-oral rule, 4 subtypes (NOMI/MVT), or laparotomy second-look vs endovascular pathway');
+  assert(/Heparin/i.test(full) && /25,000 IU/i.test(full) && /Cal-Heparine/i.test(full) && /Protam/i.test(full) && /Cefaxone/i.test(full) && /Flagyl/i.test(full), 'Rule 90b FAIL: rx-160 missing UFH 5x trap, Cal-Heparine SC rule, Protam antidote, or enteric Gram-neg/anaerobe IV antibiotics');
+  assert(/اللاكتات طبيعي/i.test(never) && /الكرياتينين/i.test(never) && /Digoxin/i.test(never) && /Cal-Heparine/i.test(never) && /Ringer Lactate/i.test(never), 'Rule 90c FAIL: rx-160 neverDo missing normal-lactate pitfall, moderate-Cr CTA rule, Digoxin/vasoconstrictor ban, Cal-Heparine IV ban, or Cefaxone+Ringer ban');
+}
+
+// Rule 91: rx-161 Transfusion Reactions & MTP -> 60s STOP/no-flush/DAT + AHTR + TRALI no-diuretics vs TACO Lasix 2x + Anaphylaxis Epi 0.5mg IM 4x/IgA + Sepsis abx + 0 Diphenhydramine IV + MTP 1:1:1 / Fibrinogen / TXA <=3h trauma-PPH only / CaCl2 central vs Ca-gluconate / warming >36C
+{
+  const full = rxFullText('rx-161');
+  const never = byId.get('rx-161').neverDo.join(' ');
+  assert(/NEW Tubing/i.test(full) && /DAT/i.test(full) && /1–2 ml\/kg\/hr/i.test(full) && /TRALI/i.test(full) && /TACO/i.test(full) && /Epinephrine 0\.5mg IM/i.test(full) && /IgA/i.test(full), 'Rule 91a FAIL: rx-161 missing universal 60s protocol, AHTR UO target, TRALI/TACO differentiation, Epinephrine 0.5mg IM, or IgA check');
+  assert(/Diphenhydramine IV = 0/i.test(full) && /Chlorophenalex/i.test(full) && /20mg\/2ml/i.test(full) && /40mg\/4ml/i.test(full) && /1:1:1/i.test(full) && /1\.5–2\.0 g\/L/i.test(full) && /Calcium Chloride 10%/i.test(full) && /Calcium Gluconate 10%/i.test(full) && /> 36°C/i.test(full), 'Rule 91b FAIL: rx-161 missing Egypt formulary traps (0 Diphenhydramine IV, Lasix 2x, CaCl2 vs Ca-gluconate) or MTP 1:1:1 / Fibrinogen / warming targets');
+  assert(/Flush/i.test(never) && /TRALI/i.test(never) && /Epinephrine 0\.5mg IM/i.test(never) && /10 أكياس/i.test(never) && /Cal-D B12/i.test(never) && /Calcium Chloride 10%/i.test(never), 'Rule 91c FAIL: rx-161 neverDo missing no-flush rule, TRALI diuretic ban, Epinephrine-first rule, no-10u/24h MTP delay, Cal-D B12 ban, or CaCl2 peripheral ban');
+}
+
 // 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
 // (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
 const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
@@ -661,13 +759,13 @@ for (const rx of RX_TEMPLATES) {
 }
 
 console.log('=== ETMAEN RX ARCHIVE MEDICAL & STRUCTURAL AUDIT ===');
-console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 150`);
+console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 161`);
 console.log(`Specialties (${RX_CATEGORIES.length}):`);
 for (const [cat, count] of Object.entries(countsByCategory)) {
   console.log(`  - ${cat}: ${count}`);
 }
 console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both} (Total ER Tab = ${countsBySetting.er + countsBySetting.both}, Total Clinic Tab = ${countsBySetting.clinic + countsBySetting.both})`);
-console.log(`Medical Red-Line Rules: 80 checked`);
+console.log(`Medical Red-Line Rules: 91 checked`);
 console.log(`Warnings: ${warnings.length}`);
 console.log(`Errors: ${errors.length}`);
 
@@ -677,4 +775,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('\nAUDIT RESULT: 150/150 PASS (100% CLEAN)');
+console.log('\nAUDIT RESULT: 161/161 PASS (100% CLEAN)');
