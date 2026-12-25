@@ -87,7 +87,7 @@ export const Header: React.FC = () => {
           : ''
       }`}
     >
-      {/* Locked dir="rtl" keeps the logo, brand, rotation chip, and action buttons 100% stationary when toggling AR <-> EN */}
+      {/* Locked dir="rtl" keeps the logo, brand lockup, and utility buttons 100% stationary (0px shift) across AR <-> EN */}
       <div
         dir="rtl"
         className={`${
@@ -96,89 +96,92 @@ export const Header: React.FC = () => {
             : isWideRx
               ? 'max-w-[680px]'
               : 'max-w-md'
-        } mx-auto px-4 py-2.5 flex items-center justify-between gap-2`}
+        } mx-auto px-4 py-2 flex items-center justify-between gap-3`}
       >
-        {/* Right-Locked: Brand Identity (Custom Emblem + Vocalized اِطْمَئِنّ / Etmaen) & Clean Rotation Selector */}
-        <div className="flex items-center gap-2 sm:gap-2.5 relative min-w-0" ref={switcherRef}>
+        {/* Right Anchor: Cohesive 2-Line Editorial Brand + Integrated Rotation Selector (Zero floating pill / zero divider pipe) */}
+        <div className="flex items-center gap-2.5 relative min-w-0" ref={switcherRef}>
           <button
             type="button"
             data-sound="soft-tap"
             onClick={handleGoHome}
             aria-label={t('العودة إلى رئيسية اِطْمَئِنّ', 'Return to Etmaen Home')}
-            className="flex items-center gap-2 group active:scale-[0.97] transition-transform duration-150 shrink-0 rounded-2xl focus-visible:outline-offset-4"
+            className="group active:scale-[0.95] transition-transform duration-150 shrink-0 rounded-[12px] focus-visible:outline-offset-4"
           >
             <EtmaenLogo
-              size={34}
-              className="w-[34px] h-[34px] sm:w-[36px] sm:h-[36px] transition-transform duration-200 group-hover:scale-[1.03]"
+              size={38}
+              className="transition-transform duration-200 group-hover:scale-[1.03]"
             />
-            <span className="min-w-[62px] sm:min-w-[66px] h-[36px] flex items-center justify-start overflow-visible">
+          </button>
+
+          <div className="flex flex-col items-start justify-center min-w-[84px] h-[46px]">
+            <button
+              type="button"
+              data-sound="soft-tap"
+              onClick={handleGoHome}
+              className="text-start leading-none focus-visible:outline-offset-2 rounded-md"
+            >
               {isEn ? (
                 <h1
                   dir="ltr"
-                  className="text-[18px] sm:text-[19px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-tight"
+                  className="text-[17px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-[1.2]"
                 >
                   Etmaen
                 </h1>
               ) : (
-                <h1 className="font-brand-ar text-[23px] sm:text-[25px] font-bold text-slate-900 dark:text-white leading-[1.55] pb-0.5 overflow-visible">
+                <h1 className="font-brand-ar text-[21px] sm:text-[22px] font-bold text-slate-900 dark:text-white leading-[1.32] overflow-visible">
                   اِطْمَئِنّ
                 </h1>
               )}
-            </span>
-          </button>
+            </button>
 
-          {/* Hairline Separator */}
-          <span
-            aria-hidden="true"
-            className="h-4 w-px bg-slate-900/12 dark:bg-white/14 shrink-0"
-          />
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <button
+                type="button"
+                dir={dir}
+                data-sound="soft-tap"
+                onClick={() => setSwitcherOpen((o) => !o)}
+                aria-expanded={switcherOpen}
+                aria-label={t('تبديل الراوند الحالي', 'Switch current rotation')}
+                className={`inline-flex items-center gap-1 -mx-1 px-1.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors duration-150 active:scale-95 ${
+                  switcherOpen
+                    ? 'bg-teal-600/12 text-teal-800 dark:bg-teal-400/18 dark:text-teal-200'
+                    : 'text-slate-500 hover:text-slate-800 hover:bg-slate-900/[0.04] dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    ROTATION_DOT_CLASS[activeRotation.id]
+                  }`}
+                />
+                <span>{activeRotDisplay.shortLabel}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`w-3 h-3 opacity-75 transition-transform duration-200 ${
+                    switcherOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
 
-          {/* Minimal Rotation Switcher Chip (Zero nested glass box; fixed min-width prevents shift across AR/EN) */}
-          <button
-            type="button"
-            dir={dir}
-            data-sound="soft-tap"
-            onClick={() => setSwitcherOpen((o) => !o)}
-            aria-expanded={switcherOpen}
-            aria-label={t('تبديل الراوند الحالي', 'Switch current rotation')}
-            className={`inline-flex items-center justify-center gap-1.5 h-7 min-w-[78px] px-2.5 rounded-full text-[11.5px] font-bold transition-colors duration-150 active:scale-95 shrink-0 ${
-              switcherOpen
-                ? 'bg-teal-600/12 text-teal-800 dark:bg-teal-400/18 dark:text-teal-200'
-                : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.08] text-slate-700 dark:bg-white/[0.07] dark:hover:bg-white/[0.12] dark:text-slate-200'
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                ROTATION_DOT_CLASS[activeRotation.id]
-              }`}
-            />
-            <span>{activeRotDisplay.shortLabel}</span>
-            <ChevronDown
-              aria-hidden="true"
-              className={`w-3 h-3 opacity-70 transition-transform duration-200 ${
-                switcherOpen ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
+              {!isOnline && (
+                <span
+                  title={t('يعمل بدون إنترنت', 'Offline mode')}
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9.5px] font-bold shrink-0"
+                >
+                  <WifiOff className="w-2.5 h-2.5" aria-hidden="true" />
+                  <span>{t('أوفلاين', 'Offline')}</span>
+                </span>
+              )}
+            </div>
+          </div>
 
-          {!isOnline && (
-            <span
-              title={t('يعمل بدون إنترنت', 'Offline mode')}
-              className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold shrink-0"
-            >
-              <WifiOff className="w-2.5 h-2.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('أوفلاين', 'Offline')}</span>
-            </span>
-          )}
-
-          {/* Clean Rotation Dropdown Popover (anchored right-0 under stationary header group; inner dir adapts to language) */}
+          {/* Crisp Elevated Rotation Popover Menu */}
           {switcherOpen && (
             <div
               role="menu"
               dir={dir}
               aria-label={t('اختيار التخصص السريع', 'Quick rotation selector')}
-              className="absolute right-0 top-12 w-60 rounded-[22px] bg-white/98 dark:bg-[#0d1c33]/98 backdrop-blur-xl border border-slate-200/85 dark:border-slate-700/80 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.78)] p-1.5 z-50"
+              className="absolute right-0 top-[52px] w-60 rounded-[22px] bg-white/98 dark:bg-[#0d1c33]/98 backdrop-blur-xl border border-slate-200/85 dark:border-slate-700/80 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.24)] dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.78)] p-1.5 z-50"
             >
               <div className="px-3 py-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 {t('تبديل الراوند فوراً', 'Switch Rotation')}
@@ -226,7 +229,7 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* Left-Locked: 3 Clean, Airy Utility Controls (Fixed width on lang button so zero horizontal jump on toggle) */}
+        {/* Left Anchor: 3 Luminous Porcelain-Glass Controls (Zero pipe cage, fixed widths = 0px shift on toggle) */}
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
@@ -234,7 +237,7 @@ export const Header: React.FC = () => {
             onClick={toggleLang}
             aria-label={langActionLabel}
             title={langActionLabel}
-            className="etmaen-header-action h-8 w-[46px] text-[11.5px] font-extrabold tracking-tight text-slate-700 dark:text-slate-100"
+            className="etmaen-header-action h-9 w-[44px] text-[11.5px] font-extrabold tracking-tight text-slate-700 dark:text-slate-100"
           >
             {isEn ? 'عربي' : 'EN'}
           </button>
@@ -245,7 +248,7 @@ export const Header: React.FC = () => {
             onClick={openWelcomeSplash}
             aria-label={t('رسالة طمأنينة', 'Daily Reassurance')}
             title={t('رسالة طمأنينة', 'Daily Reassurance')}
-            className="etmaen-header-action w-8 h-8 sm:w-9 sm:h-9 text-teal-700 dark:text-teal-300"
+            className="etmaen-header-action w-9 h-9 text-teal-700 dark:text-teal-300"
           >
             <Heart className="w-[16px] h-[16px] stroke-[2]" aria-hidden="true" />
           </button>
@@ -256,7 +259,7 @@ export const Header: React.FC = () => {
             onClick={toggleTheme}
             aria-label={themeActionLabel}
             title={themeActionLabel}
-            className="etmaen-header-action w-8 h-8 sm:w-9 sm:h-9 text-slate-700 dark:text-amber-300"
+            className="etmaen-header-action w-9 h-9 text-slate-700 dark:text-amber-300"
           >
             {prefs.theme === 'light' ? (
               <Moon className="w-[16px] h-[16px] stroke-[2]" aria-hidden="true" />

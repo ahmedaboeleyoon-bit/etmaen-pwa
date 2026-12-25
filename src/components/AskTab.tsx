@@ -874,6 +874,11 @@ export const AskTab: React.FC = () => {
         <Suspense fallback={<ToolSuspenseFallback />}>
           <RxTemplatesView onBack={() => setActiveTool('hub')} />
         </Suspense>
+      ) : activeTool === 'drugs' ? (
+        /* Focused Search-First Egyptian Drug Directory & Safety Guide (unified top bar, zero overlap) */
+        <Suspense fallback={<ToolSuspenseFallback />}>
+          <DrugDirectoryView onBack={() => setActiveTool('hub')} />
+        </Suspense>
       ) : (
         /* Focused Single-Tool View with Sticky Liquid Glass Back Capsule */
         <>
@@ -918,7 +923,6 @@ export const AskTab: React.FC = () => {
             {activeTool === 'reader' && <LabEcgReaderView />}
             {activeTool === 'osce' && <OsceSimulatorView />}
             {activeTool === 'calculators' && <CalculatorsView />}
-            {activeTool === 'drugs' && <DrugDirectoryView />}
             {activeTool === 'procedures' && <ProceduresLibraryView />}
             {activeTool === 'shiftbag' && <ShiftBagView />}
           </Suspense>

@@ -1,15 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
+  ArrowLeft,
+  ArrowRight,
   Baby,
   Building2,
   ChevronDown,
-  Coins,
+  Clock,
   Droplets,
   HeartHandshake,
   Pill,
   Search,
   ShieldCheck,
+  Sparkles,
   Star,
   X,
 } from 'lucide-react';
@@ -20,7 +23,6 @@ import { useLanguage } from '../i18n';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { normalizeQuery } from '../lib/storage';
 import { DrugListSkeleton } from './SkeletonCards';
-import { GlassTabs } from '@/components/liquid-glass';
 import type { DrugDosageFormCode, SafetyLevel } from '../types';
 import {
   EGYPTIAN_DRUGS_TOTAL_COUNT,
@@ -48,14 +50,71 @@ type MarketFilterId =
   | 'form_6'
   | 'favorites';
 
+export interface DrugDirectoryViewProps {
+  onBack?: () => void;
+}
+
+const RECENT_DRUG_SEARCHES_KEY = 'etmaen_recent_drug_searches_v1';
+
+const QUICK_MARKET_SUGGESTIONS = [
+  'Augmentin 1g',
+  'Concor 5mg',
+  'Clexane 40mg',
+  'Cetal',
+  'Controloc 40mg',
+  'Predsol Forte',
+];
+
+const QUICK_SAFETY_SUGGESTIONS = [
+  'Augmentin',
+  'Clexane',
+  'Cefaxone',
+  'Plavix',
+  'Lasix',
+  'Brufen',
+];
+
+function loadRecentSearches(): string[] {
+  try {
+    const raw = window.localStorage.getItem(RECENT_DRUG_SEARCHES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((s): s is string => typeof s === 'string' && s.trim().length > 0).slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentSearch(term: string): string[] {
+  const clean = term.trim();
+  if (clean.length < 2) return loadRecentSearches();
+  const prev = loadRecentSearches();
+  const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+  try {
+    window.localStorage.setItem(RECENT_DRUG_SEARCHES_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+  return next;
+}
+
+function clearStoredRecentSearches(): void {
+  try {
+    window.localStorage.removeItem(RECENT_DRUG_SEARCHES_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 function safetyPillClass(level: SafetyLevel): string {
   switch (level) {
     case 'safe':
-      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/30';
+      return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20';
     case 'caution':
-      return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-400/30';
+      return 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/20';
     case 'avoid':
-      return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-400/30';
+      return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20';
   }
 }
 
@@ -65,9 +124,8 @@ function safetyShortText(level: SafetyLevel, t: (ar: string, en: string) => stri
   return t('ممنوع', 'Avoid');
 }
 
-export const DrugDirectoryView: React.FC = () => {
+export const DrugDirectoryView: React.FC<DrugDirectoryViewProps> = ({ onBack }) => {
   const {
-    prefs,
     openDrugByName,
     openMarketDrugById,
     favorites,
@@ -76,14 +134,15 @@ export const DrugDirectoryView: React.FC = () => {
     clearDrugDirectorySearchPreset,
   } = useApp();
   const { lang, isEn, isAr, dir, t } = useLanguage();
-  const liquidEnabled = prefs.liquidGlass !== false;
 
   const [directoryTab, setDirectoryTab] = useState<DirectoryTab>('market');
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebouncedValue(search, 150);
+  const debouncedSearch = useDebouncedValue(search, 140);
   const [safetyFilter, setSafetyFilter] = useState<SafetyFilterId>('all');
   const [marketFilter, setMarketFilter] = useState<MarketFilterId>('all');
   const [visibleLimit, setVisibleLimit] = useState(30);
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const [marketIndex, setMarketIndex] = useState<EgyptianDrugsIndex | null>(() =>
     getCachedEgyptianDrugsIndex()
@@ -130,6 +189,14 @@ export const DrugDirectoryView: React.FC = () => {
     setVisibleLimit(30);
   }, [debouncedSearch, marketFilter, directoryTab]);
 
+  // Reset active filter when switching tabs or clearing search
+  useEffect(() => {
+    if (!search.trim()) {
+      if (marketFilter !== 'favorites') setMarketFilter('all');
+      if (safetyFilter !== 'favorites') setSafetyFilter('all');
+    }
+  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const favoriteMarketIds = useMemo(() => {
     const ids = new Set<number>();
     for (const f of favorites.drugs) {
@@ -141,8 +208,22 @@ export const DrugDirectoryView: React.FC = () => {
     return ids;
   }, [favorites.drugs]);
 
+  const favoriteCuratedCount = useMemo(
+    () => EGYPTIAN_DRUG_FORMULARY.filter((d) => favorites.drugs.includes(d.id)).length,
+    [favorites.drugs]
+  );
+
+  // Strictly search-first: NEVER display drug lists until the doctor types in search (or explicitly opens Favorites)
+  const hasActiveSearch = debouncedSearch.trim().length > 0;
+  const showingMarketFavorites = directoryTab === 'market' && marketFilter === 'favorites';
+  const showingSafetyFavorites = directoryTab === 'safety' && safetyFilter === 'favorites';
+  const shouldShowResults =
+    hasActiveSearch || showingMarketFavorites || showingSafetyFavorites;
+
   const marketSearchResult = useMemo(() => {
-    if (!marketIndex) return { items: [], totalMatched: 0 };
+    if (!marketIndex || (!hasActiveSearch && !showingMarketFavorites)) {
+      return { items: [], totalMatched: 0 };
+    }
 
     let formCode: DrugDosageFormCode | 'all' = 'all';
     if (marketFilter.startsWith('form_')) {
@@ -158,16 +239,24 @@ export const DrugDirectoryView: React.FC = () => {
       limit: visibleLimit,
       offset: 0,
     });
-  }, [marketIndex, debouncedSearch, marketFilter, favoriteMarketIds, visibleLimit]);
+  }, [
+    marketIndex,
+    hasActiveSearch,
+    showingMarketFavorites,
+    debouncedSearch,
+    marketFilter,
+    favoriteMarketIds,
+    visibleLimit,
+  ]);
 
   const curatedMarketHits = useMemo(() => {
     const map = new Map<string, ReturnType<typeof findMarketDrugByName>>();
-    if (!marketIndex) return map;
+    if (!marketIndex || directoryTab !== 'safety' || !shouldShowResults) return map;
     for (const drug of EGYPTIAN_DRUG_FORMULARY) {
       map.set(drug.id, findMarketDrugByName(marketIndex, drug.name));
     }
     return map;
-  }, [marketIndex]);
+  }, [marketIndex, directoryTab, shouldShowResults]);
 
   const marketRowMeta = useMemo(() => {
     const map = new Map<
@@ -185,6 +274,7 @@ export const DrugDirectoryView: React.FC = () => {
   }, [marketSearchResult.items, marketIndex]);
 
   const filteredCuratedDrugs = useMemo(() => {
+    if (!hasActiveSearch && !showingSafetyFavorites) return [];
     const q = debouncedSearch.trim().toLowerCase();
     const qNorm = normalizeQuery(q);
     return EGYPTIAN_DRUG_FORMULARY.filter((drug) => {
@@ -207,181 +297,323 @@ export const DrugDirectoryView: React.FC = () => {
         drug.economicAlternatives.some((e) => e.name.toLowerCase().includes(q))
       );
     });
-  }, [debouncedSearch, safetyFilter, favorites.drugs]);
+  }, [hasActiveSearch, showingSafetyFavorites, debouncedSearch, safetyFilter, favorites.drugs]);
 
   const totalCatalogCount = (marketIndex?.count || EGYPTIAN_DRUGS_TOTAL_COUNT).toLocaleString('en-US');
   const currencyLabel = t('ج.م', 'EGP');
+  const BackIcon = isEn ? ArrowLeft : ArrowRight;
+
+  const handleOpenMarketDrug = (drugId: number, queryHint?: string) => {
+    if (search.trim().length >= 2) {
+      setRecentSearches(saveRecentSearch(search.trim()));
+    } else if (queryHint) {
+      setRecentSearches(saveRecentSearch(queryHint));
+    }
+    openMarketDrugById(drugId);
+  };
+
+  const handleOpenCuratedDrug = (drugName: string) => {
+    if (search.trim().length >= 2) {
+      setRecentSearches(saveRecentSearch(search.trim()));
+    } else {
+      setRecentSearches(saveRecentSearch(drugName));
+    }
+    openDrugByName(drugName);
+  };
+
+  const handleApplySuggestion = (term: string) => {
+    setSearch(term);
+    searchInputRef.current?.focus();
+  };
 
   const marketFilterPills: Array<{ id: MarketFilterId; label: string }> = [
     { id: 'all', label: t('الكل', 'All') },
-    { id: 'under50', label: t('أقل من 50 ج.م', 'Under 50 EGP') },
+    { id: 'under50', label: t('أقل من 50 ج.م', '< 50 EGP') },
     { id: 'form_1', label: t('أقراص / كبسول', 'Tabs / Caps') },
-    { id: 'form_2', label: t('شراب', 'Syrup / Susp') },
-    { id: 'form_3', label: t('حقن / فيال', 'Inj / Vials') },
-    { id: 'form_5', label: t('كريم / موضعي', 'Topical') },
+    { id: 'form_2', label: t('شراب', 'Syrup') },
+    { id: 'form_3', label: t('حقن / فيال', 'Injections') },
+    { id: 'form_5', label: t('موضعي', 'Topical') },
     { id: 'form_6', label: t('نقط / بخاخ', 'Drops / Spray') },
-    {
-      id: 'favorites',
-      label: t(`المفضلة ★ (${favoriteMarketIds.size})`, `Favorites ★ (${favoriteMarketIds.size})`),
-    },
   ];
 
   const safetyFilterPills: Array<{ id: SafetyFilterId; label: string }> = [
-    {
-      id: 'all',
-      label: t(`الكل (${EGYPTIAN_DRUG_FORMULARY.length})`, `All (${EGYPTIAN_DRUG_FORMULARY.length})`),
-    },
+    { id: 'all', label: t('الكل', 'All') },
     { id: 'preg_safe', label: t('آمن بالحمل', 'Pregnancy Safe') },
     { id: 'lact_safe', label: t('آمن بالرضاعة', 'Lactation Safe') },
     { id: 'renal_adjust', label: t('تعديل كلوي', 'Renal Adjust') },
-    { id: 'favorites', label: t('المفضلة ★', 'Favorites ★') },
   ];
 
+  const suggestions =
+    directoryTab === 'market' ? QUICK_MARKET_SUGGESTIONS : QUICK_SAFETY_SUGGESTIONS;
+
   return (
-    <div dir={dir} className="space-y-3.5 animate-fade-in">
-      {/* Header Banner */}
-      <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 flex items-center text-xs">
-        <span className="font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
-          <Coins className="w-4 h-4 text-emerald-500 shrink-0" />
-          <span>{t('دليل الأدوية المصرية', 'Egyptian Drug Directory')}</span>
-        </span>
-      </div>
-
-      {/* 2-Tab Official WebGL2 GlassTabs Toggle */}
-      {liquidEnabled ? (
-        <GlassTabs
-          aria-label={t('نوع دليل الأدوية', 'Drug directory mode')}
-          size="md"
-          value={directoryTab}
-          onValueChange={setDirectoryTab}
-          highlightClassName={
-            directoryTab === 'market'
-              ? 'bg-emerald-500/20 dark:bg-emerald-500/30 ring-1 ring-inset ring-emerald-500/45'
-              : 'bg-cyan-500/20 dark:bg-cyan-500/30 ring-1 ring-inset ring-cyan-500/45'
-          }
-          className="w-full [&_button]:flex-1"
-          options={[
-            {
-              value: 'market',
-              label: (
-                <span className={directoryTab === 'market' ? 'text-emerald-800 dark:text-emerald-100' : ''}>
-                  {t(`السوق المصري (${totalCatalogCount})`, `Egypt Market (${totalCatalogCount})`)}
-                </span>
-              ),
-              icon: <Coins className="text-emerald-600 dark:text-emerald-300" aria-hidden="true" />,
-            },
-            {
-              value: 'safety',
-              label: (
-                <span className={directoryTab === 'safety' ? 'text-cyan-800 dark:text-cyan-100' : ''}>
-                  {t(
-                    `أمان الاستقبال (${EGYPTIAN_DRUG_FORMULARY.length})`,
-                    `ER Safety (${EGYPTIAN_DRUG_FORMULARY.length})`
-                  )}
-                </span>
-              ),
-              icon: <ShieldCheck className="text-cyan-600 dark:text-cyan-300" aria-hidden="true" />,
-            },
-          ]}
-        />
-      ) : (
-        <div className="lg-segmented grid grid-cols-2 gap-1.5">
+    <div dir={dir} className="space-y-4 animate-fade-in pb-4">
+      {/* 1. Single Clean Unified Top Navigation Row (Zero floating overlapping bars!) */}
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        {onBack ? (
           <button
             type="button"
             data-sound="soft-tap"
-            onClick={() => setDirectoryTab('market')}
-            className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-              directoryTab === 'market'
-                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-700/75 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 active:scale-95 transition shrink-0 shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08)]"
           >
-            <Coins className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="tabular-nums">
-              {t(`السوق المصري (${totalCatalogCount})`, `Egypt Market (${totalCatalogCount})`)}
-            </span>
+            <BackIcon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+            <span>{t('أدواتي', 'Tools')}</span>
           </button>
+        ) : (
+          <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+            {t('دليل الأدوية', 'Drug Directory')}
+          </div>
+        )}
 
+        {/* Compact Clean Mode Switcher */}
+        <div
+          role="tablist"
+          aria-label={t('نوع البحث الدوائي', 'Drug search mode')}
+          className="inline-flex items-center p-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={directoryTab === 'market'}
             data-sound="soft-tap"
-            onClick={() => setDirectoryTab('safety')}
-            className={`py-2.5 px-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-              directoryTab === 'safety'
-                ? 'bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300'
+            onClick={() => {
+              setDirectoryTab('market');
+              setMarketFilter('all');
+            }}
+            className={`px-3 py-1.5 rounded-full text-[11.5px] font-bold transition-all cursor-pointer ${
+              directoryTab === 'market'
+                ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-200 shadow-[0_1px_4px_rgba(15,23,42,0.10)]'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="tabular-nums">
-              {t(
-                `أمان الاستقبال (${EGYPTIAN_DRUG_FORMULARY.length})`,
-                `ER Safety (${EGYPTIAN_DRUG_FORMULARY.length})`
-              )}
-            </span>
+            {t('السوق المصري', 'Egypt Market')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={directoryTab === 'safety'}
+            data-sound="soft-tap"
+            onClick={() => {
+              setDirectoryTab('safety');
+              setSafetyFilter('all');
+            }}
+            className={`px-3 py-1.5 rounded-full text-[11.5px] font-bold transition-all cursor-pointer ${
+              directoryTab === 'safety'
+                ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-200 shadow-[0_1px_4px_rgba(15,23,42,0.10)]'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            {t('أمان الاستقبال', 'ER Safety')}
           </button>
         </div>
-      )}
+      </div>
 
-      {/* Search Bar */}
+      {/* 2. Focal Spotlight Search Input */}
       <div className="relative">
         <Search
-          className={`w-4 h-4 text-slate-400 absolute ${
-            isEn ? 'left-3.5' : 'right-3.5'
-          } top-1/2 -translate-y-1/2`}
+          className={`w-[18px] h-[18px] text-teal-600 dark:text-teal-400 absolute ${
+            isEn ? 'left-4' : 'right-4'
+          } top-1/2 -translate-y-1/2 pointer-events-none`}
+          aria-hidden="true"
         />
         <input
+          ref={searchInputRef}
           type="text"
+          inputMode="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          spellCheck={false}
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            if (e.target.value.trim()) {
+              if (marketFilter === 'favorites') setMarketFilter('all');
+              if (safetyFilter === 'favorites') setSafetyFilter('all');
+            }
+          }}
           placeholder={
             directoryTab === 'market'
               ? t(
-                  'ابحث بالاسم التجاري عربي/إنجليزي أو المادة الفعالة (مثلاً: Concor، اوجمنتين)...',
-                  'Search trade name, Arabic name, or active ingredient (e.g. Concor, Augmentin)...'
+                  'ابحث بالاسم التجاري أو المادة الفعالة...',
+                  'Search trade name or active ingredient...'
                 )
               : t(
-                  'ابحث في أدوية أمان الاستقبال (مثلاً: Plavix، Xone، Clexane)...',
-                  'Search ER safety formulary (e.g. Plavix, Cefaxone, Clexane)...'
+                  'ابحث في أدوية أمان الاستقبال...',
+                  'Search ER drug safety formulary...'
                 )
           }
-          className={`w-full rounded-2xl bg-white/85 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-700/70 ${
-            isEn ? 'pl-10 pr-9' : 'pr-10 pl-9'
-          } py-3 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40`}
+          className={`w-full rounded-[20px] bg-white dark:bg-[#111f35] border border-slate-200/90 dark:border-slate-700/80 shadow-[0_6px_22px_-12px_rgba(15,23,42,0.16)] dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.55)] ${
+            isEn ? 'pl-11 pr-10' : 'pr-11 pl-10'
+          } py-3.5 text-[13.5px] font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-teal-500/70 focus:ring-4 focus:ring-teal-500/12 transition`}
         />
         {search && (
           <button
             type="button"
+            data-sound="soft-tap"
             aria-label={t('مسح البحث', 'Clear search')}
-            onClick={() => setSearch('')}
-            className={`w-6 h-6 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 flex items-center justify-center absolute ${
+            onClick={() => {
+              setSearch('');
+              searchInputRef.current?.focus();
+            }}
+            className={`w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center absolute ${
               isEn ? 'right-2.5' : 'left-2.5'
-            } top-1/2 -translate-y-1/2`}
+            } top-1/2 -translate-y-1/2 transition cursor-pointer`}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {directoryTab === 'market' ? (
-        <>
-          {/* Filter Pills */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {marketFilterPills.map((pill) => (
+      {/* 3. STRICT SEARCH-FIRST EMPTY STATE (Zero drug cards shown until user types in search!) */}
+      {!shouldShowResults ? (
+        <section className="rounded-[26px] bg-white/82 dark:bg-[#0f1d33]/80 border border-slate-200/75 dark:border-slate-800/80 px-5 py-7 text-center space-y-5 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.12)]">
+          <div className="space-y-2">
+            <div className="w-12 h-12 rounded-2xl bg-teal-500/10 dark:bg-teal-400/12 border border-teal-500/20 text-teal-700 dark:text-teal-300 flex items-center justify-center mx-auto">
+              {directoryTab === 'market' ? (
+                <Pill className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+              )}
+            </div>
+            <h2 className="text-[15px] font-extrabold text-slate-900 dark:text-white">
+              {directoryTab === 'market'
+                ? t('دليل الأدوية والبدائل المصرية', 'Egyptian Drug & Alternatives Finder')
+                : t('فحص أمان أدوية الاستقبال', 'ER Drug Safety Checker')}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-6 max-w-xs mx-auto">
+              {directoryTab === 'market'
+                ? t(
+                    `اكتب اسم الدواء بالعربي أو الإنجليزي أو المادة الفعالة للبحث الفوري في ${totalCatalogCount} دواء بالأسعار والبدائل بنفس التركيز.`,
+                    `Type any trade name or active ingredient to search ${totalCatalogCount} Egyptian market drugs with prices & exact-strength alternatives.`
+                  )
+                : t(
+                    `اكتب اسم الدواء لفحص أمان الحمل والرضاعة والكلى والضغط بسرعة في الاستقبال.`,
+                    `Type a drug name to check pregnancy, lactation, renal, and blood pressure safety instantly.`
+                  )}
+            </p>
+          </div>
+
+          {/* Quick Clinical Search Examples */}
+          <div className="space-y-2 pt-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400 dark:text-slate-500">
+              <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <span>{t('جرّب البحث السريع:', 'Quick search examples:')}</span>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {suggestions.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  dir="ltr"
+                  data-sound="soft-tap"
+                  onClick={() => handleApplySuggestion(item)}
+                  className="px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-teal-500/12 dark:bg-slate-800/80 dark:hover:bg-teal-400/15 border border-slate-200/75 dark:border-slate-700/70 text-[11.5px] font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-800 dark:hover:text-teal-200 hover:border-teal-500/30 active:scale-95 transition cursor-pointer"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Recent Searches (only if user has searched before) */}
+          {recentSearches.length > 0 && (
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
+              <div className="flex items-center justify-between px-1">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 dark:text-slate-500">
+                  <Clock className="w-3 h-3" aria-hidden="true" />
+                  <span>{t('بحثك الأخير', 'Recent searches')}</span>
+                </span>
+                <button
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => {
+                    clearStoredRecentSearches();
+                    setRecentSearches([]);
+                  }}
+                  className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition cursor-pointer"
+                >
+                  {t('مسح', 'Clear')}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {recentSearches.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    data-sound="soft-tap"
+                    onClick={() => handleApplySuggestion(term)}
+                    className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 text-[11.5px] font-medium text-slate-600 dark:text-slate-300 hover:border-teal-500/40 active:scale-95 transition cursor-pointer"
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Optional Favorites Shortcut (only shown when user has saved favorites) */}
+          {((directoryTab === 'market' && favoriteMarketIds.size > 0) ||
+            (directoryTab === 'safety' && favoriteCuratedCount > 0)) && (
+            <div className="pt-2">
               <button
-                key={pill.id}
                 type="button"
                 data-sound="soft-tap"
-                onClick={() => setMarketFilter(pill.id)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition cursor-pointer ${
-                  marketFilter === pill.id
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-white/75 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/50'
-                }`}
+                onClick={() => {
+                  if (directoryTab === 'market') setMarketFilter('favorites');
+                  else setSafetyFilter('favorites');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-500/10 hover:bg-amber-500/16 border border-amber-500/25 text-xs font-bold text-amber-700 dark:text-amber-300 active:scale-95 transition cursor-pointer"
               >
-                {pill.label}
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
+                <span>
+                  {directoryTab === 'market'
+                    ? t(
+                        `عرض المفضلة (${favoriteMarketIds.size})`,
+                        `View Favorites (${favoriteMarketIds.size})`
+                      )
+                    : t(
+                        `عرض المفضلة (${favoriteCuratedCount})`,
+                        `View Favorites (${favoriteCuratedCount})`
+                      )}
+                </span>
               </button>
-            ))}
+            </div>
+          )}
+        </section>
+      ) : directoryTab === 'market' ? (
+        /* 4A. MARKET SEARCH RESULTS */
+        <div className="space-y-3">
+          {/* Compact Filter Rail (only appears while searching or viewing favorites) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            {showingMarketFavorites && !hasActiveSearch ? (
+              <button
+                type="button"
+                data-sound="soft-tap"
+                onClick={() => setMarketFilter('all')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-800 dark:text-amber-200 cursor-pointer"
+              >
+                <Star className="w-3 h-3 fill-amber-400" aria-hidden="true" />
+                <span>{t('الأدوية المفضلة', 'Favorite Drugs')}</span>
+                <X className="w-3 h-3 opacity-70" aria-hidden="true" />
+              </button>
+            ) : (
+              marketFilterPills.map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => setMarketFilter(pill.id)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition cursor-pointer ${
+                    marketFilter === pill.id
+                      ? 'bg-slate-900 text-white dark:bg-teal-500 dark:text-slate-950 shadow-sm'
+                      : 'bg-white/85 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))
+            )}
           </div>
 
           {loadingMarket ? (
@@ -392,49 +624,49 @@ export const DrugDirectoryView: React.FC = () => {
               )}
             />
           ) : marketError ? (
-            <div className="ios-card-quiet p-5 text-center space-y-2 text-xs text-amber-700 dark:text-amber-300">
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-amber-300/60 dark:border-amber-500/30 p-5 text-center space-y-2.5 text-xs text-amber-800 dark:text-amber-300">
               <p>
                 {t(
-                  'تعذر تحميل قاعدة الأدوية الكاملة حالياً. يمكنك استخدام دليل الأمان السريع.',
-                  'Unable to load the full market database right now. You can still use the ER Safety Guide.'
+                  'تعذر تحميل قاعدة الأدوية الكاملة حالياً. تقدر تستخدم دليل أمان الاستقبال.',
+                  'Unable to load the full market database right now. You can still use ER Safety.'
                 )}
               </p>
               <button
                 type="button"
                 onClick={() => setDirectoryTab('safety')}
-                className="ios-btn-subtle px-4 py-2 text-xs font-bold"
+                className="px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold cursor-pointer"
               >
-                {t(
-                  `فتح دليل أمان الاستقبال (${EGYPTIAN_DRUG_FORMULARY.length})`,
-                  `Open ER Safety Guide (${EGYPTIAN_DRUG_FORMULARY.length})`
-                )}
+                {t('فتح أمان الاستقبال', 'Open ER Safety')}
               </button>
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 <span>
                   {t(
-                    `عرض ${marketSearchResult.items.length} من أصل ${marketSearchResult.totalMatched.toLocaleString('en-US')} دواء`,
-                    `Showing ${marketSearchResult.items.length} of ${marketSearchResult.totalMatched.toLocaleString('en-US')} products`
+                    `${marketSearchResult.totalMatched.toLocaleString('en-US')} نتيجة مطابقة`,
+                    `${marketSearchResult.totalMatched.toLocaleString('en-US')} matching products`
                   )}
                 </span>
-                {marketFilter === 'all' && !debouncedSearch.trim() && (
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-300 font-semibold">
-                    {t('مرتبة من الأوفر سعراً', 'Sorted lowest price first')}
-                  </span>
-                )}
+                <span className="text-[10.5px] text-slate-400 dark:text-slate-500">
+                  {t('اضغط أي دواء للبدائل بنفس التركيز', 'Tap any drug for exact-strength alts')}
+                </span>
               </div>
 
               {marketSearchResult.items.length === 0 ? (
-                <div className="ios-card-quiet p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                  {t(
-                    'لا توجد أدوية مطابقة لهذا البحث أو الفلتر في قاعدة السوق المصري.',
-                    'No Egyptian market products match your search or filter.'
-                  )}
+                <div className="rounded-2xl bg-white/85 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-6 text-center space-y-1.5">
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    {t('مفيش أدوية مطابقة للبحث ده', 'No matching drugs found')}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {t(
+                      'جرّب تكتب أول 4 حروف من الاسم التجاري أو المادة الفعالة بدون تركيز.',
+                      'Try typing the first 4 letters of the trade name or active ingredient.'
+                    )}
+                  </p>
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {marketSearchResult.items.map((drug) => {
                     const favKey = `eg-${drug.id}`;
                     const starred = favorites.drugs.includes(favKey);
@@ -442,34 +674,33 @@ export const DrugDirectoryView: React.FC = () => {
                     const altCount = meta?.altCount || 0;
                     const hasCuratedSafety = meta?.hasCuratedSafety || false;
                     const strengthLabel = meta?.strengthLabel || null;
+
                     return (
                       <div
                         key={drug.id}
-                        className={`drug-row-virtual w-full ${
+                        className={`drug-row-virtual rounded-2xl bg-white/95 dark:bg-[#111f35] border border-slate-200/80 dark:border-slate-800 hover:border-teal-500/45 dark:hover:border-teal-400/40 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.08)] p-3.5 transition-colors duration-150 space-y-2 ${
                           isEn ? 'text-left' : 'text-right'
-                        } ios-card-quiet p-3.5 hover:border-emerald-400/50 transition-[transform,opacity] duration-150 ease-out space-y-2`}
+                        }`}
                       >
-                        <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start justify-between gap-2.5">
                           <button
                             type="button"
                             data-sound="term"
-                            onClick={() => openMarketDrugById(drug.id)}
+                            onClick={() => handleOpenMarketDrug(drug.id, drug.name)}
                             className={`min-w-0 flex-1 ${
                               isEn ? 'text-left' : 'text-right'
                             } space-y-0.5 cursor-pointer`}
                           >
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span
-                                dir="ltr"
-                                style={{ unicodeBidi: 'isolate' }}
-                                className="text-sm font-bold text-slate-900 dark:text-white leading-snug"
-                              >
-                                {drug.name}
-                              </span>
+                            <div
+                              dir="ltr"
+                              style={{ unicodeBidi: 'isolate' }}
+                              className="text-[14px] font-bold text-slate-900 dark:text-white leading-snug"
+                            >
+                              {drug.name}
                             </div>
 
                             {isAr && drug.arabic && (
-                              <p className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
+                              <p className="text-[12px] text-slate-600 dark:text-slate-300 truncate">
                                 {drug.arabic}
                               </p>
                             )}
@@ -478,26 +709,26 @@ export const DrugDirectoryView: React.FC = () => {
                               <p
                                 dir="ltr"
                                 style={{ unicodeBidi: 'isolate' }}
-                                className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 truncate"
+                                className="text-[11.5px] font-medium text-teal-700 dark:text-teal-300 truncate pt-0.5"
                               >
                                 {drug.active}
                               </p>
                             )}
                           </button>
 
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               data-sound="term"
-                              onClick={() => openMarketDrugById(drug.id)}
-                              className={`${isEn ? 'text-right' : 'text-left'} cursor-pointer`}
+                              onClick={() => handleOpenMarketDrug(drug.id, drug.name)}
+                              className="cursor-pointer"
                             >
                               {drug.price > 0 ? (
-                                <span className="inline-block px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30 text-xs font-extrabold tabular-nums">
+                                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white text-[12px] font-extrabold tabular-nums">
                                   {formatEgpPrice(drug.price, lang)} {currencyLabel}
                                 </span>
                               ) : (
-                                <span className="inline-block px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-semibold">
+                                <span className="inline-flex items-center px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10.5px] font-semibold">
                                   {t('غير مسعّر', 'Unpriced')}
                                 </span>
                               )}
@@ -512,10 +743,10 @@ export const DrugDirectoryView: React.FC = () => {
                                   : t('إضافة للمفضلة', 'Add to favorites')
                               }
                               onClick={() => toggleFavorite('drugs', favKey)}
-                              className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer ${
+                              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer ${
                                 starred
-                                  ? 'bg-amber-400/20 text-amber-500'
-                                  : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-amber-500'
+                                  ? 'bg-amber-400/15 text-amber-500'
+                                  : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-500'
                               }`}
                             >
                               <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
@@ -523,11 +754,12 @@ export const DrugDirectoryView: React.FC = () => {
                           </div>
                         </div>
 
+                        {/* Calm Metadata Strip (Monochrome neutral — zero rainbow pills) */}
                         <button
                           type="button"
                           data-sound="term"
-                          onClick={() => openMarketDrugById(drug.id)}
-                          className={`w-full flex items-center gap-1.5 flex-wrap text-[10px] ${
+                          onClick={() => handleOpenMarketDrug(drug.id, drug.name)}
+                          className={`w-full pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-x-2.5 gap-y-1 flex-wrap text-[11px] text-slate-500 dark:text-slate-400 ${
                             isEn ? 'text-left' : 'text-right'
                           } cursor-pointer`}
                         >
@@ -535,35 +767,34 @@ export const DrugDirectoryView: React.FC = () => {
                             <span
                               dir="ltr"
                               style={{ unicodeBidi: 'isolate' }}
-                              className="px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-800 dark:text-teal-200 font-bold tabular-nums"
+                              className="font-bold text-slate-700 dark:text-slate-200 tabular-nums"
                             >
                               {strengthLabel}
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
-                            {getRouteSubtypeLabel(drug.routeSubtype, lang)}
-                          </span>
+                          <span>{getRouteSubtypeLabel(drug.routeSubtype, lang)}</span>
                           {altCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold">
+                            <span className="font-semibold text-teal-700 dark:text-teal-300">
+                              ·{' '}
                               {t(
-                                `${altCount} بديل بنفس المادة والتركيز`,
-                                `${altCount} exact-strength ${altCount === 1 ? 'alt' : 'alts'}`
+                                `${altCount} بديل بنفس التركيز`,
+                                `${altCount} exact ${altCount === 1 ? 'alt' : 'alts'}`
                               )}
                             </span>
                           )}
                           {hasCuratedSafety && (
-                            <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold inline-flex items-center gap-0.5">
-                              <ShieldCheck className="w-3 h-3" />
-                              <span>{t('أمان موثق', 'Verified Safety')}</span>
+                            <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
+                              · <ShieldCheck className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                              <span>{t('أمان موثق', 'Safety')}</span>
                             </span>
                           )}
                           {drug.company && (
                             <span
                               dir="ltr"
                               style={{ unicodeBidi: 'isolate' }}
-                              className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 truncate max-w-[140px]"
+                              className="inline-flex items-center gap-1 text-slate-400 dark:text-slate-500 truncate max-w-[130px]"
                             >
-                              <Building2 className="w-3 h-3 shrink-0" />
+                              <Building2 className="w-3 h-3 shrink-0" aria-hidden="true" />
                               <span className="truncate">{drug.company}</span>
                             </span>
                           )}
@@ -577,13 +808,13 @@ export const DrugDirectoryView: React.FC = () => {
                       type="button"
                       data-sound="soft-tap"
                       onClick={() => setVisibleLimit((prev) => prev + 30)}
-                      className="w-full py-3 rounded-2xl ios-btn-subtle text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-3 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-teal-500/40 flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      <ChevronDown className="w-4 h-4" />
+                      <ChevronDown className="w-4 h-4" aria-hidden="true" />
                       <span>
                         {t(
                           `عرض المزيد (${Math.min(30, marketSearchResult.totalMatched - visibleLimit)} دواء إضافي)`,
-                          `Load more (${Math.min(30, marketSearchResult.totalMatched - visibleLimit)} more products)`
+                          `Load more (${Math.min(30, marketSearchResult.totalMatched - visibleLimit)} more)`
                         )}
                       </span>
                     </button>
@@ -592,33 +823,46 @@ export const DrugDirectoryView: React.FC = () => {
               )}
             </>
           )}
-        </>
+        </div>
       ) : (
-        <>
-          {/* Curated ER Safety Filter Pills */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {safetyFilterPills.map((pill) => (
+        /* 4B. CURATED ER SAFETY SEARCH RESULTS */
+        <div className="space-y-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            {showingSafetyFavorites && !hasActiveSearch ? (
               <button
-                key={pill.id}
                 type="button"
                 data-sound="soft-tap"
-                onClick={() => setSafetyFilter(pill.id)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition cursor-pointer ${
-                  safetyFilter === pill.id
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-white/75 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/50'
-                }`}
+                onClick={() => setSafetyFilter('all')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-800 dark:text-amber-200 cursor-pointer"
               >
-                {pill.label}
+                <Star className="w-3 h-3 fill-amber-400" aria-hidden="true" />
+                <span>{t('المفضلة', 'Favorites')}</span>
+                <X className="w-3 h-3 opacity-70" aria-hidden="true" />
               </button>
-            ))}
+            ) : (
+              safetyFilterPills.map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  data-sound="soft-tap"
+                  onClick={() => setSafetyFilter(pill.id)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition cursor-pointer ${
+                    safetyFilter === pill.id
+                      ? 'bg-slate-900 text-white dark:bg-teal-500 dark:text-slate-950 shadow-sm'
+                      : 'bg-white/85 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))
+            )}
           </div>
 
           {filteredCuratedDrugs.length === 0 ? (
-            <div className="ios-card-quiet p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-2xl bg-white/85 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
               {t(
-                'لا توجد أدوية مطابقة لهذا البحث أو الفلتر.',
-                'No curated ER drugs match your search or filter.'
+                'مفيش أدوية مطابقة في دليل أمان الاستقبال. جرّب البحث في «السوق المصري».',
+                'No curated ER drugs match your search. Try switching to Egypt Market.'
               )}
             </div>
           ) : (
@@ -629,24 +873,25 @@ export const DrugDirectoryView: React.FC = () => {
                 const marketHit = curatedMarketHits.get(drug.id) ?? null;
                 const exactAltsCount =
                   marketHit && marketIndex ? getSameActiveCount(marketIndex, marketHit) : 0;
+
                 return (
                   <div
                     key={drug.id}
-                    className={`w-full ${
+                    className={`rounded-2xl bg-white/95 dark:bg-[#111f35] border border-slate-200/80 dark:border-slate-800 hover:border-teal-500/45 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.08)] p-3.5 transition space-y-2.5 ${
                       isEn ? 'text-left' : 'text-right'
-                    } ios-card-quiet p-3.5 hover:border-emerald-400/50 transition space-y-2.5`}
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"
                         data-sound="term"
-                        onClick={() => openDrugByName(drug.name)}
+                        onClick={() => handleOpenCuratedDrug(drug.name)}
                         className={`flex items-center gap-2.5 min-w-0 flex-1 ${
                           isEn ? 'text-left' : 'text-right'
                         } cursor-pointer`}
                       >
-                        <span className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                          <Pill className="w-4 h-4" />
+                        <span className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                          <Pill className="w-4 h-4" aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -658,20 +903,21 @@ export const DrugDirectoryView: React.FC = () => {
                               {drug.name}
                             </span>
                             {marketHit && marketHit.price > 0 && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 tabular-nums">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 tabular-nums">
                                 {formatEgpPrice(marketHit.price, lang)} {currencyLabel}
                               </span>
                             )}
                             {exactAltsCount > 0 && (
-                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                              <span className="text-[10.5px] font-semibold text-teal-700 dark:text-teal-300">
+                                ·{' '}
                                 {t(
                                   `${exactAltsCount} بديل بنفس التركيز`,
-                                  `${exactAltsCount} exact-strength ${exactAltsCount === 1 ? 'alt' : 'alts'}`
+                                  `${exactAltsCount} exact ${exactAltsCount === 1 ? 'alt' : 'alts'}`
                                 )}
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate mt-0.5">
+                          <p className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                             {drug.activeIngredient}
                           </p>
                         </div>
@@ -686,10 +932,10 @@ export const DrugDirectoryView: React.FC = () => {
                             : t('إضافة للمفضلة', 'Add to favorites')
                         }
                         onClick={() => toggleFavorite('drugs', drug.id)}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer ${
+                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer ${
                           starred
-                            ? 'bg-amber-400/20 text-amber-500'
-                            : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-amber-500'
+                            ? 'bg-amber-400/15 text-amber-500'
+                            : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-500'
                         }`}
                       >
                         <Star className={`w-4 h-4 ${starred ? 'fill-amber-400' : ''}`} aria-hidden="true" />
@@ -700,7 +946,7 @@ export const DrugDirectoryView: React.FC = () => {
                     <button
                       type="button"
                       data-sound="term"
-                      onClick={() => openDrugByName(drug.name)}
+                      onClick={() => handleOpenCuratedDrug(drug.name)}
                       className="w-full grid grid-cols-4 gap-1.5 text-[10px] cursor-pointer"
                     >
                       <div
@@ -708,7 +954,7 @@ export const DrugDirectoryView: React.FC = () => {
                           drug.safety.pregnancy.level
                         )}`}
                       >
-                        <Baby className="w-3 h-3 shrink-0" />
+                        <Baby className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span className="truncate">
                           {t('حمل:', 'Preg:')} {safetyShortText(drug.safety.pregnancy.level, t)}
                         </span>
@@ -718,7 +964,7 @@ export const DrugDirectoryView: React.FC = () => {
                           drug.safety.lactation.level
                         )}`}
                       >
-                        <HeartHandshake className="w-3 h-3 shrink-0" />
+                        <HeartHandshake className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span className="truncate">
                           {t('رضاعة:', 'Lact:')} {safetyShortText(drug.safety.lactation.level, t)}
                         </span>
@@ -728,7 +974,7 @@ export const DrugDirectoryView: React.FC = () => {
                           drug.safety.renal.level
                         )}`}
                       >
-                        <Droplets className="w-3 h-3 shrink-0" />
+                        <Droplets className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span className="truncate">
                           {t('كلى:', 'Renal:')} {safetyShortText(drug.safety.renal.level, t)}
                         </span>
@@ -738,7 +984,7 @@ export const DrugDirectoryView: React.FC = () => {
                           drug.safety.hypertension.level
                         )}`}
                       >
-                        <Activity className="w-3 h-3 shrink-0" />
+                        <Activity className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span className="truncate">
                           {t('ضغط:', 'HTN:')} {safetyShortText(drug.safety.hypertension.level, t)}
                         </span>
@@ -749,7 +995,7 @@ export const DrugDirectoryView: React.FC = () => {
               })}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );
