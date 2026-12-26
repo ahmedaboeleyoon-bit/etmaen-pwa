@@ -1465,6 +1465,852 @@ check(
   `got ${zarzio30Res?.name} (${zarzio30Res?.canonicalStrength})`
 );
 
+// ============================================================================
+// PART 8: ER Group 2 (rx-162 .. rx-168) Toxicology, Withdrawal & Environmental
+//         All 12 Drug-Matcher Bug Fixes, Strict Alternatives & Token Guardrails
+// ============================================================================
+
+// 8A. Unit Assertions: Depot IM-Only Guard, Leucovorin Vial Mass, Atropine 0.1%=1mg/ml, Flumazenil /ml
+check(
+  'Bug 1 unit: Haloprol Decanoas 100mg/ml forces im_only (NEVER both/IV!)',
+  mod.extractInjectableRoute('haloprol decanoas 100mg/ml 5 amp', 'هالوبرول ديكانواس 100 مجم / مل 5 امبولات') === 'im_only'
+);
+check(
+  'Bug 1 unit: Haldol Decanoas 50mg/ml forces im_only (NEVER both/IV!)',
+  mod.extractInjectableRoute('haldol decanoas 50 mg/ml amp', 'هالدول 50مجم/مل امبول') === 'im_only'
+);
+check(
+  'Bug 1 unit: Haloperidol Retard 100mg/ml forces im_only',
+  mod.extractInjectableRoute('haloperidol retard 100mg/ml i.m. amp', 'هالوبيريدول ريتارد 100مجم/مل امبول') === 'im_only'
+);
+check(
+  'Bug 1 unit: SC depot (Eligard SC) remains sc_only',
+  mod.extractInjectableRoute('eligard 45mg 6-months depot pd. for sc inj', 'اليجارد 45مجم 6 شهور مخزن للحقن تحت الجلد') === 'sc_only'
+);
+check(
+  'Bug 1 live DB: Haloprol Decanoas (id=20238) & Haldol Decanoas (id=5905) are im_only',
+  index.byId.get(20238)?.injectableRoute === 'im_only' &&
+    index.byId.get(5905)?.injectableRoute === 'im_only',
+  `got 20238=${index.byId.get(20238)?.injectableRoute}, 5905=${index.byId.get(5905)?.injectableRoute}`
+);
+check(
+  'Bug 6 unit: Calcium Folinate 50mg/5ml (300mg) vial extracts total 300mg (NOT 50mg!)',
+  mod.extractCanonicalStrength('calcium folinate 50mg/5ml (300mg) vial', '', 'injectable', 'calcium folinate') === '300mg'
+);
+check(
+  'Bug 6 unit: Calcium Folinate Stada 10mg/ml (1g) vial extracts total 1000mg',
+  mod.extractCanonicalStrength('calcium folinate stada 10mg/ml (1g) vial', '', 'injectable', 'calcium folinate') === '1000mg'
+);
+check(
+  'Bug 6 unit: Folinobiogen 50mg/5ml & Bendafolin 50mg unify to 50mg',
+  mod.extractCanonicalStrength('folinobiogen 50mg/5ml vial', '', 'injectable', 'calcium folinate') === '50mg' &&
+    mod.extractCanonicalStrength('bendafolin 50mg soln. for i.m./i.v. inj. or inf', '', 'injectable', 'calcium folinate') === '50mg'
+);
+check(
+  'Bug 6 live DB: All 4 fragmented Leucovorin DB activeKeys unify to calcium folinate',
+  index.byId.get(7221)?.canonicalActiveKey === 'calcium folinate' &&
+    index.byId.get(15059)?.canonicalActiveKey === 'calcium folinate' &&
+    index.byId.get(19281)?.canonicalActiveKey === 'calcium folinate' &&
+    index.byId.get(4726)?.canonicalActiveKey === 'calcium folinate',
+  `got [${[7221, 15059, 19281, 4726].map((id) => index.byId.get(id)?.canonicalActiveKey).join(', ')}]`
+);
+check(
+  'Bug 9 live DB: Anexate (id=733) canonicalActiveKey === flumazenil (NOT "flumazenil / ml")',
+  index.byId.get(733)?.canonicalActiveKey === 'flumazenil',
+  `got ${index.byId.get(733)?.canonicalActiveKey}`
+);
+check(
+  'Bug 12 live DB: Atropine Sulphate 0.1% Memphis (id=14591) canonicalStrength === 1mg/ml',
+  index.byId.get(14591)?.canonicalStrength === '1mg/ml',
+  `got ${index.byId.get(14591)?.canonicalStrength}`
+);
+check(
+  'Bug 12 live DB: Deltrexone (id=3401) unifies to naltrexone & Buscopan (id=15571,15572) unify to hyoscine butylbromide',
+  index.byId.get(3401)?.canonicalActiveKey === 'naltrexone' &&
+    index.byId.get(15571)?.canonicalActiveKey === 'hyoscine butylbromide' &&
+    index.byId.get(15572)?.canonicalActiveKey === 'hyoscine butylbromide',
+  `got 3401=${index.byId.get(3401)?.canonicalActiveKey}, 15571=${index.byId.get(15571)?.canonicalActiveKey}, 15572=${index.byId.get(15572)?.canonicalActiveKey}`
+);
+
+// 8B. All 12 Bug Fixes + Group 2 ER Drugs/Antidotes Click Resolution Assertions
+const erGroup2ClickCases = [
+  // Bug 1 (FATAL): Haloperidol must NEVER resolve to depot/decanoas/retard!
+  {
+    label: 'Bug 1a (FATAL): Haloperidol 2.5mg IV -> halonace 5mg/ml (NEVER decanoas/retard/depot!)',
+    query: 'Haloperidol',
+    ctx: 'Haloperidol 2.5mg IV adjunct after adequate Benzodiazepines in DT',
+    assert: (d) =>
+      d.nameLower.startsWith('halonace ') &&
+      d.canonicalActiveKey === 'haloperidol' &&
+      d.canonicalStrength === '5mg/ml' &&
+      d.routeSubtype === 'injectable' &&
+      d.injectableRoute !== 'im_only' &&
+      !/decanoa|retard|depot/i.test(d.name),
+  },
+  {
+    label: 'Bug 1b (FATAL): Haloperidol 0.5-1mg IV -> halonace 5mg/ml (NEVER depot!)',
+    query: 'Haloperidol',
+    ctx: 'Elderly delirium: Haloperidol 0.5-1mg IV slow',
+    assert: (d) =>
+      d.canonicalActiveKey === 'haloperidol' &&
+      d.canonicalStrength === '5mg/ml' &&
+      d.injectableRoute !== 'im_only' &&
+      !/decanoa|retard|depot/i.test(d.name),
+  },
+  {
+    label: 'Bug 1c: Haloperidol 5mg IM -> immediate-release 5mg/ml IM (NEVER depot!)',
+    query: 'Haloperidol',
+    ctx: 'Acute agitation: Haloperidol 5mg IM',
+    assert: (d) =>
+      d.canonicalActiveKey === 'haloperidol' &&
+      d.canonicalStrength === '5mg/ml' &&
+      d.routeSubtype === 'injectable' &&
+      !/decanoa|retard|depot/i.test(d.name),
+  },
+  {
+    label: 'Bug 1d: Bare Haloperidol -> immediate-release 5mg/ml (NEVER depot!)',
+    query: 'Haloperidol',
+    ctx: 'Haloperidol in ER agitation protocol',
+    assert: (d) =>
+      d.canonicalActiveKey === 'haloperidol' &&
+      d.canonicalStrength === '5mg/ml' &&
+      !/decanoa|retard|depot/i.test(d.name),
+  },
+  {
+    label: 'Bug 1e: Haloperidol 5mg PO -> halonace 5mg oral tab',
+    query: 'Haloperidol',
+    ctx: 'Haloperidol 5mg PO BID',
+    assert: (d) =>
+      d.canonicalActiveKey === 'haloperidol' &&
+      d.canonicalStrength === '5mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 1f: Bare Haloprol -> haloprol 5mg/ml (NEVER haloprol decanoas 100mg/ml!)',
+    query: 'Haloprol',
+    ctx: 'Haloprol 5mg IM',
+    assert: (d) =>
+      d.nameLower.startsWith('haloprol 5mg/ml') &&
+      !/decanoa/i.test(d.name),
+  },
+  // Bug 2 (FATAL/HIGH): Dextrose 10%/25%/50% must NEVER resolve to Dextrose + NaCl 0.9% combo!
+  {
+    label: 'Bug 2a (FATAL/HIGH): Dextrose 10% IV -> plain glucose 10% (NEVER NaCl combo!)',
+    query: 'Dextrose 10%',
+    ctx: 'HIET dextrose infusion: Dextrose 10% IV',
+    assert: (d) =>
+      d.canonicalActiveKey === 'glucose' &&
+      !d.canonicalActiveKey.includes('+') &&
+      !d.nameLower.includes('sodium chloride') &&
+      d.canonicalStrength === '10%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 2b: Dextrose (token) in "Dextrose 10% IV" -> plain glucose 10% (NEVER NaCl combo!)',
+    query: 'Dextrose',
+    ctx: 'Dextrose 10% IV infusion at 0.5 g/kg/hr',
+    assert: (d) =>
+      d.canonicalActiveKey === 'glucose' &&
+      !d.nameLower.includes('sodium chloride') &&
+      d.canonicalStrength === '10%',
+  },
+  {
+    label: 'Bug 2c: Dextrose 25% IV -> plain glucose 25%',
+    query: 'Dextrose 25%',
+    ctx: 'Hypoglycemia / neuroglycopenia: Dextrose 25% IV bolus',
+    assert: (d) =>
+      d.canonicalActiveKey === 'glucose' &&
+      d.canonicalStrength === '25%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 2d: Dextrose 50% IV -> plain glucose 50%',
+    query: 'Dextrose 50%',
+    ctx: 'Central line HIET: Dextrose 50% IV',
+    assert: (d) =>
+      d.canonicalActiveKey === 'glucose' &&
+      d.canonicalStrength === '50%' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 3 (HIGH): Methyl Salicylate must NEVER resolve to methyl folate!
+  {
+    label: 'Bug 3 (HIGH): Methyl Salicylate -> topical Moov/Rubalgine (NEVER methyl folate!)',
+    query: 'Methyl Salicylate',
+    ctx: 'تسمم زيوت Methyl Salicylate (Moov / Rubalgine)',
+    assert: (d) =>
+      d.routeSubtype === 'dermal_topical' &&
+      !/folate/i.test(d.name) &&
+      d.canonicalActiveKey.includes('methyl salicylate'),
+  },
+  {
+    label: 'Deep Heat (bare) -> deep heat topical spray (methyl salicylate, NOT blank-active patch)',
+    query: 'Deep Heat',
+    ctx: 'تسمم زيوت موضعية مثل Moov أو Deep Heat أو Algason',
+    assert: (d) =>
+      d.nameLower.startsWith('deep heat ') &&
+      d.canonicalActiveKey.includes('methyl salicylate'),
+  },
+  // Bug 4 (HIGH): Biperiden 5mg IV, Trihexyphenidyl, Benztropine
+  {
+    label: 'Bug 4a (HIGH): Biperiden 5mg IV -> Akineton/Kinoprid 5mg/ml amp (NEVER oral 2mg!)',
+    query: 'Biperiden',
+    ctx: 'Acute dystonia: Biperiden 5mg IV slow',
+    assert: (d) =>
+      d.canonicalActiveKey === 'biperiden' &&
+      d.canonicalStrength === '5mg/ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 4b: Biperiden 2mg PO -> oral 2mg tablet',
+    query: 'Biperiden',
+    ctx: 'Biperiden 2mg PO BID',
+    assert: (d) =>
+      d.canonicalActiveKey === 'biperiden' &&
+      d.canonicalStrength === '2mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 4c (HIGH): Trihexyphenidyl 5mg -> Parkinol/Trixy 5mg (NEVER null!)',
+    query: 'Trihexyphenidyl',
+    ctx: 'Anticholinergic abuse: Trihexyphenidyl 5mg PO',
+    assert: (d) =>
+      d.canonicalActiveKey === 'trihexyphenidyl' &&
+      d.canonicalStrength === '5mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 4d (HIGH): Benztropine 2mg -> Cogentin 2mg (NEVER null!)',
+    query: 'Benztropine',
+    ctx: 'Benztropine 2mg PO',
+    assert: (d) =>
+      d.canonicalActiveKey === 'benztropine' &&
+      d.canonicalStrength === '2mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 4e: Benztropine 1mg IV -> Cogetropine mesylate 1mg/ml amp',
+    query: 'Benztropine',
+    ctx: 'Benztropine 1mg IV/IM',
+    assert: (d) =>
+      d.canonicalActiveKey === 'benztropine' &&
+      d.canonicalStrength === '1mg/ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 5 (HIGH): Phenobarbital 40mg/ml IM -> Sominaletta IM (NEVER oral 30mg!)
+  {
+    label: 'Bug 5a (HIGH): Phenobarbital 40mg/ml IM -> sominaletta 40mg/ml i.m. amp (NEVER oral!)',
+    query: 'Phenobarbital',
+    ctx: 'Phenobarbital 40mg/ml IM (Sominaletta IM-only in Egypt retail)',
+    assert: (d) =>
+      d.nameLower.startsWith('sominaletta ') &&
+      d.canonicalActiveKey === 'phenobarbital' &&
+      d.canonicalStrength === '40mg/ml' &&
+      d.routeSubtype === 'injectable' &&
+      d.injectableRoute === 'im_only',
+  },
+  {
+    label: 'Bug 5b: Phenobarbital 60mg PO -> phenobarbitone/sominal 60mg tab',
+    query: 'Phenobarbital',
+    ctx: 'Phenobarbital 60mg PO',
+    assert: (d) =>
+      d.canonicalActiveKey === 'phenobarbital' &&
+      d.canonicalStrength === '60mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  // Bug 6 (HIGH): Leucovorin / Calcium Folinate / Folinic Acid 50mg IV
+  {
+    label: 'Bug 6a (HIGH): Leucovorin 50mg IV -> 50mg IV vial (NEVER 100mg or 300mg!)',
+    query: 'Leucovorin',
+    ctx: 'Methanol cofactor: Leucovorin 50mg IV q6h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'calcium folinate' &&
+      d.canonicalStrength === '50mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 6b (HIGH): Folinic Acid 50mg IV -> 50mg IV vial (NEVER null!)',
+    query: 'Folinic Acid',
+    ctx: 'Folinic Acid 50mg IV q6h for Methanol toxicity',
+    assert: (d) =>
+      d.canonicalActiveKey === 'calcium folinate' &&
+      d.canonicalStrength === '50mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 6c: Calcium Folinate 50mg IV -> 50mg IV vial',
+    query: 'Calcium Folinate',
+    ctx: 'Calcium Folinate 50mg IV q6h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'calcium folinate' &&
+      d.canonicalStrength === '50mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 6d: Leucovorin 100mg IV -> 100mg IV vial (explicit 100mg overrides 50mg default)',
+    query: 'Leucovorin',
+    ctx: 'Leucovorin 100mg IV vial',
+    assert: (d) =>
+      d.canonicalActiveKey === 'calcium folinate' &&
+      d.canonicalStrength === '100mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 7 (HIGH): Bare Sodium Bicarbonate / NaHCO3 -> 8.4% IV (explicit 4.2%/5%/PO still override!)
+  {
+    label: 'Bug 7a (HIGH): Bare Sodium Bicarbonate -> 8.4% IV (NEVER 5%!)',
+    query: 'Sodium Bicarbonate',
+    ctx: 'TCA QRS > 100ms: Sodium Bicarbonate 1-2 mEq/kg IV bolus',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium bicarbonate' &&
+      d.canonicalStrength === '8.4%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7b (HIGH): Bare NaHCO3 -> 8.4% IV (NEVER oral 500mg or 5%!)',
+    query: 'NaHCO3',
+    ctx: 'NaHCO3 1-2 mEq/kg IV bolus',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium bicarbonate' &&
+      d.canonicalStrength === '8.4%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7c: Explicit Sodium Bicarbonate 4.2% IV -> 4.2% Pharco B vial',
+    query: 'Sodium Bicarbonate 4.2%',
+    ctx: 'Pediatric Sodium Bicarbonate 4.2% IV (0.5 mEq/ml)',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium bicarbonate' &&
+      d.canonicalStrength === '4.2%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7d: Explicit NaHCO3 500mg PO -> oral capsule',
+    query: 'NaHCO3',
+    ctx: 'CKD acidosis: NaHCO3 500mg PO TID',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium bicarbonate' &&
+      d.canonicalStrength === '500mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  // Bug 8 (HIGH): Lipid Emulsion / Intralipid / Lipofundin / Smoflipid -> 20% IV (NEVER 10% or TPN!)
+  {
+    label: 'Bug 8a (HIGH): Bare Lipid Emulsion -> Intralipid 20% IV (NEVER null, 10%, or Kabiven TPN!)',
+    query: 'Lipid Emulsion',
+    ctx: 'Refractory TCA arrest: Lipid Emulsion 1.5 ml/kg IV bolus',
+    assert: (d) =>
+      d.nameLower.startsWith('intralipid ') &&
+      d.canonicalStrength === '20%' &&
+      d.routeSubtype === 'injectable' &&
+      !/kabiven/i.test(d.name),
+  },
+  {
+    label: 'Bug 8b: Lipid Emulsion 20% -> Intralipid 20% IV',
+    query: 'Lipid Emulsion 20%',
+    ctx: 'Lipid Emulsion 20% IV rescue',
+    assert: (d) =>
+      d.canonicalStrength === '20%' &&
+      d.routeSubtype === 'injectable' &&
+      !/kabiven/i.test(d.name),
+  },
+  {
+    label: 'Bug 8c (HIGH): Bare Intralipid -> 20% IV (NEVER 10%!)',
+    query: 'Intralipid',
+    ctx: 'Intralipid 1.5 ml/kg IV bolus',
+    assert: (d) =>
+      d.nameLower.startsWith('intralipid ') &&
+      d.canonicalStrength === '20%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 8d: Explicit Intralipid 10% -> 10% overrides default',
+    query: 'Intralipid',
+    ctx: 'Avoid Intralipid 10% (half strength!)',
+    assert: (d) => d.nameLower.startsWith('intralipid ') && d.canonicalStrength === '10%',
+  },
+  {
+    label: 'Bug 8e (HIGH): Bare Lipofundin -> 20% IV (NEVER 10%!)',
+    query: 'Lipofundin',
+    ctx: 'Lipofundin IV rescue',
+    assert: (d) =>
+      d.nameLower.startsWith('lipofundin ') &&
+      d.canonicalStrength === '20%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 8f: Smoflipid -> Smoflipid 20% IV (NEVER SmofKabiven TPN!)',
+    query: 'Smoflipid',
+    ctx: 'Smoflipid 20% IV',
+    assert: (d) =>
+      d.nameLower.startsWith('smoflipid ') &&
+      d.canonicalStrength === '20%' &&
+      d.routeSubtype === 'injectable' &&
+      !/kabiven/i.test(d.name),
+  },
+  // Bug 9 (MED): Flumazenil / Anexate
+  {
+    label: 'Bug 9a (MED): Anexate 0.5mg/5ml IV -> unified flumazenil active',
+    query: 'Anexate',
+    ctx: 'Anexate 0.5mg/5ml IV (0.2mg = 2ml)',
+    assert: (d) =>
+      d.nameLower.startsWith('anexate ') &&
+      d.canonicalActiveKey === 'flumazenil' &&
+      d.canonicalStrength === '0.5mg/5ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 9b: Flumazenil 0.2mg IV -> 0.5mg/5ml IV amp',
+    query: 'Flumazenil',
+    ctx: 'Flumazenil 0.2mg IV over 30s',
+    assert: (d) =>
+      d.canonicalActiveKey === 'flumazenil' &&
+      d.canonicalStrength === '0.5mg/5ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 10 (MED): Anafranil, Regular Insulin, Macrogol
+  {
+    label: 'Bug 10a (MED): Anafranil 25mg -> anafronil 25mg (clomipramine; NEVER null!)',
+    query: 'Anafranil',
+    ctx: 'TCA overdose: Anafranil 25mg tabs',
+    assert: (d) =>
+      d.nameLower.startsWith('anafronil ') &&
+      d.canonicalActiveKey === 'clomipramine' &&
+      d.canonicalStrength === '25mg',
+  },
+  {
+    label: 'Bug 10b: Anafranil SR 75mg -> anafronil sr 75mg',
+    query: 'Anafranil',
+    ctx: 'Anafranil SR 75mg delayed toxicity',
+    assert: (d) =>
+      d.nameLower.startsWith('anafronil sr ') &&
+      d.canonicalActiveKey === 'clomipramine' &&
+      d.canonicalStrength === '75mg',
+  },
+  {
+    label: 'Bug 10c (MED): Regular Insulin -> Actrapid/Human R 100 IU/ml IV (NEVER null!)',
+    query: 'Regular Insulin',
+    ctx: 'HIET: Regular Insulin 1 U/kg IV bolus then 0.5-1 U/kg/hr',
+    assert: (d) =>
+      d.canonicalActiveKey === 'insulin neutral human' &&
+      d.canonicalStrength === '100iu/ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 10d (MED): Macrogol -> Fortrans/Movicol oral sachet (NEVER null!)',
+    query: 'Macrogol',
+    ctx: 'Whole-bowel irrigation: Macrogol 1.5-2 L/hr',
+    assert: (d) =>
+      (d.nameLower.startsWith('fortrans') || d.nameLower.startsWith('movicol')) &&
+      d.routeSubtype === 'oral_sachet',
+  },
+  // Bug 11 (MED): B-Com, Becozyme, Betolvex
+  {
+    label: 'Bug 11a (MED): B-Com IM/IV -> b-com i.m./i.v. 6 amp (NEVER null!)',
+    query: 'B-Com',
+    ctx: 'B-Com IM/IV ampoule',
+    assert: (d) =>
+      d.nameLower.startsWith('b-com i.m./i.v.') &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 11b: Becozyme -> becozyme i.m./i.v. 12 amp',
+    query: 'Becozyme',
+    ctx: 'Becozyme IM/IV (low B1)',
+    assert: (d) =>
+      d.nameLower.startsWith('becozyme i.m./i.v.') &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 11c: Betolvex -> betolvex 1mg/ml cyanocobalamine amp (NOT multivitamin tab!)',
+    query: 'Betolvex',
+    ctx: 'Betolvex is pure B12 with ZERO Thiamine',
+    assert: (d) =>
+      d.nameLower.startsWith('betolvex 1mg/ml') &&
+      d.canonicalActiveKey === 'cyanocobalamine' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 12 (MED): Naltrexone, Hyoscine, Atropine 0.1%, Lofexidine
+  {
+    label: 'Bug 12a: Naltrexone 50mg -> deltrexone/morfblock/revia 50mg (ak=naltrexone)',
+    query: 'Naltrexone',
+    ctx: 'NEVER give Naltrexone 50mg in acute opioid withdrawal',
+    assert: (d) =>
+      d.canonicalActiveKey === 'naltrexone' &&
+      d.canonicalStrength === '50mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 12b: Hyoscine 10mg PO -> Buscopan 10mg (ak=hyoscine butylbromide)',
+    query: 'Hyoscine',
+    ctx: 'Abdominal cramps: Hyoscine 10mg PO',
+    assert: (d) =>
+      d.canonicalActiveKey === 'hyoscine butylbromide' &&
+      d.canonicalStrength === '10mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 12c: Atropine 0.1% IV -> unified 1mg/ml injectable',
+    query: 'Atropine',
+    ctx: 'Symptomatic bradycardia: Atropine 1mg IV',
+    assert: (d) =>
+      d.canonicalActiveKey === 'atropine sulfate' &&
+      d.canonicalStrength === '1mg/ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 12d: Lofexidine 0.2mg -> Detoxydine/Hopdetox 0.2mg (Egypt registered!)',
+    query: 'Lofexidine',
+    ctx: 'Opioid withdrawal autonomic storm: Lofexidine 0.2mg PO',
+    assert: (d) =>
+      (d.nameLower.startsWith('detoxydine ') || d.nameLower.startsWith('hopdetox ')) &&
+      d.canonicalActiveKey === 'lofexidine' &&
+      d.canonicalStrength === '0.2mg',
+  },
+  // Key Group 2 ER Drugs & Antidotes End-to-End Click Checks
+  {
+    label: 'Group 2: GlucaGen 1mg/ml IV -> glucagen 1mg/ml vial',
+    query: 'GlucaGen',
+    ctx: 'BB overdose: GlucaGen 3-5mg IV bolus',
+    assert: (d) => d.nameLower.startsWith('glucagen ') && d.canonicalActiveKey === 'glucagon',
+  },
+  {
+    label: 'Group 2: Dopamine 200mg/5ml IV -> dopamine IV amp',
+    query: 'Dopamine',
+    ctx: 'Dopamine 200mg/5ml IV infusion',
+    assert: (d) => d.canonicalActiveKey === 'dopamine' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Group 2: Fortrans WBI -> fortrans 4 sachets',
+    query: 'Fortrans',
+    ctx: 'WBI for SR CCB: Fortrans 1.5-2 L/hr',
+    assert: (d) => d.nameLower.startsWith('fortrans ') && d.routeSubtype === 'oral_sachet',
+  },
+  {
+    label: 'Group 2: Isoptin Retard 240mg -> isoptin retard 240mg',
+    query: 'Isoptin Retard',
+    ctx: 'SR Verapamil OD: Isoptin Retard 240mg',
+    assert: (d) => d.nameLower.startsWith('isoptin retard') && d.canonicalStrength === '240mg',
+  },
+  {
+    label: 'Group 2: Sotalol 80mg -> Betasotal/Betacor 80mg',
+    query: 'Sotalol',
+    ctx: 'Sotalol 80mg QTc/TdP overdose',
+    assert: (d) => d.canonicalActiveKey === 'sotalol' && d.canonicalStrength === '80mg',
+  },
+  {
+    label: 'Group 2: Acetazolamide / Cidamex -> 250mg oral tab',
+    query: 'Acetazolamide',
+    ctx: 'STRICTLY BANNED in salicylate toxicity: Acetazolamide 250mg',
+    assert: (d) => d.canonicalActiveKey === 'acetazolamide' && d.canonicalStrength === '250mg',
+  },
+  {
+    label: 'Group 2: Rivastigmine / Exelon -> oral caps',
+    query: 'Rivastigmine',
+    ctx: 'Specialist backup: Rivastigmine 3mg PO',
+    assert: (d) => d.canonicalActiveKey === 'rivastigmine' && d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Group 2: Activated Charcoal -> pure charcoal (NEVER Eucarbon!)',
+    query: 'Activated Charcoal',
+    ctx: 'Activated Charcoal 1 g/kg max 50g PO/NG',
+    assert: (d) =>
+      d.canonicalActiveKey === 'activated charcoal' &&
+      !d.nameLower.includes('eucarbon'),
+  },
+  {
+    label: 'Group 2: Dexmedetomidine IV -> Precedex / Medrelaxmidine IV',
+    query: 'Dexmedetomidine',
+    ctx: 'Refractory ICU DT adjunct: Dexmedetomidine IV infusion',
+    assert: (d) => d.canonicalActiveKey === 'dexmedetomidine' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Group 2: Apo-Lorazepam 2mg PO -> apo-lorazepam 2mg tab',
+    query: 'Apo-Lorazepam',
+    ctx: 'Cirrhotic alcohol withdrawal: Apo-Lorazepam 2mg PO',
+    assert: (d) => d.nameLower.startsWith('apo-lorazepam ') && d.canonicalStrength === '2mg',
+  },
+  {
+    label: 'Group 2: Tetagam P 250 IU IM -> tetagam p 250 i.u./ml',
+    query: 'Tetagam P',
+    ctx: 'Electrical burn tetanus prophylaxis: Tetagam P 250 IU IM',
+    assert: (d) => d.nameLower.startsWith('tetagam p ') && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Group 2: Dermazin 1% -> silver sulfadiazine 1% cream',
+    query: 'Dermazin',
+    ctx: 'Do NOT apply Dermazin 1% before burn-center transfer',
+    assert: (d) =>
+      d.nameLower.startsWith('dermazin ') &&
+      d.canonicalActiveKey === 'silver sulfadiazine' &&
+      d.canonicalStrength === '1%',
+  },
+];
+
+for (const tc of erGroup2ClickCases) {
+  const res = mod.resolveClickedDrug(index, tc.query, tc.ctx);
+  check(
+    `ER2 Click: ${tc.label}`,
+    Boolean(res && tc.assert(res)),
+    res
+      ? `got id=${res.id} "${res.name}" [str=${res.canonicalStrength}, route=${res.routeSubtype}, inj=${res.injectableRoute}, ak=${res.canonicalActiveKey}, price=${res.price}]`
+      : 'got null'
+  );
+}
+
+// 8C. ER Group 2 Strict Alternatives Verification (ALL 4 invariants!)
+const erGroup2AltChecks = [
+  {
+    label: 'Bug 9: Anexate 0.5mg/5ml IV links to ALL 4 cheaper Egyptian Flumazenil brands',
+    query: 'Anexate',
+    ctx: 'Anexate 0.5mg/5ml IV',
+    assertAlts: (drug, alts) =>
+      alts.length === 4 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('benzovieri ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('anexnil ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('flumazenil inresa ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('rotamazenil ')),
+  },
+  {
+    label: 'Bug 6: Leucovorin 50mg IV has 5 true 50mg alternatives and NEVER includes 300mg/100mg/1g vials',
+    query: 'Leucovorin',
+    ctx: 'Leucovorin 50mg IV q6h',
+    assertAlts: (drug, alts) =>
+      alts.length >= 5 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('folinobiogen 50mg')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('bendafolin 50mg')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('calcifolinon 50')) &&
+      !alts.some((a) => /\(300mg\)|100mg|300mg|500mg|1g/i.test(a.name)),
+  },
+  {
+    label: 'Bug 6: Leucovorin 100mg IV links to 3 true 100mg vials (NEVER 50mg/200mg/500mg/1g!)',
+    query: 'Leucovorin',
+    ctx: 'Leucovorin 100mg IV',
+    assertAlts: (drug, alts) =>
+      alts.length === 3 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('folinobiogen 100mg')) &&
+      alts.some((a) => a.name.toLowerCase().includes('(100mg)')) &&
+      !alts.some((a) => /50mg|200mg|300mg|500mg|1g/i.test(a.name)),
+  },
+  {
+    label: 'Bug 1: Haloperidol 2.5mg IV (Halonace 5mg/ml) alternatives NEVER include decanoas/retard/peridol 100mg',
+    query: 'Haloperidol',
+    ctx: 'Haloperidol 2.5mg IV',
+    assertAlts: (drug, alts) =>
+      alts.length === 2 &&
+      !alts.some((a) => /decanoa|retard|depot|\bperidol\b|100mg|50mg/i.test(a.name)),
+  },
+  {
+    label: 'Bug 4: Biperiden 5mg IV (Akineton 5mg/ml) links to Kinoprid 5mg/ml',
+    query: 'Biperiden',
+    ctx: 'Biperiden 5mg IV',
+    assertAlts: (drug, alts) =>
+      alts.length === 1 && alts.some((a) => a.name.toLowerCase().startsWith('kinoprid 5mg/ml')),
+  },
+  {
+    label: 'Bug 4: Trihexyphenidyl 5mg (Trixy 5mg) links to Parkinol 5mg',
+    query: 'Trihexyphenidyl',
+    ctx: 'Trihexyphenidyl 5mg PO',
+    assertAlts: (drug, alts) =>
+      alts.length === 1 && alts.some((a) => a.name.toLowerCase().startsWith('parkinol 5mg')),
+  },
+  {
+    label: 'Bug 12: Deltrexone 50mg links to Morfblock, Revia & Anarcol (all naltrexone 50mg)',
+    query: 'Deltrexone',
+    ctx: 'Deltrexone 50mg PO',
+    assertAlts: (drug, alts) =>
+      alts.length >= 4 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('morfblock ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('revia ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('anarcol ')),
+  },
+  {
+    label: 'Bug 12: Buscopan 20mg/ml IV links to >= 6 Egyptian hyoscine butylbromide 20mg/ml amps',
+    query: 'Buscopan',
+    ctx: 'Buscopan 20mg/ml IV',
+    assertAlts: (drug, alts) =>
+      alts.length >= 6 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('butacid 20mg/ml')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('spasmocin 20mg/ml')),
+  },
+  {
+    label: 'Bug 12: Atropine 0.1% Memphis links to ALL 3 other Egyptian 1mg/ml Atropine amps',
+    query: 'Atropine',
+    ctx: 'Atropine 0.1% IV',
+    assertAlts: (drug, alts) =>
+      alts.length === 3 &&
+      alts.every((a) => a.name.toLowerCase().includes('1mg/ml')),
+  },
+  {
+    label: 'Bug 12: Lofexidine 0.2mg (Detoxydine) links to Hopdetox 0.2mg',
+    query: 'Lofexidine',
+    ctx: 'Lofexidine 0.2mg PO',
+    assertAlts: (drug, alts) =>
+      alts.length === 1 && alts.some((a) => a.name.toLowerCase().startsWith('hopdetox 0.2')),
+  },
+];
+
+for (const ac of erGroup2AltChecks) {
+  const drug = mod.resolveClickedDrug(index, ac.query, ac.ctx);
+  check(`ER2 Alt target resolves: ${ac.label}`, Boolean(drug), `resolved=${drug?.name}`);
+  if (!drug) continue;
+  const alts = mod.getMarketAlternatives(index, drug, 25);
+  check(
+    `ER2 Alt assertion: ${ac.label}`,
+    ac.assertAlts(drug, alts),
+    `count=${alts.length}, alts=[${alts.map((a) => a.name).join(' | ')}]`
+  );
+  for (const alt of alts) {
+    const altDrug = index.byId.get(alt.marketId);
+    check(
+      `ER2 Alt strict invariants (${drug.name} -> ${alt.name})`,
+      Boolean(
+        altDrug &&
+          altDrug.id !== drug.id &&
+          altDrug.canonicalActiveKey === drug.canonicalActiveKey &&
+          altDrug.canonicalStrength === drug.canonicalStrength &&
+          altDrug.routeSubtype === drug.routeSubtype &&
+          alt.sameForm === true
+      ),
+      `target=[ak:${drug.canonicalActiveKey}, str:${drug.canonicalStrength}, route:${drug.routeSubtype}] vs alt=[ak:${altDrug?.canonicalActiveKey}, str:${altDrug?.canonicalStrength}, route:${altDrug?.routeSubtype}]`
+    );
+  }
+}
+
+// 8D. Group 2 Section 3A Token Presence, Non-Null Resolution & Zero-Glossary-Collision Guardrails
+const group2Section3ATokens = [
+  'Clomipramine', 'Anafranil', 'Anafronil', 'Anapramine', 'Supranil', 'Imipramine', 'Tofranil', 'Prothiaden',
+  'NaHCO3', 'Sodium Bicarbonate 8.4%', 'Sodium Bicarbonate 4.2%', 'Activated Charcoal', 'Eucarbon',
+  'Neuril', 'Epival', 'Valpam', 'Midathetic', 'Lipid Emulsion', 'Lipid Emulsion 20%', 'Intralipid',
+  'Smoflipid', 'Lipofundin', 'Norepisunny',
+  'Regular Insulin', 'Insulinagypt R', 'Insuman Rapid', 'GlucaGen', 'Dopamine', 'Dopasunny',
+  'Macrogol', 'Fortrans', 'Moviprep', 'Prepawest', 'Isoptin Retard', 'Altiazem', 'Telzim',
+  'Sotalol', 'Betacor', 'Betasotal', 'Dextrose 10%', 'Dextrose 25%', 'Dextrose 50%', 'Calcionate', 'Cal-D B12',
+  'Ecoprin', 'Aspirin Protect', 'Moov', 'Deep Heat', 'Algason', 'Rubalgine', 'Radian',
+  'Acetazolamide', 'Cidamex', 'Diamox',
+  'Leucovorin', 'Calcium Folinate', 'Folinic Acid', 'Folinobiogen', 'Calcifolinon', 'Folic Acid',
+  'Becozyme', 'Becorenz', 'B-Com', 'Soluvit N', 'Neurobion', 'Tri-B', 'Betolvex',
+  'Flumazenil', 'Anexate', 'Benzovieri', 'Anexnil', 'Rotamazenil', 'Rivastigmine', 'Exelon',
+  'Neostigmine', 'Epistigmin', 'Trihexyphenidyl', 'Parkinol', 'Trixy', 'Benztropine', 'Cogentin',
+  'Akineton', 'Kinoprid', 'Allergyl', 'Sultan', 'Nerhacomine', 'Seroquel', 'Zyprexa',
+  'Valinil', 'Farcozepam', 'Apo-Lorazepam', 'Librax', 'Phenobarbital', 'Sominaletta',
+  'Lofexidine', 'Detoxydine', 'Hopdetox', 'Naltrexone', 'Deltrexone', 'Revia', 'Morfblock',
+  'Xeropium', 'Loperasin', 'Lopodium', 'Halonace', 'Haloprol', 'Dexmedetomidine', 'Precedex',
+  'Medrelaxmidine', 'Rivotril', 'Amotril', 'Xanax', 'Calmepam', 'Lexotanil', 'Tamol', 'Contramal', 'Amadol',
+  'Tetagam P', 'Tetagam', 'Dermazin', 'Burnazin', 'Sulphargin',
+];
+
+const missingGroup2Tokens = group2Section3ATokens.filter((t) => !tradeDrugSetLower.has(t.toLowerCase()));
+check(
+  'All 122 verified Group 2 Section 3A Egyptian tokens exist in EGYPTIAN_TRADE_DRUGS',
+  missingGroup2Tokens.length === 0,
+  `missing: ${missingGroup2Tokens.join(', ')}`
+);
+
+const nullGroup2Tokens = group2Section3ATokens.filter((t) => !mod.resolveClickedDrug(index, t, t));
+check(
+  'All 122 Group 2 Section 3A tokens resolve to a live registered Egyptian SKU (0 NULLs)',
+  nullGroup2Tokens.length === 0,
+  `null tokens: ${nullGroup2Tokens.join(', ')}`
+);
+
+const collidingGroup2Tokens = group2Section3ATokens.filter((t) => glossaryTokenSetLower.has(t.toLowerCase()));
+check(
+  'Zero case-insensitive collisions between Group 2 Section 3A tokens and medicalGlossary.ts',
+  collidingGroup2Tokens.length === 0,
+  `collisions: ${collidingGroup2Tokens.join(', ')}`
+);
+
+const forbiddenGroup2Unregistered = [
+  'fomepizole',
+  'ethanol',
+  'physostigmine',
+  'methylene blue',
+  'clonidine',
+  'catapres',
+  'buprenorphine',
+  'methadone',
+  'chlordiazepoxide',
+  'promethazine',
+  'thiamine',
+  'pyridoxine',
+  'ativan',
+  'tetavax',
+  'vacontil',
+  'librium',
+  'methyl salicylate',
+];
+const presentForbiddenGroup2 = forbiddenGroup2Unregistered.filter((t) => tradeDrugSetLower.has(t));
+check(
+  'Zero unregistered 0-SKU Group 2 tokens added to EGYPTIAN_TRADE_DRUGS',
+  presentForbiddenGroup2.length === 0,
+  `unexpectedly present: ${presentForbiddenGroup2.join(', ')}`
+);
+
+// 8E. Auditor-G2 App-Wide Protection Regressions (EN Comma Isolation + Empty-Active Patch Penalty)
+const intralipidCommaRes = mod.resolveClickedDrug(
+  index,
+  'Intralipid',
+  'Intralipid 20% (500mL), Smoflipid 20% (100/250/500mL)'
+);
+check(
+  'EN comma isolation: Intralipid in "Intralipid 20% (500mL), Smoflipid 20% (100/250/500mL)" -> intralipid 20% (NEVER 10%!)',
+  Boolean(intralipidCommaRes) &&
+    intralipidCommaRes.nameLower.startsWith('intralipid ') &&
+    intralipidCommaRes.canonicalStrength === '20%',
+  `got ${intralipidCommaRes?.name} (${intralipidCommaRes?.canonicalStrength})`
+);
+
+const benztropineCommaRes = mod.resolveClickedDrug(
+  index,
+  'Benztropine',
+  'Anticholinergic culprits: Benztropine, Biperiden 5mg IV'
+);
+check(
+  'EN comma isolation: Benztropine before ", Biperiden 5mg IV" -> oral cogentin 2mg (does NOT bleed IV route!)',
+  Boolean(benztropineCommaRes) &&
+    benztropineCommaRes.canonicalActiveKey === 'benztropine' &&
+    benztropineCommaRes.routeSubtype === 'oral_solid',
+  `got ${benztropineCommaRes?.name} (${benztropineCommaRes?.routeSubtype})`
+);
+
+const vitDCommaNumRes = mod.resolveClickedDrug(
+  index,
+  'Cholecalciferol',
+  'Vitamin D deficiency: Cholecalciferol 50,000 IU PO weekly'
+);
+check(
+  'EN comma number preservation: "50,000 IU" stays intact and matches 50000iu (NOT split on comma!)',
+  Boolean(vitDCommaNumRes) &&
+    vitDCommaNumRes.routeSubtype === 'oral_solid' &&
+    vitDCommaNumRes.canonicalStrength === '50000iu' &&
+    /cholecalciferol|vitamin d3/i.test(vitDCommaNumRes.active),
+  `got ${vitDCommaNumRes?.name} (${vitDCommaNumRes?.canonicalStrength}, ak=${vitDCommaNumRes?.canonicalActiveKey})`
+);
+
+const bareMeboRes = mod.resolveClickedDrug(
+  index,
+  'Mebo',
+  'Do NOT apply Dermazin or Mebo before burn-center transfer'
+);
+check(
+  'Empty-active guard: bare Mebo -> mebo 0.25% oint (beta-sitosterol, NEVER blank-active cooling patches!)',
+  Boolean(bareMeboRes) &&
+    bareMeboRes.nameLower.startsWith('mebo 0.25%') &&
+    bareMeboRes.canonicalActiveKey === 'beta-sitosterol',
+  `got ${bareMeboRes?.name} (ak=${bareMeboRes?.canonicalActiveKey})`
+);
+
+const bareMoovRes = mod.resolveClickedDrug(
+  index,
+  'Moov',
+  'Pediatric methyl salicylate risk: Moov / Algason / Rubalgine'
+);
+check(
+  'Empty-active guard: bare Moov -> moov massage cream 40 gm (methyl salicylate, NEVER blank-active rutex!)',
+  Boolean(bareMoovRes) &&
+    bareMoovRes.nameLower.startsWith('moov massage cream') &&
+    bareMoovRes.canonicalActiveKey.includes('methyl salicylate'),
+  `got ${bareMoovRes?.name} (ak=${bareMoovRes?.canonicalActiveKey})`
+);
+
 // Cleanup temp bundle
 fs.rmSync(tmpDir, { recursive: true, force: true });
 

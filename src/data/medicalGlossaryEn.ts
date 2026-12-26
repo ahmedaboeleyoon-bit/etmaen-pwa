@@ -2584,6 +2584,575 @@ export const MEDICAL_GLOSSARY_EN: Record<string, GlossaryTermEnglishOverlay> = {
     englishMeaning: '4-point bedside trauma score triggering Massive Transfusion Protocol activation',
     clinicalNote: '1 point each for penetrating mechanism, SBP ≤ 90 mmHg, HR ≥ 120 bpm, and positive FAST exam — score ≥ 2 rapidly predicts massive transfusion need without waiting for lab results!',
   },
+  // --- ER Group 2 Additions (rx-162 .. rx-168, 142 terms) ---
+  'qrs complex': {
+    englishMeaning: 'ECG wave representing ventricular electrical depolarization (normal < 120 ms)',
+    clinicalNote: 'Normal < 3 small boxes (< 120 ms). In TCA / sodium-channel blocker overdose, QRS > 100 ms predicts seizures and > 160 ms predicts lethal VT/VF -> give IV Sodium Bicarbonate STAT! Also widens in hyperkalemia, bundle branch block, and WCT.',
+  },
+  'qrs widening': {
+    englishMeaning: 'Abnormal prolongation of ventricular depolarization from Na+ channel block or hyperkalemia',
+    clinicalNote: 'Cornerstone ECG trigger in TCA, Propranolol (MSA), or severe antihistamine overdose: QRS ≥ 100 ms mandates immediate IV Sodium Bicarbonate boluses (1–2 mEq/kg) targeting QRS narrowing and serum pH 7.45–7.55!',
+  },
+  'terminal r in avr': {
+    englishMeaning: 'Positive terminal R > 3 mm or R/S > 0.7 in lead aVR signaling Na+-channel cardiotoxicity',
+    clinicalNote: 'Classic TCA sodium-channel blockade ECG hallmark (often paired with deep slurred S in I/aVL) that strongly predicts seizures and ventricular arrhythmias — trigger immediate IV Sodium Bicarbonate serum alkalinization!',
+  },
+  'right axis deviation': {
+    englishMeaning: 'Rightward shift of the QRS electrical axis (terminal 40 ms > +120° in TCA toxicity)',
+    clinicalNote: 'Terminal 40-ms rightward axis deviation generates the classic R in aVR and deep S in I/aVL seen in TCA sodium-channel blockade; also encountered in RV strain/hypertrophy and massive PE.',
+  },
+  rbbb: {
+    englishMeaning: 'Delayed right ventricular conduction producing rSR\' in V1–V2 and wide S in I/V6',
+    clinicalNote: 'Classic conduction defect induced acutely by TCA sodium-channel blockade (right bundle is uniquely sensitive), massive PE, or ischemia — always compare against a prior ECG and assess QRS width.',
+  },
+  'sodium channel blockade': {
+    englishMeaning: 'Inhibition of cardiac fast Na+ channels slowing Phase 0 depolarization & conduction',
+    clinicalNote: 'Lethal mechanism of TCA, Propranolol (MSA), cocaine, and massive diphenhydramine toxicity: produces QRS widening, R in aVR, Brugada phenocopy, hypotension, and VT/VF -> treat with IV Sodium Bicarbonate boluses (NEVER Class Ia/Ic/III antiarrhythmics!).',
+  },
+  'serum alkalinization': {
+    englishMeaning: 'Controlled IV bicarbonate therapy targeting blood pH 7.45–7.55 to reverse Na+-channel block',
+    clinicalNote: 'Cornerstone antidote strategy in TCA and Propranolol cardiotoxicity: extracellular Na+ load plus alkaline pH increases TCA protein binding and narrows QRS — never exceed pH 7.55 and aggressively monitor/replete K+!',
+  },
+  'lipid rescue': {
+    englishMeaning: 'Salvage 20% IV lipid infusion sequestering lipophilic cardiotoxins & fueling myocardium',
+    clinicalNote: 'First-line antidote for Local Anesthetic Systemic Toxicity (LAST) and salvage therapy for refractory cardiac arrest/shock from lipophilic toxins (TCA, Propranolol, Verapamil): 1.5 mL/kg IV bolus of 20% lipid followed by 0.25 mL/kg/min infusion.',
+  },
+  last: {
+    englishMeaning: 'Life-threatening CNS & cardiac toxicity after systemic absorption/IV injection of local anesthetics',
+    clinicalNote: 'Classic progression: perioral numbness, metallic taste, tinnitus -> seizures -> malignant arrhythmias/asystole -> STOP injection, initiate immediate 20% Lipid Rescue + benzodiazepines, use reduced-dose Epinephrine (< 1 mcg/kg), and AVOID Propofol/Vasopressin/Lidocaine!',
+  },
+  'brugada pattern': {
+    englishMeaning: 'Coved ST elevation with inverted T waves in V1–V2 induced by Na+-channel blockade',
+    clinicalNote: 'Frequently triggered by TCA overdose (as well as hyperkalemia or fever) and signals imminent ventricular fibrillation — treat immediately with IV Sodium Bicarbonate rather than mistaking it for anterior STEMI!',
+  },
+  'alpha-1 blockade': {
+    englishMeaning: 'Inhibition of vascular smooth-muscle alpha-1 receptors causing vasodilatory hypotension',
+    clinicalNote: 'Major mechanism of fluid-refractory hypotension in TCA and atypical antipsychotic overdose — makes Norepinephrine (potent alpha-1 agonist) the first-line vasopressor after isotonic fluids and IV Sodium Bicarbonate!',
+  },
+  toxidrome: {
+    englishMeaning: 'Recognizable bedside cluster of vital signs, pupils, skin moisture, bowel sounds & mentation',
+    clinicalNote: 'Core diagnostic framework for unknown poisonings (Anticholinergic, Cholinergic, Sympathomimetic, Opioid, Sedative-Hypnotic, plus Serotonin): treat the patient and toxidrome immediately rather than waiting for urine drug screens!',
+  },
+  'gi decontamination': {
+    englishMeaning: 'Evidence-based prevention of GI toxin absorption (selective charcoal, WBI, avoiding routine lavage)',
+    clinicalNote: 'Modern toxicology standard: single-dose activated charcoal (1 g/kg, max 50g) ONLY within 1–2h in a protected airway (useless for alcohols/metals/hydrocarbons/caustics); routine gastric lavage is obsolete due to aspiration/perforation harm!',
+  },
+  mdac: {
+    englishMeaning: 'Repeated charcoal dosing enhancing clearance via gut dialysis & interrupting enterohepatic cycling',
+    clinicalNote: 'Indicated for life-threatening ingestions of Carbamazepine, Dapsone, Phenobarbital, Quinine, Theophylline (and selected massive salicylate/bezoar cases); strictly requires intact bowel sounds (NO ileus) and a protected airway!',
+  },
+  'enterohepatic recirculation': {
+    englishMeaning: 'Cycling of toxins from liver to bile and back across intestinal mucosa prolonging toxicity',
+    clinicalNote: 'Explains prolonged half-lives and delayed rebound deterioration in TCA, carbamazepine, phenobarbital, and salicylate overdoses — and provides the rationale for Multi-Dose Activated Charcoal (MDAC) when bowel sounds are intact.',
+  },
+  'cardiogenic shock': {
+    englishMeaning: 'Circulatory collapse driven by primary myocardial pump failure and low cardiac output',
+    clinicalNote: 'Occurs in acute MI/myocarditis AND severely in Beta-Blocker, Non-DHP CCB, and TCA overdoses: avoid nitrates/diuretics while hypotensive; in toxic cardiogenic shock, prioritize IV Calcium, HIET, vasopressors/inotropes, and early VA-ECMO consideration!',
+  },
+  hiet: {
+    englishMeaning: 'First-line potent inotropic therapy for severe CCB & Beta-Blocker cardiogenic shock',
+    clinicalNote: 'Regular Insulin 1 U/kg IV bolus then 0.5–1 U/kg/hr (titrated up to 10 U/kg/hr) paired with continuous Dextrose infusion (target glucose 100–200 mg/dL q15–30 min) and K+ monitoring (> 3.0 mEq/L); start early as inotropic peak takes 15–60 minutes!',
+  },
+  'whole bowel irrigation': {
+    englishMeaning: 'High-volume iso-osmotic PEG lavage flushing sustained-release tablets & metals before absorption',
+    clinicalNote: 'Administer 1.5–2 L/hr PO/NGT (e.g., Macrogol/Fortrans) until clear rectal effluent for large ingestions of sustained-release CCBs/BBs, iron, lithium, or drug packets — STRICTLY CONTRAINDICATED in ileus, bowel obstruction, perforation, unstable shock, or unprotected airway!',
+  },
+  dihydropyridine: {
+    englishMeaning: 'Vascular-selective CCB subclass (Amlodipine, Nifedipine) causing profound vasoplegia in overdose',
+    clinicalNote: 'Typically presents with severe vasodilatory hypotension and initial reflex tachycardia (managed with Norepinephrine + Calcium + HIET + rescue Methylene Blue); WARNING: massive overdoses lose vascular selectivity and also depress myocardial contractility/conduction!',
+  },
+  'non-dihydropyridine': {
+    englishMeaning: 'Cardioselective CCB subclass (Verapamil, Diltiazem) causing lethal bradycardia & cardiogenic shock',
+    clinicalNote: 'Directly suppresses SA/AV nodes and myocardial contractility, producing refractory bradycardia, high-grade AV block, profound cardiogenic shock, and characteristic HYPERGLYCEMIA (pancreatic beta-cell Ca2+ channel inhibition) -> Calcium + HIET + vasopressors STAT!',
+  },
+  'membrane stabilizing activity': {
+    englishMeaning: 'Fast sodium-channel blockade property of specific Beta-Blockers (notably Propranolol)',
+    clinicalNote: 'Causes TCA-like QRS widening, seizures, and lethal ventricular arrhythmias in Propranolol/Acebutolol overdose -> add IV Sodium Bicarbonate boluses (and consider 20% Lipid Rescue in refractory arrest) alongside standard BB resuscitation!',
+  },
+  vasoplegia: {
+    englishMeaning: 'Profound nitric-oxide-mediated systemic vasodilation causing catecholamine-resistant hypotension',
+    clinicalNote: 'Classic hemodynamic shock pattern in Dihydropyridine CCB (Amlodipine/Nifedipine) overdose: initiate Norepinephrine early, escalate with Epinephrine + HIET, and consider rescue Methylene Blue (inhibits guanylate cyclase/NO) if refractory (Egypt note: Vasopressin & Methylene Blue IV = 0 retail SKUs; strictly ban Methylene Blue in G6PD deficiency & serotonin toxicity)!',
+  },
+  'sustained-release': {
+    englishMeaning: 'Slow-release oral tablet formulation (SR/ER/XR/Retard) causing delayed toxic peaks',
+    clinicalNote: 'NEVER crush/chew routinely; in CCB/BB overdose, sustained-release tablets cause deceptively normal early vital signs followed by sudden fatal collapse 12–24h later -> MANDATES ≥ 24h monitored observation (never clear at 6h!) and early WBI consideration!',
+  },
+  pharmacobezoar: {
+    englishMeaning: 'Fused gastric/intestinal mass of undissolved tablets causing erratic delayed absorption',
+    clinicalNote: 'Classic hazard in massive Aspirin/salicylate, SR Verapamil/Nifedipine, and iron overdoses: drives prolonged or rebound toxic surges for 24–72h -> trend serial levels/labs closely and consider WBI, MDAC, or endoscopic removal.',
+  },
+  'negative inotropy': {
+    englishMeaning: 'Depression of myocardial contractile force (countered by positive inotropic agents)',
+    clinicalNote: 'Core driver of cardiogenic shock in Non-DHP CCB, Beta-Blocker, and TCA toxicity; reversed with positive inotropes (HIET, IV Calcium, Epinephrine, Dobutamine, and Glucagon for BB toxicity).',
+  },
+  'negative chronotropy': {
+    englishMeaning: 'Slowing of SA-node firing rate (chronotropy) and AV-node conduction velocity (dromotropy)',
+    clinicalNote: 'Produces severe sinus/junctional bradycardia and high-grade AV block in BB/CCB toxicity; often refractory to Atropine alone and requires Calcium, HIET, Glucagon (BB), catecholamines, or pacing.',
+  },
+  'junctional rhythm': {
+    englishMeaning: 'Backup pacemaker rhythm from the AV junction (40–60 bpm) when SA-node firing fails',
+    clinicalNote: 'Regular narrow-complex bradycardia with absent or inverted retrograde P waves — classic ECG presentation of Beta-Blocker, Non-DHP CCB, Digoxin, hyperkalemia, or severe hypothermia toxicity.',
+  },
+  'transvenous pacing': {
+    englishMeaning: 'Temporary central-venous intracardiac pacing wire for refractory unstable bradycardia/AV block',
+    clinicalNote: 'Definitive temporary bridge when Atropine and transcutaneous pacing fail; KEY TOXICOLOGY CAVEAT: in severe BB/CCB poisoning, electrical capture often fails until IV Calcium and HIET restore myocardial responsiveness!',
+  },
+  hyperglycemia: {
+    englishMeaning: 'Elevated circulating blood glucose (hallmark metabolic discriminator of CCB vs BB toxicity)',
+    clinicalNote: 'In a bradycardic hypotensive overdose, unexplained HYPERGLYCEMIA strongly points to CCB poisoning (blocked pancreatic beta-cell insulin release) and correlates with severity — contrasting with Beta-Blocker overdose, which causes HYPOGLYCEMIA! Also core to DKA/HHS.',
+  },
+  salicylism: {
+    englishMeaning: 'Acute or chronic systemic poisoning from Aspirin or methyl salicylate products',
+    clinicalNote: 'Early tinnitus, nausea, tachypnea, fever, and mixed respiratory alkalosis + HAGMA progressing to neuroglycopenia, NCPE, seizures, and arrest (chronic toxicity in elderly presents subtly with delirium/NCPE at lower levels!) -> IV fluids, urinary alkalinization, K+ repletion, and early EXTRIP hemodialysis!',
+  },
+  tinnitus: {
+    englishMeaning: 'Perception of ringing/buzzing in the ears — classic earliest bedside symptom of Salicylism',
+    clinicalNote: 'Typically appears at serum salicylate concentrations of 20–40 mg/dL well before severe acidemia or CNS collapse; also a classic early CNS warning sign of Local Anesthetic Systemic Toxicity (LAST).',
+  },
+  'uncoupling of oxidative phosphorylation': {
+    englishMeaning: 'Mitochondrial failure dissipating metabolic energy as heat while accelerating lactate & ketone generation',
+    clinicalNote: 'Core cellular pathophysiology of Salicylate toxicity: drives severe hyperthermia, diaphoresis, high-anion-gap metabolic acidosis (lactate + ketones), and catastrophic CNS glucose depletion (neuroglycopenia)!',
+  },
+  'mixed acid-base disorder': {
+    englishMeaning: 'Coexisting primary respiratory alkalosis and HAGMA — classic ABG hallmark of Salicylate toxicity',
+    clinicalNote: 'Salicylates directly stimulate medullary respiration (low PaCO2) while simultaneously causing mitochondrial HAGMA; CRITICAL RED FLAG: a "normal" or rising PaCO2 signals respiratory fatigue and impending lethal CNS acidemia!',
+  },
+  'respiratory alkalosis': {
+    englishMeaning: 'Primary hyperventilation lowering PaCO2 (< 35 mmHg) and raising blood pH',
+    clinicalNote: 'Early hallmark of Salicylate toxicity (also PE, early sepsis, panic): in Salicylism, hyperventilation is life-saving compensation protecting the brain — NEVER blunt respiratory drive with sedatives or premature intubation!',
+  },
+  'respiratory acidosis': {
+    englishMeaning: 'CO2 retention (PaCO2 > 45 mmHg) from hypoventilation driving acute acidemia',
+    clinicalNote: 'Seen in opioid/sedative CNS depression and severe COPD; in Salicylate toxicity, developing hypercapnia/respiratory acidosis (especially peri-intubation) precipitates catastrophic CNS ion trapping and cardiac arrest!',
+  },
+  hagma: {
+    englishMeaning: 'Metabolic acidosis with serum Anion Gap > 12 mEq/L from unmeasured organic acids',
+    clinicalNote: 'Systematic workup via GOLDMARK mnemonic (Glycols, Oxoproline, L-/D-Lactate, Methanol, Aspirin/salicylates, Renal failure, Ketoacidosis); unexplained severe HAGMA with visual or renal clues mandates urgent toxic-alcohol & salicylate action!',
+  },
+  nagma: {
+    englishMeaning: 'Hyperchloremic metabolic acidosis with normal Anion Gap from HCO3- loss or impaired acid excretion',
+    clinicalNote: 'Caused by severe diarrhea, RTA, excessive 0.9% NaCl resuscitation, or carbonic anhydrase inhibitors (Acetazolamide) — explains why Acetazolamide is STRICTLY CONTRAINDICATED in salicylate toxicity (worsens systemic acidemia & brain trapping)!',
+  },
+  goldmark: {
+    englishMeaning: 'Modern toxicology mnemonic for High Anion Gap Metabolic Acidosis (superseding MUDPILES)',
+    clinicalNote: 'G=Glycols (ethylene/propylene), O=Oxoproline (chronic acetaminophen), L=L-lactate, D=D-lactate, M=Methanol, A=Aspirin/salicylates, R=Renal failure, K=Ketoacidosis (DKA, alcoholic, starvation).',
+  },
+  'urinary alkalinization': {
+    englishMeaning: 'IV isotonic bicarbonate infusion raising urine pH to 7.5–8.0 to trap & excrete weak-acid toxins',
+    clinicalNote: 'Cornerstone elimination therapy in Salicylate toxicity (150 mEq NaHCO3 in 1L D5W + aggressive K+ repletion — hypokalemia prevents urine alkalinization! Keep blood pH ≤ 7.55). Note: NOT routinely recommended in rhabdomyolysis!',
+  },
+  'ion trapping': {
+    englishMeaning: 'pH-driven equilibrium trapping weak acids inside the brain during acidemia or inside alkaline urine',
+    clinicalNote: 'Dual clinical impact in Salicylate toxicity: systemic ACIDEMIA increases un-ionized salicylic acid crossing into the CNS (FATAL!), whereas ALKALINE URINE (pH 7.5–8.0) ionizes salicylate inside renal tubules preventing reabsorption and accelerating excretion!',
+  },
+  extrip: {
+    englishMeaning: 'International evidence-based consensus indications for emergent hemodialysis in severe poisonings',
+    clinicalNote: 'Urgent HD triggers — Salicylates: AMS, new O2/NCPE, > 100 mg/dL (> 90 with CKD), pH ≤ 7.20; Methanol (2014): ANY visual toxicity, coma/seizure, pH ≤ 7.15, AG > 24, AKI, > 50–70 mg/dL; Ethylene Glycol (2023): coma/seizure, KDIGO 2–3 AKI, AG > 27, OG > 50, Glycolate > 12, or EG > 310 mg/dL (> 50 mmol/L) on ADH blocker!',
+  },
+  'minute ventilation': {
+    englishMeaning: 'Minute-by-minute ventilation volume (VT × RR) — NEVER apply permissive hypercapnia in Salicylism!',
+    clinicalNote: 'While permissive hypercapnia protects lungs in severe asthma/ARDS, it is FATAL in Salicylate toxicity: if intubation is unavoidable, avoid apnea and match or exceed the patient\'s high pre-intubation minute ventilation (keeping blood pH alkaline) while arranging emergent HD!',
+  },
+  'non-cardiogenic pulmonary edema': {
+    englishMeaning: 'Permeability-driven alveolar flooding with normal cardiac filling pressures (non-hydrostatic)',
+    clinicalNote: 'Seen in Salicylate toxicity (immediate EXTRIP hemodialysis trigger!), opioid overdose, TRALI, and ARDS — unlike cardiogenic pulmonary edema, diuretics do NOT fix capillary leak and can worsen shock; prioritize O2/ventilation and toxin removal!',
+  },
+  ards: {
+    englishMeaning: 'Severe inflammatory non-cardiogenic hypoxemic lung injury (PaO2/FiO2 ≤ 300)',
+    clinicalNote: 'Complicates sepsis, aspiration, drowning, trauma, and severe salicylate toxicity — manage with lung-protective low tidal-volume ventilation (6 mL/kg predicted body weight), titrated PEEP, and conservative fluid balance once shock resolves.',
+  },
+  neuroglycopenia: {
+    englishMeaning: 'Severe neuronal glucose starvation causing confusion, seizures, or coma (may occur with normal RBS)',
+    clinicalNote: 'Manifests in acute hypoglycemia AND uniquely in Salicylate toxicity despite a NORMAL fingerstick RBS (due to accelerated brain glucose consumption) -> give empirical IV Dextrose to ANY salicylate patient with altered mentation or seizures!',
+  },
+  'winter\'s formula': {
+    englishMeaning: 'Acid-base formula predicting compensatory PaCO2 = (1.5 × HCO3) + 8 ± 2 in metabolic acidosis',
+    clinicalNote: 'Essential in Salicylate and toxic-alcohol ABGs: measured PaCO2 BELOW Winter\'s range proves concurrent primary respiratory alkalosis (Salicylism); measured PaCO2 ABOVE range signals concurrent respiratory acidosis / ventilatory fatigue (imminent arrest)!',
+  },
+  'delta gap': {
+    englishMeaning: 'Ratio of Anion Gap rise to HCO3 drop (ΔAG / ΔHCO3) unmasking coexisting metabolic disorders',
+    clinicalNote: 'In HAGMA: ratio < 1 reveals concurrent NAGMA (e.g., diarrhea/RTA), 1–2 fits pure HAGMA, and > 2 unmasks hidden concurrent metabolic alkalosis (e.g., persistent vomiting in toxic-alcohol or salicylate poisoning) or chronic CO2 retention.',
+  },
+  hemodialysis: {
+    englishMeaning: 'High-efficiency intermittent blood filtration rapidly clearing dialyzable toxins, acids & K+',
+    clinicalNote: 'Gold-standard definitive elimination for severe Salicylate, Methanol, Ethylene Glycol, and Lithium poisoning (EXTRIP criteria), as well as refractory AKI/hyperkalemia — vastly superior to CRRT for rapid toxin clearance whenever hemodynamically tolerated!',
+  },
+  crrt: {
+    englishMeaning: 'Slow continuous 24h ICU hemofiltration/dialysis for hemodynamically unstable patients',
+    clinicalNote: 'Key toxicology pearl: CRRT clears Salicylates, Methanol, and Ethylene Glycol MUCH slower than Intermittent Hemodialysis (HD) — ALWAYS prefer HD for acute poisonings unless refractory shock makes HD impossible!',
+  },
+  'enteric-coated': {
+    englishMeaning: 'Acid-resistant pill coating delaying dissolution until the alkaline small intestine',
+    clinicalNote: 'Two critical ER traps: (1) NEVER swallow whole enteric-coated Aspirin for ACS loading (chew plain Aspirin!); (2) in salicylate overdose, enteric-coated tablets cause erratic delayed peaks up to 12–24+ hours -> ALWAYS trend serial salicylate levels!',
+  },
+  'oil of wintergreen': {
+    englishMeaning: 'Highly concentrated ~98% liquid methyl salicylate in topical liniments (lethal pediatric hazard)',
+    clinicalNote: 'A single teaspoon (5 mL) delivers ~7,000 mg of salicylate (~21 adult 325-mg Aspirin tablets) — even a single accidental swallow in a toddler can cause fatal salicylism requiring immediate ER resuscitation and hemodialysis!',
+  },
+  'done nomogram': {
+    englishMeaning: 'Obsolete 1960 single-level salicylate severity nomogram — UNRELIABLE and abandoned',
+    clinicalNote: 'Dangerous trap if applied clinically: fails in enteric-coated tablets, chronic salicylism, repeated ingestions, and acidemic patients — ALWAYS guide therapy by clinical toxicity, serial ABGs, and serial salicylate concentrations (never the Done Nomogram)!',
+  },
+  'zero-order kinetics': {
+    englishMeaning: 'Elimination kinetics after enzyme saturation where clearance rate is constant regardless of level',
+    clinicalNote: 'Crucial in Salicylate, Ethanol, and Phenytoin toxicity: once hepatic pathways saturate, Aspirin half-life jumps from 2–4h to 15–30h, meaning small additional doses cause disproportionate toxic surges and prolonged intoxication!',
+  },
+  'toxic alcohol': {
+    englishMeaning: 'Poisoning by Methanol, Ethylene Glycol, Diethylene Glycol, or Isopropanol (often bootleg liquor)',
+    clinicalNote: 'Parent alcohols initially raise the Osmolar Gap, then Alcohol Dehydrogenase converts Methanol/EG into lethal organic acids causing delayed HAGMA, blindness, or AKI -> immediate ADH blockade (Fomepizole or IV/PO Ethanol), cofactor therapy, and urgent HD!',
+  },
+  methanol: {
+    englishMeaning: 'Toxic wood/industrial alcohol metabolized to Formic Acid causing HAGMA and permanent blindness',
+    clinicalNote: 'Common cause of adulterated-liquor mass poisonings: deceptive 12–24h latency (longer if co-ingested with ethanol) followed by severe HAGMA, "snowstorm" vision/optic disc edema, and putaminal necrosis -> immediate ADH blockade, Leucovorin/folate, and urgent HD!',
+  },
+  'ethylene glycol': {
+    englishMeaning: 'Sweet-tasting antifreeze toxic alcohol metabolized into Glycolic and Oxalic Acids',
+    clinicalNote: 'Progresses from early inebriation + Osmolar Gap -> severe HAGMA + false POC lactate gap -> calcium oxalate crystalluria, AKI, and symptomatic hypocalcemia/QTc prolongation -> immediate ADH blockade, Thiamine + Pyridoxine cofactors, and urgent HD!',
+  },
+  isopropanol: {
+    englishMeaning: 'Rubbing alcohol metabolized to Acetone producing Osmolar Gap + ketosis WITHOUT HAGMA',
+    clinicalNote: 'Crucial toxic-alcohol discriminator: causes intoxication, hemorrhagic gastritis, high Osmolar Gap, and ketosis with NORMAL Anion Gap & pH -> supportive care ONLY (no Fomepizole/Ethanol). Also NEVER sponge febrile children with rubbing alcohol (toxic percutaneous absorption causes coma & hypoglycemia)!',
+  },
+  'osmolar gap': {
+    englishMeaning: 'Difference between measured and calculated serum osmolality (> 10–20 signals unmeasured osmoles)',
+    clinicalNote: 'Early hallmark of parent Methanol, Ethylene Glycol, or Isopropanol; CRITICAL TRAP: as parent alcohols metabolize into toxic acids, the Osmolar Gap FALLS while the Anion Gap RISES — a normal Osmolar Gap late after ingestion NEVER excludes toxic-alcohol poisoning!',
+  },
+  'alcohol dehydrogenase': {
+    englishMeaning: 'Hepatic enzyme converting benign parent Methanol/Ethylene Glycol into lethal organic acids',
+    clinicalNote: 'Primary therapeutic target in toxic-alcohol poisoning: immediate competitive inhibition via Fomepizole (0 SKUs in Egypt — NEVER confuse with Egyptian Antizole = Albendazole!) or compounded IV/PO Ethanol halts toxic acid synthesis while hemodialysis clears parent alcohol and metabolites!',
+  },
+  kdigo: {
+    englishMeaning: 'International staging system grading Acute Kidney Injury severity (Stages 1–3 by Cr & UOP)',
+    clinicalNote: 'Stage 1: Cr 1.5–1.9× or +0.3 mg/dL; Stage 2: Cr 2.0–2.9× or UOP < 0.5 mL/kg/hr ×12h; Stage 3: Cr ≥ 3×, ≥ 4.0 mg/dL, or anuria ≥ 12h. KDIGO Stage 2–3 AKI is an explicit EXTRIP 2023 trigger for emergent HD in Ethylene Glycol poisoning!',
+  },
+  'formic acid': {
+    englishMeaning: 'Toxic metabolite of Methanol inhibiting cytochrome c oxidase in retina, optic nerve & brain',
+    clinicalNote: 'Directly causes severe HAGMA, irreversible toxic optic neuropathy/blindness, and putaminal necrosis; accelerate hepatic elimination with IV Leucovorin (Folinic Acid) or Folic Acid alongside ADH blockade and urgent Hemodialysis!',
+  },
+  'glycolic acid': {
+    englishMeaning: 'Toxic organic-acid metabolites of Ethylene Glycol causing HAGMA, hypocalcemia & AKI',
+    clinicalNote: 'Glycolic acid drives profound HAGMA and causes a false-high point-of-care "lactate gap", whereas oxalic acid chelates serum calcium into nephrotoxic Calcium Oxalate crystals -> treat with ADH blockade, Thiamine/Pyridoxine, and HD!',
+  },
+  'calcium oxalate crystals': {
+    englishMeaning: 'Pathognomonic envelope- or needle-shaped urinary crystals precipitating in Ethylene Glycol toxicity',
+    clinicalNote: 'Precipitate in renal tubules causing acute tubular necrosis (AKI) and chelate serum Ca2+ causing hypocalcemia/QTc prolongation; WARNING: present in only ~50% of cases — absence of crystalluria NEVER rules out Ethylene Glycol poisoning!',
+  },
+  'optic disc hyperemia': {
+    englishMeaning: 'Pathognomonic ocular toxicity of Methanol: blurred "snowstorm" vision & swollen hyperemic optic disc',
+    clinicalNote: 'Driven by Formic Acid mitochondrial poisoning of the optic nerve/retina (often with sluggish dilated pupils and central scotoma) — ANY visual symptom is an immediate EXTRIP mandate for ADH blockade + emergent Hemodialysis!',
+  },
+  'putaminal necrosis': {
+    englishMeaning: 'Characteristic bilateral putaminal ischemic/hemorrhagic necrosis on CT/MRI in Methanol poisoning',
+    clinicalNote: 'Caused by extreme vulnerability of basal ganglia to Formic Acid histotoxic hypoxia, resulting in coma, extrapyramidal Parkinsonian rigidity, or herniation — underscores urgent early ADH blockade and hemodialysis.',
+  },
+  'lactate gap': {
+    englishMeaning: 'Falsely sky-high ABG/POC lactate vs normal/mild central-lab lactate due to Glycolic Acid cross-reaction',
+    clinicalNote: 'Diagnostic toxicology gem: point-of-care lactate-oxidase analyzers misread Glycolic Acid as lactate — spotting a large gap (POC lactate >> central-lab lactate) rapidly confirms Ethylene Glycol poisoning when gas chromatography is unavailable!',
+  },
+  'competitive antagonism': {
+    englishMeaning: 'Antidote competing directly with a toxin for the same enzymatic or receptor binding pocket',
+    clinicalNote: 'Underlies Fomepizole/Ethanol blocking ADH in Methanol/EG poisoning, Naloxone reversing opioids, and Flumazenil displacing benzodiazepines — because antagonism is reversible, toxicity can recur if antidote half-life is shorter than the toxin!',
+  },
+  'wood\'s lamp': {
+    englishMeaning: 'Bedside UV light checking urinary fluorescein dye added to some commercial antifreezes',
+    clinicalNote: 'CRITICAL TOXICOLOGY TRAP: poor sensitivity and high false-positive rate (plastics, medications, normal urine pigments) — NEVER use a negative Wood\'s lamp exam to exclude Ethylene Glycol poisoning!',
+  },
+  'cofactor therapy': {
+    englishMeaning: 'Adjunctive vitamin administration accelerating harmless metabolic shunting of toxic-alcohol acids',
+    clinicalNote: 'In Methanol poisoning: IV Leucovorin (Folinic Acid) or Folic Acid accelerates Formate breakdown to CO2 + H2O; in Ethylene Glycol poisoning: IV Thiamine (B1) + Pyridoxine (B6) divert glyoxylic acid away from nephrotoxic Oxalic Acid!',
+  },
+  benzodiazepine: {
+    englishMeaning: 'GABA-A potentiating sedative-anticonvulsant drug class (first-line for seizures, DT & toxic agitation)',
+    clinicalNote: 'Cornerstone therapy for status epilepticus, alcohol/sedative withdrawal, and toxic agitation (anticholinergic/sympathomimetic/TCA). Isolated oral overdose rarely causes fatal apnea alone (danger surges with opioids/ethanol), while abrupt chronic cessation triggers withdrawal seizures!',
+  },
+  'anticholinergic toxidrome': {
+    englishMeaning: 'Muscarinic receptor blockade: hyperthermia, mydriasis, dry skin/axillae, flushing, delirium, ileus & retention',
+    clinicalNote: 'Common from Atropine, Hyoscine, Trihexyphenidyl, antihistamines, TCAs, antipsychotics, and Datura: differentiate from Sympathomimetic/DT by BONE-DRY AXILLAE & absent bowel sounds -> treat with IV Benzodiazepines, cooling & Foley decompression (AVOID Haloperidol; NEVER give Physostigmine if QRS ≥ 100 ms / TCA)!',
+  },
+  'antimuscarinic delirium': {
+    englishMeaning: 'Agitated mumbling hallucinatory delirium with carphologia driven by central muscarinic blockade',
+    clinicalNote: 'First-line safe management (especially in Egypt where Physostigmine is unavailable) is titrated IV Benzodiazepines + bladder decompression + physical cooling — STRICTLY AVOID antipsychotics (Haloperidol) which worsen anticholinergic toxicity and QTc!',
+  },
+  delirium: {
+    englishMeaning: 'Acute fluctuating impairment of attention and cognition signaling underlying medical/toxic insult',
+    clinicalNote: 'NEVER clear acute delirium as psychiatric before excluding organic killers: immediately check SpO2, RBS, temperature, electrolytes, sepsis, intracranial hemorrhage, urinary retention, Anticholinergic Toxidrome, Wernicke, and Delirium Tremens!',
+  },
+  mydriasis: {
+    englishMeaning: 'Bilateral pupillary dilation (> 5 mm) seen in anticholinergic, sympathomimetic & withdrawal states',
+    clinicalNote: 'Sluggish mydriasis + dry skin = Anticholinergic Toxidrome; reactive mydriasis + diaphoresis = Sympathomimetic, Serotonin, or Opioid/Alcohol Withdrawal (contrasts with pinpoint Miosis in Opioid/Organophosphate toxicity; unilateral fixed dilation = uncal herniation!).',
+  },
+  miosis: {
+    englishMeaning: 'Marked bilateral pupillary constriction (< 2 mm; pinpoint pupils)',
+    clinicalNote: 'Immediate bedside hallmark of Opioid overdose (with bradypnea -> Naloxone), Cholinergic/Organophosphate poisoning (with bronchorrhea/diaphoresis -> Atropine), Clonidine toxicity, and pontine hemorrhage.',
+  },
+  anhidrosis: {
+    englishMeaning: 'Complete lack of perspiration (dry axillae & mucosa) despite fever or severe agitation',
+    clinicalNote: 'Single most discriminating bedside exam pearl (always palpate the axillae!): bone-dry axillae separate Anticholinergic Toxidrome from Sympathomimetic toxicity, Serotonin Syndrome, Salicylism, and Delirium Tremens (all profuse diaphoresis)!',
+  },
+  diaphoresis: {
+    englishMeaning: 'Profuse autonomic sweating signaling sympathetic surge, cholinergic excess, or metabolic stress',
+    clinicalNote: 'Key clinical discriminator identifying "wet" syndromes (Sympathomimetic, Serotonin, Cholinergic, Salicylism, Alcohol/Opioid Withdrawal, Hypoglycemia, ACS) in sharp contrast to dry-skin Anticholinergic Toxidrome!',
+  },
+  'urinary retention': {
+    englishMeaning: 'Painful bladder outflow failure causing palpable/POCUS-confirmed bladder distension',
+    clinicalNote: 'Classic peripheral sign of Anticholinergic Toxidrome ("full as a flask") and BPH obstruction, and a notorious hidden trigger of severe ER agitation/delirium — verify by bedside bladder POCUS and decompress promptly with a Foley catheter!',
+  },
+  'sedative-hypnotic toxidrome': {
+    englishMeaning: 'Pure GABAergic CNS depression with ataxia, dysarthria, coma, normal pupils & relatively stable vitals',
+    clinicalNote: 'Isolated oral benzodiazepine overdose is managed with supportive airway care (rarely fatal alone); severe bradypnea/apnea strongly suggests co-ingestion with Opioids or Ethanol — AVOID routine Flumazenil!',
+  },
+  'precipitated seizure': {
+    englishMeaning: 'Intractable seizure or status epilepticus triggered by indiscriminate Flumazenil reversal',
+    clinicalNote: 'Occurs when Flumazenil abruptly strips GABA-A protection in chronic benzodiazepine users, epileptics, or pro-convulsant co-ingestions (TCA, Tramadol) — seizures become refractory to benzos and require barbiturates/Propofol; NEVER use Flumazenil as a "coma cocktail"!',
+  },
+  'gaba-a receptor': {
+    englishMeaning: 'Primary inhibitory CNS chloride-channel receptor targeted by benzodiazepines, alcohol & barbiturates',
+    clinicalNote: 'Chronic alcohol/sedative exposure downregulates GABA-A tone, driving rebound withdrawal seizures and Delirium Tremens upon cessation; in status epilepticus, rapid receptor internalization demands immediate first-5-minute benzodiazepine therapy!',
+  },
+  'nmda receptor': {
+    englishMeaning: 'Major excitatory glutamatergic CNS receptor upregulated in chronic alcohol exposure',
+    clinicalNote: 'Unopposed NMDA hyperactivity during alcohol withdrawal drives neurotoxicity, autonomic storm, seizures, and the Kindling phenomenon (also blocked by MgSO4 in eclampsia and by Ketamine).',
+  },
+  'cns depression': {
+    englishMeaning: 'Suppression of alertness and medullary respiratory drive risking hypercapnic hypoxic arrest',
+    clinicalNote: 'Cardinal lethal mechanism of opioid, mixed sedative-hypnotic/ethanol, and late TCA toxicity — prioritize immediate airway opening, BVM ventilation, oxygenation, and titrated Naloxone if opioid involvement is suspected!',
+  },
+  carphologia: {
+    englishMeaning: 'Involuntary plucking/picking at invisible threads, clothing, or bedclothes during acute delirium',
+    clinicalNote: 'Classic, high-specificity bedside behavioral hallmark of Anticholinergic / Antimuscarinic Delirium (especially Datura, trihexyphenidyl, diphenhydramine, or atropine toxicity).',
+  },
+  cycloplegia: {
+    englishMeaning: 'Muscarinic blockade of the ocular ciliary muscle causing loss of near-vision accommodation',
+    clinicalNote: 'Pairs with Mydriasis to create the "blind as a bat" blurred near vision of Anticholinergic Toxidrome (and therapeutic mydriatic eye drops); resolves spontaneously as antimuscarinic effect clears.',
+  },
+  'cholinergic toxidrome': {
+    englishMeaning: 'Muscarinic & nicotinic ACh excess (DUMBELS/SLUDGE) classically from organophosphate insecticides',
+    clinicalNote: 'Direct polar opposite of Anticholinergic Toxidrome: wet bronchorrhea, bronchospasm, bradycardia, pinpoint miosis, diaphoresis, and fasciculations -> treat immediately with doubling IV Atropine doses targeting dry lungs (watch for iatrogenic atropine delirium!).',
+  },
+  'sympathomimetic toxidrome': {
+    englishMeaning: 'Adrenergic hyperstimulation: agitation, hypertension, tachycardia, hyperthermia, mydriasis & SWEATING',
+    clinicalNote: 'Key mimic of Anticholinergic Toxidrome and Delirium Tremens — distinguished from Anticholinergic toxicity by PROFUSE DIAPHORESIS and active bowel sounds -> first-line therapy is escalating IV Benzodiazepines + active cooling (avoid unopposed non-selective beta-blockers in cocaine toxicity)!',
+  },
+  'opioid toxidrome': {
+    englishMeaning: 'Classic triad of obtundation, hypoventilation/apnea, and pinpoint miosis reversible by Naloxone',
+    clinicalNote: 'Immediately support ventilation (BVM/O2) then titrate IV Naloxone gently (starting 0.04–0.4 mg) to restore respiratory drive without precipitating violent withdrawal; NOTE: Tramadol overdose also carries high seizure & Serotonin Syndrome risk!',
+  },
+  'polysubstance overdose': {
+    englishMeaning: 'Concurrent overdose of multiple agents obscuring textbook toxidromes and raising reversal hazards',
+    clinicalNote: 'Explains why Flumazenil is dangerous in unknown coma (unmasks co-ingested TCA/Tramadol seizures!) and why Benzodiazepine + Opioid co-ingestion causes lethal apnea — mandate ECG (QRS/QTc), RBS, VBG, and acetaminophen/salicylate screening in intentional overdoses!',
+  },
+  renarcotization: {
+    englishMeaning: 'Abrupt return of coma & apnea when short-acting Naloxone or Flumazenil wears off before the toxin',
+    clinicalNote: 'Classic ER discharge trap: Naloxone (30–90 min) and Flumazenil (45–60 min) outlast neither Methadone/long-acting opioids nor Diazepam — ALWAYS observe patients for recurring CNS/respiratory depression (and consider repeat dosing or Naloxone infusion)!',
+  },
+  rass: {
+    englishMeaning: 'Structured 10-point (+4 to −5) agitation and sedation scale guiding IV sedative titration',
+    clinicalNote: 'Essential in severe Delirium Tremens, intubated alcohol withdrawal, and acute ER agitation when CIWA-Ar cannot be scored — titrate escalating IV Benzodiazepines toward calm light sedation (typically RASS 0 to −1/−2) without oversedation!',
+  },
+  'ciwa-ar': {
+    englishMeaning: 'Validated 10-item (0–67) severity scale guiding Symptom-Triggered Alcohol Withdrawal therapy',
+    clinicalNote: 'Score < 8–10: mild/observe; ≥ 8–10: administer Benzodiazepine; ≥ 15–20: severe withdrawal with high seizure/DT risk (escalate IV Diazepam & evaluate for ICU). Requires an interactive patient — switch to fixed-schedule/front-loading or RASS if non-verbal!',
+  },
+  'delirium tremens': {
+    englishMeaning: 'Lethal late stage of alcohol withdrawal (48–96h): global confusion, hallucinations & autonomic storm',
+    clinicalNote: 'Medical ICU emergency (untreated mortality up to 35%): treat immediately with aggressive escalating IV Benzodiazepines, high-dose IV Thiamine BEFORE/WITH glucose (never delay lifesaving dextrose for hypoglycemia!), fluids/Mg2+/K+, and IV Phenobarbital if refractory — NEVER use Haloperidol as monotherapy!',
+  },
+  'alcohol withdrawal syndrome': {
+    englishMeaning: 'Time-dependent rebound GABA-drop / NMDA-surge syndrome after stopping chronic heavy alcohol',
+    clinicalNote: 'Classic timeline: 6–12h mild autonomic tremor/anxiety -> 12–24h Alcoholic Hallucinosis -> 12–48h Withdrawal Seizures -> 48–96h Delirium Tremens! Treat with Benzodiazepines (CIWA-Ar guided) plus IV Thiamine, Mg2+, K+, and folate.',
+  },
+  'alcoholic hallucinosis': {
+    englishMeaning: 'Vivid visual/auditory/tactile hallucinations (12–24h post-drink) with CLEAR sensorium & stable vitals',
+    clinicalNote: 'Crucial distinction from Delirium Tremens: patients remain oriented with relatively normal vitals (no global confusion or severe autonomic storm) — still requires Benzodiazepines and monitoring because progression to DT can occur!',
+  },
+  'korsakoff syndrome': {
+    englishMeaning: 'Chronic, often permanent amnestic-confabulatory sequela of untreated Wernicke Encephalopathy',
+    clinicalNote: 'Characterized by profound anterograde/retrograde amnesia and confabulation despite intact alertness; prevented ONLY by early aggressive high-dose IV Thiamine (500 mg IV TID × 3d for suspected Wernicke) before/with glucose!',
+  },
+  confabulation: {
+    englishMeaning: 'Involuntary invention of plausible false memories to bridge severe amnesia (not deliberate lying)',
+    clinicalNote: 'Classic cognitive hallmark of Korsakoff Syndrome following inadequately treated Wernicke Encephalopathy from chronic Thiamine (Vitamin B1) deficiency.',
+  },
+  ophthalmoplegia: {
+    englishMeaning: 'Paralysis of extraocular eye muscles (classically bilateral CN VI / gaze palsy in Wernicke)',
+    clinicalNote: 'Classic ocular pillar of Wernicke Encephalopathy (remember the full triad appears in < 20% of cases — treat empirically with high-dose IV Thiamine!); also seen in botulism, brainstem stroke, and myasthenia gravis.',
+  },
+  nystagmus: {
+    englishMeaning: 'Involuntary rhythmic eye oscillations indicating Wernicke, toxin exposure, or vestibular/central pathology',
+    clinicalNote: 'High-yield ER neuro sign: earliest ocular clue in Wernicke Encephalopathy; classic marker of ethanol, sedative, Phenytoin, Ketamine, and Lithium toxicity; and a core pillar of the HINTS exam (direction-changing or vertical nystagmus = central posterior stroke!).',
+  },
+  ataxia: {
+    englishMeaning: 'Loss of smooth motor coordination and wide-based unstable gait from cerebellar/vestibular dysfunction',
+    clinicalNote: 'Prominent in Wernicke Encephalopathy, acute ethanol/benzodiazepine/phenytoin/lithium intoxication, and posterior-circulation stroke — assess gait, ocular signs, and mental status promptly.',
+  },
+  cows: {
+    englishMeaning: 'Validated 11-item (0–48) clinician-administered score grading objective Opioid Withdrawal severity',
+    clinicalNote: 'Stratifies withdrawal as mild (5–12), moderate (13–24), moderately severe (25–36), or severe (> 36); guides symptomatic relief and confirms sufficient withdrawal (COWS ≥ 8–12) BEFORE initiating Buprenorphine to prevent Precipitated Withdrawal!',
+  },
+  'opioid withdrawal': {
+    englishMeaning: 'Severe dysphoric autonomic & GI withdrawal syndrome after stopping opioids or Tramadol',
+    clinicalNote: 'Presents with rhinorrhea, lacrimation, yawning, mydriasis, piloerection, myalgias, vomiting/diarrhea, and tachycardia; rarely directly fatal in healthy adults (watch severe dehydration/electrolytes!), while Tramadol withdrawal uniquely adds SSRI/SNRI-like agitation/mood/seizure risks!',
+  },
+  'precipitated withdrawal': {
+    englishMeaning: 'Sudden agonizing opioid withdrawal provoked by Naloxone overshoot or premature Buprenorphine',
+    clinicalNote: 'Occurs when high-affinity antagonists/partial agonists abruptly displace full-agonist opioids (especially long-acting Methadone) from mu-receptors -> prevent by gently titrating Naloxone solely for ventilation and confirming COWS ≥ 8–12 before Buprenorphine!',
+  },
+  'kindling phenomenon': {
+    englishMeaning: 'Cumulative CNS sensitization making each subsequent alcohol/sedative withdrawal more severe',
+    clinicalNote: 'Repeated inadequately treated withdrawal episodes progressively lower the threshold for generalized Withdrawal Seizures and Delirium Tremens — a prior history of seizures or DT automatically classifies a patient as high-risk!',
+  },
+  'symptom-triggered therapy': {
+    englishMeaning: 'Evidence-based Benzodiazepine administration triggered by objective CIWA-Ar scores (≥ 8–10)',
+    clinicalNote: 'Reduces total sedative exposure, oversedation, and length of stay compared to rigid fixed schedules; requires reliable serial nursing scoring (use IV front-loading or fixed-schedule + PRN in severe DT or non-communicative patients).',
+  },
+  'benzodiazepine-refractory withdrawal': {
+    englishMeaning: 'Severe withdrawal/DT persisting despite escalating Benzodiazepines (> 40 mg Diazepam/hr — BAP 2026)',
+    clinicalNote: 'Mandates immediate ICU escalation with adjunctive IV Phenobarbital (hospital ICU/NICU stock only in Egypt — NEVER inject IM-only Sominaletta IV!), Propofol (mechanically ventilated ICU patients ONLY), or Dexmedetomidine (ICU autonomic adjunct only — does NOT prevent seizures!), while excluding mimics (SDH, sepsis, meningitis, HE)!',
+  },
+  'alcoholic ketoacidosis': {
+    englishMeaning: 'High-anion-gap ketoacidosis after alcohol binge + starvation/vomiting with low-to-normal glucose',
+    clinicalNote: 'Dominated by Beta-Hydroxybutyrate (urine nitroprusside ketones may look deceptively mild!): treat with IV Thiamine FIRST, then Dextrose-containing isotonic saline (D5NS) + K+/Mg2+ (usually NO insulin needed, and ALWAYS exclude Methanol/EG)!',
+  },
+  'sedative-hypnotic withdrawal': {
+    englishMeaning: 'Life-threatening GABAergic withdrawal after abrupt cessation of chronic benzodiazepines or barbiturates',
+    clinicalNote: 'Mirrors severe alcohol withdrawal (tremor, anxiety, perceptual distortion, seizures, delirium), with notoriously delayed onset up to 5–10 days for long-acting agents (Diazepam) -> manage with controlled long-acting Benzodiazepine stabilization/cross-taper!',
+  },
+  'withdrawal seizure': {
+    englishMeaning: 'Brief generalized tonic-clonic seizures (6–48h post-cessation) signaling high risk of progression to DT',
+    clinicalNote: 'Treat acutely with IV Benzodiazepines (and Phenobarbital if refractory) — DO NOT rely on Phenytoin (ineffective for alcohol withdrawal seizures!). Obtain Head CT if first-ever seizure, focal features, head trauma, or prolonged post-ictal state!',
+  },
+  'cross-tolerance': {
+    englishMeaning: 'Shared GABA-A pharmacodynamic action enabling Benzodiazepines to safely substitute for alcohol',
+    clinicalNote: 'Explains both why long-acting Benzodiazepines prevent alcohol withdrawal seizures/DT AND why severely alcohol-dependent patients frequently require markedly higher escalating Benzodiazepine doses than usual.',
+  },
+  pawss: {
+    englishMeaning: 'Validated bedside risk tool identifying patients at high risk for severe Alcohol Withdrawal / DT',
+    clinicalNote: 'A PAWSS score ≥ 4 strongly predicts complicated withdrawal (seizures or Delirium Tremens), guiding proactive admission, close telemetry/CIWA-Ar monitoring, and early Benzodiazepine/Thiamine prophylaxis.',
+  },
+  piloerection: {
+    englishMeaning: 'Involuntary sympathetic erection of skin hairs ("goosebumps") confirming objective opioid withdrawal',
+    clinicalNote: 'High-specificity objective item on the COWS scale (assessed by palpating the forearm) that cannot be feigned and confirms genuine autonomic Opioid Withdrawal.',
+  },
+  'autonomic instability': {
+    englishMeaning: 'Wild surges or instability in HR, BP, temperature, and sweating signaling high-mortality states',
+    clinicalNote: 'Defines life-threatening Delirium Tremens (separating it from Alcoholic Hallucinosis), severe Sedative Withdrawal, Serotonin Syndrome, and NMS — mandates ICU monitoring and aggressive etiology-targeted stabilization.',
+  },
+  'serotonin syndrome': {
+    englishMeaning: 'Acute serotonergic toxicity characterized by inducible/spontaneous CLONUS, hyperreflexia, fever & agitation',
+    clinicalNote: 'Frequent ER hazard with Tramadol, SSRI/SNRI, MAOI, or Linezolid combinations (Hunter criteria): distinguished from Anticholinergic toxicity (dry, normal reflexes) and NMS (lead-pipe rigidity, bradyreflexia) by CLONUS -> stop triggers, give IV Benzodiazepines & active cooling!',
+  },
+  'neuroleptic malignant syndrome': {
+    englishMeaning: 'Idiosyncratic dopaminergic blockade: lead-pipe muscular rigidity, severe hyperthermia, delirium & sky-high CK',
+    clinicalNote: 'Triggered by antipsychotics (Haloperidol) or abrupt dopaminergic withdrawal; unlike Serotonin Syndrome, evolves over days with diffuse lead-pipe rigidity & hyporeflexia -> stop trigger immediately, aggressively cool, hydrate for rhabdomyolysis, give Benzodiazepines (plus Dantrolene/Bromocriptine in severe ICU cases)!',
+  },
+  clonus: {
+    englishMeaning: 'Sustained rhythmic involuntary muscle contractions (ankle/ocular) upon brisk stretch or spontaneously',
+    clinicalNote: 'Single most specific physical exam finding in the Hunter Toxicity Criteria confirming Serotonin Syndrome (e.g., Tramadol/SSRI toxicity) and separating it from NMS, Anticholinergic Toxidrome, and Alcohol Withdrawal!',
+  },
+  rhabdomyolysis: {
+    englishMeaning: 'Rapid skeletal muscle breakdown flooding circulation with Myoglobin, CK, and lethal Potassium',
+    clinicalNote: 'Classic complication of high-voltage electrical injury, crush, compartment syndrome, NMS, prolonged immobilization, or statins -> aggressive isotonic IV crystalloids targeting UOP 1–2 mL/kg/hr (100–200 mL/hr) + serial K+/ECG/CK monitoring (NO routine NaHCO3 or Mannitol)!',
+  },
+  myoglobinuria: {
+    englishMeaning: 'Muscle-derived dark urine with dipstick blood-positive yet RBC-negative microscopy in Rhabdomyolysis',
+    clinicalNote: 'Direct tubular nephrotoxin causing pigment-induced Acute Tubular Necrosis (differentiated from Hemoglobinuria in G6PD/AHTR by elevated CK and clear plasma) — initiate vigorous isotonic IV crystalloids targeting clear urine output at 1–2 mL/kg/hr!',
+  },
+  ck: {
+    englishMeaning: 'Skeletal-muscle breakdown enzyme diagnosing and trending Rhabdomyolysis (> 1,000 U/L)',
+    clinicalNote: 'Levels > 5,000–10,000 U/L strongly predict pigment-induced AKI; peaks 24–72 hours post-injury — trend serially alongside K+, Cr, and urine output in electrical burns, crush trauma, compartment syndrome, NMS, and statin myopathy!',
+  },
+  'acute tubular necrosis': {
+    englishMeaning: 'Intrinsic renal tubular epithelial injury from prolonged ischemia, myoglobin/hemoglobin pigment, or oxalate crystals',
+    clinicalNote: 'Primary renal injury pathway in Rhabdomyolysis (electrical injury), Ethylene Glycol oxalate crystalluria, AHTR hemoglobinuria, and shock — prevented by early vigorous isotonic volume resuscitation and rapid toxin clearance!',
+  },
+  fasciotomy: {
+    englishMeaning: 'Emergent operative incision of tight fascial compartments restoring limb capillary perfusion',
+    clinicalNote: 'Only definitive limb-saving procedure for Acute Compartment Syndrome (classic after high-voltage electrical injury or reperfusion) — activate surgery immediately on clinical pain/passive-stretch/tense-compartment signs WITHOUT waiting for pulselessness!',
+  },
+  'lichtenberg figures': {
+    englishMeaning: 'Transient feathery erythematous branching skin pattern pathognomonic for Lightning Strike',
+    clinicalNote: 'Not true thermal burns (caused by superficial electron showering); fade spontaneously within 24–48h without scarring — immediately confirm lightning mechanism and mandate cardiac, neuro, tympanic membrane, and ocular exams!',
+  },
+  'reverse triage': {
+    englishMeaning: 'Lightning mass-casualty rule prioritizing pulseless/apneic victims FIRST rather than expectant black-tagging',
+    clinicalNote: 'Unlike conventional trauma triage, lightning causes sudden primary medullary respiratory arrest/asystole in otherwise healthy hearts -> immediate CPR and ventilation yield remarkably high neurologically intact survival!',
+  },
+  keraunoparalysis: {
+    englishMeaning: 'Reversible catecholamine-induced vasospastic paralysis (cool, pale, pulseless limbs) post-lightning',
+    clinicalNote: 'Typically resolves spontaneously within hours as vasospasm relaxes — recognize this lightning-specific phenomenon to avoid premature assumption of permanent cord transection, while still ruling out spinal trauma and compartment syndrome!',
+  },
+  'high-voltage electrical injury': {
+    englishMeaning: 'Electrical exposure ≥ 1,000 V producing severe deep thermal myonecrosis, rhabdomyolysis & blast trauma',
+    clinicalNote: 'Classic "iceberg effect" with tiny entry/exit burns hiding catastrophic deep muscle/vascular necrosis -> mandate trauma/C-spine clearance, 24h ECG telemetry, serial CK/K+/urine myoglobin, aggressive isotonic fluids (target UOP 1–2 mL/kg/hr; do NOT rely on surface TBSA Parkland!), and vigilant compartment checks!',
+  },
+  'low-voltage electrical injury': {
+    englishMeaning: 'Domestic electrical contact (< 1,000 V, e.g., 220V AC household supply)',
+    clinicalNote: 'Can still trigger immediate VF arrest or tetanic "no-let-go" grip; however, asymptomatic non-pregnant adults with normal initial ECG, no LOC, no wet/transthoracic high-risk features, and minimal burns rarely require 24h inpatient telemetry (watch pediatric oral commissure burns!).',
+  },
+  'iceberg effect': {
+    englishMeaning: 'Hidden extensive deep myonecrosis beneath deceptively minor surface electrical entry/exit burns',
+    clinicalNote: 'Because surface TBSA massively underestimates true tissue destruction in high-voltage injury, NEVER restrict fluid resuscitation to standard Parkland TBSA estimates — titrate isotonic crystalloids directly to UOP 1–2 mL/kg/hr and monitor closely for Compartment Syndrome!',
+  },
+  'tetanic contraction': {
+    englishMeaning: 'Sustained flexor-dominant muscle spasm from 50–60 Hz AC freezing the hand onto a live conductor',
+    clinicalNote: 'Explains why household Alternating Current is ~3× more lethal than Direct Current at equal voltage: prolongs electrical contact, drives deeper burns, respiratory muscle paralysis, VF, and forceful posterior shoulder dislocation or vertebral fractures!',
+  },
+  'oral commissure burn': {
+    englishMeaning: 'Toddler mouth-cord electrical burn complicated by catastrophic delayed labial artery bleed at days 5–14',
+    clinicalNote: 'When the charred lip eschar sloughs 5–14 days post-injury, brisk arterial hemorrhage from the labial artery can erupt — ALWAYS educate parents on immediate thumb-index lip-pinch compression and urgent ER return, plus plastic/ENT follow-up for microstomia!',
+  },
+  'swiss staging': {
+    englishMeaning: '4-stage clinical hypothermia classification (HT I–IV) guiding rewarming intensity and ECMO triage',
+    clinicalNote: 'HT I (35–32°C): conscious, shivering -> passive/active external warming; HT II (32–28°C): impaired consciousness, NO shivering -> gentle handling + active external/minimally invasive warming; HT III (28–24°C): unconscious, vitals present -> active internal warming; HT IV (< 24°C): cardiac arrest -> prolonged CPR + VA-ECMO!',
+  },
+  'core temperature': {
+    englishMeaning: 'True deep internal temperature required for hypothermia staging (< 35°C); standard thermometers fail',
+    clinicalNote: 'Standard oral/axillary/IR thermometers lose accuracy below ~35°C! Gold standard is a low-reading distal esophageal probe (intubated) or epitympanic thermistor; bladder and rectal probes lag significantly behind rapid core rewarming.',
+  },
+  'osborn wave': {
+    englishMeaning: 'Positive dome-shaped deflection ("camel-hump") at the J-point on ECG in hypothermia (< 32°C)',
+    clinicalNote: 'Amplitude correlates inversely with core temperature and resolves completely with rewarming (seen alongside sinus bradycardia and prolonged PR/QRS/QT intervals) — distinguish carefully from acute STEMI!',
+  },
+  afterdrop: {
+    englishMeaning: 'Paradoxical drop in core temperature as peripheral vasodilation flushes cold limb blood centrally',
+    clinicalNote: 'Can precipitate sudden ventricular fibrillation during rewarming of severe hypothermia (< 30°C) — prevent by keeping the patient strictly horizontal, handling gently, and applying active external heat to the TRUNK FIRST (never warming cold limbs first)!',
+  },
+  'rewarming shock': {
+    englishMeaning: 'Abrupt severe hypotension during rewarming as peripheral vasodilation unmasks cold-diuresis hypovolemia',
+    clinicalNote: 'Treat proactively with generous WARMED (40–42°C) isotonic IV crystalloid resuscitation alongside gentle trunk-first rewarming and low-dose vasopressor support if hypotension persists.',
+  },
+  'active external rewarming': {
+    englishMeaning: 'External warming via dry insulation (passive, shivering-dependent) and forced-air/trunk heat packs (active)',
+    clinicalNote: 'Passive rewarming works only in mild shivering hypothermia (HT I); active external rewarming (forced-air blankets, insulated trunk heat packs) is essential in HT II+ — ALWAYS warm the TRUNK first to minimize Afterdrop and avoid thermal skin burns!',
+  },
+  'active internal rewarming': {
+    englishMeaning: 'Direct core warming using 40–42°C IV crystalloids, heated humidified O2, cavitary lavage, or VA-ECMO',
+    clinicalNote: 'Mandatory for moderate-to-severe (HT III–IV / < 28–30°C) or hemodynamically unstable hypothermia; warmed 40–42°C IV crystalloids and pleural/peritoneal lavage bridge patients when VA-ECMO/ECLS (the gold standard for arrest) is unavailable!',
+  },
+  ecmo: {
+    englishMeaning: 'Temporary extracorporeal cardiopulmonary bypass supporting circulation, oxygenation & rapid rewarming',
+    clinicalNote: 'Gold-standard salvage therapy for hypothermic cardiac arrest (HT IV — achieves 4–10°C/hr core rewarming with full perfusion) AND refractory toxic cardiogenic shock (massive CCB/BB/TCA overdose failing HIET & vasopressors)!',
+  },
+  'cold diuresis': {
+    englishMeaning: 'Excessive urinary fluid loss during hypothermia caused by central shunting and tubular ADH blunting',
+    clinicalNote: 'Leaves severely hypothermic patients profoundly volume-depleted despite cool vasoconstricted skin — anticipate and aggressively replace volume with warmed (40–42°C) isotonic IV fluids during rewarming to prevent Rewarming Shock!',
+  },
+  'hypothermic cardiac arrest': {
+    englishMeaning: 'Cardiac arrest below 28–30°C with neuroprotection ("nobody is dead until warm and dead")',
+    clinicalNote: 'CRITICAL AHA/ERC 2025 MODIFICATIONS: check pulse/breathing up to 60 seconds; BELOW 30°C -> ERC allows up to 3 shocks & 1 Epinephrine dose (unless imminent ECPR) while AHA/WMS support 1 early shock & withhold Epinephrine, and both defer Amiodarone until ≥ 30°C; AT 30–35°C -> DOUBLE Epinephrine intervals to 6–10 min; sustain CPR & VA-ECMO until rewarmed (use HOPE Score, not isolated K+ > 7)!',
+  },
+  'rescue collapse': {
+    englishMeaning: 'Abrupt VF or circulatory arrest triggered during extrication, vertical lifting, or jostling below 28–30°C',
+    clinicalNote: 'Severely hypothermic myocardium is exquisitely irritable — prevent Rescue Collapse by maintaining STRICT horizontal positioning, gentle minimal handling, and avoiding unnecessary rough airway/central-line irritation until core warming progresses!',
+  },
+  'hope score': {
+    englishMeaning: 'Validated multivariate survival probability calculator guiding VA-ECMO triage in hypothermic arrest',
+    clinicalNote: 'Integrates age, sex, asphyxia mechanism, CPR duration, serum K+, and core temp (replacing rigid single-K+ cutoffs alone); predicted survival ≥ 10% supports ECLS rewarming (note: K+ > 12 mmol/L generally reflects irreversible asphyxial cell lysis).',
+  },
+  frostbite: {
+    englishMeaning: 'Freezing injury of extremities/acral tissue forming intracellular ice crystals and microvascular thrombosis',
+    clinicalNote: 'Rewarm rapidly ONLY when zero refreezing risk exists by immersing in a circulating 37–39°C water bath for 15–30 min with parenteral analgesia (add Ibuprofen & tetanus prophylaxis; NEVER rub skin, NEVER use dry radiant heat, NEVER thaw if refreezing may occur!).',
+  },
 };
 
 export function getLocalizedGlossaryTerm(

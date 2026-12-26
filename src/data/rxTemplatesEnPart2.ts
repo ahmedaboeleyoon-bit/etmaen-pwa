@@ -3680,4 +3680,376 @@ export const RX_TEMPLATES_EN_PART2: Record<string, RxTemplateTranslation> = {
       "Massive hemorrhage with ABC score >= 2 or >= 3 PRBC units/hr, or ionized hypocalcemia (< 1.0 mmol/L) and hypothermia (< 36°C) during MTP"
     ]
   },
+
+  // ============================================================================
+  // PART 8: ER GROUP 2 TOXICOLOGY & ENVIRONMENTAL PROTOCOLS — VERA HEALTH VERIFIED (rx-162 .. rx-168)
+  // ============================================================================
+
+  'rx-162': {
+    "title": "Tricyclic Antidepressant (TCA) Overdose (AHA 2025 / ERC 2025 / CTRC 2026)",
+    "complaint": "Overdose of Tryptizol (Amitriptyline), Anafranil / Anafronil (Clomipramine), Tofranil (Imipramine), or Prothiaden with CNS depression/agitation, anticholinergic signs, seizures, hypotension, or critical ECG predictors: QRS > 100 ms (seizure risk), QRS > 160 ms (VT/VF risk), or terminal R wave in aVR > 3 mm and R/S > 0.7 — treat IMMEDIATELY and NEVER wait for serum TCA levels!",
+    "prescription": [
+      {
+        "drug": "1) Principal First-Line Lifesaving Therapy: Sodium Bicarbonate 8.4% IV (NaHCO3 — Repeat Boluses then ICU Infusion)",
+        "dose": "**Immediate indications:** **QRS > 100 ms**, hypotension/shock, ventricular dysrhythmia, TCA seizures, or cardiac arrest (**terminal R > 3 mm in aVR and R/S > 0.7 are supportive risk markers, NOT prerequisites when hypotension, seizures, QRS widening, or dysrhythmia are present!**) · **Initial bolus:** **Sodium Bicarbonate 8.4% IV (1 mEq/mL)** **1–2 mEq/kg IV** (typical adult **50–100 mEq = 50–100 mL** of 8.4%), repeat **q3–5min** while unstable or QRS markedly widened, reassessing 12-Lead ECG and perfusion after each bolus · **Targets & strict ceilings:** **QRS narrowing** & restored perfusion with **arterial pH 7.45–7.55** (**STRICT CEILING: arterial pH ≤ 7.55 and serum Na+ ≤ 155 mEq/L — do NOT chase a completely normal QRS with extra boluses once target pH is reached!**) · **ICU infusion for recurrent QRS widening/instability:** **150 mEq NaHCO3** (3x 50mL vials of 8.4%) in **1L D5W** at **150–250 mL/hr**, titrated to serial ECG, ABG, **Na+, K+, ionized Ca2+**, volume status, and extravasation monitoring · **If intubated:** controlled ventilation assists alkalinization (avoid excessive hyperventilation / severe alkalemia!).",
+        "duration": "STAT boluses q3–5min then ICU infusion guided by ECG/ABG",
+        "egpNote": "4-strength Egypt NaHCO3 trap: use 8.4% (1 mEq/mL: Sunny Pharma 50mL = 50 mEq, Otsuka 25mL = 25 mEq, or Otsuka 5mL = 5 mEq) — NOT 5% (Mottahedoon 10mL or 500mL bottle ≈ 298 mEq hypernatremia trap!), NOT 4.2% (Pharco B 50mL = 25 mEq half-strength!), and NOT 2.1% (Vacsera quarter-strength!)."
+      },
+      {
+        "drug": "2) Seizure & Agitation Control (IV Benzodiazepines 1st-Line — NEVER Phenytoin!) + Activated Charcoal",
+        "dose": "**TCA seizures/agitation (concurrent with NaHCO3 IV):** 1st-line **IV Benzodiazepines** — **Diazepam IV (Neuril / Epival 10mg/2mL: 5–10mg IV)** or **Midazolam IV (Dormicum / Midathetic: 5–10mg IV/IM)** · **Refractory seizures:** secure airway + **Propofol IV (Pofol / Diprivan)** or barbiturates in ICU — **NEVER Phenytoin (worsens Na+-channel blockade and precipitates arrest — matching rx-46!)** · **GI decontamination (CTRC 2026):** single-dose **Activated Charcoal 1 g/kg (max 50g) PO/NG** after early potentially toxic oral ingestion **ONLY if awake protecting airway OR post-intubation** (contraindicated in unprotected CNS depression, vomiting, or ileus/obstruction — NEVER delay resuscitation!).",
+        "duration": "Immediate STAT and PRN recurrent seizures",
+        "egpNote": "Egypt traps: (1) 50g poisoning-grade Activated Charcoal is hospital ER / Poison Center bulk stock ONLY — Eucarbon is NOT pure charcoal (contains Senna + Rhubarb + Sulfur, matching rx-81!), and retail Char 500mg/Carbonecol anti-gas capsules are unsuitable! (2) Midazolam 3x trap (5mg/mL vs 15mg/3mL), and Valium is PO-only in Egypt (IV = Neuril / Epival — rx-46)!"
+      },
+      {
+        "drug": "3) Hypotension (Noradrenaline IV) + Bicarb-Refractory Ventricular Dysrhythmia (Plain Lidocaine IV ONLY!)",
+        "dose": "**Hypotension/shock:** isotonic crystalloids (**Normal Saline 0.9%** or **Ringer Lactate**) + early **Noradrenaline IV** (preferred over Dopamine as TCAs deplete presynaptic norepinephrine stores!) + aggressive correction of acidosis and dysrhythmia · **Refractory ventricular dysrhythmia (VT/VF after NaHCO3 IV):** AHA 2025-recognized safe agent is **Plain Lidocaine IV (Class Ib):** **1–1.5 mg/kg IV** bolus, then **0.5–0.75 mg/kg PRN** (max **3 mg/kg**), maintenance **1–4 mg/min** · **Associated polymorphic VT/TdP:** **Magnesium Sulfate 10% IV (2g = 20 mL)** (see **rx-153**).",
+        "duration": "Continuous ICU infusion until rhythm & perfusion stabilize",
+        "egpNote": "Fatal Egypt traps: (1) Plain Lidocaine IV ONLY (Pharco B / Otsuka / Kahicaine / Debocaine) — NEVER Lidocaine + Epinephrine (rx-77 & rx-153)! (2) Noradrenaline 2x trap: Levophrine / Mirola / Norepisunny 4mg/4mL vs Mylan 8mg/4mL (rx-78)! (3) Egypt MgSO4 is 10% ONLY (0 of 50% — 4 strengths: EIPICO 1g/10mL, Otsuka 2.5g/25mL, Magnisol 0.5g/5mL, Diasporal 640mg)!"
+      },
+      {
+        "drug": "4) Refractory Shock / Arrest Rescue ONLY: 20% IV Lipid Emulsion (Lipid Emulsion 20% IV) + Early VA-ECMO",
+        "dose": "**Lipid Emulsion 20% IV (Intralipid 20% / Smoflipid 20% / Lipofundin 20%):** **Rescue ONLY** after failure of NaHCO3 IV, vasopressors, and standard resuscitation (especially if mechanical support is unavailable; toxicologist-directed): **1.5 mL/kg IV** bolus over 2–3 min (or **100 mL** if > 70 kg), then **0.25 mL/kg/min IV** (watch hypertriglyceridemia, pancreatitis, and lab/ECMO interference!) · **Early VA-ECMO evaluation:** activate **VA-ECMO** early for refractory cardiogenic shock or arrest prior to prolonged low-flow!",
+        "duration": "ICU / arrest rescue only",
+        "egpNote": "2x Egypt Lipid & TPN trap: registered 20% IV emulsions are Intralipid 20% (500mL) / Smoflipid 20% (100, 250, 500mL) / Lipofundin MCT/LCT 20% — NEVER use 10% (Intralipid 10% / Lipofundin 10% / Lipovenous 10% half-strength!) and NEVER grab 3-chamber TPN bags (Kabiven / SmofKabiven)!"
+      }
+    ],
+    "alternatives": [
+      "**Serial ECG Surveillance:** Perform serial **12-Lead ECGs** (q15–30min early, then q1–2h) with continuous telemetry; completely asymptomatic patients with **QRS < 100 ms**, normal vitals, and normal mentation for **≥ 6 hr** rarely develop delayed cardiotoxicity — **EXCEPT sustained-release formulations (e.g., Anafranil / Anafronil SR 75mg, Amitriptine SR 75mg)** or co-ingestions requiring prolonged monitoring!",
+      "**Electrolytes During Alkalinization:** Alkalemia shifts **K+** intracellularly and lowers **ionized Ca2+** → monitor closely and replete KCl (**rx-112**) carefully to prevent arrhythmias and seizures!"
+    ],
+    "neverDo": [
+      "NEVER administer **Flumazenil** (precipitates intractable seizures and cardiac arrest in mixed or TCA overdose!), and NEVER give **Physostigmine** (precipitates severe bradyarrhythmia, AV block, and asystole in TCA / wide QRS!).",
+      "NEVER administer **Phenytoin** for TCA seizures or arrhythmias (worsens cardiac sodium-channel blockade and triggers arrest — see **rx-46**!), and strictly AVOID **Class Ia/Ic antiarrhythmics** (Procainamide, Flecainide, Quinidine) and **routine Class III (Amiodarone)** in TCA sodium-channel toxicity!",
+      "NEVER push **arterial pH > 7.55** or **serum Na+ > 155 mEq/L** chasing a completely normal QRS after target alkalinization is reached, and NEVER wait for **serum TCA levels** before starting NaHCO3 IV!",
+      "NEVER give **Activated Charcoal** with an unprotected airway, vomiting, or ileus (and NEVER use **Eucarbon**!), and NEVER infuse **10% Lipid Emulsion**, **TPN bags (Kabiven)**, or **Lidocaine + Epinephrine**!"
+    ],
+    "disposition": "Any QRS > 100 ms, hypotension, seizures, altered mentation, or SR formulation (Anafronil SR / Amitriptine SR): immediate ICU admission with continuous telemetry and Poison Center consult; asymptomatic immediate-release ingestion with normal ECG (QRS < 100 ms) for ≥ 6 hr: psychiatric evaluation prior to discharge.",
+    "patientAdvice": [
+      "All intentional ingestions require urgent psychiatric evaluation; keep all antidepressants and enuresis medications (Tryptizol, Anafranil, Tofranil) locked completely out of children's reach."
+    ],
+    "redFlags": [
+      "QRS widening > 100 ms (seizure risk) or > 160 ms (imminent VT/VF risk) or terminal R > 3 mm in aVR",
+      "Recurrent seizures, rapid CNS deterioration, or loss of airway protection",
+      "Fluid-refractory hypotension or ventricular dysrhythmia despite NaHCO3 IV boluses",
+      "Arterial pH > 7.55, Na+ > 155 mEq/L, or hypokalemia / hypocalcemia during NaHCO3 infusion"
+    ]
+  },
+
+  'rx-163': {
+    "title": "Beta-Blocker & Calcium Channel Blocker Overdose + HIET Protocol (AHA 2025 / EXTRIP)",
+    "complaint": "Overdose of CCBs (DHP e.g. Amlodipine / Epilat Retard: severe vasoplegia +/- reflex tachycardia; Non-DHP e.g. Verapamil / Isoptin Retard / Diltiazem SR: bradycardia, AV block, myocardial depression + HYPERGLYCEMIA!) or Beta-Blockers (bradycardia, cardiogenic shock + HYPOGLYCEMIA esp. nonselective agents & pediatrics; Propranolol = wide QRS & seizures; Sotalol = QTc prolongation & TdP) — mixed ingestions and sustained-release (SR) formulations are common in Egypt!",
+    "prescription": [
+      {
+        "drug": "1) EARLY High-Dose Insulin Euglycemia Therapy (HIET) in Shock/Myocardial Depression: Regular Insulin IV (1 U/kg Bolus -> 1–10 U/kg/hr) + Dextrose IV + K+ Monitoring",
+        "dose": "**Start HIET EARLY** alongside vasopressors (peak inotropy takes 30–60 min — **NEVER wait for Calcium, Atropine, or Glucagon to fail!**) · **Regular Insulin IV (Actrapid / Humulin R / Insulinagypt R / Insuman Rapid):** **1 U/kg IV bolus**, then **1 U/kg/hr IV infusion** (concentrated e.g. 10 U/mL to prevent fluid overload!), **titrated up to 10 U/kg/hr** for perfusion/cardiac output (**AHA 2025!**) · **Concurrent Dextrose IV:** start concurrently if RBS normal/low with **0.5–1 g/kg IV bolus** (**D25%**, **D10%**, or **D50%**), then titrated dextrose infusion (central line for continuous D25%/D50%; target RBS **100–200 mg/dL**; glucose demand is substantial and **persists for hours AFTER stopping HIET!**) · **Strict monitoring:** bedside **RBS q15–30min** during initiation/titration then **q1h** + serial **K+, Mg2+, PO4, lactate, ABG, ECG** (**caution:** HIET shifts K+ intracellularly; replete cautiously in pure HIET when K+ < 2.8–3.0, **BUT in Sotalol toxicity keep K+ > 4.0 because hypokalemia precipitates TdP!**).",
+        "duration": "Continuous ICU infusion titrated to perfusion",
+        "egpNote": "Egypt market: Actrapid HM 100 IU/mL, Insulinagypt R, Insuman Rapid, and Humulin R (NEVER Mixtard 70/30 or NPH!) + plain Dextrose 10%/25%/50% (rx-26 — NEVER D10% + NaCl 0.9%!) + 4 Egypt KCl strengths (15% 5mL/10mL, 1.5%/3% 25mL; peripheral ≤ 10 mEq/hr, NEVER IV push — rx-44 & rx-112!)."
+      },
+      {
+        "drug": "2) Early Vasopressors (Noradrenaline / Epinephrine IV) + Agent-Directed Adjuncts (Calcium IV / GlucaGen IV / Atropine IV)",
+        "dose": "**Early vasopressors (concurrent with HIET!):** **Noradrenaline IV** (**0.05–0.1 mcg/kg/min** titrated — preferred in predominant vasoplegia e.g. Amlodipine/DHP) or **Epinephrine IV** (**0.02–0.05 mcg/kg/min** — adds chronotropy/inotropy in BB and Non-DHP CCB!) · **IV Calcium (CCB adjunct ONLY!):** **(A) Calcium Chloride 10% IV (CENTRAL line preferred — 3x elemental Ca!):** **1–2g (10–20mL) IV** over several min **q10–20min PRN**, or infusion **0.2–0.4 mL/kg/hr** · **(B) Calcium Gluconate 10% IV (peripheral-safe!):** **3–6g (30–60mL) IV q10–20min**, or infusion **0.6–1.2 mL/kg/hr** · **IV Glucagon (BB adjunct ONLY — NEVER delay HIET!):** **GlucaGen 1mg/mL** **3–5mg IV** over 1–2 min (AHA range **2–10mg**), repeat PRN, then infusion **1–15 mg/hr** (or 3–5 mg/hr) + **antiemetic (Ondansetron / Danset 4mg/2mL IV if QTc normal!)** due to high vomiting/aspiration risk and rapid tachyphylaxis! · **Atropine IV (adjunct ONLY — rx-111):** **0.5–1mg IV q3–5min (max 3mg)** for symptomatic bradycardia (often incomplete response!).",
+        "duration": "Emergent STAT then ICU titration",
+        "egpNote": "Critical Egypt cost & safety traps: (1) GlucaGen 1mg/mL is Egypt's SOLE SKU (~323 EGP/vial -> 3–5 vials/bolus & 15–40+ vials/day = 5,000–13,000+ EGP — NEVER delay HIET waiting for Glucagon!). (2) NEVER inject Calcium Chloride 10% peripherally (severe necrosis!) and NEVER use Cal-D B12 (rx-43)! (3) All Egypt Atropine amps are 1mg/mL (0.1% Memphis = 1mg/mL); watch Noradrenaline 4 vs 8mg (rx-78) and Epinephrine 1 vs 0.25mg/mL (rx-111)!"
+      },
+      {
+        "drug": "3) GI Decontamination (Activated Charcoal + WBI via Fortrans / Macrogol for Stable Patients ONLY!) + Propranolol & Sotalol Specifics",
+        "dose": "**Activated Charcoal (CTRC 2026):** **1 g/kg (max 50g) PO/NG** ONLY if airway intact/protected; **additional dose specifically supported for Verapamil (Isoptin Retard)!** · **Whole-Bowel Irrigation (WBI via Fortrans / Macrogol 1.5–2 L/hr PO/NG):** for substantial **SR CCB/BB ingestions (Epilat Retard 20mg / Isoptin Retard 240mg / Diltiazem SR / Telzim)** **ONLY if hemodynamically stable with protected airway** (**STRICTLY CONTRAINDICATED in shock, vomiting, ileus, obstruction, or unprotected airway — cardiac arrest reported after vomiting during WBI!**) · **Propranolol (Inderal) wide QRS/seizures:** **NaHCO3 8.4% IV** (**1–2 mEq/kg** as in **rx-162**) + IV Benzodiazepines! · **Sotalol (Betacor / Betasotal) TdP (rx-153):** immediate unsynchronized defib if unstable + **MgSO4 10% IV (2g)** + **K+ > 4.0** + Overdrive Pacing / **Isoproterenol IV** + **EXTRIP Hemodialysis!**",
+        "duration": "Guided by agent and hemodynamic stability",
+        "egpNote": "Egypt market: Fortrans 4 sachets (Macrogol 4000, ~66 EGP = 4L) is the most practical/affordable WBI agent vs Prepawest/Moviprep/Movicol; 50g poisoning-grade charcoal is hospital ER stock ONLY (NOT Eucarbon — rx-81!); Egypt MgSO4 is 10% ONLY (0 of 50% — rx-153)!"
+      },
+      {
+        "drug": "4) Rescue Therapies for Refractory Shock/Arrest: Lipid Emulsion 20% IV + Methylene Blue IV (Vasoplegia) + VA-ECMO + EXTRIP HD",
+        "dose": "**Lipid Emulsion 20% IV (Intralipid 20% / Smoflipid 20% / Lipofundin 20%):** **Rescue ONLY** after HIET + vasopressors + Calcium fail (lipophilic agents: **Propranolol, Verapamil, Diltiazem**): **1.5 mL/kg IV** bolus over 2–3 min (< 70 kg) or **100 mL** (> 70 kg), then **0.25 mL/kg/min IV** up to 30 min (or 200–250 mL over 15–20 min; watch hypertriglyceridemia, pancreatitis, lab/ECMO interference!) · **Methylene Blue IV (refractory vasoplegic shock e.g. Amlodipine ONLY — NOT primary cardiogenic shock!):** **1–2 mg/kg IV** (repeat hourly PRN or 1 mg/kg/hr, **max cumulative 7 mg/kg** — **CONTRAINDICATED in G6PD deficiency** [severe hemolysis!] & **serotonergic toxicity** [SSRI/TCA/Tramadol]; interferes with SpO2!) · **Early VA-ECMO:** consult early before prolonged low-flow! · **EXTRIP HD (2021):** effective for hydrophilic dialyzable BBs (**Sotalol, Atenolol, Nadolol**) — **NOT Verapamil!**",
+        "duration": "ICU / tertiary rescue only",
+        "egpNote": "Critical Egypt reality: (1) Methylene Blue IV has 0 retail SKUs in Egypt (only Prisoline Blue eye drops!) — tertiary hospital/compounding stock ONLY! (2) Use 20% Lipid Emulsion ONLY (NEVER 10% or 3-chamber TPN bags like Kabiven!)."
+      }
+    ],
+    "alternatives": [
+      "**Bedside Discriminators & Mandatory Observation:** **Hyperglycemia** strongly points to **CCB** toxicity (especially Verapamil), whereas **hypoglycemia** points to **BB** (treat STAT — **rx-26**)! **Sustained-release formulations (Epilat Retard, Isoptin Retard, Diltiazem SR)** can cause delayed shock **12–24 hr** post-ingestion → **mandatory ≥ 24 hr monitored ICU/HDU observation** even if initially asymptomatic!",
+      "**Fluid Caution & Pacing:** Avoid aggressive fluid flooding in myocardial depression (precipitates acute pulmonary edema!); **TCP / Transvenous Pacing (rx-111)** may be attempted for severe AV block, though electrical capture frequently fails in severe CCB/BB poisoning!"
+    ],
+    "neverDo": [
+      "NEVER delay **HIET** waiting for Calcium, Atropine, or Glucagon to fail in shock, NEVER rely on **Calcium IV or Atropine alone**, and NEVER stop **Dextrose IV** immediately upon stopping HIET (delayed severe hypoglycemia!).",
+      "NEVER perform **WBI (Fortrans)** or give **Activated Charcoal** in shock, vomiting, ileus, or an unprotected airway (fatal aspiration and cardiac arrest reported during WBI!).",
+      "NEVER flood fluids in myocardial depression (precipitates pulmonary edema!), and NEVER miss **Propranolol wide QRS (NaHCO3 IV)** or **Sotalol HIET-induced hypokalemia triggering Torsades (rx-153!)**.",
+      "NEVER use **Hemodialysis for Verapamil** (non-dialyzable!), NEVER use **20% Lipid Emulsion** routinely first-line (or 10%/TPN!), NEVER inject **Calcium Chloride 10%** peripherally or use **Cal-D B12**, and NEVER give **Methylene Blue** in **G6PD deficiency**, **serotonergic co-ingestion**, or primary cardiogenic shock!"
+    ],
+    "disposition": "Immediate ICU admission for any shock, symptomatic bradycardia, ECG abnormalities, or SR ingestions (mandatory ≥ 24 hr continuous monitoring even if initially asymptomatic!), with early Toxicology and VA-ECMO consultation (plus Nephrology for Sotalol/Atenolol/Nadolol).",
+    "patientAdvice": [
+      "Never double up blood pressure or heart medication doses after a missed dose, and store Epilat Retard, Isoptin, Inderal, and Betacor securely away from children and elderly relatives with memory impairment."
+    ],
+    "redFlags": [
+      "Hypotension (SBP < 90), symptomatic bradycardia, or high-grade AV block",
+      "Unexplained hyperglycemia with bradycardia (severe Verapamil/CCB toxicity) or hypoglycemia with bradycardia (BB toxicity)",
+      "QRS widening > 100 ms or seizures (Propranolol) or QTc prolongation / Torsades de Pointes (Sotalol)",
+      "Dyspnea and crackles (Amlodipine non-cardiogenic pulmonary edema or heart failure) or hypoglycemia/hypokalemia during HIET"
+    ]
+  },
+
+  'rx-164': {
+    "title": "Acute & Chronic Salicylate / Aspirin Toxicity (EXTRIP / CTRC 2026)",
+    "complaint": "Overdose of Aspirin (Aspocid / Rivo / Ecoprin 325mg EC / Aspirin Protect 100mg EC), pediatric ingestion of topical Methyl Salicylate oils/creams (Moov / Deep Heat / Rubalgine / Algason), or chronic toxicity in elderly/CKD at modest levels — tinnitus, hearing loss, hyperpnea (mixed primary respiratory alkalosis + HAGMA via uncoupling of oxidative phosphorylation), nausea/vomiting, diaphoresis, hyperthermia, delirium/coma, or non-cardiogenic pulmonary edema",
+    "prescription": [
+      {
+        "drug": "1) IV Sodium Bicarbonate Urinary Alkalinization (Sodium Bicarbonate 8.4% IV) + Mandatory Aggressive KCl (K+ > 4.0!)",
+        "dose": "**Initial bolus:** **Sodium Bicarbonate 8.4% IV** **1–2 mEq/kg IV** (1–2 mL/kg of 8.4%) · **Urinary alkalinization infusion:** **150 mEq NaHCO3 in 1L D5W** at **1.5–2x maintenance** (~**150–250 mL/hr** in adults) — **exact Egypt mix:** withdraw 150 mL from 1L **D5W** + add **3 vials of 8.4% 50mL (Sunny Pharma)** OR **6 amps of 8.4% 25mL (Otsuka)** + **40 mEq KCl**! · **Strict targets:** **Urine pH 7.5–8.0** + **arterial pH ≤ 7.55** (pause/adjust for severe alkalemia, pulmonary edema, Na+ overload, or uncorrectable hypokalemia — **AVOID forced alkaline diuresis fluid overload!**) · **Mandatory K+ replacement (goal K+ > 4.0 mEq/L, ideally 4.0–4.5):** **hypokalemia makes urinary alkalinization IMPOSSIBLE** (kidneys retain K+ in exchange for H+ -> **paradoxical aciduria**!) — monitor K+, ABG, and urine pH q2h!",
+        "duration": "Continuous until levels < 30–40 and clinical recovery",
+        "egpNote": "Egypt concentration traps: (1) 4 Egypt NaHCO3 strengths: confirm 8.4% (1 mEq/mL: Sunny Pharma 50mL or Otsuka 25mL/5mL) — NOT 4.2% (Pharco B 50mL half-strength!), 5% (Mottahedoon), or 2.1%! (2) 4 Egypt KCl strengths (15% 5mL = 10 mEq, 15% 10mL = 20 mEq, 1.5% 25mL = 5 mEq, 3% 25mL = 10 mEq; peripheral ≤ 10 mEq/hr, NEVER IV push — rx-44 & rx-112!)."
+      },
+      {
+        "drug": "2) IV Dextrose for CNS Neuroglycopenia (Dextrose 25% / 10% IV Even If RBS Normal!) + Activated Charcoal (SDAC / MDAC)",
+        "dose": "**CNS Neuroglycopenia rule (rx-26):** salicylates deplete brain glucose even with normal peripheral blood glucose -> administer **IV Dextrose** (**D25% 100mL = 25g** or **D10% 250mL IV** bolus + D5W base) for **ANY altered mental status, delirium, seizure, or coma EVEN IF RBS is normal!** · **GI decontamination (CTRC 2026):** single-dose **Activated Charcoal 1 g/kg (max 50g) PO/NG** ONLY with protected airway; **Multiple-Dose Activated Charcoal (MDAC, e.g. 25–50g q4h)** is supported by **CTRC 2026** for enteric-coated/extended-release aspirin (**Ecoprin 325mg, Aspirin Protect 100mg, Rivo 100mg EC**), large ingestions, **pharmacobezoars**, or rising serial levels — **NEVER intubate solely to give charcoal!**",
+        "duration": "Immediate STAT and MDAC guided by serial levels",
+        "egpNote": "Egypt traps: 50g poisoning-grade Activated Charcoal is hospital ER / Poison Center stock ONLY (Eucarbon is NOT pure charcoal — rx-81!); use plain Dextrose 10% or 25% (NEVER D10% + NaCl 0.9%!)."
+      },
+      {
+        "drug": "3) Early EXTRIP Intermittent Hemodialysis (Strictly Preferred Over CRRT!)",
+        "dose": "**Activate Nephrology / Dialysis EARLY — Intermittent Hemodialysis (IHD) is strictly preferred over CRRT** for rapid salicylate and acid-base clearance! **EXTRIP HD indications:** (1) acute salicylate **> 100 mg/dL** (regardless of symptoms!) OR **> 90 mg/dL** with impaired renal function (AKI/CKD); (2) **altered mental status, delirium, coma, or seizures**; (3) **new hypoxemia, acute lung injury, or non-cardiogenic pulmonary edema**; (4) **refractory acidemia (arterial pH ≤ 7.20)** or clinical progression despite NaHCO3; (5) **chronic toxicity** with significant symptoms or renal impairment (**clinical status > single lab value!**) · **Post-HD rebound:** continue serial salicylate levels and ABGs post-HD due to delayed enteric-coated/bezoar absorption!",
+        "duration": "Emergent IHD with post-dialysis rebound surveillance"
+      },
+      {
+        "drug": "4) THE FATAL INTUBATION TRAP — Avoid Intubation If Breathing; Arrange HD Beforehand If Unavoidable!",
+        "dose": "**Why intubation kills salicylate patients:** compensatory hyperventilation keeps arterial pH safe and keeps ionized salicylate out of the brain; sedation, paralysis, apnea, or low ventilator minute ventilation abruptly raises **PaCO2** -> drops **arterial pH** -> shifts salicylate to lipid-soluble non-ionized form -> **catastrophic CNS trapping, refractory seizures, and cardiac arrest!** · **Strict guardrails:** **avoid intubation** for isolated AMS if airway reflexes and ventilation are intact · **If strictly unavoidable** (respiratory exhaustion, hypoxemia, unprotected airway): (1) **notify Toxicology/Nephrology & arrange Hemodialysis BEFORE induction!** (2) give pre-induction **NaHCO3 8.4% IV** bolus; (3) **avoid prolonged apnea & NEVER allow permissive hypercapnia!** (4) immediately **match or exceed pre-intubation minute ventilation & PaCO2** with serial ABGs + **emergent HD!**",
+        "duration": "Critical ER/ICU airway guardrail"
+      }
+    ],
+    "alternatives": [
+      "**Lab Traps & Chronic Toxicity:** A single early salicylate level is **NEVER safe** (enteric-coated **Ecoprin 325mg / Aspirin Protect 100mg / Rivo 100mg EC** and bezoars delay peaks 12–24 hr -> **repeat serial levels q2h** until two consecutive falling levels!); salicylate interference can also cause **spurious hyperchloremia / falsely normal Anion Gap** on certain analyzers! In **elderly/CKD patients**, lethal chronic toxicity occurs at modest levels (**30–40 mg/dL**)!",
+      "**Lethal Egypt Pediatric Trap — Topical Methyl Salicylate Oils/Creams:** **5 mL (1 tsp) of 98% Oil of Wintergreen ≈ 7,000 mg Aspirin** — fatal to a toddler! Ingestion (or heavy occluded application on broken skin) of concentrated topical rubefacients (**Moov cream, Deep Heat, Rubalgine 15%, Radian, Algason**) causes severe systemic toxicity requiring serial levels, alkalinization, and early HD readiness!"
+    ],
+    "neverDo": [
+      "STRICTLY CONTRAINDICATED: **Acetazolamide (Cidamex / Diamox)** in salicylate toxicity (worsens systemic metabolic acidosis while alkalinizing urine -> drives non-ionized salicylic acid into the brain -> **cerebral edema, seizures, and death!**).",
+      "NEVER casually intubate or allow **apnea, permissive hypercapnia**, or standard low minute ventilation (precipitates abrupt acidemia -> fatal CNS trapping and arrest!), and NEVER intubate solely to administer charcoal!",
+      "NEVER attempt urinary alkalinization without correcting **K+ > 4.0 mEq/L** (causes paradoxical aciduria!), and NEVER cause **forced alkaline diuresis** fluid overload (worsens pulmonary edema!) or push **arterial pH > 7.55**!",
+      "NEVER exclude toxicity from a single early salicylate level (enteric-coated Ecoprin/Aspirin Protect & bezoar trap!) or a **falsely normal Anion Gap** (spurious chloride analyzer trap!), and NEVER withhold **IV Dextrose** for AMS because peripheral RBS is normal!"
+    ],
+    "disposition": "Immediate ICU / Poison Center admission for all symptomatic or significant acute/chronic salicylate ingestions, with early Intermittent Hemodialysis mobilization and q2h serial salicylate levels, ABG, K+, and urine pH monitoring.",
+    "patientAdvice": [
+      "Store all aspirin tablets and topical rubefacient creams/oils (Moov, Deep Heat, Rubalgine, Algason) locked high out of children's reach — a single teaspoon of methyl salicylate oil can be lethal to a child.",
+      "Older adults and CKD patients should review all analgesics and aspirin products with their clinician to prevent occult chronic toxicity, and seek urgent ER care for persistent tinnitus or unexplained rapid breathing."
+    ],
+    "redFlags": [
+      "Any altered mental status, delirium, seizures, or coma (CNS neuroglycopenia + immediate HD indication!)",
+      "Severe tachypnea progressing to slowing respiration/exhaustion, hypoxemia, or pulmonary edema (imminent arrest risk!)",
+      "Arterial pH ≤ 7.20, acute level > 100 mg/dL (or > 90 with renal impairment), or rising levels despite therapy",
+      "Hyperthermia > 39–40°C or any pediatric ingestion of topical Methyl Salicylate oil/cream (Moov / Deep Heat / Algason)"
+    ]
+  },
+
+  'rx-165': {
+    "title": "Methanol & Ethylene Glycol Poisoning — Toxic Alcohols (EXTRIP 2014 & 2023)",
+    "complaint": "Ingestion of bootleg/adulterated alcohol (Methanol) or antifreeze/solvents (Ethylene Glycol) presenting with early High Osmolar Gap transitioning to severe HAGMA — Methanol: blurred/snowstorm vision, scotomata, optic disc hyperemia, blindness, and putaminal necrosis; Ethylene Glycol: flank pain, AKI, calcium oxalate crystals, and POC Lactate Gap trap — start ADH blockade STAT and NEVER wait for toxic alcohol levels!",
+    "prescription": [
+      {
+        "drug": "1) IMMEDIATE ADH Blockade Without Waiting for Levels: Practical Egypt Ethanol Protocol (Fomepizole = 0 SKUs in Egypt!)",
+        "dose": "**Start STAT on clinical/lab suspicion — NEVER wait for Methanol/EG levels!** · **(A) Practical Egypt Protocol — Compounded Medical Ethanol (when Fomepizole unavailable):** **Load:** **0.6 g/kg ethanol** (pharmacy-compounded **10% Ethanol in D5W IV** via central line over 1 hr, or diluted **~20% oral/NG** pharmaceutical/food-grade ethanol if IV unavailable — higher aspiration/absorption risk!) · **Maintenance:** **~66 mg/kg/hr** (non-drinker) or **100–154 mg/kg/hr** (chronic drinker), titrated to **serum ethanol 100–150 mg/dL** (check q1–2h initially, then q2–4h) · **DURING HEMODIALYSIS (HD):** **DOUBLE maintenance infusion rate** (or add ~7.2 g/hr) + hourly ethanol checks! · **Strict safety monitoring:** frequent **RBS** + dextrose (severe hypoglycemia risk, esp. children — **rx-26**!), airway protection, and respiratory monitoring · **(B) Global Preferred — Fomepizole (only if stocked in tertiary poison centers; 0 retail SKUs in Egypt!):** **15 mg/kg IV** load over 30 min -> **10 mg/kg IV q12h x 4 doses** -> **15 mg/kg IV q12h** thereafter (autoinduction); **during intermittent HD: redose q4h!**",
+        "duration": "Continuous until acidosis resolves & level < 20 mg/dL",
+        "egpNote": "Lethal Egypt traps: (1) Fomepizole has 0 retail SKUs in Egypt — LETHAL LOOK-ALIKE TRAP: US brand Antizol vs Egypt's registered Antizole (Albendazole dewormer — NEVER confuse them!). (2) 0 retail medical IV Ethanol SKUs — NEVER ingest or inject retail 70% topical rubbing alcohol/sanitizer/cologne (toxic denaturants/methanol/isopropanol!)."
+      },
+      {
+        "drug": "2) Specific Metabolic Cofactors: Methanol (Leucovorin / Calcium Folinate IV) · Ethylene Glycol (Thiamine + Pyridoxine IV)",
+        "dose": "**Methanol (enhances toxic Formate clearance & protects optic nerve):** **Leucovorin (Calcium Folinate / Folinic Acid) 1 mg/kg (max 50mg) IV q4–6h** (widely registered in Egypt — 18 IV SKUs!); if unavailable only: **Folic Acid 50mg PO/NG q6h** (= 10x 5mg tabs; 0 pure IV Folic Acid in Egypt!) · **Ethylene Glycol (diverts Glyoxylate away from nephrotoxic Oxalate):** **Thiamine (Vit B1) 100mg IV q6h** + **Pyridoxine (Vit B6) 50mg IV q6h** (from hospital/poison-center sterile single-agent stock!).",
+        "duration": "q4–6h until toxin completely cleared",
+        "egpNote": "Egypt formulary traps: (1) 33x vial trap in Leucovorin / Calcium Folinate IV (30mg up to 1,000mg / 1g vials: Folinobiogen 50/100/300mg, Calcifolinon 50/100mg, Bendafolin 50mg, Calcium Folinate Stada 100–1000mg, Nyrin 50mg) — verify total vial mg carefully before drawing 50mg! (2) 0 pure retail IV Thiamine or Pyridoxine SKUs in Egypt (matching rx-26): IV-labeled B-complex amps (Becozyme / Becorenz / B-Com IM/IV, Soluvit N IV) have low B1/B6 (~3–10mg/amp) — NEVER inject IM-only Neurobion / Tri-B / Neurovit / Neurorubine IV, and Betolvex is pure B12 (ZERO B1/B6)!"
+      },
+      {
+        "drug": "3) Emergent Intermittent Hemodialysis (IHD Preferred!) — Exact EXTRIP 2014 Methanol & EXTRIP 2023 Ethylene Glycol Criteria",
+        "dose": "**Mobilize Nephrology / Dialysis STAT (Intermittent HD is far faster & preferred over CRRT!):** · **(A) EXTRIP 2014 Methanol criteria:** coma, seizures, **new visual deficit**, **arterial pH ≤ 7.15**, persistent acidosis, **Anion Gap > 24 mmol/L**, impaired renal function (**rx-58**), OR methanol **> 70 mg/dL (w/ Fomepizole)** / **> 60 mg/dL (w/ Ethanol)** / **> 50 mg/dL (no ADH blocker)** · **(B) EXTRIP 2023 UPDATED Ethylene Glycol criteria:** coma, seizures, **KDIGO Stage 2–3 AKI**, **Glycolate > 12 mmol/L** (suggest 8–12), **Anion Gap > 27 mmol/L** (suggest 23–27), **Osmolar Gap > 50** (recommend w/ Ethanol; suggest w/ Fomepizole), **EG > 310 mg/dL (> 50 mmol/L)** (recommend w/ Ethanol; suggest w/ Fomepizole), OR **> 62 mg/dL (> 10 mmol/L) with NO antidote**! *(CRITICAL UPDATE: the old EG > 50 mg/dL cutoff is OUTDATED when Fomepizole is given!)* · **Stop HD when:** **AG < 18 mmol/L** (or EG < 4 mmol/L) with clinical & acid-base recovery!",
+        "duration": "Emergent IHD sessions until stop criteria met"
+      },
+      {
+        "drug": "4) Sodium Bicarbonate 8.4% IV for Acidemia (pH < 7.30) + Strict Selective Calcium Gluconate 10% Rule in EG!",
+        "dose": "**Sodium Bicarbonate 8.4% IV:** for significant metabolic acidemia (**pH < 7.30** — **1–2 mEq/kg IV** bolus +/- infusion) — especially critical in **Methanol** (ionizes formate, limiting optic nerve/CNS penetration!), **NEVER delaying Hemodialysis!** · **Calcium in Ethylene Glycol (Calcium Gluconate 10% IV):** **do NOT replace asymptomatic hypocalcemia** (accelerates calcium oxalate precipitation in kidneys & brain!) — give **10–20 mL (1–2g) IV slow** **ONLY** for **symptomatic hypocalcemia, tetany, seizures, or QTc/ECG changes (rx-112)!**",
+        "duration": "Guided by arterial pH & symptomatic hypocalcemia",
+        "egpNote": "Egypt traps: confirm NaHCO3 8.4% (1 mEq/mL — NOT 4.2%, 5%, or 2.1%!), and use Calcium Gluconate 10% (Misr / Calcionate — NEVER Cal-D B12 — rx-43 & rx-112!)."
+      }
+    ],
+    "alternatives": [
+      "**Diagnostic Lab Traps (rx-84):** Assess **Osmolar Gap (OG)** and **Anion Gap (AG)** together: early presentation = high OG with normal AG; late presentation = severe HAGMA with falling/normal OG (**normal early AG OR falling OG does NOT exclude poisoning!**) · **Ethylene Glycol Lactate Gap Trap:** Glycolate causes a **falsely elevated POC blood-gas lactate** vs normal/much lower central-lab lactate — a golden bedside clue! And **absent urinary calcium oxalate crystals do NOT exclude EG!**",
+      "**Isopropanol Differentiator:** Causes high Osmolar Gap + ketonemia/ketonuria + CNS depression **WITHOUT HAGMA** -> supportive care only (no ADH blocker required!)."
+    ],
+    "neverDo": [
+      "NEVER wait for **serum Methanol or Ethylene Glycol levels** (or positive urinary oxalate crystals) before starting ADH blockade (**Ethanol / Fomepizole**) and mobilizing Hemodialysis!",
+      "NEVER administer **Activated Charcoal** for pure toxic alcohol ingestions (poorly adsorbed; unnecessary aspiration risk!).",
+      "NEVER confuse US **Antizol (Fomepizole, 0 SKUs in Egypt)** with Egyptian **Antizole (Albendazole dewormer!)**, and NEVER give retail **70% rubbing alcohol/hand sanitizer/cologne** as an ethanol substitute!",
+      "NEVER inject IM-only **Neurobion / Tri-B / Neurovit** IV or use **Betolvex** (pure B12!) as Thiamine/Pyridoxine, and NEVER forget to **DOUBLE the Ethanol infusion rate (or redose Fomepizole q4h) during Hemodialysis!**",
+      "NEVER administer **IV Calcium** for asymptomatic hypocalcemia in Ethylene Glycol (worsens renal/CNS calcium oxalate precipitation!), and NEVER exclude toxic alcohols based on an early normal AG or late falling OG!"
+    ],
+    "disposition": "Immediate ICU admission at a facility with emergent Intermittent Hemodialysis (IHD) capability, serial ABG/AG/RBS/renal function monitoring, ophthalmology evaluation (Methanol), and Poison Center consultation.",
+    "patientAdvice": [
+      "Unregulated/bootleg alcohol and automotive antifreeze can cause permanent blindness, kidney failure, or death; seek emergency care immediately for any visual blurring or suspected exposure and inform the clinician honestly — every minute protects vision and kidneys."
+    ],
+    "redFlags": [
+      "Blurred vision, snowstorm/snowfield vision, scotomata, or optic disc hyperemia (Methanol optic neuropathy!)",
+      "Severe metabolic acidosis (pH ≤ 7.15 or AG > 24–27) or marked discrepancy between POC and lab lactate (Lactate Gap)",
+      "Flank pain, oliguria, rapidly rising creatinine (KDIGO Stage 2–3 AKI), or tetany/seizures/QTc prolongation",
+      "Coma, seizures, or sudden hypoglycemia/respiratory depression during therapeutic Ethanol infusion"
+    ]
+  },
+
+  'rx-166': {
+    "title": "Benzodiazepine & Anticholinergic Overdose (AHA 2025 / ToxIC 2026)",
+    "complaint": "Sedative-hypnotic toxidrome (drowsiness or coma, ataxia, slurred speech, respiratory depression especially with opioids/alcohol) · or Anticholinergic toxidrome (tachycardia, mydriasis, hyperthermia, flushed dry skin with anhidrosis and dry axillae, agitated delirium/hallucinations/picking Carphologia, ileus, and urinary retention)",
+    "prescription": [
+      {
+        "drug": "1) Initial Stabilization, Mandatory 12-Lead ECG & Opioid Co-Ingestion Rule (Naloxone IV/IM FIRST Before Flumazenil!)",
+        "dose": "• **Immediate Assessment & Monitoring:** Continuous cardiac monitor, SpO2, capnography (ETCO2), **STAT fingerstick RBS (rx-26)**, core temp, and **mandatory 12-lead ECG** for any unknown, mixed, antimuscarinic, or cardiotoxic ingestion (evaluate QRS > 100 ms, R in aVR, and QTc — **routine urine drug screens do NOT exclude intoxication!**)\n• **Benzodiazepine Overdose 1st-Line:** **Supportive airway & ventilatory care** — supplemental O2, airway positioning, assisted bag-mask ventilation, or **endotracheal intubation** if airway reflexes are lost or hypoventilation/hypercapnia persists.\n• **Opioid Co-Ingestion Rule (rx-110):** Whenever respiratory depression, pinpoint pupils (miosis), or suspected opioid/Tramadol co-ingestion is present → administer **Naloxone (Rescuerix / Xeropium 0.4mg/mL IV/IM) FIRST before considering Flumazenil!** Dose: **0.2–2mg IV/IO/IM** (or 2–4mg IN where available) **q2–3min PRN** titrated to adequate breathing and airway reflexes (NOT abrupt full arousal to avoid severe withdrawal!).",
+        "duration": "Immediate STAT resuscitation & monitoring",
+        "egpNote": "Egypt market traps (matches rx-110): Narcan nasal spray is unregistered (0 SKUs) — use injectable Naloxone (Rescuerix / Xeropium 0.4mg/mL IV/IM)! Remember common Egyptian oral benzos (Rivotril / Amotril, Xanax, Calmepam, Lexotanil, Valinil / Neuril) rarely cause fatal apnea alone unless mixed with opioids, Tramadol PO, or alcohol!"
+      },
+      {
+        "drug": "2) Flumazenil 0.5mg/5mL IV (Benzovieri / Anexnil / Rotamazenil / Anexate IV) — Strict Narrow Guardrails (Penninga RR 3.81)!",
+        "dose": "• **Strictly Restricted Indication ONLY:** Confirmed, **clearly isolated benzodiazepine overdose** (e.g., iatrogenic procedural oversedation or confirmed naive accidental/pediatric ingestion) **ONLY AFTER excluding ALL high-risk features:** **NO** chronic benzodiazepine dependence/tolerance, **NO** seizure disorder or recent seizure, **NO** mixed or proconvulsant co-ingestion (**TCA such as Tryptizol/Anafranil, Tramadol, Bupropion, Diphenhydramine, cocaine, or unknown polysubstance ingestion!**), **NO** wide QRS (> 100 ms) or conduction disease on ECG, and immediate airway, seizure, and cardiac resuscitation equipment at bedside!\n• **Dose (AHA 2025):** **Flumazenil 0.2mg (= 2mL) IV over 30 sec**, cautiously titrated (0.3mg then 0.5mg q1min) **up to 1mg total** (rarely up to 3mg in procedural reversal)\n• **Evidence & Resedation Trap:** **Penninga 2015 meta-analysis** (13 RCTs, 994 pts) showed increased adverse events (**RR 2.85**) and **serious adverse events (RR 3.81)** including refractory **Precipitated Seizure** / status epilepticus and fatal arrhythmias! Because Flumazenil has a shorter half-life (~50 min) than most benzos → **monitor closely ≥ 2–4h for resedation!**",
+        "duration": "Cautious titrated bolus + ≥ 2–4h resedation monitoring",
+        "egpNote": "Egypt market reality: ALL 5 registered Flumazenil IV SKUs share one concentration 0.5mg/5mL (= 0.1mg/mL, so 0.2mg = 2mL of ANY brand!) with a 24x price spread: Benzovieri (~85 EGP/amp), Anexnil (~60 EGP/amp), Rotamazenil vs Anexate (~409 EGP/amp)!"
+      },
+      {
+        "drug": "3) Antimuscarinic Toxidrome: ECG-Directed NaHCO3 8.4% IV + Egypt 1st-Line IV Benzodiazepines + Active Cooling + Foley!",
+        "dose": "• **First — ECG-Directed Na-Channel Blockade Care (rx-162):** If 12-lead ECG shows **wide QRS > 100 ms** (e.g., **Diphenhydramine** or **TCA** blockade) → **Sodium Bicarbonate 8.4% IV (NaHCO3 8.4% = 1 mEq/mL) 50–150 mEq IV** (1–2 mEq/kg bolus repeated q3–5min until QRS narrows; strict ceiling **arterial pH ≤ 7.55** and **Na+ ≤ 155 mEq/L** — AHA 2025!), correct K+/Mg2+/Ca2+/acidosis, and avoid all QT-prolonging drugs!\n• **Second — 1st-Line Therapy for Antimuscarinic Delirium:**\n  - **Titrated IV Benzodiazepines:** **Diazepam IV (Neuril / Epival 10mg/2mL IV): 5–10mg IV q10–15min PRN** OR **Midazolam IV (Dormicum / Midathetic 5mg vs 15mg/3mL IV): 2–5mg IV q10–15min PRN** — safe even in TCA or mixed overdose; controls agitation, seizures, and hyperthermic muscle activity!\n  - **Active Cooling & Hydration (rx-146):** Evaporative cooling and ice packs for hyperthermia (**NO antipyretics Cetal/Brufen!**) + IV **Normal Saline 0.9%** or **Ringer Lactate** + screen for **Rhabdomyolysis** (CK, K+, Cr, urinalysis)\n  - **Mandatory Bladder Scan + Foley Catheter:** **Urinary Retention** is a classic hidden driver of severe refractory agitation — bladder decompression frequently calms the patient rapidly!",
+        "duration": "Titrated IV therapy & close monitoring until delirium resolves",
+        "egpNote": "Egypt market traps: (1) Verify Sodium Bicarbonate 8.4% IV (Sunny Pharma 50mL = 50 mEq / Otsuka 25mL = 25 mEq) vs half-strength 4.2% or 5%! (2) 3x Midazolam trap (Dormicum / Midathetic 5mg vs 15mg/3mL IV)! (3) Common Egyptian anticholinergic culprits: Parkinol / Trixy (Trihexyphenidyl); Akineton / Kinoprid (Biperiden); Cogentin 2mg (Benztropine); Sultan 50mg / Nerhacomine (Diphenhydramine — 0 IV SKUs in Egypt!); Allergyl (= Chlorpheniramine, NOT Diphenhydramine!); Buscopan (Hyoscine); Atropine (rx-79); Datura plant; Tryptizol (Amitriptyline); Seroquel (Quetiapine); Zyprexa (Olanzapine)!"
+      },
+      {
+        "drug": "4) Physostigmine (= 0 SKUs in Egypt!), Rivastigmine (Exelon PO/Patch — ToxIC 2026 Caution) & Neostigmine Ban!",
+        "dose": "• **Physostigmine (0.5–1mg slow IV, wait ≥ 10–15min, max 0.5–2mg):** Internationally reserved **ONLY** for severe pure antimuscarinic delirium with **narrow QRS (< 100 ms)**, NO TCA/Na-channel blocker, NO bradycardia/AV block, NO asthma/bronchospasm, and NO mixed/proconvulsant ingestion, with bedside Atropine IV and cardiac monitor. **CRITICAL EGYPT REALITY:** **Physostigmine = 0 SKUs in Egypt!** Therefore **titrated IV Benzodiazepines + active cooling + Foley + supportive ICU care** are Egypt's 1st-line standard!\n• **FATAL SUBSTITUTION BAN:** **NEVER substitute Neostigmine (Epistigmin / Amostigmine) or Pyridostigmine (Mestinon)** for Physostigmine — quaternary amines **do NOT cross the blood-brain barrier (BBB)** and cause severe peripheral cholinergic crisis (bradycardia, bronchorrhea, bronchospasm) without reversing central delirium!\n• **Rivastigmine (Exelon PO/Patch — Specialist-Only):** Used abroad during Physostigmine shortages (e.g., 3–6mg PO or patch for pure narrow-QRS < 100 ms only), **HOWEVER the ToxIC Core Registry 2026 study showed NO reduction in intubation or rhabdomyolysis!** Slow onset (1–2h PO, 8–16h patch) → **toxicologist/ICU specialist-only** consideration, NOT an equivalent first-line substitute!",
+        "duration": "Specialist Toxicology / ICU consultation only",
+        "egpNote": "Physostigmine = 0 SKUs in Egypt! Rivastigmine (Exelon PO/Patch) is registered locally only as a slow-onset specialist backup in pure narrow-QRS cases (not ER 1st-line), and NEVER substitute Neostigmine (Epistigmin)!"
+      }
+    ],
+    "alternatives": [
+      "Bedside toxidrome discrimination: **Anticholinergic Toxidrome** features **dry skin/axillae (anhidrosis)**, hypoactive bowel sounds (**ileus**), urinary retention, and picking behavior (**Carphologia**) — unlike **Sympathomimetic Toxidrome** (**diaphoresis**, hyperactive bowel sounds), **Serotonin Syndrome** (lower-limb **clonus**, diaphoresis), and **Neuroleptic Malignant Syndrome** (lead-pipe rigidity); remember excessive **Atropine** in organophosphate poisoning (**rx-79**) also causes anticholinergic delirium!",
+      "For large early oral ingestions (< 1–2h) with an **intact or protected airway**: consider hospital/poison-center 50g **Activated Charcoal** slurry (**NOT** retail **Eucarbon** containing Senna/Rhubarb/Sulfur — matches **rx-81** & **rx-162**!), and always exclude hypoglycemia (**rx-26**), hypoxia, and CNS infection in acute delirium (**rx-149**)."
+    ],
+    "neverDo": [
+      "NEVER administer **Flumazenil** in chronic benzodiazepine users, unknown/mixed polysubstance overdose, **TCA / Tramadol / Bupropion / Diphenhydramine / cocaine** co-ingestion, seizure history, or wide **QRS > 100 ms** (**Penninga RR 3.81** serious AE — refractory **Precipitated Seizure** & fatal arrhythmias!), and NEVER give Flumazenil before ruling out opioid co-ingestion (**Naloxone FIRST — rx-110**)!",
+      "NEVER discharge immediately after **Flumazenil** without **≥ 2–4h monitoring for resedation**, and NEVER rely on routine urine drug screens (UDS) to exclude toxicity!",
+      "NEVER substitute **Neostigmine (Epistigmin)** or **Pyridostigmine** for **Physostigmine** (0 SKUs in Egypt — quaternary amines do NOT cross the BBB!), and NEVER give Physostigmine or **Rivastigmine** with **QRS > 100 ms**, **TCA co-ingestion**, bradycardia/AV block, or asthma/bronchospasm!",
+      "NEVER use **unmedicated physical restraint** (especially **Prone Restraint — rx-149**) in agitated antimuscarinic delirium (worsens hyperthermia, rhabdomyolysis, and acidosis!), NEVER give routine **Haloperidol** or antipsychotics (worsens anticholinergic burden & QTc!), and NEVER rely on antipyretics (**Cetal/Brufen**) instead of active cooling (**rx-146**) or overlook **Foley catheterization** for urinary retention!"
+    ],
+    "disposition": "Admit to **ICU / Toxicology Step-Down** for respiratory depression/intubation, persistent delirium or hyperthermia, wide **QRS > 100 ms** or arrhythmias, **Rhabdomyolysis**, or mixed co-ingestion (**rx-162** / **rx-110**); mild isolated sedative ingestions require observation until full return to baseline (and ≥ 2–4h post-Flumazenil for resedation) plus mandatory psychiatric evaluation for intentional self-harm.",
+    "patientAdvice": [
+      "Keep all sedatives, sleeping pills, allergy/cold syrups, eye drops, and antiparkinsonian drugs locked away from children, and never combine tranquilizers with opioids, Tramadol, or alcohol.",
+      "Intentional overdose or misuse of sedatives or anticholinergics (such as Trihexyphenidyl/Parkinol) requires confidential psychiatric and addiction follow-up after emergency stabilization."
+    ],
+    "redFlags": [
+      "Wide QRS (> 100 ms), terminal R wave in aVR, prolonged QTc, or ventricular arrhythmia on 12-lead ECG (Sodium Bicarbonate 8.4% IV and rx-162 STAT!)",
+      "Core temp ≥ 39–40°C, severe persistent agitation, or rising CK/dark urine (active cooling, titrated IV Benzodiazepines, and rhabdomyolysis care!)",
+      "Hypoventilation, rising ETCO2, loss of airway reflexes, or resedation after Flumazenil or Naloxone (intubation and ICU admission!)"
+    ]
+  },
+
+  'rx-167': {
+    "title": "Acute Alcohol, Opioid/Tramadol & Sedative Withdrawal + Delirium Tremens (ASAM / BAP 2026 / ACEP)",
+    "complaint": "Alcohol/sedative withdrawal: 6–24h (tremor, anxiety, diaphoresis, tachycardia, HTN) -> 12–48h (withdrawal seizures & alcoholic hallucinosis with relatively preserved sensorium) -> 48–96h Delirium Tremens (delirium + severe autonomic hyperactivity + hallucinations + hyperthermia — ICU emergency!) · or Opioid/Tramadol withdrawal (COWS: mydriasis, piloerection, rhinorrhea/yawning, vomiting/diarrhea, myalgias, and tachycardia)",
+    "prescription": [
+      {
+        "drug": "1) 1st-Line for Alcohol Withdrawal & Delirium Tremens (DTs): Diazepam IV/PO (Target RASS 0 to -1) + Egypt Liver Reality!",
+        "dose": "• **Exclude Lethal Mimics FIRST:** Check **RBS (rx-26)**, SpO2, temp, electrolytes/Mg2+/PO4, LFTs, ECG, and exclude sepsis, meningitis, ICH, hepatic encephalopathy, and toxins (**rx-149**)!\n• **Monitoring Scale:** Use **CIWA-Ar** (treat if **≥ 8–10**) ONLY in communicative, cooperative patients — **CIWA-Ar is unreliable in non-communicative/delirious patients!** In **Delirium Tremens**, titrate to **RASS 0 to -1** (calm, lightly drowsy, easily arousable — check respiratory drive before every dose!)\n• **Diazepam (Egypt 1st-Line IV & PO):**\n  - **Symptom-Triggered (CIWA-Ar ≥ 8–10):** **Diazepam 5–20mg PO/IV** (**Valinil / Farcozepam / Neuril PO** or **Neuril / Epival 10mg/2mL IV**) q1–2h PRN\n  - **Front-Loading (history of DTs/seizures or rapid/severe progression):** **Diazepam 10–20mg PO/IV q1–4h**, and in severe **Delirium Tremens** titrate **5–10–20mg IV q5–10min** to **RASS 0 to -1**\n• **Severe Hepatic Dysfunction / Elderly (ACG 2023 + Egypt Market!):** Internationally **Lorazepam 2–4mg PO/IV** is preferred (conjugates to inactive metabolites), **HOWEVER in Egypt Lorazepam IV = 0 (and Ativan = 0)!** Only oral **Apo-Lorazepam 2mg PO** is registered (use **2–4mg PO** for mild-moderate cirrhotic withdrawal); when IV is required in advanced cirrhosis, use cautious reduced-dose **Diazepam IV** or titrated **Midazolam IV (Dormicum / Midathetic 5mg vs 15mg/3mL)** under close airway monitoring!",
+        "duration": "Close titration until symptom control (RASS 0 to -1)",
+        "egpNote": "Critical Egypt traps: (1) Lorazepam IV = 0 (Apo-Lorazepam 2mg PO ONLY); (2) Pure Chlordiazepoxide (Librium) = 0 SKUs in Egypt! Librax / Cloxide / Epirax are GI combos with Clidinium (anticholinergic!) — NEVER give high-dose Librax for withdrawal (causes Clidinium delirium & urinary retention!); (3) 3x Midazolam trap (5mg vs 15mg/3mL)!"
+      },
+      {
+        "drug": "2) Benzo-Refractory Delirium Tremens (> 40mg Diazepam/hr — BAP 2026): Phenobarbital IV / Propofol / Dexmedetomidine ICU!",
+        "dose": "• **Immediate ICU Escalation Trigger:** Persistent severe agitation/autonomic storm despite **> 40mg/hr diazepam equivalents** (**BAP 2026**):\n• **Phenobarbital IV (Hospital ICU/NICU Tender Stock ONLY!):** **10–15 mg/kg IV load** OR **130mg IV q15–30min (x2 PRN) / 260mg IV bolus** in airway-ready ICU (avoid severe liver impairment; beware additive respiratory depression with benzos!)\n• **Propofol IV (Pofol / Diprivan):** **ONLY for mechanically ventilated ICU patients** (direct GABA-A & NMDA activity)\n• **Dexmedetomidine IV (Precedex 200mcg/2mL / Medrelaxmidine 200mcg/50mL):** **ICU autonomic adjunct ONLY** to blunt sympathetic storm/tachycardia and spare benzo doses — **does NOT treat GABA deficit or prevent Withdrawal Seizures!** (Monitor bradycardia & hypotension!).",
+        "duration": "ICU escalation under continuous airway monitoring",
+        "egpNote": "Fatal Egypt market trap: Phenobarbital IV = 0 in retail pharmacies (select tertiary ICU/NICU tender stock ONLY) — the sole retail injectable is Sominaletta 40mg/mL IM which is IM-ONLY and NEVER IV! Precedex and Medrelaxmidine ARE registered IV ICU options."
+      },
+      {
+        "drug": "3) Mandatory Parenteral Thiamine (Before/With Glucose!) + MgSO4 10% + KCl + Folic Acid + Na+ ODS Cap (rx-84)!",
+        "dose": "• **Thiamine IV/IM (CMAJ 2023):** Administer **BEFORE or CONCURRENTLY with glucose** (**NEVER delay lifesaving Dextrose in acute hypoglycemia — rx-26!**):\n  - **Prophylaxis (at-risk inpatients / withdrawal):** **200–300mg/day IV/IM** (x 3–5d then PO)\n  - **Suspected Wernicke's Encephalopathy** (confusion, ataxia, ophthalmoplegia/nystagmus — classic triad often incomplete!): **500mg IV TID (q8h) x 2–3 days** then 250mg IV/IM daily x 3–5d!\n• **Electrolytes & Fluids:** Balanced crystalloids + **Magnesium Sulfate 10% IV (MgSO4 10% 2g = 20mL EIPICO/Otsuka — NEVER 50%! — rx-112)** + **KCl IV** (4 Egypt strengths; peripheral ≤ 10 mEq/hr, NEVER IV push!) + PO4 + **Folic Acid 5mg PO OD** (0 pure IV folic acid in Egypt)\n• **Hyponatremia ODS Ceiling (rx-84):** Chronic alcohol/malnutrition carries extreme **ODS** risk → strictly cap Na+ rise at **≤ 6–8 mEq/L per 24h**!",
+        "duration": "Prophylaxis 3–5d (or 500mg TID x 2–3d for Wernicke)",
+        "egpNote": "Egypt Thiamine trap (matches rx-26): Pure Thiamine IV = 0 in retail pharmacies (use hospital/ICU tender pure 100mg/mL Thiamine stock for 200–500mg IV dosing!). Retail IV-labeled B-complex amps (Becozyme / Becorenz / B-Com IM/IV, Soluvit N IV) hold only ~3–10mg B1/amp (inadequate for Wernicke/DT!). NEVER inject IM-only Neurobion / Tri-B / Neurovit IV, and Betolvex is pure B12 (ZERO Thiamine)!"
+      },
+      {
+        "drug": "4) Acute Opioid & Tramadol Withdrawal (COWS 0–48): Egypt Lofexidine PO (Detoxydine / Hopdetox) + Symptomatic Care!",
+        "dose": "• **Score Severity via COWS (0–48):** 0–4 minimal, 5–12 mild, 13–24 moderate, 25–36 moderately severe, > 36 severe (verify **objective signs:** mydriasis, **piloerection**, rhinorrhea/yawning, vomiting/diarrhea, tachycardia)\n• **Alpha-2 Agonist for Autonomic Storm (Egypt Registered Option!):** **Lofexidine (Detoxydine 0.2mg PO / Hopdetox 0.2mg PO): 0.4–0.6mg PO q6h** (max 2.4mg/d; less hypotension than Clonidine!) OR Clonidine 0.1–0.2mg PO q4–8h PRN where available (**HOLD if SBP < 90 or HR < 55; check BP/HR before EVERY dose + QTc!**)\n• **Targeted Symptomatic Relief & Hydration:**\n  - **Nausea/Vomiting:** **Ondansetron (Danset 4mg/2mL IV or 4–8mg PO q8h PRN)** (watch 4 vs 8mg trap & QTc!)\n  - **Diarrhea:** **Loperamide (Imodium Instant 2mg PO / Loperasin 2mg PO / Lopodium 2mg PO):** 4mg then 2mg after each loose stool (**max 16mg/d** — warn **megadose QTc/TdP cardiotoxicity!**)\n  - **Myalgia/Cramps:** **Brufen 400mg PO q8h PRN** (avoid in cirrhosis/PUD/AKI) or **Cetal 500–1000mg PO q6–8h** (**cap ≤ 2g/d in cirrhosis!**) + **Buscopan (10mg PO or 20mg/mL IV/IM — NOT Compositum!** Watch anticholinergic/ileus!) + oral/IV fluids & electrolytes.",
+        "duration": "Supportive symptomatic course until withdrawal subsides (3–7d)",
+        "egpNote": "Major Egypt update: Clonidine (Catapres) is 0-EGP imported/unregistered locally, whereas Lofexidine 0.2mg IS locally manufactured & affordable: Detoxydine 0.2mg PO (60 EGP) & Hopdetox 0.2mg PO (85 EGP)! Also Vacontil = 0 in Egypt (use Imodium Instant / Loperasin / Lopodium)!"
+      },
+      {
+        "drug": "5) ED Buprenorphine Guardrails (ACEP 2020 — Egypt GSMHAT/MOHP) & Tramadol Atypical Withdrawal / Seizures!",
+        "dose": "• **ED Buprenorphine Initiation (ACEP 2020 — Accredited GSMHAT/MOHP Centers in Egypt ONLY!):** Initiate **ONLY after confirmed objective moderate withdrawal (COWS ≥ 8–12, and often ≥ 13 after chronic fentanyl or methadone!)** to avoid severe **Precipitated Withdrawal!** Protocol: **2–4mg SL** (or 4–8mg SL), reassess at **30–60min (or 1–2h)**, titrate to **8–16mg/day** + link to OUD clinic and **Naloxone (rx-110)**\n• **Tramadol Nuances (Tamol / Contramal / Amadol):** Dual opioid + SNRI activity produces **classic opioid withdrawal + atypical neuro symptoms** (intense anxiety/panic, electric-shock paresthesias, agitation, hallucinations) PLUS **seizures** and **Serotonin Syndrome** with SSRI/SNRI/TCA/MAOI/Linezolid (**rx-110**)\n• **Alcohol & Tramadol Withdrawal Seizures:** **IV Benzodiazepines 1st-line (Neuril / Epival 10mg/2mL IV or Dormicum IV — rx-46)** — **NEVER Phenytoin!**",
+        "duration": "Immediate linkage to GSMHAT / MOHP addiction services",
+        "egpNote": "Egypt reality: Buprenorphine and Methadone = 0 retail pharmacy SKUs (strictly dispensed via accredited MOHP / GSMHAT addiction centers; Egypt hotline 16023!). Fatal trap: Naltrexone (Deltrexone / Revia / Morfblock 50mg PO) IS sold in retail pharmacies and STRICTLY BANNED in active withdrawal (causes explosive Precipitated Withdrawal — requires 7–10d opioid-free)!"
+      }
+    ],
+    "alternatives": [
+      "**Haloperidol (Halonace 5mg/mL IM/IV) as ADJUNCT ONLY in Delirium Tremens:** Only if severe refractory hallucinations/agitation persist **AFTER adequate Benzodiazepines** with normal QTc (**rx-149**: 2.5–5mg IM/IV) — **NEVER monotherapy** and **NEVER long-acting depot forms** (**Haloprol Decanoas 100mg/mL**, **Haloperidol Retard 50/100mg**, or **Haldol Decanoas**)!",
+      "**Chronic Sedative-Hypnotic Withdrawal (Xanax / Rivotril / Calmepam / Lexotanil):** Mimics severe alcohol withdrawal with prolonged seizure and delirium risk → stabilize with long-acting **Diazepam (Neuril / Valinil)** and structured medical taper; remember the **Kindling Phenomenon** (untreated withdrawals progressively worsen future seizures and DTs)!"
+    ],
+    "neverDo": [
+      "NEVER use **Haloperidol** or any antipsychotic as **monotherapy** in **Delirium Tremens** (lowers seizure threshold, fails to treat GABA deficit, masks autonomic storm, prolongs QTc, and increases mortality — **rx-149**!), and NEVER inject **depot Haloperidol (Decanoas / Retard / Peridol 100mg)** acutely!",
+      "NEVER prescribe **Phenytoin (Phenytin — rx-46)** for **alcohol withdrawal seizures or Tramadol withdrawal seizures** (ineffective — Benzodiazepines are 1st-line!).",
+      "Fatal Egypt market traps: NEVER give high-dose **Librax (Chlordiazepoxide + Clidinium)** for alcohol withdrawal (0 pure Chlordiazepoxide in Egypt → Clidinium anticholinergic delirium!), NEVER inject **IM-only Sominaletta 40mg/mL** IV (0 retail Phenobarbital IV in Egypt!), and NEVER order **Lorazepam IV** (0 IV SKUs in Egypt — only Apo-Lorazepam 2mg PO!)!",
+      "NEVER give glucose in alcohol withdrawal without prompt parenteral **Thiamine** (**yet NEVER delay lifesaving Dextrose in hypoglycemia — rx-26!**), NEVER inject **IM-only Neurobion / Tri-B** IV or rely on **Betolvex** (B12-only!), NEVER correct alcoholic hyponatremia **> 6–8 mEq/L/24h (rx-84)**, and NEVER start **Buprenorphine** before **COWS ≥ 8–12** (≥ 13 post-fentanyl/methadone) or give **Naltrexone (Deltrexone / Revia)** or **Naloxone** during active opioid withdrawal (explosive **Precipitated Withdrawal**)!"
+    ],
+    "disposition": "Immediate **ICU** admission for **Delirium Tremens**, benzo-refractory withdrawal (> 40mg diazepam/hr), recurrent seizures, suspected **Wernicke's Encephalopathy**, or unstable vitals; inpatient medical ward for moderate alcohol withdrawal (CIWA-Ar ≥ 8–10) or severe dehydration/electrolyte disturbance; link stable opioid/tramadol withdrawal directly to accredited **MOHP / GSMHAT** addiction services (Egypt hotline 16023).",
+    "patientAdvice": [
+      "Stopping heavy alcohol, benzodiazepines, or high-dose Tramadol abruptly at home can trigger life-threatening seizures or delirium tremens; detoxification must be medically supervised.",
+      "Never take Naltrexone (Deltrexone / Revia) during active opioid or Tramadol withdrawal, and connect with MOHP / GSMHAT addiction treatment centers (hotline 16023) for confidential recovery support and relapse prevention."
+    ],
+    "redFlags": [
+      "Confusion, visual/tactile hallucinations, fever, severe tachycardia, or hypertension 48–96h after last drink (Delirium Tremens — ICU STAT!)",
+      "Withdrawal seizures, ataxia, ophthalmoplegia/nystagmus (Wernicke's Encephalopathy — Thiamine 500mg IV TID STAT!), or suspected post-fall ICH",
+      "Clonus, hyperreflexia, fever, and severe agitation in Tramadol users (Serotonin Syndrome — rx-110!) or severe hypotension/bradycardia after Lofexidine"
+    ]
+  },
+
+  'rx-168': {
+    "title": "Electrical Injury, Lightning Strike & Accidental Hypothermia (AHA/ERC 2025 / EAST)",
+    "complaint": "Electrical injury (low voltage < 1,000 V vs high voltage ≥ 1,000 V) or lightning strike (sudden respiratory/cardiac arrest, Lichtenberg figures, tympanic membrane rupture, or transient keraunoparalysis) · or accidental hypothermia (core temp < 35°C, especially < 32°C or hypothermic cardiac arrest < 28°C)",
+    "prescription": [
+      {
+        "drug": "1) Electrical Injury (< 1,000V vs ≥ 1,000V): Power Isolation + Rhabdomyolysis Fluids (UO 1–1.5 mL/kg/hr) + Urgent Fasciotomy!",
+        "dose": "• **Scene Safety & Resuscitation:** **Isolate power source FIRST** before touching the victim! For electrical cardiac arrest: standard high-quality CPR + rapid defibrillation (**rx-77** — prolonged CPR can yield full neurologic recovery!) + C-spine/trauma exam for fractures/dislocations from **Tetanic Contraction (rx-88)**!\n• **Iceberg Effect / Surface TBSA Trap (rx-83):** Current follows low-resistance nerves & muscle → **tiny skin entry/exit burns conceal massive deep myonecrosis, vascular injury, and Compartment Syndrome!** **NEVER rely solely on the Parkland TBSA formula!**\n• **Rhabdomyolysis & Renal Protection (EAST 2021):** Aggressive isotonic crystalloid (**Normal Saline 0.9%** or **Ringer Lactate IV**) titrated to **urine output (UO) 1–1.5 mL/kg/hr (~100–200 mL/hr adult; up to 2 mL/kg/hr in dark Myoglobinuria)** + **serial CK** (may peak late!), K+, Ca2+, PO4, Cr, VBG/lactate, urine dipstick (heme-positive without RBCs), and **12-lead ECG (rx-43 / rx-58)** · **EAST 2021 recommends AGAINST routine Sodium Bicarbonate (NaHCO3) or Mannitol for rhabdomyolysis!** Use **NaHCO3 8.4% IV** **ONLY** for severe metabolic acidosis (pH < 7.1–7.2) or hyperkalemia (**rx-43**), and avoid **Mannitol** (10% vs 20% 2x trap) in oliguria/AKI/overload; RRT for standard AKI/hyper-K/acidosis/overload indications only (NOT prophylactic myoglobin alone!)\n• **Compartment Syndrome & Tetanus (rx-97 / rx-159 / rx-37):** Severe progressive pain, pain on passive stretch, tense compartment, neuro deficit, or poor perfusion → **URGENT Fasciotomy** (NOT prophylactic for all high voltage; non-compartmentalized deep tissue debridement waits **24–48h** for demarcation!) + sterile dry gauze/Cling Film ONLY (**NO Dermazin / Mebo ointment pre-transfer — rx-83!**) + **Tetanus (rx-37): MOHP Td/Tdap + Tetagam P 250 IU IM** if < 3 doses/unknown!",
+        "duration": "Immediate STAT resuscitation & q4–6h labs/UO checks",
+        "egpNote": "Egypt traps (matches rx-37, rx-83, rx-155): (1) Tetavax = 0 in Egypt — use MOHP hospital Td/Tdap + human Tetagam P 250 IU IM (NEVER equine ATS 1500 IU when Tetagam P is available!); (2) 2x Mannitol trap (10% vs 20% — and NOT routine in rhabdomyolysis!); (3) NO pre-transfer Dermazin (also banned < 2m / G6PD / late pregnancy / sulfa allergy)!"
+      },
+      {
+        "drug": "2) Lightning Strike (Reverse Triage!) & Electrical Admission vs Selective Low-Voltage Discharge",
+        "dose": "• **Lightning Strike — Reverse Triage:** In mass-casualty lightning strikes, **resuscitate apparently dead / apneic / pulseless victims FIRST!** Cardiac automaticity often resumes spontaneously while central **respiratory arrest persists**, causing secondary hypoxic arrest without immediate ventilation!\n• **Targeted Lightning Exam:** **Lichtenberg Figures** (fern-like branching skin marks) = transient diagnostic clue **NOT a deep burn requiring excision!** Always perform **otoscopy** (tympanic membrane rupture!), **lung exam** (blast injury/pulmonary contusion), **neuro exam** (transient **Keraunoparalysis** limb paralysis/pulselessness), **eye exam**, and **12-lead ECG**!\n• **Admission (≥ 24h Telemetry) vs Selective Safe Discharge:**\n  - **Admit & Monitor:** High voltage (**≥ 1,000V** or uncertain), LOC or cardiac arrest, chest pain/palpitations, abnormal ECG, cardiac history, transthoracic pathway, significant burns/rhabdomyolysis/trauma, or pediatric **Oral Commissure Burn** (delayed labial artery bleeding days 5–14!)\n  - **Safe Selective Discharge:** Asymptomatic **low-voltage (< 1,000V)** adults with **normal 12-lead ECG**, no LOC, no cardiac history, and no significant tissue injury may be safely discharged after brief ED observation!",
+        "duration": "STAT triage & risk-stratified observation/admission",
+        "egpNote": "In Egyptian ERs, even household 220V shocks warrant a 12-lead ECG and limb neurovascular check prior to discharge; any child biting an electrical cord (Oral Commissure Burn) needs plastic surgery follow-up and strict bleeding precautions for days 5–14!"
+      },
+      {
+        "drug": "3) Accidental Hypothermia: Core Temp Probe, 1-Min Vital Check (ERC 2025), Revised Swiss Staging & Trunk-First Rewarming!",
+        "dose": "• **Core Temp & Vital Signs (ERC 2025):** Use a **low-reading core probe** (esophageal preferred if intubated; rectal or bladder — bladder lags during rapid shifts). Check pulse & breathing for **up to 1 FULL MINUTE** in unconscious hypothermic patients (profound bradycardia mimics arrest!) + **STAT RBS (D25% / D10% IV — rx-26)**!\n• **Gentle Horizontal Handling:** Move strictly **horizontally and gently** — avoid upright positioning, rough transfers, or limb massage (**irritable cold myocardium → triggers VF / Rescue Collapse!**)\n• **Revised Swiss Staging & Rewarming:**\n  - **Stage I (35–32°C — conscious, shivering):** **Passive External Rewarming** (remove wet clothes, dry insulation, warm blankets, warm sweet oral carbs if alert)\n  - **Stage II (< 32–28°C — impaired consciousness, usually no shivering):** **Active External Rewarming to TRUNK FIRST** (forced-air warmer / heated blankets on thorax & abdomen — **NEVER aggressively warm extremities first** → vasodilation/cold venous return triggers **Afterdrop** & **Rewarming Shock!**)\n  - **Stage III (< 28°C — unconscious WITH vitals; Osborn / J Wave may occur — NOT prognostic!):** Gentle horizontal handling + active external + **Active Internal Rewarming**: **warmed 40–42°C IV crystalloids (Normal Saline 0.9% / Ringer Lactate)** + **warmed 40–42°C humidified O2** + **early VA-ECMO / ECLS center referral!**\n  - **Stage IV (< 24°C / absent vitals — Hypothermic Cardiac Arrest):** Uninterrupted CPR + **VA-ECMO / ECLS** (gold standard if reachable **< 6h**; otherwise warm pleural/peritoneal lavage + warmed 40–42°C IV fluids & O2!).",
+        "duration": "Controlled continuous rewarming until ≥ 35°C",
+        "egpNote": "Cold IV fluids rapidly worsen hypothermia — warm Normal Saline 0.9% / Ringer Lactate bags to 40–42°C! Check STAT RBS and keep Dextrose 25% / Dextrose 10% IV ready (rx-26)!"
+      },
+      {
+        "drug": "4) Temperature-Modified ALS (< 30°C vs 30–35°C) & \"Not Dead Until Warm and Dead\" (HOPE Score)!",
+        "dose": "• **Core Temp < 30°C (Cold Refractory Myocardium & Drug Pooling!):**\n  - **Defibrillation:** **ERC 2025** allows up to **3 shocks** (**AHA 2025 / WMS** support **1 early shock**), then **defer further shocks until ≥ 30°C** if VF persists!\n  - **Medications:** **AHA 2025 / WMS** generally **withhold Epinephrine < 30°C** (**ERC 2025** allows **1 IV Epinephrine 1mg dose** unless imminent ECPR); **DEFER Amiodarone IV (Cardiomep / Amiron / Cardionorm 150mg/3mL IV) until ≥ 30°C** (drugs pool peripherally and cause toxic surge on rewarming!)\n• **Core Temp 30–35°C:** Resume standard shocks + **DOUBLE Epinephrine 1mg IV intervals to q6–10min** (slower clearance!)\n• **Core Temp > 35°C:** Standard **AHA/ERC 2025 ALS (rx-77)**!\n• **\"Not Dead Until Warm and Dead\" & HOPE Score:** **NEVER terminate resuscitation** solely for prolonged downtime, very low temperature, absent pulse, or **Osborn Wave**! Use the **HOPE Score** for ECLS prognostication (**serum K+ > 10–12 mmol/L** interpreted ONLY with non-survivable context such as asphyxia/lethal trauma/frozen chest — **NOT old isolated K+ > 7 cutoffs!**).",
+        "duration": "Continuous CPR until rewarmed or HOPE criteria met",
+        "egpNote": "Egypt ALS traps (matches rx-77 & rx-153): (1) 4x Epinephrine trap: verify 1mg/mL IV, NOT Epinephrine-Misr 0.25mg/mL! (2) Cordarone is ORAL ONLY in Egypt — use IV Amiodarone (Cardiomep / Amiron / Cardionorm / Ronecard 150mg/3mL IV or Farcodarone 50mg/mL IV) ONLY once ≥ 30°C!"
+      },
+      {
+        "drug": "5) Refractory Hypothermia: Exclude Myxedema Coma & Adrenal Crisis (Hydrocortisone IV BEFORE Crushed NG Levothyroxine!)",
+        "dose": "• **NO Routine Steroids or Thyroid Hormone** in uncomplicated accidental hypothermia!\n• **ONLY if refractory to rewarming or Myxedema Coma / Adrenal Crisis (rx-86) is suspected** (profound bradycardia, hypoventilation, hyponatremia, thyroidectomy scar, known hypothyroidism/steroid use):\n  - Draw cortisol, TSH, and free T4 (do NOT wait for results!) → give **Hydrocortisone 100mg IV (Solu-Cortef 100mg IV q8h) FIRST** (prevents precipitating fatal adrenal crisis!), **THEN** administer **Levothyroxine 200–400mcg crushed via NG tube** (**Eltroxin / Euthyrox PO/NG**)!",
+        "duration": "Only when specifically suspected with ICU care",
+        "egpNote": "Critical Egypt traps (matches rx-85 & rx-86): (1) Levothyroxine IV = 0 SKUs in Egypt! Crush oral Eltroxin / Euthyrox 200–400mcg via NG tube AFTER Hydrocortisone 100mg IV! (2) 5x Hydrocortisone trap: Solu-Cortef 100mg IV vs Sigmacortin 500mg IV!"
+      }
+    ],
+    "alternatives": [
+      "If **VA-ECMO / ECLS** is unreachable within 6h for Stage IV hypothermic cardiac arrest: maintain uninterrupted CPR while combining **Active External + Active Internal Rewarming** (40–42°C IV fluids, 40–42°C humidified O2 via ETT, warm pleural chest-tube or peritoneal lavage, or hemodialysis circuit rewarming where available).",
+      "Concurrently treat severe electrical **Hyperkalemia (rx-43)** (**Calcium Gluconate 10% 30mL IV** + **Actrapid IV** + **Dextrose IV** + **NaHCO3 8.4% IV** ONLY if acidotic/hyperkalemic), concomitant **Thermal/Flash Burns (rx-83)**, and associated **Trauma (rx-88)**."
+    ],
+    "neverDo": [
+      "In **Electrical Injury**: NEVER touch the victim before isolating power; **NEVER rely solely on Parkland TBSA (rx-83)** since tiny skin burns conceal massive deep myonecrosis; **NEVER give routine NaHCO3 or Mannitol for rhabdomyolysis (EAST 2021)** (reserve NaHCO3 strictly for severe acidosis/hyperkalemia!); NEVER delay **urgent Fasciotomy** for clinical Compartment Syndrome or apply **Dermazin / Mebo ointment** before burn-center evaluation (**rx-83**)!",
+      "In **Lightning Strikes**: NEVER pass over apneic/pulseless victims first (**Reverse Triage** — resuscitate them FIRST!), and NEVER excise **Lichtenberg Figures** as deep burns!",
+      "In **Accidental Hypothermia**: NEVER handle a severely hypothermic patient roughly or upright (**gentle horizontal handling ONLY** to avoid **VF / Rescue Collapse**!); **NEVER aggressively rewarm extremities before the trunk** (triggers **Afterdrop** & **Rewarming Shock**!); NEVER infuse cold IV fluids or check pulse for < **1 full minute (ERC 2025)**!",
+      "In **Hypothermic Arrest & Endocrine Traps**: NEVER deliver repeated shocks or **Amiodarone IV** at **< 30°C** or standard q3–5min Epinephrine at **30–35°C** (**double intervals to 6–10 min!**); NEVER declare death before rewarming (use **HOPE Score**, NOT isolated **K+ > 7** or **Osborn Wave**!); and NEVER give **routine steroids or Levothyroxine** — when Myxedema Coma is suspected, **NEVER give Levothyroxine BEFORE Hydrocortisone 100mg IV** (and remember **Levothyroxine IV = 0** in Egypt)!"
+    ],
+    "disposition": "Immediate **ICU / Burn Center / Trauma Surgery** admission for all high-voltage (≥ 1,000V) injuries, lightning strikes, rhabdomyolysis/myoglobinuria, Compartment Syndrome, abnormal ECG/LOC, or Stage II–IV hypothermia (early **VA-ECMO / ECLS < 6h** for Stage III/IV instability or arrest); selected asymptomatic low-voltage (< 1,000V) adults with normal ECG may safely discharge after ED observation.",
+    "patientAdvice": [
+      "Even tiny electrical entry or exit burns can hide serious deep muscle or heart rhythm injury; return immediately to the ER for palpitations, chest pain, dark tea-colored urine, tight painful swelling, or numbness.",
+      "For children with electrical oral commissure burns from biting cords, monitor closely for delayed lip bleeding 5 to 14 days later and apply firm direct pinching pressure while going straight to the ER."
+    ],
+    "redFlags": [
+      "Dark tea-colored urine (Myoglobinuria), rising CK, hyperkalemia, or oliguria (Rhabdomyolysis — target UO 1–1.5 mL/kg/hr and rx-43!)",
+      "Severe progressive limb pain, pain on passive stretch, tense compartment, or sensory/vascular loss (Compartment Syndrome — emergent Fasciotomy STAT!)",
+      "Core temp < 28–30°C, impaired consciousness, bradycardia/Osborn Wave, or hypothermic arrest (gentle horizontal handling, trunk-first rewarming, temp-modified ALS, and VA-ECMO/ECLS!)"
+    ]
+  },
 };
