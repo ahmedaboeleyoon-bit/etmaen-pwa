@@ -258,10 +258,13 @@ export function classifyRouteSubtype(
 
   // 2. Ophthalmic (separate ointment/gel vs drops/solution/suspension)
   const isEye =
-    /\b(eye|ophth\.?|ophthalmic|ocul(?:ar)?|eyedrops)\b/.test(en) ||
+    /\b(eye|ophth\.?|opth\.?|ophthalmic|opthalmic|ocul(?:ar)?|eyedrops)\b/.test(en) ||
     /(?:قطره\s*ل?ل?عين|نقط\s*ل?ل?عين|مرهم\s*ل?ل?عين|جل\s*ل?ل?عين|للعين)/.test(ar);
   if (isEye) {
-    if (/\b(oint\.?|ointment|gel)\b/.test(en) || /(مرهم|جل)/.test(ar)) {
+    if (
+      /\b(oint\.?|ointment|gel)\b/.test(en) ||
+      /(?:مرهم|(?:^|[\s/(\-.,،])(?:ال|و)?جل(?=$|[\s/)\-.,،]))/.test(ar)
+    ) {
       return 'eye_oint';
     }
     return 'eye_drops';
@@ -316,7 +319,7 @@ export function classifyRouteSubtype(
 
   // 9. Injectables (check BEFORE oral_solid so "rubber cap" / "rub. cap" on IV bottles is NEVER mistaken for capsules!)
   if (
-    /\b(amps?\.?|ampoules?|vials?|inj\.?|injection|i\.?\s*v\.?|i\.?\s*m\.?|s\.?\s*c\.?|prefilled\s+syringes?|syringes?|penfills?|solostar|flexpen|kwikpen|cartridges?|infusion|i\.?v\.?\s*inf|conc\.?\s*inf|premixed\b.*\bbag)\b/.test(
+    /\b(amps?\.?|ampoules?|vials?|inj\.?|injection|i\.?\s*v\.?|i\.?\s*m\.?|s\.?\s*c\.?|prefilled\s+syringes?|syringes?|penfills?|solostar|flexpen|kwikpen|cartridges?|infusion|i\.?v\.?\s*inf|conc\.?\s*inf|for\s+inf\.?|premixed\b.*\bbag)\b/.test(
       en
     ) ||
     /(امبول|فيال|للحقن|حقن\s*(?:وريد|عضل|تحت)|سرنجه\s*معب|محلول\s*وريد)/.test(ar)
@@ -415,15 +418,17 @@ export function extractInjectableRoute(name: string, arabicName = ''): Injectabl
   const en = (name || '').toLowerCase();
   const ar = normalizeArabicSearch(arabicName);
 
-  const hasIv = /\b(i\.?\s*v\.?|intravenous|inf\.?|infusion)\b/.test(en) || ARABIC_IV_ROUTE_RE.test(ar);
+  const hasIv =
+    /\b(i\.?\s*v\.?|intravenous|for\s+inf\.?|inf\.?|infusion)\b/.test(en) ||
+    ARABIC_IV_ROUTE_RE.test(ar);
   const hasIm = /\b(i\.?\s*m\.?|intramuscular)\b/.test(en) || /(عضل|عضلي)/.test(ar);
   const hasSc = /\b(s\.?\s*c\.?|subcutaneous)\b/.test(en) || /(تحت الجلد)/.test(ar);
 
   // Explicit SC-only products (including SC depots like Eligard) stay sc_only.
   if (hasSc && !hasIv && !hasIm) return 'sc_only';
-  // Long-acting oil/depot esters (decanoas, decanoate, depot, retard, palmitate, enanthate, undecanoate)
-  // are STRICTLY IM-only and MUST NEVER match IV clicks (e.g. Haloprol Decanoas / Haloperidol Retard).
-  if (/\b(decanoas|decanoate|depot|retard|palmitate|enanthate|undecanoate)\b/.test(en)) {
+  // Long-acting oil/depot esters (depo, m.p.a [methylprednisolone acetate], decanoas, decanoate, depot, retard,
+  // palmitate, enanthate, undecanoate) are STRICTLY IM-only and MUST NEVER match IV clicks.
+  if (/\b(depo|m\.p\.a|decanoas|decanoate|depot|retard|palmitate|enanthate|undecanoate)\b/.test(en)) {
     return 'im_only';
   }
   if (hasIv && !hasIm && !hasSc) return 'iv_only';
@@ -521,6 +526,22 @@ const SINGLE_INGREDIENT_SYNONYMS: Record<string, string> = {
   'leucovoirin': 'calcium folinate',
   'leucovorin': 'calcium folinate',
   'folinic acid': 'calcium folinate',
+  // ER Group 3 DB typo & salt/active unifications
+  'pyridostigmin bromide': 'pyridostigmine',
+  'pyridostigmine bromide': 'pyridostigmine',
+  'meropenem trihydrate': 'meropenem',
+  'methylprednisolone sodium succinate': 'methylprednisolone',
+  'immuno globulin g': 'human normal immunoglobulin',
+  'immunoglobulin g': 'human normal immunoglobulin',
+  'immunoglobulin': 'human normal immunoglobulin',
+  'suxamethonium': 'succinylcholine chloride',
+  'succinylcholine': 'succinylcholine chloride',
+  'rocuronium': 'rocuronium bromide',
+  'cisatracurium': 'cisatracurium besylate',
+  'atracurium': 'atracurium besylate',
+  'vecuronium': 'vecuronium bromide',
+  'lithium': 'lithium carbonate',
+  'brimonidine': 'brimonidine tartrate',
 };
 
 function normalizeSingleActiveComponent(part: string): string {
@@ -683,6 +704,21 @@ function snapKnownComboStrength(
     if (canonical === '0.1%') return '1mg/ml';
   }
 
+  // Clindamycin IV: unify total-ampoule mass (`600mg/4ml` === `600mg`) so Dalacin C & Alfaclindamycin 600mg cross-link
+  if (canonicalActive === 'clindamycin' && routeSubtype === 'injectable') {
+    if (canonical === '600mg/4ml' || canonical === '600mg') return '600mg';
+  }
+
+  // Hydrocortisone Sodium Succinate IV: unify total-vial mass (`100mg/2ml` === `100mg`; NEVER crosses Sigmacortin 500mg!)
+  if (canonicalActive === 'hydrocortisone sodium succinate' && routeSubtype === 'injectable') {
+    if (canonical === '100mg/2ml' || canonical === '100mg') return '100mg';
+  }
+
+  // Sugammadex IV: unify total-vial mass (`200mg/2ml` === `200mg`) across Bridion, Versasurge, Neurosugam, Sugamoun & Sunny
+  if (canonicalActive === 'sugammadex' && routeSubtype === 'injectable') {
+    if (canonical === '200mg/2ml' || canonical === '200mg') return '200mg';
+  }
+
   return canonical;
 }
 
@@ -734,8 +770,15 @@ export function extractCanonicalStrength(
 
   // Strip known non-strength noise before regex extraction
   let cleaned = rawEn
-    // Normalize thousands-separator commas in numbers (e.g. "50,000 iu" -> "50000 iu", "1,000mg" -> "1000mg")
-    .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
+    // Normalize repeated comma thousands anywhere (e.g. "1,200,000 iu", "50,000 iu", "1,000mg")
+    .replace(/\b\d{1,3}(?:,\d{3})+\b/g, (m) => m.replace(/,/g, ''))
+    // Normalize European dot or space thousands immediately before IU / units
+    // (e.g. "750.000 i.u.", "1.500.000 i.u.", "250 000 i.u.", "1500 000 i.u.", "10 000 i.u./ml")
+    // Strictly requires trailing "000" group so insulin mixes ("70/30 100 i.u./ml") and "d3 400 iu" are NEVER altered!
+    .replace(
+      /\b(\d{1,4}(?:[.\s]\d{3})*[.\s]000)(?=\s*(?:i\.?\s*u\.?|iu|units?)\b)/gi,
+      (m) => m.replace(/[.\s]/g, '')
+    )
     // Pharmacopoeia / standard numbers (e.g., "u.s.p.27", "usp 27", "e.p.2005", "b.p. 98")
     .replace(/\b(?:u\.?s\.?p\.?|e\.?p\.?|b\.?p\.?)\s*\.?\s*\d{2,4}\b/g, ' ')
     // Weight-based pediatric/tox dosing phrases in clinical context (e.g. "0.15 mg/kg", "150 mg/kg/day", "1-2 mEq/kg", "1.5 ml/kg", "1 U/kg") — NEVER a product strength!
@@ -1590,9 +1633,9 @@ const CLINICAL_SYNONYM_MAP: Record<
   lohidran: { brands: ['rehydran'], defaultRoute: 'oral_sachet' },
   lohydran: { brands: ['rehydran'], defaultRoute: 'oral_sachet' },
   'rehydran-n': { brands: ['rehydran'], defaultRoute: 'oral_sachet' },
-  'solu-cortef': { brands: ['solu-cortef'], active: 'hydrocortisone sodium succinate', defaultRoute: 'injectable' },
-  solucortef: { brands: ['solu-cortef'], active: 'hydrocortisone sodium succinate', defaultRoute: 'injectable' },
-  'solu-medrol': { brands: ['solu-medrol'], active: 'methylprednisolone sodium succinate', defaultRoute: 'injectable' },
+  'solu-cortef': { brands: ['solu-cortef'], defaultRoute: 'injectable' },
+  solucortef: { brands: ['solu-cortef'], defaultRoute: 'injectable' },
+  'solu-medrol': { brands: ['solu-medrol'], defaultRoute: 'injectable' },
   nahco3: { brands: ['sodium bicarbonate'], active: 'sodium bicarbonate', defaultStrength: '8.4%', defaultRoute: 'injectable' },
   'sodium bicarbonate': { brands: ['sodium bicarbonate'], active: 'sodium bicarbonate', defaultStrength: '8.4%', defaultRoute: 'injectable' },
   txa: { brands: ['kapron'], active: 'tranexamic acid' },
@@ -1724,6 +1767,51 @@ const CLINICAL_SYNONYM_MAP: Record<
   betolvex: { brands: ['betolvex'], active: 'cyanocobalamine', defaultRoute: 'injectable' },
   mebo: { brands: ['mebo'], active: 'beta-sitosterol', defaultRoute: 'dermal_topical' },
   moov: { brands: ['moov'], active: 'camphor+camphor oil+capsicium oleoresin+menthol+methyl salicylate', defaultRoute: 'dermal_topical' },
+  // ER Group 3 critical safety, specialty ER & formulary synonym mappings
+  glucose: { brands: ['glucose', 'dextrose'], active: 'glucose', defaultRoute: 'injectable' },
+  'sodium chloride': { brands: ['sodium chloride', 'normal saline'], active: 'sodium chloride', defaultRoute: 'injectable' },
+  'sodium chloride 0.45%': { brands: ['sodium chloride'], active: 'sodium chloride', defaultStrength: '0.45%', defaultRoute: 'injectable' },
+  'half normal saline': { brands: ['sodium chloride'], active: 'sodium chloride', defaultStrength: '0.45%', defaultRoute: 'injectable' },
+  nacl: { brands: ['sodium chloride', 'normal saline'], active: 'sodium chloride', defaultRoute: 'injectable' },
+  cefazolin: { brands: ['zinol'], active: 'cefazolin', defaultStrength: '1000mg', defaultRoute: 'injectable' },
+  zinol: { brands: ['zinol'], active: 'cefazolin', defaultStrength: '1000mg', defaultRoute: 'injectable' },
+  gentamicin: { brands: ['gentamicin', 'garamycin', 'epigent', 'refobacin', 'cidomycin'], active: 'gentamicin', defaultStrength: '80mg/2ml', defaultRoute: 'injectable' },
+  timolol: { brands: ['timolol-elnile', 'timolol maleate', 'cusimolol', 'targotimol'], active: 'timolol', defaultStrength: '0.5%', defaultRoute: 'eye_drops' },
+  brimonidine: { brands: ['brimonidine', 'alfabrimo', 'brimocoma', 'brimonocond', 'pharmapress', 'alphagan p', 'alphanova'], active: 'brimonidine tartrate', defaultStrength: '0.2%', defaultRoute: 'eye_drops' },
+  pilocarpine: { brands: ['isopto carpine', 'ocucarpine', 'orchicarpine'], active: 'pilocarpine', defaultStrength: '2%', defaultRoute: 'eye_drops' },
+  dorzolamide: { brands: ['dorzolamide', 'dorsopt', 'dorziborg', 'trusopt', 'ciplamide'], active: 'dorzolamide', defaultRoute: 'eye_drops' },
+  brinzolamide: { brands: ['azopt'], active: 'brinzolamide', defaultRoute: 'eye_drops' },
+  tropicamide: { brands: ['mydrapid', 'mydriacyl', 'optotrope'], active: 'tropicamide', defaultRoute: 'eye_drops' },
+  pyridostigmine: { brands: ['mestinon', 'pystinon', 'pyriclonerve', 'stigmide', 'delostigar'], active: 'pyridostigmine', defaultStrength: '60mg', defaultRoute: 'oral_solid' },
+  methylprednisolone: { brands: ['solu-medrol', 'globisolone', 'methylprednisolone mylan', 'xilopred'], active: 'methylprednisolone' },
+  rocuronium: { brands: ['esmeron', 'rocubromide', 'rocuronium bromide-kabi', 'rocuronium bromide-hameln'], active: 'rocuronium bromide', defaultRoute: 'injectable' },
+  sugammadex: { brands: ['versasurge', 'neurosugam', 'sugamoun', 'bridion'], active: 'sugammadex', defaultRoute: 'injectable' },
+  succinylcholine: { brands: ['succinylcholine chloride', 'rotamethonium'], active: 'succinylcholine chloride', defaultRoute: 'injectable' },
+  suxamethonium: { brands: ['succinylcholine chloride', 'rotamethonium'], active: 'succinylcholine chloride', defaultRoute: 'injectable' },
+  atracurium: { brands: ['atracurium besylate', 'tracrium', 'atrabesylate', 'faulcurium'], active: 'atracurium besylate', defaultRoute: 'injectable' },
+  cisatracurium: { brands: ['nimbex', 'cis-atracure'], active: 'cisatracurium besylate', defaultRoute: 'injectable' },
+  vecuronium: { brands: ['norcuron'], active: 'vecuronium bromide', defaultRoute: 'injectable' },
+  calcitonin: { brands: ['miacalcic', 'salmocalcin', 'calcitonin stada', 'calcitonium'], active: 'calcitonin', defaultRoute: 'injectable' },
+  'zoledronic acid': { brands: ['zoledronic acid fresenius kabi', 'zometa', 'metadronic', 'boneimc', 'aclasta'], active: 'zoledronic acid', defaultStrength: '4mg/5ml', defaultRoute: 'injectable' },
+  denosumab: { brands: ['xgeva', 'prolia'], active: 'denosumab', defaultRoute: 'injectable' },
+  cinacalcet: { brands: ['cinacalcet', 'mimpara'], active: 'cinacalcet', defaultRoute: 'oral_solid' },
+  'ampicillin-sulbactam': { brands: ['unasyn', 'unictam', 'sulbin', 'novactam', 'ultracillin', 'ampictam'], active: 'ampicillin+sulbactam', defaultStrength: '1500mg', defaultRoute: 'injectable' },
+  alteplase: { brands: ['actilyse', 'activase'], active: 'alteplase', defaultRoute: 'injectable' },
+  urokinase: { brands: ['angikinase'], active: 'urokinase', defaultRoute: 'injectable' },
+  cyproheptadine: { brands: ['triactin', 'cyptadine'], active: 'cyproheptadine', defaultRoute: 'oral_solid' },
+  dantrolene: { brands: ['dantrelax', 'dantrone', 'relatrolene'], active: 'dantrolene', defaultRoute: 'oral_solid' },
+  bromocriptine: { brands: ['parlodel', 'lactodel', 'dopagon', 'bromocriptine'], active: 'bromocriptine', defaultRoute: 'oral_solid' },
+  amantadine: { brands: ['amantadine', 'pk-merz', 'infex', 'adamine'], active: 'amantadine' },
+  chlorpromazine: { brands: ['neurazine', 'largactil', 'promacid'], active: 'chlorpromazine' },
+  lithium: { brands: ['prianil c.r.', 'lithiomod'], active: 'lithium carbonate', defaultRoute: 'oral_solid' },
+  'prianil cr': { brands: ['prianil c.r.'], active: 'lithium carbonate', defaultRoute: 'oral_solid' },
+  vancomycin: { brands: ['vancomix', 'vancolon', 'vancogut', 'vetovancin', 'edicin', 'vancomycine'], active: 'vancomycin', defaultRoute: 'injectable' },
+  clindamycin: { brands: ['dalacin c', 'alfaclindamycin', 'clindam', 'clindamycin'], active: 'clindamycin' },
+  morphine: { brands: ['morphine'], active: 'morphine', defaultRoute: 'injectable' },
+  fentanyl: { brands: ['fentanyl-hameln', 'fentanyl'], active: 'fentanyl', defaultRoute: 'injectable' },
+  duloxetine: { brands: ['cymbalta', 'cymbatex', 'duloxetine'], active: 'duloxetine', defaultRoute: 'oral_solid' },
+  venlafaxine: { brands: ['efexor', 'venlafaxine'], active: 'venlafaxine', defaultRoute: 'oral_solid' },
+  dextromethorphan: { brands: ['tussilar'], active: 'dextromethorphan', defaultRoute: 'oral_solid' },
 };
 
 const COMBO_VARIANT_WORDS = [
@@ -1735,6 +1823,7 @@ const COMBO_VARIANT_WORDS = [
   'hct',
   'amlo',
   'compositum',
+  'compound',
   'expectorant',
   'night',
   'day',
@@ -1747,6 +1836,7 @@ const COMBO_VARIANT_WORDS = [
 const SUB_BRAND_MODIFIER_WORDS = [
   'forte',
   'retard',
+  'depo',
   'decanoas',
   'decanoate',
   'depot',
@@ -1909,17 +1999,22 @@ function extractScopedContextClauses(
   const start = m.index;
   const end = start + m[0].length;
 
-  // Take right-hand window up to next drug separator (+, ±, ;, newline, |, •, Arabic ،, English comma before text, أو, " or ", " vs ")
+  // Take right-hand window up to next drug/clause separator
+  // (+, ±, ;, ؛, ·, —, ←, →, newline, |, •, Arabic ،, English comma before text, " & ", أو, " or ", " vs ", " و ")
   // Note: `,\s+(?=[A-Za-z\u0600-\u06FF])` stops EN drug lists like "Intralipid 20% (500mL), Smoflipid 20%" while preserving "50,000 IU" / "1,000mg"!
   let rightRaw = cleanCtx.slice(end, Math.min(cleanCtx.length, end + 75));
-  const rightStop = rightRaw.search(/(?:[+±;\n|•،]|,\s+(?=[A-Za-z\u0600-\u06FF])|\s+(?:أو|او|or|vs\.?)\s+|\s+و\s+)/i);
+  const rightStop = rightRaw.search(
+    /(?:[+±;؛·—←→\n|•،]|,\s+(?=[A-Za-z\u0600-\u06FF])|\s+&\s+|\s+(?:أو|او|or|vs\.?)\s+|\s+و\s+)/i
+  );
   if (rightStop >= 0) {
     rightRaw = rightRaw.slice(0, rightStop);
   }
 
   // Take short left-hand window after the previous separator (captures Arabic form prefix like "شراب Cetal", "أمبول Lasix", "Neb: Farcolin")
   let leftRaw = cleanCtx.slice(Math.max(0, start - 32), start);
-  const leftParts = leftRaw.split(/(?:[+±;\n|•،,()]|\s+(?:أو|او|or|vs\.?)\s+)/i);
+  const leftParts = leftRaw.split(
+    /(?:[+±;؛·—←→\n|•،,()]|\s+&\s+|\s+(?:أو|او|or|vs\.?)\s+)/i
+  );
   leftRaw = leftParts[leftParts.length - 1] || '';
 
   return { leftClause: leftRaw.trim(), rightClause: rightRaw.trim() };
@@ -2231,6 +2326,8 @@ export function resolveClickedDrug(
       if (itemWords.has(comboW) && !requestedModifiers.has(comboW)) {
         // Don't penalize "extra strength" on Performa 5% since Performa only comes as "performa extra strength 5%"
         if (comboW === 'extra' && item.nameLower.includes('extra strength')) continue;
+        // Don't penalize "(compound sodium lactate)" on standard Ringer Lactate IV bags
+        if (comboW === 'compound' && item.nameLower.includes('compound sodium lactate')) continue;
         score -= 190;
       }
     }
@@ -2253,6 +2350,7 @@ export function resolveClickedDrug(
       !requestedModifiers.has('extra') &&
       !requestedModifiers.has('sinus') &&
       !requestedModifiers.has('compositum') &&
+      !requestedModifiers.has('compound') &&
       !requestedModifiers.has('comb')
     ) {
       // Only penalize combos if the query itself is NOT an inherently combo brand (like Augmentin, Daflon, Exforge, Janumet, Symbicort, Entresto, Unasyn, Rehydran, Perform)
@@ -2277,8 +2375,10 @@ export function resolveClickedDrug(
         effectiveCanonicalStrength;
 
       // When user explicitly asked for a route (e.g. "Lasix 40mg IV" = 2 ampoules of 20mg/2ml,
-      // "Flagyl 500mg IV" = 0.5% 100ml bottle, "Controloc 80mg IV" = 2 vials of 40mg),
+      // "Flagyl 500mg IV" = 0.5% 100ml bottle, "Controloc 80mg IV" = 2 vials of 40mg,
+      // "Cefazolin 2g IV" = 2 vials of 1g over 4 vials of 500mg),
       // DO NOT let an oral tablet's matching total dose override the explicit IV/IM/topical route!
+      let multiAmpRatio: number | null = null;
       const isInjectedMultiAmpOrPctBottle =
         item.routeSubtype === 'injectable' &&
         formCues.wantRoutes.has('injectable') &&
@@ -2292,8 +2392,12 @@ export function resolveClickedDrug(
             const unitMg = parseFloat(numM[1]);
             if (unitMg <= 0) return false;
             const ratio = strengthHint.massMg / unitMg;
-            // Exact clean multiple (e.g. 40mg IV = 2×20mg Lasix amp, 80mg IV = 2×40mg Controloc vial, 2g IV = 2×1g Cefaxone)
-            return ratio >= 1 && ratio <= 4 && Math.abs(ratio - Math.round(ratio)) < 0.01;
+            // Exact clean multiple (e.g. 40mg IV = 2×20mg Lasix amp, 80mg IV = 2×40mg Controloc vial, 2g IV = 2×1g Cefazolin)
+            if (ratio >= 1 && ratio <= 4 && Math.abs(ratio - Math.round(ratio)) < 0.01) {
+              multiAmpRatio = Math.round(ratio);
+              return true;
+            }
+            return false;
           })());
 
       if (itemStrength && itemStrength === reParsedForItem) {
@@ -2316,8 +2420,9 @@ export function resolveClickedDrug(
       ) {
         score += routeExplicitMismatch ? 120 : 320;
       } else if (isInjectedMultiAmpOrPctBottle) {
-        // Explicit IV/IM route with a standard % IV bottle (Flagyl 0.5% = 500mg/100ml) or integer ampoule multiple (Lasix 40mg IV = 2×20mg/2ml)
-        score += 180;
+        // Explicit IV/IM route with a standard % IV bottle (Flagyl 0.5% = 500mg/100ml) or integer ampoule multiple
+        // (prefer smaller multiples: e.g. Cefazolin 2g IV -> 2×1g vial (+190) over 4×500mg vial (+170)!)
+        score += multiAmpRatio !== null ? 210 - multiAmpRatio * 10 : 180;
       } else if (itemStrength !== null) {
         // Explicit strength mismatch!
         score -= 300;
@@ -2351,12 +2456,13 @@ export function resolveClickedDrug(
       score += 70;
     }
 
-    // Fine-grained IV vs IM vs SC injectable check (Cefaxone 1g IV MUST beat Cefaxone 1g IM!)
+    // Fine-grained IV vs IM vs SC injectable check (Cefaxone 1g IV MUST beat Cefaxone 1g IM,
+    // and Methylprednisolone 40mg IV MUST NEVER pick IM-only Depo-Medrol / M.P.A / Rheumisolone!)
     if (item.routeSubtype === 'injectable') {
       if (formCues.wantIv && !formCues.wantIm) {
         if (item.injectableRoute === 'iv_only') score += 110;
         else if (item.injectableRoute === 'both') score += 45;
-        else if (item.injectableRoute === 'im_only') score -= 280;
+        else if (item.injectableRoute === 'im_only') score -= 650;
       } else if (formCues.wantIm && !formCues.wantIv) {
         if (item.injectableRoute === 'im_only') score += 110;
         else if (item.injectableRoute === 'both') score += 45;
@@ -2371,8 +2477,9 @@ export function resolveClickedDrug(
     if (formCues.wantSpray && /\b(spray|inhaler|evohaler|turbuhaler)\b/.test(item.nameLower)) score += 45;
     if (formCues.wantDrops && /\bdrops?\b/.test(item.nameLower)) score += 45;
 
-    // 6. Smart Clinical Default Tie-Breakers when NO form/strength was given
-    if (formCues.wantRoutes.size === 0 && !effectiveCanonicalStrength && !strengthHint.bareNumber) {
+    // 6. Smart Clinical Default Route Tie-Breakers when NO explicit route cue (or synonym defaultRoute) was given
+    //    Ensures e.g. "Controloc / Nexium 40mg OD" resolves to oral tablets instead of an IV vial!
+    if (formCues.wantRoutes.size === 0 && !syn?.defaultRoute) {
       if (item.routeSubtype === 'oral_solid') score += 35;
       else if (item.routeSubtype === 'injectable') score += 20;
       else if (item.routeSubtype === 'dermal_topical' || item.routeSubtype === 'scalp_topical') score += 18;
@@ -2381,7 +2488,10 @@ export function resolveClickedDrug(
       else if (item.routeSubtype === 'vaginal') score -= 60;
       else if (item.routeSubtype === 'rectal') score -= 25;
       else if (item.routeSubtype === 'ear_drops') score -= 35;
+    }
 
+    // Standard maintenance strength tie-breakers when NO form/strength was given
+    if (formCues.wantRoutes.size === 0 && !effectiveCanonicalStrength && !strengthHint.bareNumber) {
       // Prefer standard maintenance strengths when tapping a bare brand name
       if (item.nameLower.startsWith('plavix ') && item.canonicalStrength === '75mg') score += 40;
       if (item.nameLower.startsWith('cetal ') && item.canonicalStrength === '500mg' && item.routeSubtype === 'oral_solid') score += 40;

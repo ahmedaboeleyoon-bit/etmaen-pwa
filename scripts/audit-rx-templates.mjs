@@ -44,7 +44,7 @@ function assert(cond, msg) {
 
 // 1. Count & category checks
 assert(Array.isArray(RX_CATEGORIES) && RX_CATEGORIES.length === 8, `Expected 8 RX_CATEGORIES, got ${RX_CATEGORIES?.length}`);
-assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 168, `Expected 168 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
+assert(Array.isArray(RX_TEMPLATES) && RX_TEMPLATES.length === 177, `Expected 177 RX_TEMPLATES, got ${RX_TEMPLATES?.length}`);
 
 const categorySet = new Set(RX_CATEGORIES);
 const idSet = new Set();
@@ -79,8 +79,8 @@ for (const rx of RX_TEMPLATES) {
   assert(Array.isArray(rx.redFlags) && rx.redFlags.length >= 1, `${rx.id}: empty redFlags`);
 }
 
-// 2. Verify all IDs rx-01 .. rx-168 exist (preserves favorites & shift notes for rx-01..rx-40)
-for (let i = 1; i <= 168; i++) {
+// 2. Verify all IDs rx-01 .. rx-177 exist (preserves favorites & shift notes for rx-01..rx-40)
+for (let i = 1; i <= 177; i++) {
   const expectedId = `rx-${String(i).padStart(2, '0')}`;
   assert(byId.has(expectedId), `Missing expected sequential ID: ${expectedId}`);
 }
@@ -619,7 +619,7 @@ function rxFullText(id) {
   }
 }
 
-// Rule 80: Zero unbalanced ** markdown bold markers across all 168 Rx + zero raw ** in plain-text fields + zero non-Egyptian/misspelled legacy brands
+// Rule 80: Zero unbalanced ** markdown bold markers across all 177 Rx + zero raw ** in plain-text fields + zero non-Egyptian/misspelled legacy brands
 {
   for (const rx of RX_TEMPLATES) {
     const fields = [rx.title, rx.complaint, rx.disposition, ...(rx.alternatives||[]), ...(rx.neverDo||[]), ...(rx.patientAdvice||[]), ...(rx.redFlags||[]), ...rx.prescription.flatMap((p) => [p.drug, p.dose, p.duration, p.egpNote||''])];
@@ -815,6 +815,104 @@ function rxFullText(id) {
   assert(/Parkland/i.test(never) && /NaHCO3/i.test(never) && /Mannitol/i.test(never) && /Afterdrop/i.test(never) && /Amiodarone IV/i.test(never) && /Hydrocortisone 100mg IV/i.test(never), 'Rule 98c FAIL: rx-168 neverDo missing Parkland, routine NaHCO3/Mannitol, Afterdrop, <30C Amiodarone, or Hydrocortisone-first bans');
 }
 
+// Rule 99: rx-169 Open Fractures & Compartment Syndrome -> <1h IV Abx + Zinol (NOT Cefozon/Cefazone) + Type III Cefaxone/Gentamicin + Flagyl/Tazocin + Tetagam P (rx-37) + NO probing/lavage + ACS ΔP<=30 + heart-level + Fasciotomy
+{
+  const full = rxFullText('rx-169');
+  const drugs = rxDrugsText('rx-169');
+  const never = byId.get('rx-169').neverDo.join(' ');
+  assert(/< 1س|< ساعة/.test(drugs) && /Zinol/i.test(drugs) && /Cefazolin/i.test(drugs) && /Cefaxone 2g IV/i.test(drugs) && /Gentamicin/i.test(drugs) && /Flagyl 500mg IV/i.test(drugs) && /Tazocin 4\.5g IV/i.test(drugs), 'Rule 99a FAIL: rx-169 missing <1h Zinol/Cefazolin, Type III Cefaxone/Gentamicin, or soil Flagyl/Tazocin');
+  assert(/Cefozon/i.test(full) && /Cefazone/i.test(full) && /Cefoperazone/i.test(full) && /Tetagam P 250 IU/i.test(drugs) && /rx-37/.test(drugs), 'Rule 99b FAIL: rx-169 missing Cefozon/Cefazone=Cefoperazone trap or Tetagam P (rx-37)');
+  assert(/ΔP/.test(drugs) && /30 mmHg/i.test(drugs) && /مستوى القلب/.test(drugs) && /Fasciotomy/i.test(drugs) && /النبض المحسوس لا ينفي/.test(full), 'Rule 99c FAIL: rx-169 missing ACS ΔP<=30, heart-level rule, Fasciotomy, or palpable-pulse warning');
+  assert(/نكش/.test(never) && /Cefozon/i.test(never) && /فوق مستوى القلب/.test(never) && /Nerve Block/i.test(never), 'Rule 99d FAIL: rx-169 neverDo missing probing ban, Cefozon trap, elevation ban, or nerve-block ban');
+}
+
+// Rule 100: rx-170 Acute Rhabdomyolysis -> CK >1000/>5000 + NS/RL UO 1-2 ml/kg/hr (200-300) + hyper-K first (rx-43) + NO routine NaHCO3/Mannitol/Lasix + NO asymptomatic Ca2+ + McMahon >=6 + renal-only HD
+{
+  const full = rxFullText('rx-170');
+  const drugs = rxDrugsText('rx-170');
+  const never = byId.get('rx-170').neverDo.join(' ');
+  assert(/CK > 1,000/i.test(full) && /5,000/.test(full) && /1–2 ml\/kg\/hr/i.test(drugs) && /200–300 ml\/hr/i.test(drugs), 'Rule 100a FAIL: rx-170 missing CK thresholds or UO 1-2 ml/kg/hr (200-300 ml/hr) target');
+  assert(/Normal Saline 0\.9%/i.test(drugs) && /Ringer Lactate/i.test(drugs) && /rx-43/.test(drugs) && /McMahon ≥ 6/i.test(drugs), 'Rule 100b FAIL: rx-170 missing isotonic fluids, rx-43 hyperkalemia link, or McMahon >=6');
+  assert(/NaHCO3/i.test(never) && /Mannitol/i.test(never) && /Lasix/i.test(never) && /نقص الكالسيوم/.test(never) && /NSAIDs/i.test(never) && /Succinylcholine/i.test(never), 'Rule 100c FAIL: rx-170 neverDo missing routine NaHCO3/Mannitol/Lasix, asymptomatic Ca2+, NSAIDs, or Succinylcholine bans');
+}
+
+// Rule 101: rx-171 AACG & CRAO -> Cidamex 500mg PO (0 IV) + Danset + Cusimolol/Alfabrimo/Pred Forte + deferred Isopto Carpine + Mannitol 20% + LPI + CRAO GCA Solu-Medrol + Code Stroke rx-47 + stroke-center Actilyse
+{
+  const full = rxFullText('rx-171');
+  const drugs = rxDrugsText('rx-171');
+  const never = byId.get('rx-171').neverDo.join(' ');
+  assert(/Cidamex 250mg/i.test(drugs) && /500mg PO/i.test(drugs) && /Danset/i.test(drugs) && /Cusimolol 0\.5%/i.test(drugs) && /Alfabrimo 0\.2%/i.test(drugs) && /Pred Forte 1%/i.test(drugs), 'Rule 101a FAIL: rx-171 missing AACG Cidamex 500mg PO, Danset, Cusimolol 0.5%, Alfabrimo 0.2%, or Pred Forte 1%');
+  assert(/Isopto Carpine 2%/i.test(drugs) && /Mannitol 20%/i.test(drugs) && /LPI/i.test(drugs) && /Brimillergy 0\.025%/i.test(full), 'Rule 101b FAIL: rx-171 missing deferred Isopto Carpine 2%, Mannitol 20%, LPI, or Brimillergy 0.025% trap');
+  assert(/GCA/i.test(drugs) && /ESR/i.test(drugs) && /CRP/i.test(drugs) && /Solu-Medrol/i.test(drugs) && /Code Stroke/i.test(drugs) && /rx-47/.test(drugs) && /Actilyse/i.test(drugs), 'Rule 101c FAIL: rx-171 missing CRAO GCA ESR/CRP/Solu-Medrol, Code Stroke rx-47, or stroke-center Actilyse');
+  assert(/Isopto Sterofrin/i.test(never) && /Tropicamide/i.test(never) && /Pilocarpine/i.test(never) && /تدليك العين/.test(never) && /Depo-Medrol/i.test(full), 'Rule 101d FAIL: rx-171 missing Isopto Sterofrin/mydriatic ban, early Pilocarpine ban, no-massage delay, or Depo-Medrol trap');
+}
+
+// Rule 102: rx-172 MG Crisis & GBS -> 20/30/40 + SBC <20 + SpO2 trap + Esmeron 50% MG / NO Succinylcholine GBS + Octagam/Privigen IVIG or PLEX + hold Mestinon + NO steroids GBS + MG-banned drugs
+{
+  const full = rxFullText('rx-172');
+  const drugs = rxDrugsText('rx-172');
+  const never = byId.get('rx-172').neverDo.join(' ');
+  assert(/20\/30\/40/.test(drugs) && /FVC < 20/i.test(drugs) && /-30/.test(drugs) && /MEP < 40/i.test(drugs) && /< 20/.test(drugs) && /SpO2/.test(drugs), 'Rule 102a FAIL: rx-172 missing 20/30/40 rule, single-breath count <20, or SpO2 trap');
+  assert(/IVIG 0\.4 g\/kg\/day/i.test(drugs) && /Octagam 5%/i.test(drugs) && /Privigen 10%/i.test(drugs) && /PLEX/i.test(drugs) && /Mestinon/i.test(drugs) && /Esmeron/i.test(drugs), 'Rule 102b FAIL: rx-172 missing IVIG (Octagam 5%/Privigen 10%), PLEX, Mestinon hold, or Esmeron dosing');
+  assert(/LP/i.test(drugs) && /أول أسبوع/.test(drugs) && /Succinylcholine/i.test(never) && /Rotamethonium/i.test(never) && /الكورتيزون/.test(never), 'Rule 102c FAIL: rx-172 missing Week-1 LP trap, GBS Succinylcholine/Rotamethonium ban, or GBS steroid ban');
+  assert(/Gentamicin/i.test(never) && /Cipro/i.test(never) && /Azithromycin/i.test(never) && /MgSO4/i.test(never) && /Beta-blockers/i.test(never) && /Gamma Globulin IM/i.test(never), 'Rule 102d FAIL: rx-172 neverDo missing MG-banned drugs or IM Gamma Globulin IV ban');
+}
+
+// Rule 103: rx-173 Hypercalcemia & Hypernatremia -> NS first (NO Lasix/Ringer) + Miacalcic/Salmocalcin 4 IU/kg SC/IM (50 vs 100) + Zometa 4mg >=15m / Xgeva 120mg (CrCl <35) + Hypernatremia <=10 mEq/L/24h + Glucose 5%/0.45% NaCl + Minirin 4mcg/ml
+{
+  const full = rxFullText('rx-173');
+  const drugs = rxDrugsText('rx-173');
+  const never = byId.get('rx-173').neverDo.join(' ');
+  assert(/Normal Saline 0\.9%/i.test(drugs) && /Miacalcic/i.test(drugs) && /Salmocalcin/i.test(drugs) && /4 IU\/kg/i.test(drugs) && /48س/.test(drugs) && /50 vs 100/i.test(full), 'Rule 103a FAIL: rx-173 missing NS first or Miacalcic/Salmocalcin 4 IU/kg x48h (50 vs 100 trap)');
+  assert(/Zometa 4mg IV/i.test(drugs) && /≥ 15د/.test(drugs) && /CrCl < 35/i.test(drugs) && /Xgeva 120mg SC/i.test(drugs) && /Solu-Cortef/i.test(drugs), 'Rule 103b FAIL: rx-173 missing Zometa 4mg >=15m, CrCl <35, Xgeva 120mg SC, or calcitriol steroids');
+  assert(/Glucose 5% IV/i.test(drugs) && /Sodium Chloride 0\.45% IV/i.test(drugs) && /≤ 10 mEq\/L\/24h/i.test(drugs) && /≤ 0\.5\/hr/i.test(drugs) && /Minirin 4mcg\/ml/i.test(drugs), 'Rule 103c FAIL: rx-173 missing hypernatremia fluids, <=10 mEq/L/24h (<=0.5/hr) cap, or Minirin 4mcg/ml');
+  assert(/Lasix/i.test(never) && /Ringer Lactate/i.test(never) && /Aclasta 5mg/i.test(never) && /Prolia 60mg/i.test(never) && /10 mEq\/L\/24h/i.test(never) && /KCl/i.test(never), 'Rule 103d FAIL: rx-173 neverDo missing Lasix/Ringer, Aclasta/Prolia, >10/24h cap, or Glucose 5% + KCl bans');
+}
+
+// Rule 104: rx-174 Myxedema Coma -> Solu-Cortef 100mg IV FIRST before Levothyroxine (5x Sigmacortin trap) + Levothyroxine IV=0/T3=0 -> NG Eltroxin/Euthyrox 300-500mcg (200-300 elderly) -> 75-100mcg + passive rewarming ONLY + empiric IV abx + rx-84 Na+ cap
+{
+  const full = rxFullText('rx-174');
+  const drugs = rxDrugsText('rx-174');
+  const never = byId.get('rx-174').neverDo.join(' ');
+  assert(/TSH/i.test(drugs) && /Free T4/i.test(drugs) && /Cortisol/i.test(drugs) && /التدفئة السلبية/.test(drugs) && /CO2/i.test(drugs), 'Rule 104a FAIL: rx-174 missing baseline TSH/Free T4/Cortisol, hypercapnia airway care, or passive rewarming');
+  assert(/Solu-Cortef/i.test(drugs) && /100mg IV STAT/i.test(drugs) && /100mg IV q8h/i.test(drugs) && /Sigmacortin 500mg/i.test(full) && /rx-86/.test(drugs), 'Rule 104b FAIL: rx-174 missing Solu-Cortef 100mg IV STAT/q8h, Sigmacortin 500mg 5x trap, or rx-86 link');
+  assert(/Levothyroxine IV/i.test(full) && /T3/i.test(full) && /Eltroxin/i.test(drugs) && /Euthyrox/i.test(drugs) && /300–500 mcg/i.test(drugs) && /200–300 mcg/i.test(drugs) && /75–100 mcg/i.test(drugs) && /Cefaxone 2g IV/i.test(drugs), 'Rule 104c FAIL: rx-174 missing Egypt IV LT4/T3 unavailability, crushed NG Eltroxin/Euthyrox dosing, or empiric IV antibiotics');
+  assert(/Solu-Cortef 100mg IV/i.test(never) && /التدفئة الخارجية السريعة/.test(never) && /مهدئات/.test(never) && /rx-84/.test(never) && /6–8 mEq\/L\/24h/i.test(never), 'Rule 104d FAIL: rx-174 neverDo missing Hydrocortisone-first ban, rapid-rewarming ban, sedative ban, or rx-84 6-8 mEq/L/24h ODS cap');
+}
+
+// Rule 105: rx-175 Spontaneous PTX & Empyema -> rx-88 tension link + PSP symptom-based (Needle Aspiration / 8-14 Fr, no early suction) + SSP admit/88-92%/no ambulatory + Empyema US/Light/pH<=7.20/<=14 Fr + Cefaxone+Flagyl/Unasyn/Tazocin+Vanc + NO Gentamicin + Egypt DNase=0 -> VATS 24-48h
+{
+  const full = rxFullText('rx-175');
+  const drugs = rxDrugsText('rx-175');
+  const never = byId.get('rx-175').neverDo.join(' ');
+  assert(/rx-88/.test(full) && /Needle Aspiration/i.test(drugs) && /8–14 Fr/i.test(drugs) && /Lidocaine/i.test(drugs) && /4\.5 mg\/kg/i.test(full), 'Rule 105a FAIL: rx-175 missing rx-88 tension PTX link, Needle Aspiration, 8-14 Fr drain, or Lidocaine 4.5 mg/kg limit');
+  assert(/SSP/i.test(drugs) && /88–92%/.test(drugs) && /جهاز متنقل أولياً/.test(drugs) && /Light/i.test(drugs) && /pH ≤ 7\.20/i.test(drugs) && /≤ 14 Fr/i.test(drugs), 'Rule 105b FAIL: rx-175 missing SSP SpO2 88-92%/no-ambulatory rule or Empyema Light criteria/pH<=7.20/<=14 Fr drain');
+  assert(/Cefaxone 2g IV q24h/i.test(drugs) && /Flagyl 500mg IV q8h/i.test(drugs) && /Unasyn 3g IV q6h/i.test(drugs) && /Sulbin 1\.5g/i.test(drugs) && /Tazocin 4\.5g IV q6h/i.test(drugs) && /Vancomycin/i.test(drugs) && /DNase/i.test(drugs) && /VATS/i.test(drugs) && /24–48س/.test(drugs), 'Rule 105c FAIL: rx-175 missing Empyema IV antibiotics, Sulbin 1.5g trap, or Egypt DNase=0 -> VATS 24-48h');
+  assert(/شفط مبكر روتيني/.test(never) && /Gentamicin/i.test(never) && /DNase/i.test(never) && /VATS/i.test(never) && /rx-78/.test(never), 'Rule 105d FAIL: rx-175 neverDo missing early-suction ban, Gentamicin empyema ban, DNase/VATS ban, or Cefaxone+Ringer rx-78 ban');
+}
+
+// Rule 106: rx-176 SS vs NMS -> Clonus/hyperreflexia/diarrhea vs Lead-Pipe/hyporeflexia/CK + IV/IM Benzos + active cooling (NO Paracetamol) + Esmeron >41C (NO Succinylcholine/restraint) + Triactin 12mg->2mg q2h (0 IV) + Parlodel/PK-Merz IV + Dantrium IV=0 (ban Dantrelax Compound)
+{
+  const full = rxFullText('rx-176');
+  const drugs = rxDrugsText('rx-176');
+  const never = byId.get('rx-176').neverDo.join(' ');
+  assert(/Clonus/i.test(drugs) && /فرط منعكسات/.test(drugs) && /Lead-Pipe/i.test(drugs) && /Primperan/i.test(drugs) && /Levodopa/i.test(drugs) && /Averozolid/i.test(drugs), 'Rule 106a FAIL: rx-176 missing SS vs NMS bedside features or key culprits');
+  assert(/Neuril/i.test(drugs) && /Dormicum/i.test(drugs) && /تبريد خارجي نشط/.test(drugs) && /rx-170/.test(drugs) && /41°C/.test(drugs) && /Esmeron/i.test(drugs), 'Rule 106b FAIL: rx-176 missing shared IV/IM Benzos, active cooling, rx-170 rhabdo link, or >41C Esmeron RSI');
+  assert(/Triactin 4mg/i.test(drugs) && /12mg/i.test(drugs) && /2mg q2h/i.test(drugs) && /32mg/i.test(drugs) && /Parlodel/i.test(drugs) && /Lactodel 2\.5mg/i.test(drugs) && /PK-Merz 200mg\/500ml IV/i.test(drugs) && /Dantrium IV = 0/i.test(drugs) && /Dantrelax/i.test(drugs), 'Rule 106c FAIL: rx-176 missing Triactin PO/NG regimen, Parlodel/Lactodel, PK-Merz IV, or Egypt Dantrium IV=0 / Dantrelax reality');
+  assert(/Succinylcholine/i.test(never) && /Rotamethonium/i.test(never) && /التربيط الجسدي/.test(never) && /Paracetamol/i.test(never) && /Neurazine/i.test(never) && /Dantrelax Compound/i.test(never), 'Rule 106d FAIL: rx-176 neverDo missing Succinylcholine, un-sedated restraint, Paracetamol, Neurazine/NMS, or Dantrelax Compound bans');
+}
+
+// Rule 107: rx-177 FB & Food Impaction -> <2-6h vs <24h EGD + Double-Halo/Step-Off + NO oral contrast + Honey >12mo (ban <12mo rx-81) + GlucaGen 1mg never delays EGD + EoE 46%/PPI + NO papain/cola/Buscopan/blind push + Body-Packers Fortrans (NO EGD) vs surgery
+{
+  const full = rxFullText('rx-177');
+  const drugs = rxDrugsText('rx-177');
+  const never = byId.get('rx-177').neverDo.join(' ');
+  assert(/< 2س/.test(drugs) && /6س/.test(drugs) && /< 24س/.test(drugs) && /بطارية ساعة/.test(drugs) && /مغناطيسات متعددة/.test(drugs) && /2\.5 سم/.test(drugs) && /6 سم/.test(drugs), 'Rule 107a FAIL: rx-177 missing <2-6h vs <24h EGD indications, button battery, multiple magnets, or size thresholds');
+  assert(/Double-Halo/i.test(drugs) && /Step-Off/i.test(drugs) && /CT بدون صبغة/i.test(drugs) && /Barium/i.test(drugs) && /Gastrografin/i.test(drugs), 'Rule 107b FAIL: rx-177 missing Double-Halo/Step-Off signs, noncontrast CT, or no-oral-contrast rule');
+  assert(/12 شهراً/.test(drugs) && /10 ml/i.test(drugs) && /q10min/i.test(drugs) && /GlucaGen 1mg IV/i.test(drugs) && /10\.6%/.test(drugs) && /EoE/i.test(drugs) && /46%/.test(drugs) && /Controloc/i.test(drugs) && /Fortrans/i.test(drugs) && /Body-Packers/i.test(drugs) && /Body-Stuffer/i.test(drugs), 'Rule 107c FAIL: rx-177 missing pediatric honey protocol, GlucaGen 10.6% warning, EoE 46%/PPI, or Body-Packer/Stuffer pathways');
+  assert(/الباباين/.test(never) && /الكولا/.test(never) && /Buscopan/i.test(never) && /الدفع الأعمى/.test(never) && /Botulism/i.test(never) && /rx-81/.test(never) && /Body-Packers/i.test(never), 'Rule 107d FAIL: rx-177 neverDo missing papain/cola/Buscopan/blind-push bans, infant honey botulism rx-81 ban, or Body-Packer EGD ban');
+}
+
 // 5. Branding check: zero visible Gemini / جيميناي strings in Rx data/view
 // (prop name askGeminiWithPrompt is internal identifier; check visible Arabic/English strings)
 const visibleGeminiData = rxDataSource.match(/جيميناي|جيمناي|\bGemini\b/gi) || [];
@@ -832,13 +930,13 @@ for (const rx of RX_TEMPLATES) {
 }
 
 console.log('=== ETMAEN RX ARCHIVE MEDICAL & STRUCTURAL AUDIT ===');
-console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 168`);
+console.log(`Total Rx Templates: ${RX_TEMPLATES.length} / 177`);
 console.log(`Specialties (${RX_CATEGORIES.length}):`);
 for (const [cat, count] of Object.entries(countsByCategory)) {
   console.log(`  - ${cat}: ${count}`);
 }
 console.log(`By Setting: ER=${countsBySetting.er}, Clinic=${countsBySetting.clinic}, Both=${countsBySetting.both} (Total ER Tab = ${countsBySetting.er + countsBySetting.both}, Total Clinic Tab = ${countsBySetting.clinic + countsBySetting.both})`);
-console.log(`Medical Red-Line Rules: 98 checked`);
+console.log(`Medical Red-Line Rules: 107 checked`);
 console.log(`Warnings: ${warnings.length}`);
 console.log(`Errors: ${errors.length}`);
 
@@ -848,4 +946,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('\nAUDIT RESULT: 168/168 PASS (100% CLEAN)');
+console.log('\nAUDIT RESULT: 177/177 PASS (100% CLEAN)');

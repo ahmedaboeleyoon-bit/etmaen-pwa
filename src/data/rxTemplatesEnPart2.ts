@@ -3898,4 +3898,391 @@ export const RX_TEMPLATES_EN_PART2: Record<string, RxTemplateTranslation> = {
       "Core temp < 30°C, AMS, bradycardia, or arrest (trunk warming & temp ACLS!)"
     ]
   },
+  'rx-169': {
+    "title": "Open Fractures & Acute Compartment Syndrome (COT/OTA/ACEP & BOAST)",
+    "complaint": "Open fracture (wound to bone — Gustilo I–III) · or Compartment Syndrome: pain out of proportion, passive-stretch pain, tense limb (pulses NEVER rule it out!)",
+    "prescription": [
+      {
+        "drug": "1) Open Fracture: STAT IV Antibiotics Within < 1h (Top Infection-Preventing Step!)",
+        "dose": "**FIRST (< 1h pre-X-ray/OR):** **Gustilo I–II:** **Zinol (Cefazolin)** **2g IV** then **1–2g q8h** (24h) · **Gustilo III (severe soft-tissue):** add **Cefaxone 2g IV q24h** (IV vial only!) or **Gentamicin 5 mg/kg IV q24h** (avoid CKD/crush) · **Soil/farm:** add **Flagyl 500mg IV q8h** or **Tazocin 4.5g IV q6h** alone!",
+        "duration": "First IV dose < 1h (24–72h)",
+        "egpNote": "Zinol is Egypt's SOLE Cefazolin! Trap: Cefozon & Cefazone are Cefoperazone NOT Cefazolin; Pipracil is plain!"
+      },
+      {
+        "drug": "2) Open Fracture Bedside Care + Tetanus (rx-37) + Analgesia (NO Probing!)",
+        "dose": "**Why no probing?** ER probing/swabs drive flora deeper! -> Remove loose debris only + **Normal Saline 0.9%**-moistened sterile gauze + padded splint + document **neurovascular exam pre/post** + **Tetagam P 250 IU IM** & **Td (rx-37)** + **Fentanyl 25–50mcg IV** or **Morphine 2–4mg IV** (avoid NSAIDs!) -> urgent OR.",
+        "duration": "STAT bedside care until OR",
+        "egpNote": "2x Morphine trap (10 vs 20mg/mL); Perfalgan / Injectmol 1g IV is a safe adjunct; MOHP Td + Tetagam P 250 IU IM."
+      },
+      {
+        "drug": "3) Acute Compartment Syndrome: Split Casts to Skin + Heart Level + Urgent Fasciotomy!",
+        "dose": "**Early clinical call:** escalating pain out of proportion & severe passive-stretch pain (if obtunded: **ΔP = DBP − pressure ≤ 30 mmHg**) -> **remove/split ALL casts & dressings to skin STAT** + **keep limb at HEART level** (**why?** elevating cuts perfusion!) + fix hypotension + emergent **Fasciotomy (< 6h)**!",
+        "duration": "Emergent limb-saving OR (< 6h)",
+        "egpNote": "Palpable pulses NEVER rule out Compartment Syndrome (pulselessness/paralysis are late — rx-97); avoid nerve blocks!"
+      }
+    ],
+    "alternatives": [
+      "Severe beta-lactam allergy: **Dalacin C / Alfaclindamycin 600mg IV** (30m infusion) or **Vancomycin 15–20 mg/kg IV** (+ **Gentamicin** in Type III; avoid **Tazocin + Vancomycin** — **rx-158**!).",
+      "Egypt **Gentamicin 4x trap:** confirm **Garamycin / Epigent 80mg/2mL** (not **20mg/0.5mL** or **Cidomycin 160mg**); NEVER mix **Cefaxone 2g IV** with **Ringer Lactate** (**rx-78**)!"
+    ],
+    "neverDo": [
+      "NEVER delay IV abx **> 1h** in open fractures, or substitute **Cefozon / Cefazone** (Cefoperazone!) or plain **Pipracil** for **Zinol (Cefazolin)**!",
+      "NEVER probe an open fracture, perform high-pressure ER lavage, take ER wound cultures, or repeatedly uncover the sterile dressing pre-OR!",
+      "NEVER wait for **pulselessness** in Compartment Syndrome, and NEVER **elevate above heart level**, apply ice, or place a **nerve block**!"
+    ],
+    "disposition": "Emergent Ortho admit: STAT OR for Fasciotomy, vascular injury, or heavy contamination; urgent debridement for open fractures.",
+    "patientAdvice": [
+      "Alert staff immediately for escalating pain despite analgesics, new numbness, or tight casts, and never uncover the sterile dressing."
+    ],
+    "redFlags": [
+      "Pain out of proportion escalating despite opioids or on passive toe/finger stretch",
+      "Progressive paresthesia, rock-hard swelling, or ΔP ≤ 30 mmHg (STAT Fasciotomy!)",
+      "Cold pulseless limb, arterial bleed, or heavy soil/farm contamination (rx-88 / rx-97)"
+    ]
+  },
+  'rx-170': {
+    "title": "Acute Rhabdomyolysis (EAST Guideline)",
+    "complaint": "Muscle pain/swelling, weakness & dark urine post-crush, immobility, seizures, exertion, or statins — CK > 1,000 (AKI rises > 5,000) & heme+ dipstick without RBCs!",
+    "prescription": [
+      {
+        "drug": "1) Cornerstone: Early Isotonic IV Fluids (Normal Saline / Ringer) Targeting UO 1–2 mL/kg/hr",
+        "dose": "**Goal:** flush myoglobin & prevent AKI! -> **Normal Saline 0.9%** or **Ringer Lactate** (**1–2 L** bolus then **200–500 mL/hr**) for **UO 1–2 mL/kg/hr (~200–300 mL/hr)** until **CK** falls & urine clears (**if K+ > 5.5 or anuric: NS 0.9% only!**) · **Watch lungs:** stop fluids STAT if anuric or pulmonary edema appears!",
+        "duration": "Until CK trends down & urine clears",
+        "egpNote": "EAST rule: NO routine NaHCO3 or Mannitol (no AKI benefit!); if Mannitol ever used, watch 2x trap (10% vs 20%)!"
+      },
+      {
+        "drug": "2) Lethal Electrolytes: Treat Hyperkalemia FIRST (rx-43) + NO Asymptomatic Calcium!",
+        "dose": "**ECG + K+ FIRST (fastest killer!):** muscle breakdown spikes K+ fast -> treat STAT (**Calcium Gluconate 10% IV** + **Actrapid** + **Dextrose** + **Farcolin Neb** — **rx-43**) · **Calcium rule:** early hypocalcemia enters damaged muscle -> **NEVER replace if asymptomatic** (**why?** calcification & rebound hyper-Ca!) — tetany/ECG only!",
+        "duration": "STAT rescue & q6–12h labs",
+        "egpNote": "Calcium Gluconate 10% (Misr / Calcionate) is peripheral-safe; Calcium Chloride 10% central only; NO Cal-D B12 (rx-112)!"
+      },
+      {
+        "drug": "3) Risk Stratification (McMahon ≥ 6) + Stop Culprit + Compartment Check + Dialysis Rules",
+        "dose": "Serial **CK q6–12h** (peaks d1–3), **Cr, K+, HCO3, Ca2+, PO4, coags (DIC)** & **compartment check (rx-169)**! · Stop culprit STAT (statin **rx-114**, seizures, fever) · **Admit:** **McMahon ≥ 6**, **CK > 5,000**, AKI, or hyper-K · **Dialysis:** renal indications ONLY (refractory hyper-K, acidosis, anuria/overload) — NOT **CK** level!",
+        "duration": "Admit with q6–12h serial labs"
+      }
+    ],
+    "alternatives": [
+      "**Sodium Bicarbonate 8.4% IV:** NOT routine for alkalinization — ONLY for severe acidosis (**pH < 7.1–7.2**) or hyper-K with acidosis (**rx-43**, **rx-168**); normal urine color never excludes it!",
+      "Selected low-risk (**McMahon ≤ 3**, falling **CK**, normal Cr/K+, reliable PO intake): possible discharge with generous oral fluids & 24–48h repeat **CK/Cr**."
+    ],
+    "neverDo": [
+      "NEVER give routine **NaHCO3**, **Mannitol**, or **Lasix IV** to force UO (zero AKI benefit; worsens hypocalcemia & heme-cast precipitation!).",
+      "NEVER replace **asymptomatic early hypocalcemia** (causes metastatic calcification & rebound hypercalcemia!), and NEVER dialyze solely to clear **CK**!",
+      "NEVER give **NSAIDs (Ketolac / Voltaren / Brufen)** or **Gentamicin** (worsen AKI!), **Succinylcholine** (hyper-K arrest!), or **KCl** in oliguria!"
+    ],
+    "disposition": "Admit Medicine/ICU for McMahon ≥ 6, CK > 5,000, AKI, hyper-K, or crush/compartment; low-risk (≤ 3) may discharge with 24–48h labs.",
+    "patientAdvice": [
+      "Stop the offending drug (e.g. statin), avoid NSAIDs, and return to ER immediately if urine darkens/drops or palpitations occur."
+    ],
+    "redFlags": [
+      "Hyperkalemia with ECG changes or sudden weakness (treat STAT — rx-43!)",
+      "Oliguria/anuria, rapidly rising creatinine, or dyspnea & crackles on IV fluids",
+      "Tense painful limb swelling (Compartment Syndrome — rx-169!) or bleeding (DIC)"
+    ]
+  },
+  'rx-171': {
+    "title": "Acute Angle-Closure Glaucoma & Central Retinal Artery Occlusion (AACG & CRAO)",
+    "complaint": "AACG: rock-hard red eye, halos, fixed mid-dilated pupil, headache & vomiting · CRAO (Eye Stroke!): sudden painless monocular blindness + RAPD + cherry-red spot",
+    "prescription": [
+      {
+        "drug": "1) Acute Angle-Closure Glaucoma (AACG): STAT IOP Lowering — Cidamex 500mg PO + Danset 4mg IV + 3 Drops",
+        "dose": "**FIRST (Acetazolamide IV unavailable in Egypt!):** **Danset 4mg/2mL IV** + **Cidamex 250mg x 2 (500mg PO STAT)** then 250mg QID + **Perfalgan 1g IV**; **Drops (space 5m):** **Cusimolol 0.5%** (no asthma/bradycardia) + **Alfabrimo 0.2%** (or **Alphagan P 0.15%**) + **Pred Forte 1%** (**NEVER Isopto Sterofrin — mydriatic!**).",
+        "duration": "STAT until angle opens (LPI)",
+        "egpNote": "Egypt market: use Cusimolol / Timolol-Elnile 0.5%, Alfabrimo 0.2% (NOT Brimillergy 0.025%!), & plain Pred Forte 1%!"
+      },
+      {
+        "drug": "2) AACG: Deferred Isopto Carpine 2% + Mannitol 20% IV if Refractory -> Urgent Bilateral LPI!",
+        "dose": "**Why defer Pilocarpine?** At IOP > 40–50 the ischemic iris won't respond -> start **Isopto Carpine 2%** (1 drop q15min x 2 then q6h) **30–60m AFTER IOP starts falling!** · **If refractory or severe vomiting:** **Mannitol 20% IV** (**1–1.5 g/kg over 30–60m**; avoid HF/AKI!) · **Definitive:** urgent **bilateral Laser PI (LPI)**!",
+        "duration": "Until IOP drops & urgent LPI",
+        "egpNote": "2x Mannitol trap (20% not 10%; warm if crystals!); Isopto Carpine is 1–2% only in Egypt (only Ocucarpine 4% has 4%)."
+      },
+      {
+        "drug": "3) Central Retinal Artery Occlusion (CRAO = Eye Stroke!): Rule Out GCA FIRST + Code Stroke (rx-47)",
+        "dose": "**FIRST if age ≥ 50 (save fellow eye!):** **ESR + CRP + CBC** & ask jaw/temporal pain -> if **GCA** suspected give **Solu-Medrol 500–1,000mg IV OD x 3d STAT** before biopsy! · **Then Code Stroke (rx-47) STAT:** **CT + CTA head/neck** (**Actilyse < 4.5h is a stroke-center-only decision** after recent negative RCTs!).",
+        "duration": "STAT Stroke / Ophtho emergency",
+        "egpNote": "Fatal trap: Solu-Medrol 500mg / Globisolone are IV; NEVER inject IM-only Depo-Medrol 40mg/mL IV!"
+      }
+    ],
+    "alternatives": [
+      "If **Cidamex** contraindicated (sulfa allergy/severe CKD): add **Trusopt 2% (Dorzolamide)** or **Azopt 1%**; if **Topiramate**-induced (bilateral closure) -> stop STAT (**LPI alone won't fix it!**).",
+      "**CRAO** predicts imminent cerebral stroke & MI (**rx-47**) -> complete **ECG, echo & carotid imaging** on Stroke Unit even if early fundus exam looks normal!"
+    ],
+    "neverDo": [
+      "NEVER instill ANY mydriatic in **AACG** (**Tropicamide / Mydriacyl**, **Atropine** eye drops, or **Isopto Sterofrin** containing Phenylephrine!).",
+      "NEVER give **Cusimolol 0.5%** in asthma/bradycardia, give **Pilocarpine** early before IOP falls, or use steroid drops in corneal/HSV ulcer (**rx-113**)!",
+      "NEVER delay **CRAO Code Stroke (rx-47)** for ocular massage/paracentesis (unproven!), or wait for biopsy before **Solu-Medrol** in **GCA**!"
+    ],
+    "disposition": "AACG: urgent Ophtho for bilateral LPI after IOP control; CRAO: STAT Stroke Center transfer (rx-47) + Ophtho/Rheum for GCA.",
+    "patientAdvice": [
+      "Acute glaucoma needs bilateral laser to protect vision; sudden painless vision loss is an eye stroke needing immediate ER care."
+    ],
+    "redFlags": [
+      "Severe eye pain, headache, vomiting, halos & rock-hard eye (not migraine!)",
+      "Sudden painless monocular vision loss + RAPD (activate Code Stroke STAT!)",
+      "Age ≥ 50 with jaw claudication, scalp pain, or high ESR/CRP (GCA — Solu-Medrol!)"
+    ]
+  },
+  'rx-172': {
+    "title": "Myasthenic Crisis & Guillain-Barré Syndrome (MG Crisis & GBS)",
+    "complaint": "Myasthenic Crisis (MG): fatigable weakness, bulbar/respiratory failure, normal reflexes · GBS: ascending weakness, areflexia, BP/HR swings (normal SpO2 is a trap!)",
+    "prescription": [
+      {
+        "drug": "1) Shared Airway Check (20/30/40 Rule) + Early Intubation & Lethal Paralytic Rules!",
+        "dose": "**Normal SpO2 is a LETHAL trap!** Check q2–4h **20/30/40** (**FVC < 20**, **NIF weaker than -30**, **MEP < 40**), **single-breath count < 20**, or bulbar/cough failure -> **early RSI!** · **Airway:** **MG** cut **Esmeron ~50% (0.5–0.6 mg/kg)**; **GBS** **BAN Succinylcholine (Rotamethonium)** (hyper-K!) & use **Esmeron 1.2 mg/kg**!",
+        "duration": "q2–4h checks & early STAT RSI",
+        "egpNote": "Esmeron / Rocubromide 50mg/5mL (41 EGP) & Versasurge / Bridion exist in Egypt; titrate Propofol carefully in GBS!"
+      },
+      {
+        "drug": "2) Myasthenic Crisis (MG): IVIG or PLEX + HOLD Mestinon Post-Intubation",
+        "dose": "**STAT rescue:** **IVIG 0.4 g/kg/day IV x 5d** (**Octagam 5%** or **Privigen 10%**) **or PLEX (5 sessions)** · **Intubated:** **HOLD Mestinon (Pyridostigmine)** (**why?** cuts secretions/aspiration; resume at weaning!) · Treat triggers (**Cefaxone 2g IV / Augmentin**); no solo ER steroids (**steroid dip** — ICU only)!",
+        "duration": "5d IVIG or 5 PLEX sessions",
+        "egpNote": "2x Egypt IVIG trap: 5% (Octagam / Intraglobin F) is 2x volume of 10% (Privigen / Gamunex-C); NEVER give IM IV!"
+      },
+      {
+        "drug": "3) Guillain-Barré Syndrome (GBS): IVIG or PLEX + ICU Autonomic Monitoring (NO Steroids!)",
+        "dose": "**Diagnostic trap:** Week-1 **LP** may be **NORMAL** and NEVER excludes GBS! -> Start **IVIG 0.4 g/kg/day x 5d** **or PLEX** (never run PLEX right after IVIG — washes it out!) · **Mandatory ICU:** BP/HR autonomic lability + **Clexane 40mg SC OD** + **Gabapentin** for neuropathic pain — **NO steroids (ineffective!)**!",
+        "duration": "5d IVIG or 5 PLEX sessions",
+        "egpNote": "Full IVIG costs ~80–250K EGP (MOHP decree/ICU); university-hospital PLEX is equally effective and faster to access!"
+      }
+    ],
+    "alternatives": [
+      "**MG-BANNED drugs (top Egypt trigger!):** **Gentamicin / Amikin**, **Cipro / Tavanic**, **Azithromycin (Zithromax)**, **MgSO4 (rx-73)**, **Beta-blockers (Concor / Inderal)**, & sedatives unintubated!",
+      "Severe **GBS** hypertensive swings: short-acting ICU agents only (**Brevibloc / Labipress IV**); NEVER inject **Depo-Medrol** IV (IM-only!) if steroids needed for MG."
+    ],
+    "neverDo": [
+      "NEVER trust **early normal SpO2 or ABG** in MG or GBS (hypercapnia is pre-arrest!), and NEVER rule out **GBS** from a normal Week-1 LP!",
+      "LETHAL BAN in **GBS**: NEVER give **Succinylcholine (Rotamethonium)** for RSI (hyper-K arrest!), and NEVER give **steroids** (ineffective & harmful!).",
+      "BANNED in **MG**: **Gentamicin**, **Cipro**, **Azithromycin**, **MgSO4**, **Beta-blockers**, **Mestinon** while intubated, or **IM Gamma Globulin** IV!"
+    ],
+    "disposition": "Immediate ICU admission with telemetry and q2–4h FVC/NIF for all MG Crisis or GBS cases with prompt IVIG or PLEX.",
+    "patientAdvice": [
+      "MG patients must carry a banned-drug card, check before any antibiotic, and visit ER immediately for swallowing or breathing trouble."
+    ],
+    "redFlags": [
+      "Single-breath count < 20, FVC < 20 mL/kg, NIF weaker than -30, or weak cough",
+      "Neck-flexor weakness (head drop) or FVC drop > 30–50% over hours",
+      "Wild BP swings, abrupt bradycardia on suctioning, or arrhythmias (GBS ICU!)"
+    ]
+  },
+  'rx-173': {
+    "title": "Severe Hypercalcemia Crisis & Acute Hypernatremia",
+    "complaint": "Severe Hypercalcemia (≥ 14 or symptomatic): dehydration, vomiting, confusion, short QT · Hypernatremia (> 145, severe > 155): thirst, lethargy, seizures, DI",
+    "prescription": [
+      {
+        "drug": "1) Severe Hypercalcemia: Normal Saline FIRST + Fast Calcitonin Bridge (First 48h)",
+        "dose": "Correct for albumin (**+0.8x[4−Alb]**) or check **ionized Ca** + ECG · **FIRST:** **Normal Saline 0.9%** (**200–500 mL/hr** cautiously; UO **100–150 mL/hr** — **NO routine Lasix IV!**) · **SECOND (fast 4–6h):** **Miacalcic / Salmocalcin** **4 IU/kg SC/IM q12h** for **48h ONLY** (**why?** tachyphylaxis — pair with Zometa/Xgeva!).",
+        "duration": "Continuous fluids + 48h Calcitonin",
+        "egpNote": "2x Egypt injectable Calcitonin trap: 50 vs 100 IU/mL (Miacalcic / Salmocalcin SC/IM); nasal spray fails!"
+      },
+      {
+        "drug": "2) Definitive Hypercalcemia Therapy: Zometa 4mg IV or Xgeva 120mg SC (CKD) + Steroids",
+        "dose": "**Onset 2–4d:** **(A) Zometa 4mg IV** (or **Fresenius Kabi 4mg**, 360 EGP!) in 100mL NS over **≥ 15m** post-hydration (**avoid if CrCl < 35!**) · **(B) CKD (CrCl < 35) or refractory:** **Xgeva 120mg SC** (**watch severe hypocalcemia!**) · **(C) Lymphoma/sarcoid/Vit D:** **Solu-Cortef 100mg IV q8h** or **Solupred 40–60mg PO OD**!",
+        "duration": "Definitive dose + Ca2+/K+/Mg checks",
+        "egpNote": "Egypt traps (rx-129): Zometa 4mg oncology NOT Aclasta 5mg; Xgeva 120mg NOT Prolia 60mg (CKD hypocalcemia alert)!"
+      },
+      {
+        "drug": "3) Acute Hypernatremia: Fix Shock FIRST -> Free Water (Cap ≤ 10 mEq/L/24h) + Minirin IV/SC for Central DI",
+        "dose": "**Shock:** **Normal Saline 0.9%** first · **Stable:** Free Water Deficit (**TBWx[Na/140−1]**) via **PO/NG**, **Glucose 5% IV**, or **Sodium Chloride 0.45% IV** · **Cap (cerebral edema!):** chronic/unknown **≤ 10 mEq/L/24h (≤ 0.5/hr)** (acute < 24h to 1/hr) + **Na+ q2–4h** · **Central DI:** **Minirin 4mcg/mL** (**1–2mcg IV/SC q12–24h**).",
+        "duration": "Gradual correction with q2–4h Na+",
+        "egpNote": "Glucose 5% & NG water are universal in Egypt (plain Glucose 5% no KCl; plain 0.45% NaCl); Minirin 4mcg/mL exists!"
+      }
+    ],
+    "alternatives": [
+      "**Emergent Low-Ca Hemodialysis:** for life-threatening hypercalcemia (**> 18**, coma, arrhythmia, or HF/anuria intolerant of fluids); use **Lasix 20–40mg IV** ONLY if true volume overload develops!",
+      "**Nephrogenic DI** (lithium, hypercalcemia, hypokalemia — unresponsive to **Minirin**): stop culprit, fix Ca2+/K+, and match ongoing free water losses."
+    ],
+    "neverDo": [
+      "NEVER give routine **Lasix IV** in hypercalcemia (worsens dehydration & calcium!), **Ringer Lactate** (contains calcium!), or nasal **Calcitonin**!",
+      "NEVER infuse **Zometa 4mg IV** fast (< 15m) or in **CrCl < 35**, mix up **Aclasta 5mg** / **Prolia 60mg**, or miss post-**Xgeva 120mg SC** hypocalcemia!",
+      "NEVER drop **Na+ > 10 mEq/L/24h** in chronic/unknown hypernatremia (fatal cerebral edema!), start **Glucose 5%** in shock, or hang **Glucose 5% + KCl**!"
+    ],
+    "disposition": "Admit Medicine/ICU for ECG, q2–4h Na+/Ca2+/K+/Mg, and UO monitoring; consult Oncology/Endocrine/Nephrology for etiology or HD.",
+    "patientAdvice": [
+      "Stay well hydrated, keep regular calcium/sodium labs, and never take Vitamin D or calcium unsupervised — especially in cancer."
+    ],
+    "redFlags": [
+      "Worsening confusion, coma, seizures, or cerebral edema from rapid sodium drop",
+      "Calcium ≥ 14–18 with shortened QT, severe bradycardia, or anuria (STAT HD!)",
+      "Severe hypocalcemic tetany post-Xgeva 120mg SC or abrupt hyponatremia post-Minirin"
+    ]
+  },
+  'rx-174': {
+    "title": "Myxedema Coma (ETJ 2026 & Egypt Enteral Protocol)",
+    "complaint": "Hypothermia + bradycardia/hypotension + coma + hypoventilation/hypercapnia + hyponatremia/hypoglycemia (treat on suspicion — NEVER wait for TSH/FT4!)",
+    "prescription": [
+      {
+        "drug": "1) Immediate ICU: Airway/Ventilation + Passive Blanket Rewarming + Baseline Labs FIRST",
+        "dose": "**FIRST (never wait!):** draw **TSH + Free T4 + Random Cortisol**, glucose/Na+/VBG/ECG/cultures · **Airway:** early intubation for hypercapnia/coma (**avoid sedatives!**) · **Passive rewarming ONLY** (blankets/warm room — **why?** rapid warming causes vasodilation & lethal shock!) + cautious warm fluids + **Dextrose 25% IV** (**rx-26**).",
+        "duration": "Continuous STAT ICU resuscitation",
+        "egpNote": "TSH may be normal in central hypothyroidism; Noradrenaline response stays blunted until Solu-Cortef & LT4 are on board!"
+      },
+      {
+        "drug": "2) Steroids FIRST (Mandatory Before Thyroxine!): Solu-Cortef 100mg IV STAT then q8h",
+        "dose": "**FIRST (before or with thyroxine!):** **Solu-Cortef (Hydrocortisone) 100mg IV STAT** then **100mg IV q8h** (or **50mg IV q6h**) until adrenal insufficiency is excluded (**rx-86**) · **Why before thyroxine?** Thyroid hormone speeds cortisol clearance and precipitates **fatal acute adrenal crisis & shock**!",
+        "duration": "Until adrenal insufficiency excluded",
+        "egpNote": "5x Egypt trap: confirm Solu-Cortef 100mg vial (16 EGP), NOT Sigmacortin 500mg (5x dose — rx-86)!"
+      },
+      {
+        "drug": "3) Egypt Reality (Levothyroxine IV = 0 & T3 = 0): Crushed NG Eltroxin / Euthyrox + Empiric Abx",
+        "dose": "**Egypt reality:** **IV Levothyroxine & T3 unavailable in Egypt** -> crush **Eltroxin / Euthyrox** via **NG tube**: **300–500 mcg STAT** (**200–300 mcg** elderly/CAD on ECG!) then **75–100 mcg OD** (separate from feeds/iron/Ca!) · **Occult sepsis (no fever!):** start **Cefaxone 2g IV** or **Tazocin 4.5g IV** post-cultures!",
+        "duration": "STAT load then daily OD maintenance",
+        "egpNote": "Egypt NG options: Eltroxin / Euthyrox / Tyraxine / Equithera 100mcg; track response via Free T4, NOT early TSH!"
+      }
+    ],
+    "alternatives": [
+      "**Hyponatremia (rx-84):** **3% NaCl 100–150 mL** ONLY for seizures/severe coma; check **Na+ q4–6h** as **Solu-Cortef** can trigger rapid water diuresis exceeding the **6–8 mEq/L/24h** ODS cap!",
+      "If severe ileus precludes NG absorption: aqueous rectal **Eltroxin / Euthyrox** enema is a temporary rescue; see **rx-168** if core hypothermia is < 32°C."
+    ],
+    "neverDo": [
+      "NEVER give **Levothyroxine** before **Solu-Cortef 100mg IV** (adrenal crisis!), wait for **TSH/FT4**, or waste time hunting **IV LT4 / T3**!",
+      "NEVER use **rapid active external rewarming** (vasodilation & shock!) or give **sedatives/opioids** to a hypercapnic patient without an airway!",
+      "NEVER miss **occult infection** without fever, overcorrect **Na+ > 6–8 mEq/L/24h** (**ODS — rx-84**), or mix **Cefaxone 2g IV** with **Ringer (rx-78)**!"
+    ],
+    "disposition": "Immediate ICU admission with telemetry, mechanical ventilation readiness, q4–6h temp/glucose/Na+/VBG, and daily Free T4.",
+    "patientAdvice": [
+      "Take daily thyroid tablets on an empty stomach without stopping, and seek urgent care for infection, severe cold, or drowsiness."
+    ],
+    "redFlags": [
+      "Worsening somnolence, hypoventilation, or rising CO2 on VBG (early intubation STAT!)",
+      "Refractory hypotension, core temp < 34°C, or severe bradycardia/ischemia on ECG",
+      "Severe hypoglycemia (rx-26) or hyponatremic seizures (rx-84)"
+    ]
+  },
+  'rx-175': {
+    "title": "Spontaneous Pneumothorax & Pleural Empyema (BTS 2023 / ERS 2024)",
+    "complaint": "Non-tension PTX (tension in rx-88): sudden chest pain, dyspnea & reduced breath sounds · Empyema: fever, pleuritic pain & purulent/loculated effusion on US",
+    "prescription": [
+      {
+        "drug": "1) Primary Spontaneous PTX (PSP — Healthy Lung): Treat Symptoms NOT Size! Observe or Aspirate",
+        "dose": "**Exclude tension PTX first (rx-88)!** **Stable, mild symptoms:** conservative observation & repeat CXR regardless of size · **Symptomatic:** **Needle Aspiration** preferred first (plain **Lidocaine 1–2%**) -> if fails: **small-bore 8–14 Fr chest tube** to underwater seal (**NO routine early suction** — re-expansion edema!).",
+        "duration": "Reassess & repeat CXR at 4h",
+        "egpNote": "2x Egypt plain Lidocaine trap (Kahicaine 1% / Debocaine 2%): max 4.5 mg/kg (≤ 30mL of 1% or 15mL of 2% — rx-162)."
+      },
+      {
+        "drug": "2) Secondary Spontaneous PTX (SSP — COPD / ILD): Admit + O2 88–92% + Small-Bore Chest Tube",
+        "dose": "**Why higher risk?** Poor lung reserve & longer air leak -> **mandatory admission** + controlled O2 targeting **SpO2 88–92%** (hypercapnia risk!) + **small-bore 8–14 Fr chest tube** in triangle of safety to underwater seal (**NO initial ambulatory device** and **NO routine early suction** to avoid re-expansion edema!).",
+        "duration": "Admit with daily air-leak checks",
+        "egpNote": "NEVER clamp a bubbling chest tube (instant tension PTX!) — consider suction later ONLY if lung fails to re-expand."
+      },
+      {
+        "drug": "3) Pleural Empyema: US-Guided Thoracentesis + Light Criteria + Small-Bore ≤ 14 Fr Drain STAT",
+        "dose": "**US-guided tap FIRST:** send **pH via blood-gas analyzer**, protein/LDH (**Light criteria** classifies exudate), glucose, Gram stain & blood-culture bottles · **Insert ≤ 14 Fr small-bore drain STAT if:** **frank pus**, **pH ≤ 7.20**, positive Gram/culture, or **loculated collection** (**why?** antibiotics alone fail without drainage!).",
+        "duration": "Continuous drainage + saline flushes"
+      },
+      {
+        "drug": "4) STAT IV Antibiotics for Empyema + Egypt Reality (DNase = 0 -> Thoracic Surgery VATS in 24–48h!)",
+        "dose": "**Community:** **Cefaxone 2g IV q24h + Flagyl 500mg IV q8h** (or **Unasyn 3g IV q6h** / 2x **Sulbin 1.5g**) · **Hospital:** **Tazocin 4.5g IV q6h** (or **Meronem 1g IV q8h**) **+ Vancomycin 15–20 mg/kg IV** · **Egypt reality (DNase = 0 in Egypt!):** if drainage fails -> **Thoracic Surgery (VATS) within 24–48h!**",
+        "duration": "IV then oral step-down (2–6 weeks)",
+        "egpNote": "Sulbin max vial is 1.5g (2 vials = 3g), NEVER plain Pipracil! Solo Actilyse without DNase does NOT replace VATS!"
+      }
+    ],
+    "alternatives": [
+      "Severe PCN allergy in empyema: **Dalacin C 600mg IV q8h** (or **Flagyl 500mg IV**) + **Levofloxacin 750mg IV / Meronem 1g IV**; unfit **SSP** leak -> **Autologous Blood Patch**.",
+      "Post-PTX discharge: **quit smoking**, **NO air travel** until full CXR healing, and **NO scuba diving permanently** unless definitive pleurectomy!"
+    ],
+    "neverDo": [
+      "NEVER apply **routine early suction** (re-expansion edema!), **clamp a bubbling drain**, use an **initial ambulatory device in SSP**, or blind O2 in COPD!",
+      "NEVER treat **pus or pH ≤ 7.20** with abx alone, give **Gentamicin** in empyema (inactivated in pus!), or mix **Cefaxone 2g IV** with **Ringer (rx-78)**!",
+      "NEVER delay **VATS** surgical referral hunting unavailable **DNase** in Egypt, or instill solo **Actilyse / Streptokinase** intrapleurally!"
+    ],
+    "disposition": "Mild stable PSP: discharge with CXR follow-up; SSP, drain, or empyema: Pulmonology admit with IV abx & early VATS consult.",
+    "patientAdvice": [
+      "Quit smoking now, avoid flying until CXR confirms full healing, avoid scuba diving permanently, and return STAT for sudden dyspnea."
+    ],
+    "redFlags": [
+      "Severe dyspnea, shock, or distended neck veins (tension PTX — decompress STAT rx-88!)",
+      "Violent cough & hypoxia after rapid drainage (re-expansion pulmonary edema!)",
+      "Persistent fever/sepsis or undrained collection at 24–48h (urgent VATS consult!)"
+    ]
+  },
+  'rx-176': {
+    "title": "Serotonin Syndrome vs Neuroleptic Malignant Syndrome (SS vs NMS)",
+    "complaint": "High fever + rigidity/tremor + altered mentation + autonomic instability (BP/HR/sweating) after psych meds, Tramadol, Averozolid, Primperan, or Levodopa withdrawal",
+    "prescription": [
+      {
+        "drug": "1) Rapid Bedside Differentiation (SS vs NMS) + Stop Offending Agent STAT!",
+        "dose": "**Serotonin Syndrome (SS — hours):** after **SSRI / Tramadol / Averozolid (Linezolid)** -> **clonus + hyperreflexia (legs > arms) + diarrhea** · **NMS (days):** after **Halonace / Neurazine / Primperan** or **Levodopa** stop -> **lead-pipe rigidity + hyporeflexia + markedly high CK** -> **stop culprit** (or **restart Levodopa**!).",
+        "duration": "STAT bedside call & stop culprit",
+        "egpNote": "Hunter criteria aid SS (overlap occurs); top Egypt hospital trigger: Averozolid (Linezolid) or Tramadol + SSRI!"
+      },
+      {
+        "drug": "2) Shared Lifesaving Resuscitation: IV/IM Benzodiazepines + Active Cooling + Fluids + Esmeron RSI",
+        "dose": "**Shared 1st-line (lifesaving!):** **Neuril / Valpam (Diazepam) 5–10mg IV** or **Dormicum 2–5mg IV/IM** q10–15min + **active external cooling STAT** (**Paracetamol fails!**) + **Normal Saline** for **rhabdo (rx-170)** · **Temp > 41°C:** **early intubation + Esmeron (Rocuronium)** (**LETHAL BAN on Succinylcholine!**).",
+        "duration": "Continuous ICU resuscitation until afebrile",
+        "egpNote": "3x Egypt Midazolam trap (Dormicum 5mg vs 15mg/3mL — rx-46); Lorazepam IV is unavailable in Egypt!"
+      },
+      {
+        "drug": "3) Egypt-Realistic Adjuncts (NEVER Delay Resuscitation!): Triactin for SS vs Parlodel / PK-Merz IV for NMS",
+        "dose": "**SS:** **Triactin 4mg (Cyproheptadine)** PO/NG (**12mg load** = 3 tabs/30mL syrup -> **2mg q2h**, max **32mg/d**; 0 IV!) · **NMS:** **Parlodel / Lactodel 2.5mg** PO/NG (**2.5–5mg q8h**) or **PK-Merz 200mg/500mL IV** (**Amantadine IV** in Egypt!) · **Egypt reality:** **Dantrium IV = 0** (oral **Dantrelax 25/50mg** only).",
+        "duration": "Adjunct until resolved (NMS ≥ 10d)",
+        "egpNote": "Egypt traps: NO Dantrelax Compound (hepatotoxic Paracetamol!) & NO vaginal Bromotemia instead of oral Parlodel!"
+      }
+    ],
+    "alternatives": [
+      "Check **CK, Cr, K+, Ca2+, LFTs, coags (DIC), VBG & ECG** for **rhabdomyolysis (rx-170)**; differentiate from **anticholinergic toxidrome (rx-166)** (dry skin & absent bowel sounds!).",
+      "Refractory **NMS** or persistent catatonia: Psychiatry consult for **ECT**; taper **Parlodel** slowly after **≥ 10 days** post-resolution to prevent rebound NMS!"
+    ],
+    "neverDo": [
+      "LETHAL BAN: NEVER give **Succinylcholine (Rotamethonium)** for RSI (hyper-K arrest!) or use **physical restraint without sedation** (**rx-149**).",
+      "NEVER use **Cetal / Paracetamol** for fever (**rx-146**), and NEVER give **Neurazine / Halonace / Primperan** in **NMS** or **Parlodel** in **SS**!",
+      "NEVER waste time seeking **Dantrium IV** (unavailable in Egypt!), give **Dantrelax Compound** (Paracetamol!), or delay cooling/benzos for **Triactin**!"
+    ],
+    "disposition": "Admit ICU with continuous cardiac & core temperature monitoring, q6–12h CK/K+/renal panels, and Toxicology/Psychiatry input.",
+    "patientAdvice": [
+      "Never combine Tramadol or Linezolid with antidepressants, and never stop Parkinson medications abruptly without a physician."
+    ],
+    "redFlags": [
+      "Core temp > 41°C or severe rigidity impairing ventilation (early Esmeron RSI STAT!)",
+      "Surging CK, tea-colored urine, hyperkalemia, or acute kidney injury (rx-170 / rx-43)",
+      "Wild BP/HR swings, seizures, coma, or coagulopathy/bleeding (DIC)"
+    ]
+  },
+  'rx-177': {
+    "title": "Foreign Body Ingestion & Esophageal Food Impaction (ESGE / ESPGHAN)",
+    "complaint": "Dysphagia/food impaction with drooling (inability to swallow saliva!) or ingestion of button battery, sharp object, multiple magnets, or illicit drug packets",
+    "prescription": [
+      {
+        "drug": "1) Clear Endoscopy Timing (EGD): Emergent < 2–6h vs Urgent < 24h (ESGE / ESPGHAN)",
+        "dose": "**Emergent (< 2h, max 6h):** **complete esophageal obstruction** (drooling/unable to swallow saliva!), **esophageal button battery**, or **sharp esophageal FB** · **Urgent (< 24h):** noncomplete food bolus, blunt esophageal FB, gastric sharp FB, **multiple magnets** (bowel fistula!), or object **> 2.5 cm wide or > 6 cm long**!",
+        "duration": "STAT endoscopy timing triage",
+        "egpNote": "Airway/anesthesia backup for children, proximal objects & complete obstruction; NEVER delay battery EGD for fasting!"
+      },
+      {
+        "drug": "2) Correct Imaging (Battery vs Coin + Noncontrast CT) — BAN Oral Contrast Pre-EGD!",
+        "dose": "**AP & lateral neck/chest/abdomen X-ray:** battery shows **Double-Halo** & **Step-Off** vs coin — **presume battery if unsure!** · **Noncontrast CT:** perforation/mediastinitis, radiolucent fish/chicken bones, or delayed battery **> 12h** (aortoesophageal fistula!) · **NO oral Barium / Gastrografin pre-EGD** (aspiration & blinds scope!).",
+        "duration": "Rapid imaging without delaying EGD"
+      },
+      {
+        "drug": "3) Honey for Child > 12mo Battery (rx-81) + Optional GlucaGen + Post-EGD EoE Biopsy & PPI",
+        "dose": "**Child > 12mo** battery **≤ 12h** able to swallow: **Honey 10 mL PO q10min up to 6 doses** (**BANNED < 12mo — Botulism!**) · **Stable noncomplete food bolus:** **GlucaGen 1mg IV** weak & causes vomiting (**10.6%** — **NEVER delay EGD!**) · **Post-EGD:** **EoE biopsy (up to 46%!)** & **Controloc / Nexium 40mg PO OD** if injury/EoE.",
+        "duration": "STAT bridge + 8w PPI only if needed",
+        "egpNote": "GlucaGen 1mg/mL costs 323 EGP in Egypt & matched placebo in RCTs; skip routine PPI without injury/GERD/EoE!"
+      },
+      {
+        "drug": "4) Illicit Drug Packets (Body-Packers vs Body-Stuffers): Fortrans if Stable, Surgery if Rupture!",
+        "dose": "**Asymptomatic Body-Packers:** monitored admission + **Fortrans (Macrogol — rx-163)** whole-bowel irrigation until packets clear (**NEVER attempt endoscopy — packet rupture risk!**) · **Any toxicity (cocaine/opioid), obstruction, rupture, or symptomatic Body-Stuffer:** **toxidrome resuscitation + immediate surgery STAT!**",
+        "duration": "Admit until clearance or emergent OR",
+        "egpNote": "Fortrans (66 EGP) for stable packers only (no obstruction/perforation); call Tox/Surgery early for Body-Stuffers!"
+      }
+    ],
+    "alternatives": [
+      "Asymptomatic coin or blunt object **< 2.5 x 6 cm** already in stomach: safe outpatient stool watch & weekly X-ray; return if retained > 3–4 weeks or symptoms develop.",
+      "Uncomplicated removal tolerating liquids with no chest pain/fever: discharge with GI follow-up (**EoE biopsy** results or stricture dilation)."
+    ],
+    "neverDo": [
+      "NEVER use **meat tenderizer/papain** (perforates esophagus!), **cola/soda**, **Buscopan**, **blind pushing**, **emesis**, or **blind finger sweeps**!",
+      "NEVER give **honey to infants < 12 months** (**Botulism — rx-81**), or delay endoscopy for **GlucaGen 1mg IV** or **oral Barium / Gastrografin contrast**!",
+      "NEVER retrieve **drug packets (Body-Packers)** endoscopically (fatal rupture!), or rely on **Fortrans** when toxicity or obstruction is present!"
+    ],
+    "disposition": "GI Endoscopy/ENT per timing (< 2h or < 24h); admit mucosal injury, batteries, multiple magnets, and drug-packet ingestions.",
+    "patientAdvice": [
+      "Keep batteries and magnets away from children, and return STAT post-endoscopy for chest/belly pain, fever, or vomiting blood."
+    ],
+    "redFlags": [
+      "Drooling, inability to swallow saliva, choking, or dyspnea (emergent < 2h EGD STAT!)",
+      "Severe chest/back pain, fever, or subcutaneous emphysema (esophageal perforation!)",
+      "Hematemesis after delayed battery (aortoesophageal fistula!) or toxic Body-Packer"
+    ]
+  },
 };

@@ -2311,6 +2311,878 @@ check(
   `got ${bareMoovRes?.name} (ak=${bareMoovRes?.canonicalActiveKey})`
 );
 
+// ============================================================================
+// PART 9: ER Group 3 (rx-169 .. rx-177) Specialty ER Protocols
+//         All 12 Drug-Matcher Bug Fixes, Strict Alternatives & 133 Token Guardrails
+// ============================================================================
+
+// 9A. Unit & Live-DB Assertions: Bugs #3, #6, #9, #10, #11
+check(
+  'G3 Bug 3 unit: Depo-Medrol, Depo-Pen, Elbaclopex Depo & M.P.A force im_only',
+  mod.extractInjectableRoute('depo-medrol 40mg/ml vial', 'ديبو-ميدرول 40مجم 1 فيال') === 'im_only' &&
+    mod.extractInjectableRoute('depo-pen 1.2 miu vial', 'ديبو بين 1.2 مليون وحدة دولية فيال') === 'im_only' &&
+    mod.extractInjectableRoute('elbaclopex depo 200 mg 10 amp', 'الباكلوبكس ديبو 200 مجم 10 امبول') === 'im_only' &&
+    mod.extractInjectableRoute('m.p.a 40mg/ml vial', 'ام بي ايه 40مجم/مل فيال') === 'im_only'
+);
+check(
+  'G3 Bug 3 live DB: Depo-Medrol (3423), Elbaclopex Depo (4620), Depo-Pen (17291), M.P.A (22157) are im_only; oral Depo Lutin (6342) stays oral_solid',
+  index.byId.get(3423)?.injectableRoute === 'im_only' &&
+    index.byId.get(4620)?.injectableRoute === 'im_only' &&
+    index.byId.get(17291)?.injectableRoute === 'im_only' &&
+    index.byId.get(22157)?.injectableRoute === 'im_only' &&
+    index.byId.get(6342)?.routeSubtype === 'oral_solid',
+  `got 3423=${index.byId.get(3423)?.injectableRoute}, 4620=${index.byId.get(4620)?.injectableRoute}, 17291=${index.byId.get(17291)?.injectableRoute}, 22157=${index.byId.get(22157)?.injectableRoute}, 6342=${index.byId.get(6342)?.routeSubtype}`
+);
+
+check(
+  'G3 Bug 6 unit & live DB: Aclasta (13347), Zolebonita (31654) & Oprasta (24154) ("for inf") classify as injectable/iv_only',
+  mod.classifyRouteSubtype('aclasta 5mg/100ml soln. for inf', 'اكلاستا 5مجم/100مل', 0, 'zoledronic acid') === 'injectable' &&
+    mod.extractInjectableRoute('aclasta 5mg/100ml soln. for inf', 'اكلاستا 5مجم/100مل') === 'iv_only' &&
+    index.byId.get(13347)?.routeSubtype === 'injectable' &&
+    index.byId.get(13347)?.injectableRoute === 'iv_only' &&
+    index.byId.get(31654)?.routeSubtype === 'injectable' &&
+    index.byId.get(31654)?.injectableRoute === 'iv_only' &&
+    index.byId.get(24154)?.routeSubtype === 'injectable' &&
+    index.byId.get(24154)?.injectableRoute === 'iv_only',
+  `got 13347=${index.byId.get(13347)?.routeSubtype}/${index.byId.get(13347)?.injectableRoute}, 31654=${index.byId.get(31654)?.routeSubtype}/${index.byId.get(31654)?.injectableRoute}`
+);
+
+check(
+  'G3 Bug 9 unit: European dot/space/multi-comma IU thousands parse cleanly (NEVER 0iu/750iu/500iu!)',
+  mod.extractCanonicalStrength('sedonase 750.000 i.u. vial', '', 'injectable', 'streptokinase') === '750000iu' &&
+    mod.extractCanonicalStrength('kabilkinase 1.500.000 i.u. vial', '', 'injectable', 'streptokinase') === '1500000iu' &&
+    mod.extractCanonicalStrength('durakinase 1500 000 i.u. / vial for i.v. inf', '', 'injectable', 'streptokinase') === '1500000iu' &&
+    mod.extractCanonicalStrength('angikinase 250 000 i.u. vial', '', 'injectable', 'urokinase') === '250000iu' &&
+    mod.extractCanonicalStrength('solupen 1000 000 iu vial', '', 'injectable', 'penicillin g') === '1000000iu' &&
+    mod.extractCanonicalStrength('lastipen 1,200,000 iu vial', '', 'injectable', 'benzathine penicillin g') === '1200000iu' &&
+    mod.extractCanonicalStrength('mycostatin 100 000 i.u./ml susp. 30ml', '', 'oral_liquid', 'nystatin') === '100000iu/ml' &&
+    // Negative safety check: insulin mix "70/30 100 i.u./ml" & "d3 400 iu" MUST NEVER be corrupted!
+    mod.extractCanonicalStrength('humaxin mix 70/30 100 i.u./ml 5*3ml penfills', '', 'injectable', 'insulin') === '100iu/ml' &&
+    mod.extractCanonicalStrength('choletrix-d3 400 iu oral drops 30ml', '', 'oral_drops', 'cholecalciferol') === '400iu'
+);
+check(
+  'G3 Bug 9 live DB: Zero 0iu strength artifacts across all 27,617 SKUs',
+  !index.items.some((it) => it.canonicalStrength === '0iu' || it.canonicalStrength?.startsWith('0iu/'))
+);
+
+check(
+  'G3 Bug 10 live DB: Arabic جل eye-drop bug fixed (Glaucosopt, Mascglucom x3, Corneregel fluid, Refresh Liquigel -> eye_drops) & opth./opthalmic fixed (Ciplamide, Trusopt -> eye_drops); genuine eye gels remain eye_oint',
+  index.byId.get(19812)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(22342)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(22343)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(22344)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(3053)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(25787)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(16355)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(28590)?.routeSubtype === 'eye_drops' &&
+    index.byId.get(24234)?.routeSubtype === 'eye_oint' &&
+    index.byId.get(11431)?.routeSubtype === 'eye_oint',
+  `got 19812=${index.byId.get(19812)?.routeSubtype}, 22342=${index.byId.get(22342)?.routeSubtype}, 16355=${index.byId.get(16355)?.routeSubtype}, 28590=${index.byId.get(28590)?.routeSubtype}`
+);
+
+check(
+  'G3 Bug 11 live DB: Fragmented activeKeys & injectable mass/vol strengths unified cleanly',
+  // 4 IVIG keys -> human normal immunoglobulin
+  index.byId.get(30049)?.canonicalActiveKey === 'human normal immunoglobulin' &&
+    index.byId.get(25275)?.canonicalActiveKey === 'human normal immunoglobulin' &&
+    index.byId.get(21958)?.canonicalActiveKey === 'human normal immunoglobulin' &&
+    index.byId.get(26495)?.canonicalActiveKey === 'human normal immunoglobulin' &&
+    // Meropenem trihydrate -> meropenem
+    index.byId.get(8609)?.canonicalActiveKey === 'meropenem' &&
+    // Pyridostigmin bromide -> pyridostigmine
+    index.byId.get(22619)?.canonicalActiveKey === 'pyridostigmine' &&
+    // Methylprednisolone sodium succinate -> methylprednisolone
+    index.byId.get(10673)?.canonicalActiveKey === 'methylprednisolone' &&
+    // Clindamycin 600mg <-> 600mg/4ml, Hydrocortisone 100mg <-> 100mg/2ml, Sugammadex 200mg <-> 200mg/2ml
+    index.byId.get(3290)?.canonicalStrength === '600mg' &&
+    index.byId.get(13716)?.canonicalStrength === '600mg' &&
+    index.byId.get(10672)?.canonicalStrength === '100mg' &&
+    index.byId.get(20605)?.canonicalStrength === '100mg' &&
+    index.byId.get(15480)?.canonicalStrength === '200mg' &&
+    index.byId.get(4031)?.canonicalStrength === '200mg'
+);
+
+// 9B. All 12 Bug Fixes + Group 3 Specialty ER Click Resolution Assertions
+const erGroup3ClickCases = [
+  // Bug 1 (FATAL/HIGH): Glucose 5% must NEVER resolve to Glucose 5% + KCl 0.3%!
+  {
+    label: 'Bug 1a (FATAL): Glucose 5% in "Glucose 5% IV" -> plain glucose 5% (NEVER + KCl 0.3%!)',
+    query: 'Glucose 5%',
+    ctx: 'Acute hypernatremia: Glucose 5% IV infusion',
+    assert: (d) =>
+      d.canonicalActiveKey === 'glucose' &&
+      !d.canonicalActiveKey.includes('+') &&
+      !d.nameLower.includes('potassium') &&
+      d.canonicalStrength === '5%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 1b: Bare Glucose 5% -> plain glucose 5% IV (NEVER + KCl!)',
+    query: 'Glucose 5%',
+    ctx: 'Glucose 5%',
+    assert: (d) =>
+      d.canonicalActiveKey === 'glucose' &&
+      !d.canonicalActiveKey.includes('+') &&
+      d.canonicalStrength === '5%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 1c: Dextrose 5% IV -> plain dextrose 5% IV (NEVER + NaCl or Ringer!)',
+    query: 'Dextrose 5%',
+    ctx: 'Free water replacement: Dextrose 5% IV',
+    assert: (d) =>
+      d.canonicalActiveKey === 'glucose' &&
+      !d.canonicalActiveKey.includes('+') &&
+      d.canonicalStrength === '5%' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 2 (FATAL/HIGH): Sodium Chloride 0.45% / 0.45% NaCl / Half Normal Saline -> plain 0.45% IV (NEVER +D5% or oral tabs!)
+  {
+    label: 'Bug 2a (FATAL): Sodium Chloride 0.45% in "Sodium Chloride 0.45% IV" -> plain 0.45% IV (NEVER +D5%!)',
+    query: 'Sodium Chloride 0.45%',
+    ctx: 'Hypernatremia: Sodium Chloride 0.45% IV',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium chloride' &&
+      !d.canonicalActiveKey.includes('+') &&
+      !d.nameLower.includes('dextrose') &&
+      !d.nameLower.includes('glucose') &&
+      d.canonicalStrength === '0.45%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 2b (FATAL): "0.45% NaCl" -> plain 0.45% IV (NEVER oral NaCl 1000mg tabs or +D5%!)',
+    query: '0.45% NaCl',
+    ctx: '0.45% NaCl for chronic hypernatremia',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium chloride' &&
+      d.canonicalStrength === '0.45%' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 2c (FATAL): "Half Normal Saline" -> plain 0.45% NaCl IV (NEVER null or +D5%!)',
+    query: 'Half Normal Saline',
+    ctx: 'Half Normal Saline IV infusion',
+    assert: (d) =>
+      d.canonicalActiveKey === 'sodium chloride' &&
+      d.canonicalStrength === '0.45%' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 3 (FATAL/HIGH): Depo-Medrol IM-only & Methylprednisolone IV safety
+  {
+    label: 'Bug 3a (FATAL): Depo-Medrol -> depo-medrol 40mg/ml strictly im_only',
+    query: 'Depo-Medrol',
+    ctx: 'NEVER inject Depo-Medrol 40mg/ml IV!',
+    assert: (d) =>
+      d.nameLower.startsWith('depo-medrol ') &&
+      d.routeSubtype === 'injectable' &&
+      d.injectableRoute === 'im_only',
+  },
+  {
+    label: 'Bug 3b (FATAL): Methylprednisolone 40mg IV -> IV-safe Solu-Medrol (NEVER Depo-Medrol or M.P.A!)',
+    query: 'Methylprednisolone',
+    ctx: 'Methylprednisolone 40mg IV q6h',
+    assert: (d) =>
+      d.nameLower.startsWith('solu-medrol ') &&
+      d.routeSubtype === 'injectable' &&
+      d.injectableRoute !== 'im_only',
+  },
+  {
+    label: 'Bug 3c: Methylprednisolone 1g IV -> solu-medrol 1gm IV (GCA arteritic CRAO)',
+    query: 'Methylprednisolone',
+    ctx: 'GCA suspected: Methylprednisolone 1g IV daily × 3d',
+    assert: (d) =>
+      d.nameLower.startsWith('solu-medrol ') &&
+      d.canonicalStrength === '1000mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 3d: Methylprednisolone 16mg PO -> xilopred 16mg oral tab',
+    query: 'Methylprednisolone',
+    ctx: 'Methylprednisolone 16mg PO daily',
+    assert: (d) =>
+      d.nameLower.startsWith('xilopred ') &&
+      d.canonicalStrength === '16mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  // Bug 4 (HIGH): Pyridostigmine (DB typo pyridostigmin bromide)
+  {
+    label: 'Bug 4a (HIGH): Pyridostigmine in "Pyridostigmine (Mestinon 60mg)" -> 60mg PO (NEVER null or 180mg SR!)',
+    query: 'Pyridostigmine',
+    ctx: 'HOLD Pyridostigmine (Mestinon 60mg) when intubated in MG crisis',
+    assert: (d) =>
+      d.canonicalActiveKey === 'pyridostigmine' &&
+      d.canonicalStrength === '60mg' &&
+      d.routeSubtype === 'oral_solid' &&
+      !d.nameLower.includes('delostigar'),
+  },
+  {
+    label: 'Bug 4b: Mestinon 60mg PO -> mestinon 60 mg tab',
+    query: 'Mestinon',
+    ctx: 'Mestinon 60mg PO',
+    assert: (d) => d.nameLower.startsWith('mestinon ') && d.canonicalActiveKey === 'pyridostigmine',
+  },
+  // Bug 5 (HIGH): Cefazolin / Zinol 2g IV & bare -> zinol 1gm (NOT 500mg or 250mg!) + Cefozon/Cefazone trap
+  {
+    label: 'Bug 5a (HIGH): Cefazolin 2g IV STAT -> zinol 1gm (2 vials, NOT 500mg or 250mg!)',
+    query: 'Cefazolin',
+    ctx: 'Open fracture < 1h: Cefazolin 2g IV STAT ثم 1g IV q8h',
+    assert: (d) =>
+      d.nameLower.startsWith('zinol ') &&
+      d.canonicalActiveKey === 'cefazolin' &&
+      d.canonicalStrength === '1000mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 5b: Bare Cefazolin & bare Zinol -> zinol 1gm (NOT pediatric 250mg!)',
+    query: 'Zinol',
+    ctx: 'Zinol is Egypt ONLY registered Cefazolin',
+    assert: (d) =>
+      d.nameLower.startsWith('zinol ') &&
+      d.canonicalActiveKey === 'cefazolin' &&
+      d.canonicalStrength === '1000mg',
+  },
+  {
+    label: 'Bug 5c: Explicit Cefazolin 500mg IV still overrides default -> zinol 500mg',
+    query: 'Cefazolin',
+    ctx: 'Cefazolin 500mg IV pediatric dose',
+    assert: (d) => d.nameLower.startsWith('zinol ') && d.canonicalStrength === '500mg',
+  },
+  {
+    label: 'Bug 5d: Look-alike trap Cefozon & Cefazone -> cefoperazone (NOT cefazolin!)',
+    query: 'Cefozon',
+    ctx: 'Cefozon 1g IV is Cefoperazone, NOT Cefazolin',
+    assert: (d) => d.nameLower.startsWith('cefozon ') && d.canonicalActiveKey === 'cefoperazone',
+  },
+  // Bug 6 (HIGH): Aclasta / Zolebonita / Zoledronic Acid 4mg vs 5mg & Denosumab 120mg vs 60mg
+  {
+    label: 'Bug 6a (HIGH): Aclasta 5mg/100ml IV -> injectable/iv_only 5mg/100ml',
+    query: 'Aclasta',
+    ctx: 'Do NOT confuse Aclasta 5mg/100ml IV osteoporosis with Zometa 4mg',
+    assert: (d) =>
+      d.nameLower.startsWith('aclasta ') &&
+      d.canonicalActiveKey === 'zoledronic acid' &&
+      d.canonicalStrength === '5mg/100ml' &&
+      d.routeSubtype === 'injectable' &&
+      d.injectableRoute === 'iv_only',
+  },
+  {
+    label: 'Bug 6b (HIGH): Zoledronic Acid 4mg IV -> 4mg/5ml oncology vial (NOT Aclasta 5mg!)',
+    query: 'Zoledronic Acid',
+    ctx: 'Hypercalcemia crisis: Zoledronic Acid 4mg IV over >= 15 min',
+    assert: (d) =>
+      d.canonicalActiveKey === 'zoledronic acid' &&
+      d.canonicalStrength === '4mg/5ml' &&
+      d.routeSubtype === 'injectable' &&
+      !d.nameLower.includes('aclasta'),
+  },
+  {
+    label: 'Bug 6c: Denosumab 120mg SC -> Xgeva 120mg SC (NOT Prolia 60mg!)',
+    query: 'Denosumab',
+    ctx: 'CKD malignancy hypercalcemia: Denosumab 120mg SC',
+    assert: (d) =>
+      d.nameLower.startsWith('xgeva ') &&
+      d.canonicalActiveKey === 'denosumab' &&
+      d.canonicalStrength === '120mg',
+  },
+  {
+    label: 'Bug 6d: Denosumab 60mg SC -> Prolia 60mg SC',
+    query: 'Denosumab',
+    ctx: 'Osteoporosis: Denosumab 60mg SC',
+    assert: (d) =>
+      d.nameLower.startsWith('prolia ') &&
+      d.canonicalActiveKey === 'denosumab' &&
+      d.canonicalStrength === '60mg',
+  },
+  // Bug 7 (HIGH): NMBs, Ampicillin-Sulbactam, Lithium, Calcitonin, SS/NMS, Ophthalmic
+  {
+    label: 'Bug 7a (HIGH): Suxamethonium IV -> succinylcholine chloride 100mg/5ml IV (NEVER null!)',
+    query: 'Suxamethonium',
+    ctx: 'BANNED in GBS: Suxamethonium IV',
+    assert: (d) =>
+      d.canonicalActiveKey === 'succinylcholine chloride' &&
+      d.canonicalStrength === '100mg/5ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7b (HIGH): Cisatracurium IV -> cisatracurium besylate IV (NEVER null!)',
+    query: 'Cisatracurium',
+    ctx: 'Cisatracurium IV infusion',
+    assert: (d) =>
+      d.canonicalActiveKey === 'cisatracurium besylate' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7c (HIGH): Vecuronium IV -> norcuron 4mg/ml IV (NEVER null!)',
+    query: 'Vecuronium',
+    ctx: 'Vecuronium IV',
+    assert: (d) =>
+      d.nameLower.startsWith('norcuron ') &&
+      d.canonicalActiveKey === 'vecuronium bromide' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7d (HIGH): Ampicillin-Sulbactam 3g IV -> unasyn 3gm vial (NEVER null!)',
+    query: 'Ampicillin-Sulbactam',
+    ctx: 'Community empyema: Ampicillin-Sulbactam 3g IV q6h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'ampicillin+sulbactam' &&
+      d.canonicalStrength === '3000mg' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7e (HIGH): Lithium -> prianil c.r. / lithiomod 400mg (NEVER null!)',
+    query: 'Lithium',
+    ctx: 'Serotonin syndrome culprit: Lithium',
+    assert: (d) =>
+      d.canonicalActiveKey === 'lithium carbonate' &&
+      d.canonicalStrength === '400mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 7f: Calcitonin SC/IM -> injectable calcitonin (NEVER nasal spray!)',
+    query: 'Calcitonin',
+    ctx: 'Hypercalcemia bridge: Calcitonin 4 IU/kg SC/IM q12h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'calcitonin' && d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7g: Cyproheptadine -> Triactin/Cyptadine 4mg PO (NEVER null!)',
+    query: 'Cyproheptadine',
+    ctx: 'Serotonin Syndrome: Cyproheptadine 12mg PO/NG STAT',
+    assert: (d) =>
+      d.canonicalActiveKey === 'cyproheptadine' &&
+      d.canonicalStrength === '4mg' &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 7h: Dantrolene & bare Dantrelax -> oral dantrolene (NEVER Dantrelax Compound!)',
+    query: 'Dantrolene',
+    ctx: 'Egypt NMS oral backup: Dantrolene PO/NG',
+    assert: (d) =>
+      d.canonicalActiveKey === 'dantrolene' &&
+      !d.nameLower.includes('compound') &&
+      d.routeSubtype === 'oral_solid',
+  },
+  {
+    label: 'Bug 7i: Bare Dantrelax -> dantrelax 50mg (NEVER Dantrelax Compound!)',
+    query: 'Dantrelax',
+    ctx: 'Dantrelax 50-100mg PO/NG',
+    assert: (d) =>
+      d.nameLower.startsWith('dantrelax ') &&
+      !d.nameLower.includes('compound') &&
+      d.canonicalActiveKey === 'dantrolene',
+  },
+  {
+    label: 'Bug 7j: Explicit Dantrelax Compound -> dantrelax compound 30 caps',
+    query: 'Dantrelax Compound',
+    ctx: 'BAN Dantrelax Compound (contains Paracetamol!)',
+    assert: (d) =>
+      d.nameLower.startsWith('dantrelax compound') &&
+      d.canonicalActiveKey === 'dantrolene+paracetamol',
+  },
+  {
+    label: 'Bug 7k: Bromocriptine (bare & 2.5mg) -> oral 2.5mg tablet (NEVER vaginal Bromotemia!)',
+    query: 'Bromocriptine',
+    ctx: 'NMS dopaminergic: Bromocriptine 2.5mg q8h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'bromocriptine' &&
+      d.canonicalStrength === '2.5mg' &&
+      d.routeSubtype === 'oral_solid' &&
+      !d.nameLower.includes('bromotemia'),
+  },
+  {
+    label: 'Bug 7l: PK-Merz 200mg/500ml IV -> injectable/iv_only amantadine infusion',
+    query: 'PK-Merz',
+    ctx: 'Parenteral NMS backup: PK-Merz 200mg/500ml IV',
+    assert: (d) =>
+      d.nameLower.startsWith('pk-merz 200mg/500ml') &&
+      d.canonicalActiveKey === 'amantadine' &&
+      d.routeSubtype === 'injectable' &&
+      d.injectableRoute === 'iv_only',
+  },
+  {
+    label: 'Bug 7m: Amantadine 200mg IV -> PK-Merz 200mg/500ml IV infusion',
+    query: 'Amantadine',
+    ctx: 'Amantadine 200mg IV slow q12h',
+    assert: (d) =>
+      d.nameLower.startsWith('pk-merz 200mg/500ml') &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 7n: Pilocarpine bare -> 2% eye drops (Isopto Carpine 2%); 4% -> Ocucarpine 4%',
+    query: 'Pilocarpine',
+    ctx: 'AACG delayed miotic: Pilocarpine eye drops',
+    assert: (d) =>
+      d.canonicalActiveKey === 'pilocarpine' &&
+      d.canonicalStrength === '2%' &&
+      d.routeSubtype === 'eye_drops',
+  },
+  {
+    label: 'Bug 7o: Pilocarpine 4% -> ocucarpine 4% eye drops (Egypt ONLY 4% Pilocarpine!)',
+    query: 'Pilocarpine',
+    ctx: 'Pilocarpine 4% eye drops',
+    assert: (d) =>
+      d.nameLower.startsWith('ocucarpine 4%') &&
+      d.canonicalStrength === '4%' &&
+      d.routeSubtype === 'eye_drops',
+  },
+  {
+    label: 'Bug 7p: Brimonidine bare -> 0.2% eye drops (NEVER Brimillergy 0.025% or rosacea gel!)',
+    query: 'Brimonidine',
+    ctx: 'AACG alpha-2 agonist: Brimonidine eye drops',
+    assert: (d) =>
+      d.canonicalActiveKey === 'brimonidine tartrate' &&
+      d.canonicalStrength === '0.2%' &&
+      d.routeSubtype === 'eye_drops' &&
+      !d.nameLower.includes('brimillergy'),
+  },
+  {
+    label: 'Bug 7q: Minirin 4mcg/ml IV/SC -> minirin 4mcg/ml injectable amp (Central DI)',
+    query: 'Minirin',
+    ctx: 'Central DI: Minirin 4mcg/ml IV/SC (1-2 mcg q12-24h)',
+    assert: (d) =>
+      d.nameLower.startsWith('minirin 4mcg/ml') &&
+      d.canonicalActiveKey === 'desmopressin acetate' &&
+      d.routeSubtype === 'injectable',
+  },
+  // Bug 8 (HIGH): Bare Gentamicin -> 80mg/2ml (NOT 20mg/0.5ml!) & Bare Timolol -> 0.5% (NOT 0.25%!)
+  {
+    label: 'Bug 8a (HIGH): Bare Gentamicin -> 80mg/2ml adult IV default (NOT pediatric 20mg/0.5ml!)',
+    query: 'Gentamicin',
+    ctx: 'Gustilo III add-on: Gentamicin 5 mg/kg IV q24h',
+    assert: (d) =>
+      d.canonicalActiveKey === 'gentamicin' &&
+      d.canonicalStrength === '80mg/2ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 8b: Explicit Gentamicin 20mg/2ml still overrides default -> 20mg/2ml',
+    query: 'Gentamicin',
+    ctx: 'Pediatric: Gentamicin 20mg/2ml IV',
+    assert: (d) =>
+      d.canonicalActiveKey === 'gentamicin' &&
+      d.canonicalStrength === '20mg/2ml' &&
+      d.routeSubtype === 'injectable',
+  },
+  {
+    label: 'Bug 8c (HIGH): Bare Timolol -> 0.5% eye drops default (NOT 0.25%!)',
+    query: 'Timolol',
+    ctx: 'AACG topical beta-blocker: Timolol eye drops',
+    assert: (d) =>
+      d.canonicalActiveKey === 'timolol' &&
+      d.canonicalStrength === '0.5%' &&
+      d.routeSubtype === 'eye_drops',
+  },
+  {
+    label: 'Bug 8d: Explicit Timolol 0.25% still overrides default -> 0.25% eye drops',
+    query: 'Timolol',
+    ctx: 'Timolol 0.25% eye drops',
+    assert: (d) =>
+      d.canonicalActiveKey === 'timolol' &&
+      d.canonicalStrength === '0.25%' &&
+      d.routeSubtype === 'eye_drops',
+  },
+  // Bug 9 (MED): Angikinase 250,000 IU & Sedonase 750.000 i.u. click resolution
+  {
+    label: 'Bug 9a (MED): Angikinase 250,000 IU -> angikinase 250 000 i.u. (NOT 100 000!)',
+    query: 'Angikinase',
+    ctx: 'Urokinase: Angikinase 250,000 IU',
+    assert: (d) =>
+      d.nameLower.includes('angikinase 250 000') && d.canonicalStrength === '250000iu',
+  },
+  {
+    label: 'Bug 9b (MED): Sedonase 750.000 i.u. -> sedonase 750.000 i.u. (750000iu)',
+    query: 'Sedonase',
+    ctx: 'Sedonase 750.000 i.u. vial',
+    assert: (d) =>
+      d.nameLower.includes('sedonase 750.000') && d.canonicalStrength === '750000iu',
+  },
+];
+
+for (const tc of erGroup3ClickCases) {
+  const res = mod.resolveClickedDrug(index, tc.query, tc.ctx);
+  check(
+    `ER3 Click: ${tc.label}`,
+    Boolean(res && tc.assert(res)),
+    res
+      ? `got id=${res.id} "${res.name}" [str=${res.canonicalStrength}, route=${res.routeSubtype}, inj=${res.injectableRoute}, ak=${res.canonicalActiveKey}, price=${res.price}]`
+      : 'got null'
+  );
+}
+
+// 9C. ER Group 3 Strict Alternatives Verification (ALL 4 invariants!)
+const erGroup3AltChecks = [
+  {
+    label: 'G3 Bug 1: Glucose 5% IV alternatives are ALL plain 5% glucose (NEVER +KCl or +NaCl!)',
+    query: 'Glucose 5%',
+    ctx: 'Glucose 5% IV',
+    assertAlts: (_d, alts) =>
+      alts.length >= 10 &&
+      !alts.some((a) => /potassium|chloride|ringer|dextran/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 2: Sodium Chloride 0.45% IV links to all 5 other plain 0.45% SKUs (NEVER +D5% or oral tabs!)',
+    query: 'Sodium Chloride 0.45%',
+    ctx: 'Sodium Chloride 0.45% IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 5 &&
+      !alts.some((a) => /dextrose|glucose|tab/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 4: Mestinon 60mg links to Pystinon 60mg & Pyriclonerve 60mg (NEVER Delostigar 180mg SR or Stigmide syrup!)',
+    query: 'Mestinon',
+    ctx: 'Mestinon 60mg PO',
+    assertAlts: (_d, alts) =>
+      alts.length === 2 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('pystinon ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('pyriclonerve ')) &&
+      !alts.some((a) => /delostigar|stigmide|180/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 6: Aclasta 5mg/100ml links to Zolebonita & Oprasta (NEVER 4mg Zometa!)',
+    query: 'Aclasta',
+    ctx: 'Aclasta 5mg/100ml IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 2 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('zolebonita ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('oprasta ')) &&
+      !alts.some((a) => /zometa|4mg/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 6: Zometa 4mg/5ml links to Fresenius Kabi, Metadronic & Boneimc (NEVER Aclasta 5mg!)',
+    query: 'Zometa',
+    ctx: 'Zometa 4mg IV',
+    assertAlts: (_d, alts) =>
+      alts.length >= 3 &&
+      alts.some((a) => a.name.toLowerCase().includes('fresenius kabi')) &&
+      !alts.some((a) => /aclasta|oprasta|zolebonita|5mg/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 9: Durakinase 1,500,000 IU links to Kabilkinase, Streptolase & Sedonase 1.5M IU',
+    query: 'Durakinase',
+    ctx: 'Durakinase 1500 000 i.u. IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 3 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('kabilkinase ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('sedonase 1500000')),
+  },
+  {
+    label: 'G3 Bug 10: Ciplamide 2% opth. soln. links to >= 6 Dorzolamide 2% eye drops (including Trusopt!)',
+    query: 'Ciplamide',
+    ctx: 'Ciplamide 2% eye drops',
+    assertAlts: (_d, alts) =>
+      alts.length >= 6 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('trusopt ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('dorsopt ')),
+  },
+  {
+    label: 'G3 Bug 11: Dalacin C 600mg IV <-> Alfaclindamycin 600mg/4ml IV cross-link (NEVER 300mg/900mg!)',
+    query: 'Dalacin C',
+    ctx: 'Dalacin C 600mg IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 1 &&
+      alts[0].name.toLowerCase().startsWith('alfaclindamycin 600mg/4ml'),
+  },
+  {
+    label: 'G3 Bug 11: Solu-Cortef 100mg/2ml <-> Hydrocortisone Sodium Succinate 100mg cross-link (NEVER Sigmacortin 500mg!)',
+    query: 'Solu-Cortef',
+    ctx: 'Solu-Cortef 100mg IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 1 &&
+      alts[0].name.toLowerCase().startsWith('hydrocortisone sodium succinate 100mg') &&
+      !alts.some((a) => /sigmacortin|500mg/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 11: Bridion 200mg/2ml links to ALL 4 Egyptian Sugammadex 200mg vials (Versasurge, Neurosugam, Sugamoun, Sunny)',
+    query: 'Bridion',
+    ctx: 'Bridion 200mg IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 4 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('versasurge ')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('neurosugam ')),
+  },
+  {
+    label: 'G3 Bug 11: Meropenem-API 1g (meropenem trihydrate) links to >= 9 other Meropenem 1g IV vials',
+    query: 'Meropenem-API',
+    ctx: 'Meropenem-API 1g IV',
+    assertAlts: (_d, alts) =>
+      alts.length >= 9 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('meronem 1 gm')),
+  },
+  {
+    label: 'G3 Bug 11: Octagam 2.5g/50ml IVIG links to Vigam 5% 2.5g/50ml (NEVER Privigen 10% or Beriglobin IM!)',
+    query: 'Octagam',
+    ctx: 'Octagam 2.5g/50ml IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 2 &&
+      alts.every((a) => a.name.toLowerCase().startsWith('vigam liquid 5')) &&
+      !alts.some((a) => /privigen|beriglobin|gamunex|i\.m/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 11: Solu-Medrol 1g IV links to Globisolone 1g & Methylprednisolone Mylan 1g (NEVER Depo-Medrol/M.P.A!)',
+    query: 'Solu-Medrol',
+    ctx: 'Solu-Medrol 1g IV',
+    assertAlts: (_d, alts) =>
+      alts.length === 2 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('globisolone 1gm')) &&
+      alts.some((a) => a.name.toLowerCase().startsWith('methylprednisolone mylan 1 gm')) &&
+      !alts.some((a) => /depo|m\.p\.a|rheumisolone|epizolone/i.test(a.name)),
+  },
+  {
+    label: 'G3 Bug 7: Bromocriptine 2.5mg PO links to Parlodel, Lactodel, Dopagon (NEVER vaginal Bromotemia!)',
+    query: 'Bromocriptine',
+    ctx: 'Bromocriptine 2.5mg PO',
+    assertAlts: (_d, alts) =>
+      alts.length === 3 &&
+      alts.some((a) => a.name.toLowerCase().startsWith('parlodel ')) &&
+      !alts.some((a) => /bromotemia|vag/i.test(a.name)),
+  },
+];
+
+for (const ac of erGroup3AltChecks) {
+  const drug = mod.resolveClickedDrug(index, ac.query, ac.ctx);
+  check(`ER3 Alt target resolves: ${ac.label}`, Boolean(drug), `resolved=${drug?.name}`);
+  if (!drug) continue;
+  const alts = mod.getMarketAlternatives(index, drug, 25);
+  check(
+    `ER3 Alt assertion: ${ac.label}`,
+    ac.assertAlts(drug, alts),
+    `count=${alts.length}, alts=[${alts.map((a) => a.name).join(' | ')}]`
+  );
+  for (const alt of alts) {
+    const altDrug = index.byId.get(alt.marketId);
+    check(
+      `ER3 Alt strict invariants (${drug.name} -> ${alt.name})`,
+      Boolean(
+        altDrug &&
+          altDrug.id !== drug.id &&
+          altDrug.canonicalActiveKey === drug.canonicalActiveKey &&
+          altDrug.canonicalStrength === drug.canonicalStrength &&
+          altDrug.routeSubtype === drug.routeSubtype &&
+          alt.sameForm === true
+      ),
+      `target=[ak:${drug.canonicalActiveKey}, str:${drug.canonicalStrength}, route:${drug.routeSubtype}] vs alt=[ak:${altDrug?.canonicalActiveKey}, str:${altDrug?.canonicalStrength}, route:${altDrug?.routeSubtype}]`
+    );
+  }
+}
+
+// 9D. Group 3 Section 3A Token Presence (133 tokens), Non-Null Resolution & Zero-Glossary-Collision Guardrails
+const group3Section3ATokens = [
+  // rx-169
+  'Cefazolin', 'Zinol', 'Cefozon', 'Cefazone', 'Garamycin', 'Epigent',
+  'Vancomix', 'Vancolon', 'Vancogut', 'Edicin', 'Injectmol',
+  // rx-171
+  'Cusimolol', 'Targotimol', 'Alphagan', 'Alphagan P', 'Alphanova', 'Alfabrimo', 'Brimocoma',
+  'Pilocarpine', 'Isopto Carpine', 'Ocucarpine', 'Orchicarpine',
+  'Pred Forte', 'Orchapred', 'Optipred', 'Dorzolamide', 'Trusopt', 'Brinzolamide', 'Azopt',
+  'Tropicamide', 'Mydriacyl', 'Mydrapid', 'Alteplase', 'Actilyse', 'Activase',
+  // rx-172
+  'Pyridostigmine', 'Mestinon', 'Pystinon', 'Pyriclonerve', 'Stigmide', 'Delostigar',
+  'Octagam', 'Privigen', 'Gamunex-C', 'Intraglobin F', 'Sandoglobulin', 'Vigam', 'Liv-Gamma',
+  'Methylprednisolone', 'Depo-Medrol', 'Globisolone',
+  'Rocuronium', 'Esmeron', 'Rocubromide', 'Sugammadex', 'Bridion', 'Versasurge',
+  'Succinylcholine', 'Suxamethonium', 'Rotamethonium',
+  'Atracurium', 'Cisatracurium', 'Nimbex', 'Tracrium', 'Vecuronium', 'Norcuron',
+  // rx-173
+  'Calcitonin', 'Miacalcic', 'Salmocalcin', 'Calcitonium',
+  'Zoledronic Acid', 'Zometa', 'Aclasta', 'Metadronic', 'Boneimc', 'Zolebonita', 'Oprasta',
+  'Denosumab', 'Xgeva', 'Prolia', 'Cinacalcet', 'Mimpara',
+  'Dextrose 5%', 'Glucose 5%', 'Sodium Chloride 0.45%', 'Half Normal Saline',
+  'Minirin Melt', 'Egypress',
+  // rx-174
+  'Tyraxine', 'Equithera', 'Hypothyronor', 'T4-Thyro',
+  // rx-175
+  'Sulbin', 'Unictam', 'Novactam', 'Ultracillin', 'Ampicillin-Sulbactam',
+  'Debocaine', 'Kahicaine', 'Ultracaine', 'Pipracil', 'Clavucin', 'Urokinase', 'Angikinase',
+  // rx-176
+  'Cyproheptadine', 'Triactin', 'Cyptadine',
+  'Dantrolene', 'Dantrelax', 'Dantrelax Compound', 'Dantrone', 'Relatrolene',
+  'Bromocriptine', 'Parlodel', 'Lactodel', 'Dopagon',
+  'Amantadine', 'PK-Merz',
+  'Chlorpromazine', 'Neurazine', 'Largactil', 'Promacid',
+  'Lithium', 'Prianil', 'Prianil CR', 'Lithiomod',
+  'Duloxetine', 'Cymbalta', 'Venlafaxine', 'Efexor', 'Prozac',
+  'Dextromethorphan', 'Tussilar',
+];
+
+check(
+  'Group 3 Section 3A list has exactly 133 unique verified tokens',
+  group3Section3ATokens.length === 133 &&
+    new Set(group3Section3ATokens.map((t) => t.toLowerCase())).size === 133,
+  `count=${group3Section3ATokens.length}`
+);
+
+const missingGroup3Tokens = group3Section3ATokens.filter((t) => !tradeDrugSetLower.has(t.toLowerCase()));
+check(
+  'All 133 verified Group 3 Section 3A Egyptian tokens exist in EGYPTIAN_TRADE_DRUGS',
+  missingGroup3Tokens.length === 0,
+  `missing: ${missingGroup3Tokens.join(', ')}`
+);
+
+const nullGroup3Tokens = group3Section3ATokens.filter((t) => !mod.resolveClickedDrug(index, t, t));
+check(
+  'All 133 Group 3 Section 3A tokens resolve to a live registered Egyptian SKU (0 NULLs)',
+  nullGroup3Tokens.length === 0,
+  `null tokens: ${nullGroup3Tokens.join(', ')}`
+);
+
+const collidingGroup3Tokens = group3Section3ATokens.filter((t) => glossaryTokenSetLower.has(t.toLowerCase()));
+check(
+  'Zero case-insensitive collisions between Group 3 Section 3A tokens and medicalGlossary.ts',
+  collidingGroup3Tokens.length === 0,
+  `collisions: ${collidingGroup3Tokens.join(', ')}`
+);
+
+const reservedInGlossaryNotTrade = ['ivig', 'd5w', 'mgso4', 'ppi', 'tetanus'];
+check(
+  'Glossary-reserved clinical abbreviations (IVIG, D5W, MgSO4, PPI, Tetanus) stay out of EGYPTIAN_TRADE_DRUGS',
+  reservedInGlossaryNotTrade.every((t) => !tradeDrugSetLower.has(t)),
+  `unexpectedly in trade drugs: ${reservedInGlossaryNotTrade.filter((t) => tradeDrugSetLower.has(t)).join(', ')}`
+);
+
+const forbiddenGroup3Unregistered = [
+  'totacef',
+  'timoptol',
+  'timosol',
+  'apraclonidine',
+  'iopidine',
+  'intratect',
+  'kiovig',
+  'gammagard',
+  'ig vena',
+  'flebogamma',
+  'pentaglobin',
+  'pamidronate',
+  'aredia',
+  'zoldria',
+  'liothyronine',
+  'cytomel',
+  'triostat',
+  'novothyral',
+  'dnase',
+  'dornase alfa',
+  'pulmozyme',
+  'dantrium',
+  'ryanodex',
+  'honey',
+  'medrol',
+  'acetazolamide iv',
+];
+const presentForbiddenGroup3 = forbiddenGroup3Unregistered.filter((t) => tradeDrugSetLower.has(t));
+check(
+  'Zero unregistered 0-SKU Group 3 tokens added to EGYPTIAN_TRADE_DRUGS',
+  presentForbiddenGroup3.length === 0,
+  `unexpectedly present: ${presentForbiddenGroup3.join(', ')}`
+);
+
+// 9E. Auditor-G3 Live 589-Click Simulation Regression Guards (Clause-Boundary Isolation, Brand Lock & Bare-Route Oral PPI)
+const soluMedrolEmDashRes = mod.resolveClickedDrug(
+  index,
+  'Solu-Medrol',
+  'Fatal trap: Solu-Medrol / Globisolone are IV — NEVER inject IM-only Depo-Medrol 40mg/mL'
+);
+check(
+  'Auditor-G3 Repro A (FATAL): Solu-Medrol before "— NEVER inject IM-only Depo-Medrol 40mg/mL" -> Solu-Medrol IV (NEVER Depo-Medrol!)',
+  Boolean(soluMedrolEmDashRes) &&
+    soluMedrolEmDashRes.nameLower.startsWith('solu-medrol ') &&
+    soluMedrolEmDashRes.routeSubtype === 'injectable' &&
+    soluMedrolEmDashRes.injectableRoute !== 'im_only',
+  `got ${soluMedrolEmDashRes?.name} (${soluMedrolEmDashRes?.routeSubtype}/${soluMedrolEmDashRes?.injectableRoute})`
+);
+
+const soluCortefLockRes = mod.resolveClickedDrug(
+  index,
+  'Solu-Cortef',
+  'Solu-Cortef (NOT Sigmacortin 500mg!)'
+);
+check(
+  'Auditor-G3 Brand Lock: Solu-Cortef near "Sigmacortin 500mg" stays locked to Solu-Cortef 100mg (NEVER Sigmacortin 500mg!)',
+  Boolean(soluCortefLockRes) &&
+    soluCortefLockRes.nameLower.startsWith('solu-cortef ') &&
+    soluCortefLockRes.canonicalStrength === '100mg',
+  `got ${soluCortefLockRes?.name} (${soluCortefLockRes?.canonicalStrength})`
+);
+
+const perfalganArSemiRes = mod.resolveClickedDrug(
+  index,
+  'Perfalgan',
+  '500mg PO STAT) ثم 250mg QID + Perfalgan 1g IV؛ القطرات (افصل 5د بين كل قطرة): Cusimolol 0.5%'
+);
+check(
+  'Auditor-G3 Repro B1 (HIGH): Perfalgan 1g IV before "؛ ... Cusimolol 0.5%" -> perfalgan 1 gm/100ml (NEVER 500mg!)',
+  Boolean(perfalganArSemiRes) &&
+    perfalganArSemiRes.nameLower.startsWith('perfalgan 1 gm/100ml') &&
+    perfalganArSemiRes.canonicalStrength === '1000mg/100ml',
+  `got ${perfalganArSemiRes?.name} (${perfalganArSemiRes?.canonicalStrength})`
+);
+
+const perfalganMidDotRes = mod.resolveClickedDrug(
+  index,
+  'Perfalgan',
+  'Perfalgan 1g IV · Cusimolol 0.5% eye drops'
+);
+check(
+  'Auditor-G3 Repro B2 (HIGH): Perfalgan 1g IV before "· Cusimolol 0.5%" -> perfalgan 1 gm/100ml (NEVER 500mg!)',
+  Boolean(perfalganMidDotRes) &&
+    perfalganMidDotRes.nameLower.startsWith('perfalgan 1 gm/100ml') &&
+    perfalganMidDotRes.canonicalStrength === '1000mg/100ml',
+  `got ${perfalganMidDotRes?.name} (${perfalganMidDotRes?.canonicalStrength})`
+);
+
+const miacalcicArSemiRes = mod.resolveClickedDrug(
+  index,
+  'Miacalcic',
+  'لحقن بمصر: 50 vs 100 IU/ml (Miacalcic / Salmocalcin)؛ وبخاخ الأنف غير فعال في الطوارئ!'
+);
+check(
+  'Auditor-G3 Repro C (HIGH): Miacalcic before "؛ وبخاخ الأنف" -> injectable amp (NEVER nasal spray!)',
+  Boolean(miacalcicArSemiRes) &&
+    miacalcicArSemiRes.nameLower.startsWith('miacalcic ') &&
+    miacalcicArSemiRes.routeSubtype === 'injectable',
+  `got ${miacalcicArSemiRes?.name} (${miacalcicArSemiRes?.routeSubtype})`
+);
+
+const kclAmpersandRes = mod.resolveClickedDrug(
+  index,
+  'KCl',
+  'Egypt (plain Glucose 5% NO KCl & 0.45% NaCl NO D5%); Minirin 4mcg/mL exists!'
+);
+check(
+  'Auditor-G3 Repro D (HIGH): KCl before "& 0.45% NaCl" -> potassium chloride 15% IV amp (NEVER oral syrup!)',
+  Boolean(kclAmpersandRes) &&
+    kclAmpersandRes.canonicalActiveKey === 'potassium chloride' &&
+    kclAmpersandRes.canonicalStrength === '15%' &&
+    kclAmpersandRes.routeSubtype === 'injectable',
+  `got ${kclAmpersandRes?.name} (${kclAmpersandRes?.canonicalStrength}, ${kclAmpersandRes?.routeSubtype})`
+);
+
+const controlocBareOralRes = mod.resolveClickedDrug(
+  index,
+  'Controloc',
+  'Controloc / Nexium 40mg OD'
+);
+check(
+  'Auditor-G3 Repro E (MED): Bare-route "Controloc / Nexium 40mg OD" -> oral 40mg tablet (NOT IV vial!)',
+  Boolean(controlocBareOralRes) &&
+    controlocBareOralRes.nameLower.startsWith('controloc 40mg') &&
+    controlocBareOralRes.canonicalStrength === '40mg' &&
+    controlocBareOralRes.routeSubtype === 'oral_solid',
+  `got ${controlocBareOralRes?.name} (${controlocBareOralRes?.routeSubtype})`
+);
+
+const nexiumBareOralRes = mod.resolveClickedDrug(
+  index,
+  'Nexium',
+  'Controloc / Nexium 40mg OD'
+);
+check(
+  'Auditor-G3 Repro E2 (MED): Bare-route "Controloc / Nexium 40mg OD" (Nexium tap) -> oral 40mg tablet (NOT IV vial!)',
+  Boolean(nexiumBareOralRes) &&
+    nexiumBareOralRes.nameLower.startsWith('nexium 40') &&
+    nexiumBareOralRes.canonicalStrength === '40mg' &&
+    nexiumBareOralRes.routeSubtype === 'oral_solid',
+  `got ${nexiumBareOralRes?.name} (${nexiumBareOralRes?.routeSubtype})`
+);
+
 // Cleanup temp bundle
 fs.rmSync(tmpDir, { recursive: true, force: true });
 

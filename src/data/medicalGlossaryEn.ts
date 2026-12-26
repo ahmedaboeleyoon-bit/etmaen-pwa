@@ -3153,6 +3153,583 @@ export const MEDICAL_GLOSSARY_EN: Record<string, GlossaryTermEnglishOverlay> = {
     englishMeaning: 'Freezing injury of extremities/acral tissue forming intracellular ice crystals and microvascular thrombosis',
     clinicalNote: 'Rewarm rapidly ONLY when zero refreezing risk exists by immersing in a circulating 37–39°C water bath for 15–30 min with parenteral analgesia (add Ibuprofen & tetanus prophylaxis; NEVER rub skin, NEVER use dry radiant heat, NEVER thaw if refreezing may occur!).',
   },
+  // --- ER Group 3 Additions (rx-169 .. rx-177, 144 terms) ---
+  'open fracture': {
+    englishMeaning: 'Fracture with skin/mucosal breach exposing bone/hematoma to bacterial contamination',
+    clinicalNote: 'Any skin break overlying a fracture is an orthopedic emergency: administer IV antibiotics within 1 hour (Cefazolin for Gustilo I–II; add Gram-negative/anaerobic coverage for Type III/soil), update tetanus (Td ± TIG), cover with sterile saline-moistened gauze, splint, and obtain urgent orthopedic debridement!',
+  },
+  'gustilo-anderson': {
+    englishMeaning: 'Standard open-fracture grading (Types I–IIIC) guiding antibiotic spectrum and limb-salvage urgency',
+    clinicalNote: 'Types I (< 1 cm) & II (1–10 cm, minimal stripping) receive IV Cefazolin; Type III (> 10 cm, high-energy/contamination: IIIA adequate coverage, IIIB exposed bone requiring flap, IIIC arterial injury needing repair) requires added Gram-negative coverage (plus anaerobic coverage for soil/farm injuries)!',
+  },
+  'delta pressure': {
+    englishMeaning: 'Compartment perfusion gradient (DBP minus measured intracompartmental pressure; ΔP ≤ 30 mmHg = Fasciotomy)',
+    clinicalNote: 'Gold-standard objective criterion in obtunded or equivocal Acute Compartment Syndrome patients: ΔP = Diastolic BP − Compartment Pressure. ΔP ≤ 30 mmHg mandates emergent Fasciotomy (never delay OR waiting for a pressure monitor when clinical signs are overt!).',
+  },
+  '6 ps': {
+    englishMeaning: 'Classic Acute Compartment Syndrome / limb ischemia mnemonic (Pain & Pressure are early; Pulselessness is LATE)',
+    clinicalNote: 'CRITICAL ER TRAP: Only Pain (out of proportion / on passive stretch) and Pressure (rock-hard tense compartment) appear early; Paresthesia, Pallor, Paralysis, and Pulselessness are LATE signs of irreversible myonecrosis — NEVER wait for a lost pulse before calling for Fasciotomy!',
+  },
+  'passive stretch pain': {
+    englishMeaning: 'Earliest, most sensitive bedside physical sign of Acute Compartment Syndrome',
+    clinicalNote: 'Gentle passive extension of toes or fingers stretches ischemic intracompartmental muscles and provokes excruciating pain -> immediately remove/bivalve all casts and dressings down to skin, keep limb at HEART level (do NOT elevate!), and activate emergent orthopedic Fasciotomy!',
+  },
+  'volkmann contracture': {
+    englishMeaning: 'Irreversible fibrotic claw deformity of forearm/hand or foot after missed Acute Compartment Syndrome',
+    clinicalNote: 'Classic devastating sequela of delayed Fasciotomy (especially pediatric supracondylar humerus or tibial fractures): necrotic flexor muscles fibrose and shorten into a fixed nonfunctional contracture — preventable ONLY by early recognition and decompression within 4–6 hours!',
+  },
+  'external fixation': {
+    englishMeaning: 'External pin-and-bar bone stabilization avoiding hardware placement inside contaminated open-fracture zones',
+    clinicalNote: 'Cornerstone of Damage Control Orthopedics and severe Gustilo Type III open fractures, vascular injuries, or post-fasciotomy limbs — stabilizes bone and soft tissues while preserving open wound access for serial debridement and dressings.',
+  },
+  'open reduction internal fixation': {
+    englishMeaning: 'Definitive surgical fracture alignment using internal plates, screws, or rods',
+    clinicalNote: 'Performed definitively in open fractures only after thorough irrigation/debridement and adequate soft-tissue coverage; staged behind temporary External Fixation when severe contamination or swelling exists.',
+  },
+  'neurovascular compromise': {
+    englishMeaning: 'Acute distal pulse, capillary refill, motor, or sensory deficit threatening limb viability',
+    clinicalNote: 'Mandatory ER medico-legal rule: examine and document distal neurovascular status BEFORE and AFTER every reduction or splint! Absent pulse or acute nerve palsy requires immediate gentle inline realignment and emergent orthopedic/vascular activation.',
+  },
+  'fat embolism syndrome': {
+    englishMeaning: 'Classic triad of hypoxemia/ARDS, encephalopathy, and axillary/conjunctival petechiae 24–72h post long-bone fracture',
+    clinicalNote: 'Most common after femur, tibia, or pelvic fractures; management is supportive ICU oxygenation/ventilation (no proven role for steroids or heparin) and best prevented by early operative fracture stabilization.',
+  },
+  osteomyelitis: {
+    englishMeaning: 'Deep bone and marrow infection — primary chronic hazard of delayed open-fracture antibiotics or inadequate debridement',
+    clinicalNote: 'Delaying initial IV antibiotics beyond 1–3 hours in open fractures markedly raises post-traumatic osteomyelitis risk (S. aureus/MRSA, Gram-negatives, Pseudomonas); requires prolonged targeted antibiotics and often surgical debridement.',
+  },
+  'farmyard contamination': {
+    englishMeaning: 'Soil, agricultural, or water wound contamination automatically upgrading open fractures to high-risk Gustilo III',
+    clinicalNote: 'Soil/farm injuries carry lethal Clostridium/anaerobic risk (add Metronidazole, Pip-Tazo, or high-dose Penicillin + aggressive tetanus prophylaxis); fresh water mandates Aeromonas coverage and saltwater mandates Vibrio coverage!',
+  },
+  bivalving: {
+    englishMeaning: 'Splitting a circumferential cast bilaterally AND cutting all underlying cotton padding completely down to bare skin',
+    clinicalNote: 'Immediate first bedside action in any casted limb with escalating pain or suspected Compartment Syndrome: splitting cast plus Webril padding drops intracompartmental pressure by up to 65–85% while keeping the limb strictly at heart level!',
+  },
+  'crush syndrome': {
+    englishMeaning: 'Reperfusion catastrophe upon releasing a compressed limb: abrupt lethal hyperkalemia, third-space shock & AKI',
+    clinicalNote: 'Victim may appear stable while trapped, then arrest minutes after extrication as K+, myoglobin, phosphate, and lactic acid flood central circulation -> start aggressive isotonic potassium-free IV crystalloids BEFORE extrication when feasible and have ECG + hyperkalemia kit ready!',
+  },
+  'pigment nephropathy': {
+    englishMeaning: 'Acute tubular kidney injury from myoglobin/hemoglobin vasoconstriction, pigmented cast obstruction & iron free radicals',
+    clinicalNote: 'Primary driver of AKI in Rhabdomyolysis (and intravascular hemolysis): prevented by early vigorous isotonic IV crystalloids targeting UOP 100–200 mL/hr (1–2 mL/kg/hr); EAST guidelines recommend AGAINST routine Sodium Bicarbonate or Mannitol!',
+  },
+  'metastatic calcification': {
+    englishMeaning: 'Calcium-phosphate sequestration into damaged muscle causing early hypocalcemia and delayed recovery-phase hypercalcemia',
+    clinicalNote: 'CRITICAL RHABDOMYOLYSIS RULE: NEVER give IV Calcium for asymptomatic hypocalcemia — exogenous calcium worsens muscle calcification and fuels severe Rebound Hypercalcemia during the diuretic recovery phase (reserve IV Calcium strictly for hyperkalemic ECG changes, tetany, or seizures!).',
+  },
+  'mcmahon score': {
+    englishMeaning: 'Admission risk score (age, sex, etiology, initial Cr, Ca2+, PO4, HCO3, CK > 40,000) predicting RRT/death in Rhabdomyolysis',
+    clinicalNote: 'Score < 5 predicts very low (< 3%) risk of renal replacement therapy or death; score ≥ 6 identifies high-risk rhabdomyolysis requiring aggressive inpatient/ICU hydration and close electrolyte/renal surveillance.',
+  },
+  hyperphosphatemia: {
+    englishMeaning: 'Acute phosphate surge from myocyte/tumor lysis, CKD, or phosphate enemas precipitating hypocalcemia & calcium-phosphate deposition',
+    clinicalNote: 'Classic electrolyte companion of severe Rhabdomyolysis and Tumor Lysis Syndrome (and pediatric sodium-phosphate enema toxicity); chelates serum calcium (driving hypocalcemia/metastatic calcification) and contributes to crystal AKI -> hydrate aggressively and monitor Ca2+/K+/Cr.',
+  },
+  hyperuricemia: {
+    englishMeaning: 'Elevated serum uric acid from cellular purine lysis (Rhabdomyolysis / TLS) or chronic gout',
+    clinicalNote: 'Promotes acidic intratubular crystal sludging in severe rhabdomyolysis/TLS (treat via high-flow hydration ± TLS urate-lowering agents); in outpatient gout (ACR 2020), do NOT initiate urate-lowering therapy for Asymptomatic Hyperuricemia!',
+  },
+  'third-spacing': {
+    englishMeaning: 'Large-volume plasma sequestration into damaged muscle or interstitial tissues causing profound intravascular depletion',
+    clinicalNote: 'Injured muscle compartments in severe Rhabdomyolysis/Crush Syndrome can sequester 4–12 L of fluid, driving hypovolemic shock, AKI, and Acute Compartment Syndrome — demands vigorous early isotonic volume resuscitation with cardiopulmonary reassessment.',
+  },
+  'dipstick-microscopy discordance': {
+    englishMeaning: 'Pathognomonic urinalysis clue: 3+–4+ dipstick blood (heme) yet < 3–5 RBCs/HPF on microscopy',
+    clinicalNote: 'Immediately narrows dark urine to Pigmenturia — either Myoglobinuria (Rhabdomyolysis: clear serum, high CK) or Hemoglobinuria (intravascular hemolysis: pink serum, low haptoglobin) — rather than true hematuria!',
+  },
+  'statin-induced myopathy': {
+    englishMeaning: 'Muscle injury from statins (amplified by macrolides, azoles, fibrates, CKD, or hypothyroidism) up to overt Rhabdomyolysis',
+    clinicalNote: 'Hold the statin immediately when CK exceeds 5–10× ULN or severe myalgias/dark urine occur; screen for interacting CYP3A4 inhibitors (Clarithromycin, Azoles) or concomitant hypothyroidism and initiate isotonic hydration if rhabdomyolysis is present.',
+  },
+  uop: {
+    englishMeaning: 'Hourly urine output tracking renal perfusion & resuscitation adequacy (≥ 0.5 mL/kg/hr general; 100–200 mL/hr in Rhabdomyolysis)',
+    clinicalNote: 'Primary bedside resuscitation endpoint in Rhabdomyolysis (target 1–2 mL/kg/hr or 100–200 mL/hr until urine clears and CK trends down); closely monitor lung exam/oxygenation to avoid pulmonary edema in elderly, CHF, or oliguric/anuric AKI patients!',
+  },
+  aacg: {
+    englishMeaning: 'Sight-threatening sudden pupillary block spiking IOP > 40–60 mmHg (severe eye pain, halos, vomiting, steamy cornea, fixed mid-dilated pupil)',
+    clinicalNote: 'Frequently misdiagnosed as migraine or gastroenteritis due to severe headache and vomiting! Start multi-agent IOP-lowering therapy immediately (Acetazolamide, topical Timolol, Brimonidine, topical steroid, Pilocarpine once ischemic iris recovers, ± IV Mannitol 20% if refractory) and call emergent ophthalmology for Laser Peripheral Iridotomy!',
+  },
+  iop: {
+    englishMeaning: 'Internal globe pressure (normal 10–21 mmHg; spikes > 40–60 mmHg in AACG causing rapid optic nerve ischemia)',
+    clinicalNote: 'Immediate reduction is sight-saving in AACG; ABSOLUTE CONTRAINDICATION: NEVER measure IOP, palpate the globe, or instill drops if Open Globe Injury/rupture is suspected!',
+  },
+  'mid-dilated fixed pupil': {
+    englishMeaning: 'Classic 4–6 mm non-reactive pupil of AACG caused by high-IOP ischemic paralysis of the iris sphincter',
+    clinicalNote: 'Key discriminator from anterior uveitis (small miotic pupil) and benign conjunctivitis (normal reactive pupil); note that Pilocarpine often fails to constrict an ischemic iris until systemic/topical aqueous suppressants first lower IOP below ~40–45 mmHg!',
+  },
+  'corneal edema': {
+    englishMeaning: 'Hazy, steamy corneal opacity with rainbow halos around lights caused by extreme IOP driving fluid into the cornea',
+    clinicalNote: 'Classic bedside clue to AACG; medical IOP lowering is required to clear corneal edema sufficiently so ophthalmology can visualize the iris and perform definitive Laser Peripheral Iridotomy.',
+  },
+  'laser peripheral iridotomy': {
+    englishMeaning: 'Definitive laser micro-perforation in the peripheral iris eliminating pupillary block in AACG',
+    clinicalNote: 'Performed urgently by ophthalmology once medical therapy lowers IOP and clears corneal edema; prophylactic LPI is also indicated in the contralateral fellow eye because bilateral narrow angles carry > 50% attack risk!',
+  },
+  'pupillary block': {
+    englishMeaning: 'Primary mechanism of > 90% of AACG: trapped aqueous bows the iris forward in a shallow anterior chamber, sealing drainage',
+    clinicalNote: 'Precipitated by dim lighting, mydriatic drops, systemic anticholinergics/sympathomimetics, or Topiramate — NEVER instill dilating drops in a red painful eye with a shallow anterior chamber!',
+  },
+  'ciliary flush': {
+    englishMeaning: 'Deep violaceous perilimbal vascular ring signaling sight-threatening ocular pathology (AACG, uveitis, keratitis)',
+    clinicalNote: 'Unlike diffuse superficial conjunctival injection in benign conjunctivitis, circumcorneal Ciliary Flush mandates urgent slit-lamp exam, IOP assessment (if globe intact), and ophthalmology evaluation.',
+  },
+  tonometry: {
+    englishMeaning: 'Objective IOP measurement (Goldmann applanation, Tono-Pen, rebound) confirming AACG (> 40 mmHg) and tracking response',
+    clinicalNote: 'When tonometry is unavailable in the ER, gentle bilateral closed-lid palpation detects a rock-hard globe in AACG — STRICTLY contraindicated if any trauma or Open Globe Injury is possible!',
+  },
+  crao: {
+    englishMeaning: 'Acute ocular ischemic stroke causing sudden, painless, profound monocular vision loss with high near-term brain stroke risk',
+    clinicalNote: 'AHA 2021 Scientific Statement mandates acute STROKE-CENTER triage: (1) immediately screen patients ≥ 50 yrs for Giant Cell Arteritis (ESR/CRP -> STAT steroids!), (2) complete urgent head CT/CTA and carotid/cardiac secondary stroke workup (IV thrombolysis within 4.5h is an individualized stroke-center decision only after neutral THEIA 2025 / TenCRAOS 2026 RCTs)!',
+  },
+  'cherry-red spot': {
+    englishMeaning: 'Bright red foveal dot surrounded by pale edematous infarcted retina on fundoscopy in acute CRAO',
+    clinicalNote: 'Pathognomonic when present (intact underlying choroidal circulation shining through thin fovea), though it may take several hours to evolve — NEVER rule out early CRAO if the cherry-red spot has not yet developed!',
+  },
+  rapd: {
+    englishMeaning: 'Objective swinging-flashlight sign: both pupils paradoxically dilate when light moves from healthy eye to affected eye',
+    clinicalNote: 'Confirms severe unilateral retinal (CRAO, massive detachment) or optic nerve (AION, optic neuritis) afferent pathway damage — never caused by cataracts or simple refractive error!',
+  },
+  'giant cell arteritis': {
+    englishMeaning: 'Large-vessel granulomatous vasculitis (age ≥ 50 yrs) causing irreversible arteritic CRAO/AION unless treated STAT',
+    clinicalNote: 'Screen EVERY CRAO/AION patient aged ≥ 50 with ESR, CRP, CBC/platelets, and jaw claudication/scalp tenderness inquiry -> give STAT high-dose IV Methylprednisolone (500–1,000 mg/day × 3d) BEFORE temporal artery biopsy to save the contralateral eye!',
+  },
+  'ocular massage': {
+    englishMeaning: 'Historical CRAO maneuvers (intermittent digital pressure / paracentesis) lacking randomized benefit per AHA 2021',
+    clinicalNote: 'AHA 2021 Scientific Statement emphasizes NO proven efficacy (and harm risk from paracentesis/delay): NEVER delay acute stroke-center referral, GCA screening/steroids, or IV thrombolysis assessment for ocular massage or paper-bag rebreathing!',
+  },
+  'amaurosis fugax': {
+    englishMeaning: 'Transient painless monocular vision loss ("curtain coming down") signaling retinal microembolism / ocular TIA',
+    clinicalNote: 'Carries substantial short-term risk of permanent CRAO and hemispheric ischemic stroke -> requires urgent stroke-unit/TIA workup (carotid imaging, ECG/telemetry, echo, antiplatelet strategy, and GCA screen if ≥ 50 yrs).',
+  },
+  'visual acuity': {
+    englishMeaning: 'Quantitative eye-by-eye vision documentation (Snellen -> CF -> HM -> LP -> NLP) — the vital sign of ophthalmology',
+    clinicalNote: 'Must be documented BEFORE instilling drops or examining any eye complaint (the ONLY exception is acute chemical eye burn, where immediate copious irrigation comes first!).',
+  },
+  'slit-lamp examination': {
+    englishMeaning: 'Magnified anterior-chamber/corneal microscopy (slit-lamp) and retinal/optic-disc inspection (fundoscopy)',
+    clinicalNote: 'Slit-lamp rapidly distinguishes shallow chamber/corneal edema (AACG) from cells/flare (uveitis) or corneal ulcer; fundoscopy identifies cherry-red spot, Hollenhorst plaques, and optic disc edema.',
+  },
+  aion: {
+    englishMeaning: 'Acute infarction of the optic nerve head presenting with painless vision loss, RAPD & swollen optic disc',
+    clinicalNote: 'Must urgently separate Arteritic AION (Giant Cell Arteritis in age ≥ 50 -> STAT IV Methylprednisolone to save fellow eye!) from Non-Arteritic AION (vascular risk factors).',
+  },
+  'hollenhorst plaque': {
+    englishMeaning: 'Glistening yellow-orange cholesterol embolus at a retinal arteriole bifurcation confirming carotid/aortic atheroembolism',
+    clinicalNote: 'Classic fundoscopic marker in CRAO and Amaurosis Fugax — mandates emergent carotid imaging (duplex/CTA) and secondary stroke prevention.',
+  },
+  'jaw claudication': {
+    englishMeaning: 'Ischemic chewing fatigue/pain and scalp tenderness carrying > 90% specificity for Giant Cell Arteritis',
+    clinicalNote: 'Strongly predicts positive temporal artery biopsy and imminent bilateral blindness in adults ≥ 50 yrs -> trigger immediate high-dose corticosteroid therapy without awaiting biopsy!',
+  },
+  'open globe injury': {
+    englishMeaning: 'Full-thickness laceration/rupture of cornea or sclera — absolute contraindication to tonometry, palpation, or topical drops',
+    clinicalNote: 'Clues include teardrop/peaked pupil, uveal prolapse, or positive Seidel sign -> place a rigid eye shield (NO pressure patch!), give IV antiemetics (prevent IOP spikes), analgesia, IV antibiotics, tetanus update, and emergent ophthalmology OR!',
+  },
+  'myasthenia gravis': {
+    englishMeaning: 'Autoimmune neuromuscular junction disease causing fatigable ocular, bulbar, and limb weakness worsened by key drugs',
+    clinicalNote: 'CRITICAL ER SAFETY CHECK: Never prescribe MG-exacerbating drugs — aminoglycosides (Gentamicin/Amikacin), fluoroquinolones (Ciprofloxacin/Levofloxacin), macrolides (Azithromycin), IV Magnesium Sulfate, beta-blockers, or Procainamide — as they can precipitate acute Myasthenic Crisis!',
+  },
+  'myasthenic crisis': {
+    englishMeaning: 'Acute MG respiratory/bulbar failure requiring ICU airway protection plus rapid immunomodulation (IVIG or PLEX)',
+    clinicalNote: 'Triggered by infection, surgery, steroid-initiation dip, or contraindicated drugs -> trend FVC/NIF (20/30/40 rule; SpO2 drops LATE!), consider brief early BiPAP ONLY if alert without hypercapnia/secretions (else intubate using 50%-reduced Rocuronium), start IVIG or PLEX, temporarily hold Pyridostigmine once intubated, and treat triggers with MG-safe antibiotics!',
+  },
+  'cholinergic crisis': {
+    englishMeaning: 'Depolarizing NMJ weakness plus muscarinic DUMBELS excess (bronchorrhea, miosis, bradycardia) from Pyridostigmine overdose',
+    clinicalNote: 'Can mimic Myasthenic Crisis clinically; airway/ventilation support ALWAYS comes first (do not waste time on historical Tensilon tests!), hold Pyridostigmine, and administer IV Atropine for severe bronchorrhea or symptomatic bradycardia.',
+  },
+  nif: {
+    englishMeaning: 'Bedside manometer test of inspiratory diaphragmatic strength (normal more negative than −60 cmH2O; danger > −30 cmH2O)',
+    clinicalNote: 'Core component of the 20/30/40 neuromuscular ventilation rule: NIF weaker (less negative) than −30 cmH2O — or a > 30% decline — predicts imminent respiratory arrest in GBS and Myasthenic Crisis long before SpO2 falls!',
+  },
+  fvc: {
+    englishMeaning: 'Maximum exhaled lung volume trended q2–4h in GBS and Myasthenic Crisis (normal ~65 mL/kg; danger < 20 mL/kg)',
+    clinicalNote: 'Pillar of the 20/30/40 rule: FVC < 20 mL/kg (or > 30% drop from baseline) mandates ICU transfer and elective intubation before hypercapnia or hypoxia erupts!',
+  },
+  '20/30/40 rule': {
+    englishMeaning: 'Elective ICU intubation criteria in GBS & Myasthenic Crisis: FVC < 20 mL/kg, NIF weaker than −30 cmH2O, or MEP < 40 cmH2O',
+    clinicalNote: 'Pulse oximetry and ABG stay deceptively NORMAL until abrupt respiratory arrest in neuromuscular weakness — act early on 20/30/40 thresholds, rapid > 30% drop, weak neck flexors, or bulbar failure!',
+  },
+  mep: {
+    englishMeaning: 'Expiratory/cough muscle pressure metric (third pillar of 20/30/40 rule; MEP < 40 cmH2O signals weak cough & airway failure)',
+    clinicalNote: 'Values < 40 cmH2O indicate inability to clear secretions and impending hypercapnic/aspiration failure in GBS and Myasthenic Crisis.',
+  },
+  'single-breath count': {
+    englishMeaning: 'Rapid zero-equipment proxy for FVC: inhale deeply and count aloud at ~2/sec (< 20 correlates with FVC < 1.5 L / ICU risk)',
+    clinicalNote: 'Indispensable ER bedside tool when spirometers or NIF manometers are unavailable — trend serially alongside neck-flexion strength and bulbar swallow safety in MG and GBS!',
+  },
+  plasmapheresis: {
+    englishMeaning: 'Extracorporeal removal of circulating pathogenic autoantibodies (5 exchanges over 7–14d) — equal first-line to IVIG',
+    clinicalNote: 'Co-first-line therapy with IVIG in Myasthenic Crisis (often favored slightly in rapid crisis or MuSK-MG) and severe GBS; requires central venous access — NEVER perform PLEX immediately AFTER IVIG as it washes out the infused immunoglobulin!',
+  },
+  'guillain-barré syndrome': {
+    englishMeaning: 'Post-infectious immune polyradiculoneuropathy causing symmetric ascending flaccid paralysis, areflexia & respiratory risk',
+    clinicalNote: 'Treat non-ambulatory or progressing GBS early with IVIG (0.4 g/kg/day × 5d) or PLEX plus ICU respiratory/autonomic monitoring (20/30/40 rule). CRITICAL NEVER-DOS: NEVER give corticosteroids (ineffective/harmful in GBS!) and NEVER use Succinylcholine for RSI (lethal hyperkalemic arrest)!',
+  },
+  aidp: {
+    englishMeaning: 'Primary demyelinating form of Guillain-Barré Syndrome (~85–90%) alongside pure motor/sensory axonal subtypes (AMAN/AMSAN)',
+    clinicalNote: 'AMAN/AMSAN frequently follow Campylobacter jejuni enteritis and carry slower recovery; all subtypes share identical emergent ER management (respiratory surveillance + early IVIG or PLEX).',
+  },
+  'albuminocytologic dissociation': {
+    englishMeaning: 'Elevated CSF protein with normal WBC count (< 5–10/µL) classic for Guillain-Barré Syndrome',
+    clinicalNote: 'CRITICAL ER PITFALL: CSF protein is NORMAL in up to 50% of GBS patients during week 1 — NEVER exclude GBS or delay IVIG/PLEX because of an early normal LP! Marked pleocytosis (> 50 WBCs) should prompt alternative diagnoses (HIV, Lyme, viral myelitis).',
+  },
+  'miller fisher syndrome': {
+    englishMeaning: 'Anti-GQ1b GBS spectrum variant presenting with acute Ophthalmoplegia, Ataxia, and Areflexia',
+    clinicalNote: 'Must distinguish emergently from Wernicke Encephalopathy (give IV Thiamine if any doubt!), Botulism, and brainstem stroke; monitor closely for overlap descending bulbar or respiratory weakness.',
+  },
+  areflexia: {
+    englishMeaning: 'Absent or markedly diminished deep tendon reflexes — cornerstone bedside lower-motor-neuron sign of GBS',
+    clinicalNote: 'Key clinical discriminator separating Guillain-Barré Syndrome from acute spinal cord compression/transverse myelitis (which typically exhibit upper-motor-neuron signs, sensory level, and sphincter loss requiring urgent spine MRI).',
+  },
+  'autonomic dysfunction': {
+    englishMeaning: 'High-mortality GBS dysautonomia causing wild BP lability, sudden vagal bradycardia/asystole during suctioning, and ileus',
+    clinicalNote: 'Affects up to 70% of ICU GBS patients: avoid long-acting antihypertensives for transient hypertensive spikes (risk of catastrophic rebound hypotension!), pre-oxygenate gently before suctioning, and keep Atropine/pacing immediately available.',
+  },
+  'bulbar weakness': {
+    englishMeaning: 'Dysarthria, dysphagia, pooled secretions, and weak cough from CN IX/X/XII involvement — high aspiration & arrest risk',
+    clinicalNote: 'Independent red-flag indication for strict NPO status, ICU admission, and early airway protection in Myasthenic Crisis, GBS, and Botulism — even before FVC drops below 20 mL/kg!',
+  },
+  ptosis: {
+    englishMeaning: 'Upper eyelid droop — fatigable in MG (reversing ≥ 2 mm on 2-min Ice Pack Test) and an early sign of neurotoxic cobra bite/botulism',
+    clinicalNote: 'Applying an ice pack over the closed ptotic eyelid for 2 minutes slows acetylcholinesterase and yields ≥ 2 mm lift in ~80–90% of MG (safe replacement for Tensilon); always inspect pupils (rule out CN III palsy/Horner) and assess bulbar/respiratory strength (MG, Botulism, neurotoxic snakebite)!',
+  },
+  diplopia: {
+    englishMeaning: 'Binocular double vision (disappears covering either eye) indicating NMJ, extraocular muscle, or CN III/IV/VI pathology',
+    clinicalNote: 'Key emergency differentials: Myasthenia Gravis (fatigable, normal pupils), Miller Fisher / Botulism / Wernicke (ophthalmoplegia), and painful pupil-involving CN III palsy (posterior communicating artery aneurysm -> STAT CTA!).',
+  },
+  'depolarizing neuromuscular blocker': {
+    englishMeaning: 'Critical RSI paralytic divergence in neuromuscular crises: Succinylcholine is lethal in GBS; Rocuronium must be halved in MG',
+    clinicalNote: 'In GBS (> 48–72h denervation), extrajunctional AChR upregulation makes Succinylcholine cause fatal hyperkalemic arrest -> NEVER use it! In Myasthenia Gravis, use a 50%-reduced non-depolarizing dose (Rocuronium ~0.5–0.6 mg/kg) due to exquisite sensitivity (or awake/induction-only intubation).',
+  },
+  egris: {
+    englishMeaning: 'Admission 3-variable score (0–7: onset-to-admission days, facial/bulbar weakness, MRC sum) predicting week-1 intubation in GBS',
+    clinicalNote: 'Score 0–2 = low risk (~4%); 3–4 = intermediate (~24%); 5–7 = high risk (> 65%) -> mandates immediate ICU admission and close respiratory monitoring!',
+  },
+  thymoma: {
+    englishMeaning: 'Anterior mediastinal neoplasm found in 10–15% of Myasthenia Gravis patients (hyperplasia in ~65%)',
+    clinicalNote: 'All newly diagnosed MG patients require Chest CT to screen for thymoma; surgical thymectomy is planned electively ONLY after acute crisis stabilization.',
+  },
+  'campylobacter jejuni': {
+    englishMeaning: 'Most common preceding enteric pathogen triggering GBS (molecular mimicry with peripheral nerve gangliosides)',
+    clinicalNote: 'Antecedent diarrhea 1–3 weeks before ascending weakness/areflexia strongly points to GBS (frequently associated with the more severe axonal AMAN variant).',
+  },
+  hypercalcemia: {
+    englishMeaning: 'Elevated calcium (crisis > 14 mg/dL or acute symptomatic > 12 mg/dL) causing dehydration, AKI, delirium & short QT',
+    clinicalNote: '90% stem from malignancy or primary hyperparathyroidism. ER priority order: (1) vigorous 0.9% NaCl volume repletion FIRST (200–300 mL/hr), (2) Calcitonin SC/IM for rapid 4–6h bridging, (3) IV Bisphosphonate (Zoledronic Acid 4 mg; Denosumab in severe CKD), (4) Steroids for lymphoma/granulomatous Vit-D excess. Do NOT give routine Furosemide unless volume overloaded!',
+  },
+  'corrected calcium': {
+    englishMeaning: 'Total calcium adjusted for hypoalbuminemia: Measured Ca + 0.8 × (4.0 − Albumin g/dL)',
+    clinicalNote: 'Essential in oncology, cirrhosis, and malnourished ER patients where hypoalbuminemia masks true severe Hypercalcemia; confirm with direct Ionized Calcium whenever acid-base derangements or critical illness coexist!',
+  },
+  pthrp: {
+    englishMeaning: 'Tumor-secreted peptide mimicking PTH to drive severe bone resorption & hypercalcemia with suppressed intact PTH',
+    clinicalNote: 'Accounts for ~80% of malignancy-associated hypercalcemia (squamous-cell lung/head-neck, renal, breast cancers); laboratory hallmark is high Ca2+ with low/suppressed intact PTH (< 20 pg/mL).',
+  },
+  'shortened qt': {
+    englishMeaning: 'Shortened ST segment/QTc interval (< 350–360 ms) characteristic of severe Hypercalcemia',
+    clinicalNote: 'Directly opposite to hypocalcemia-induced QT prolongation; extreme hypercalcemia (> 15 mg/dL) can additionally produce Osborn (J) waves, PR/QRS prolongation, AV block, and lethal arrhythmias.',
+  },
+  bisphosphonate: {
+    englishMeaning: 'Definitive osteoclast inhibitors (IV Zoledronic Acid 4 mg oncology dose; Pamidronate unavailable in Egypt) lowering calcium over 2–4 days',
+    clinicalNote: 'Because onset lags 24–48 hours, bridge early with IV Normal Saline + SC/IM Calcitonin; verify baseline creatinine (avoid Zoledronic Acid if CrCl < 30–35 — use Denosumab Xgeva 120 mg instead and monitor closely for severe post-dose hypocalcemia!).',
+  },
+  tachyphylaxis: {
+    englishMeaning: 'Acute receptor downregulation blunting drug efficacy within days (classic with Calcitonin, H2-blockers & nitrates)',
+    clinicalNote: 'Explains why Calcitonin (4 IU/kg SC/IM q12h) serves strictly as a rapid 48-hour bridge in Hypercalcemic Crisis while awaiting IV Bisphosphonate/Denosumab onset, and why H2-blockers lose chronic GERD efficacy.',
+  },
+  'primary hyperparathyroidism': {
+    englishMeaning: 'Autonomous PTH excess (typically solitary parathyroid adenoma) — leading outpatient cause of Hypercalcemia',
+    clinicalNote: 'Diagnosed by elevated serum calcium paired with elevated or inappropriately normal intact PTH (contrasting with suppressed PTH in malignancy-driven PTHrP hypercalcemia).',
+  },
+  'granulomatous hypercalcemia': {
+    englishMeaning: 'Macrophage 1-alpha-hydroxylase activation of vitamin D in lymphoma, sarcoidosis, or TB — uniquely steroid-responsive',
+    clinicalNote: 'Characterized by high calcium, suppressed PTH, and elevated 1,25-(OH)2-vitamin D -> add systemic corticosteroids (Hydrocortisone / Prednisolone) to inhibit extrarenal calcitriol synthesis!',
+  },
+  'diabetes insipidus': {
+    englishMeaning: 'Massive hypotonic polyuria (> 3 L/day, Uosm < 300 mOsm/kg) from ADH deficiency (Central) or renal resistance (Nephrogenic)',
+    clinicalNote: 'Patients with intact thirst compensate by drinking liters of water; once obtunded, NPO, or elderly without water access, lethal Hypernatremia develops rapidly!',
+  },
+  'central diabetes insipidus': {
+    englishMeaning: 'Deficient pituitary ADH/AVP secretion (post-TBI, neurosurgery, sellar tumors) responding rapidly to Desmopressin',
+    clinicalNote: 'Treat with Desmopressin (DDAVP) plus controlled free-water replacement while strictly monitoring serum Na+ q2–4h to prevent overcorrection (> 10 mEq/L/24h) and rebound hyponatremia!',
+  },
+  'nephrogenic diabetes insipidus': {
+    englishMeaning: 'Renal tubular insensitivity to ADH caused chiefly by Hypercalcemia, chronic Lithium, hypokalemia, or post-obstructive relief',
+    clinicalNote: 'Does NOT respond to standard Desmopressin doses — definitive management is fixing the underlying driver (lower serum Ca2+, stop Lithium, replete K+) alongside gradual free-water replacement!',
+  },
+  'free water deficit': {
+    englishMeaning: 'Quantitative water deficit guiding Hypernatremia replacement: TBW × [(Na / 140) − 1] (TBW ≈ 0.6 men / 0.5 women-elderly)',
+    clinicalNote: 'Resuscitate overt shock with 0.9% NaCl first, then replace free water gradually (D5W, 0.45% NaCl, or enteral water): STRICTLY cap Na+ reduction at ≤ 10 mEq/L per 24h (≤ 0.5 mEq/L/hr) in chronic/unknown-duration hypernatremia to prevent lethal Cerebral Edema!',
+  },
+  polyuria: {
+    englishMeaning: 'Urine volume > 3 L/day (> 40–50 mL/kg/day) stratified via urine osmolality into water vs osmotic diuresis',
+    clinicalNote: 'Uosm < 300 points to water diuresis (Central/Nephrogenic DI or primary polydipsia); Uosm > 300 indicates osmotic diuresis (hyperglycemia, mannitol, urea load).',
+  },
+  'urine osmolality': {
+    englishMeaning: 'Diagnostic urine concentration test separating extrarenal dehydration (Uosm > 600–800) from Diabetes Insipidus (Uosm < 300)',
+    clinicalNote: 'Inappropriately dilute urine (Uosm < 300 mOsm/kg) in the face of hypernatremia confirms ADH deficiency or resistance (CDI vs NDI); conversely, Uosm > 100 in euvolemic hyponatremia supports SIADH.',
+  },
+  siadh: {
+    englishMeaning: 'Euvolemic hypotonic hyponatremia with inappropriately concentrated urine (Uosm > 100, UNa > 30–40 mEq/L)',
+    clinicalNote: 'Triggered by CNS pathology, pulmonary disease, malignancy, SSRIs, or pain — diagnosis of exclusion requiring ALWAYS ruling out Adrenal Insufficiency and Hypothyroidism/Myxedema first!',
+  },
+  'adrenal insufficiency': {
+    englishMeaning: 'Deficient endogenous cortisol reserve — coexists in 5–10% of Myxedema Coma patients and triggers crisis if unaddressed',
+    clinicalNote: 'MANDATORY ER SEQUENCE IN MYXEDEMA COMA: draw baseline random Cortisol (do NOT delay treatment!) and administer IV Hydrocortisone 100 mg STAT BEFORE giving Levothyroxine, because thyroid hormone accelerates cortisol clearance and precipitates lethal Adrenal Crisis!',
+  },
+  hypoventilation: {
+    englishMeaning: 'Blunted central hypoxic/hypercapnic drive and diaphragmatic weakness causing acute CO2 narcosis (PaCO2 > 45 mmHg)',
+    clinicalNote: 'Leading immediate killer in Myxedema Coma (as well as opioid/sedative overdose and neuromuscular crises) — obtain ABG early and maintain a low threshold for controlled ICU intubation (anticipate difficult airway from myxedematous Macroglossia!).',
+  },
+  'passive rewarming': {
+    englishMeaning: 'Gradual passive heat retention using warm blankets and ambient room warmth — AVOIDING active surface heating in Myxedema Coma',
+    clinicalNote: 'CRITICAL MYXEDEMA COMA PEARL: aggressive active external rewarming induces sudden peripheral vasodilation and catastrophic vascular collapse in vasoconstricted myxedematous patients -> rely on Passive Rewarming while hormone replacement restores endogenous thermogenesis!',
+  },
+  myxedema: {
+    englishMeaning: 'Firm, doughy non-pitting mucopolysaccharide infiltration of periorbital skin, airway mucosa, tongue, and extremities',
+    clinicalNote: 'Classic physical clue to severe longstanding hypothyroidism (remember: "Myxedema Coma" is a misnomer — most patients present with lethargy, confusion, or stupor rather than deep coma!).',
+  },
+  'popoveniuc score': {
+    englishMeaning: 'Clinical diagnostic tool integrating thermoregulatory, CNS, GI, precipitating, cardiovascular & metabolic dysfunction',
+    clinicalNote: 'Score ≥ 60 is highly suggestive/diagnostic of Myxedema Coma and 25–59 indicates imminent risk — initiate empiric IV Hydrocortisone followed by thyroid hormone immediately WITHOUT waiting for TSH/FT4 turnaround!',
+  },
+  'low-voltage ecg': {
+    englishMeaning: 'Small QRS deflections (< 5 mm limb / < 10 mm precordial leads) classic for Myxedema Coma & Pericardial Effusion',
+    clinicalNote: 'In Myxedema Coma (often alongside sinus bradycardia and prolonged QTc), always perform immediate bedside POCUS to exclude large Pericardial Effusion or tamponade!',
+  },
+  'euthyroid sick syndrome': {
+    englishMeaning: 'Transient low T3 (± low T4/TSH) caused by acute critical illness/sepsis rather than true thyroid failure',
+    clinicalNote: 'Does NOT warrant thyroid replacement; differentiate from true Myxedema Coma (primary hypothyroidism shows markedly high TSH + very low FT4, alongside hypothermia, bradycardia, and altered mentation).',
+  },
+  'central hypothyroidism': {
+    englishMeaning: 'Hypothalamic-pituitary thyroid deficiency characterized by low FT4 with deceptively normal or low TSH (~5–10% of Myxedema Coma)',
+    clinicalNote: 'CRITICAL ER PITFALL: Never rule out Myxedema Coma on a normal TSH alone — always interpret TSH alongside Free T4 (FT4) and recognize high coexisting central Adrenal Insufficiency risk!',
+  },
+  hypothyroidism: {
+    englishMeaning: 'Insufficient thyroid hormone action causing metabolic slowing — decompensates into Myxedema Coma under acute stress',
+    clinicalNote: 'Precipitants of decompensation into Myxedema Coma include infection, cold exposure, sedatives/opioids, Amiodarone, Lithium, or stopping Levothyroxine (in Egypt where IV Levothyroxine is unavailable, crushed PO tabs via NGT after IV Hydrocortisone are the life-saving alternative!).',
+  },
+  'myxedema madness': {
+    englishMeaning: 'Reversible neuropsychiatric psychosis, paranoia, or severe depression caused by profound hypothyroidism',
+    clinicalNote: 'Always screen unexplained new-onset psychosis/delirium with TSH/FT4; avoid heavy sedatives/antipsychotics that can precipitate hypoventilation and full Myxedema Coma!',
+  },
+  'hung-up reflexes': {
+    englishMeaning: 'Slow, visibly delayed relaxation phase of ankle/knee deep tendon reflexes classic for severe hypothyroidism',
+    clinicalNote: 'High-yield bedside clue supporting Myxedema Coma alongside hypothermia, sinus bradycardia, periorbital puffiness, and hoarse voice while awaiting TSH/FT4.',
+  },
+  cortisol: {
+    englishMeaning: 'Endogenous stress glucocorticoid (expected > 18–20 mcg/dL in acute critical stress; low values confirm adrenal insufficiency)',
+    clinicalNote: 'Always draw a baseline Random Cortisol sample at IV access in suspected Myxedema Coma or Adrenal Crisis, then give IV Hydrocortisone STAT without waiting for laboratory confirmation!',
+  },
+  macroglossia: {
+    englishMeaning: 'Enlarged, edematous tongue and upper-airway soft tissues predicting difficult laryngoscopy and intubation',
+    clinicalNote: 'Major airway hazard in Myxedema Coma (mucopolysaccharide infiltration) and Angioedema — prepare video laryngoscopy, smaller ETT sizes, and backup airway rescue early!',
+  },
+  'primary spontaneous pneumothorax': {
+    englishMeaning: 'Spontaneous pneumothorax without underlying lung disease (typically tall thin young smokers from ruptured apical blebs)',
+    clinicalNote: 'BTS 2023 Guidelines prioritize symptoms over raw X-ray size: minimally symptomatic stable PSP can be managed CONSERVATIVELY with close follow-up; symptomatic stable PSP is managed with Needle Aspiration, ambulatory device, or small-bore (10–14 Fr) drain!',
+  },
+  'secondary spontaneous pneumothorax': {
+    englishMeaning: 'Spontaneous pneumothorax on top of underlying lung pathology (COPD, TB, fibrosis, malignancy, or smoker > 50 yrs)',
+    clinicalNote: 'Carries far higher morbidity/mortality and poor reserve compared with PSP -> mandates hospital admission, controlled O2, and typically small-bore (10–14 Fr) Tube Thoracostomy (conservative observation rarely appropriate unless tiny & asymptomatic)!',
+  },
+  'tension pneumothorax': {
+    englishMeaning: 'Obstructive shock from progressive trapped pleural air shifting the mediastinum — CLINICAL diagnosis; NEVER await CXR!',
+    clinicalNote: 'Perform IMMEDIATE Needle Decompression (ATLS 10th ed: 4th–5th ICS anterior/mid-axillary line in adults, or 2nd ICS MCL) or Finger Thoracostomy, followed immediately by definitive Tube Thoracostomy!',
+  },
+  'needle aspiration': {
+    englishMeaning: 'Minimally invasive catheter/needle evacuation of pleural air (PSP, max 2.5 L) or ultrasound-guided abscess drainage',
+    clinicalNote: 'Recommended BTS 2023 option for symptomatic stable PSP (16–18G, stop at 2.5 L max, resistance, or coughing; less pain and shorter stay vs chest tube); also widely used under ultrasound guidance to drain breast and soft-tissue abscesses.',
+  },
+  'tube thoracostomy': {
+    englishMeaning: 'Pleural drain insertion into the Triangle of Safety connected to underwater seal (10–14 Fr small-bore preferred for PTX & Empyema)',
+    clinicalNote: 'Ultrasound guidance is mandatory for pleural effusions/empyema; 10–14 Fr small-bore Seldinger/pigtail catheters match large-bore efficacy with far less pain in spontaneous PTX and empyema (flush regularly in empyema to prevent clotting; reserve 28–32 Fr for traumatic hemothorax)!',
+  },
+  'triangle of safety': {
+    englishMeaning: 'Standard safe pleural access triangle: lateral border of pectoralis major, anterior border of latissimus dorsi & line above nipple (4th–5th ICS)',
+    clinicalNote: 'Always advance strictly over the SUPERIOR border of the lower rib to protect the subcostal neurovascular bundle and avoid subdiaphragmatic liver/spleen injury!',
+  },
+  're-expansion pulmonary edema': {
+    englishMeaning: 'Potentially fatal unilateral lung edema after rapid drainage (> 1.5 L) or early high suction on a chronically collapsed lung',
+    clinicalNote: 'Prevent by limiting single-session effusion drainage to ≤ 1.5 L and avoiding routine early suction; if persistent coughing, chest tightness, or hypoxia develops -> STOP drainage immediately and provide O2/CPAP/ICU support!',
+  },
+  'pleural effusion': {
+    englishMeaning: 'Abnormal pleural fluid requiring ultrasound-guided Diagnostic Thoracentesis (pH, glucose, protein, LDH, cell count, cultures)',
+    clinicalNote: 'Bedside ultrasound cuts pneumothorax complications sharply; always sample pleural pH in a heparinized ABG syringe and inoculate blood-culture bottles in suspected parapneumonic effusion/empyema!',
+  },
+  'light\'s criteria': {
+    englishMeaning: 'Pleural fluid is an Exudate if ANY ONE holds: fluid/serum protein > 0.5, fluid/serum LDH > 0.6, or fluid LDH > 2/3 serum ULN',
+    clinicalNote: '98% sensitive for exudates; if a diuresed CHF patient falsely meets Light criteria, check serum-to-pleural albumin gradient > 1.2 g/dL (confirms true transudate).',
+  },
+  exudate: {
+    englishMeaning: 'High-protein, high-LDH inflammatory pleural fluid from infection (parapneumonic/empyema, TB), malignancy, or PE',
+    clinicalNote: 'Always mandates targeted diagnostic evaluation — check pleural pH (< 7.20), glucose (< 60 mg/dL), Gram stain, and cultures immediately to rule out complicated infection requiring drainage!',
+  },
+  transudate: {
+    englishMeaning: 'Low-protein ultrafiltrate failing all 3 Light criteria — caused by CHF, cirrhosis (hepatic hydrothorax), or nephrotic syndrome',
+    clinicalNote: 'Managed by treating the underlying systemic organ disorder (diuretics/afterload optimization) — avoid routine chest tubes (especially dangerous in hepatic hydrothorax)!',
+  },
+  'pleural empyema': {
+    englishMeaning: 'Frank pleural pus or organism-positive pleural infection carrying 15–20% mortality — requires BOTH IV antibiotics AND drainage',
+    clinicalNote: 'Antibiotics alone fail: combine broad anaerobic-covering IV therapy (Unasyn or Ceftriaxone+Metronidazole community; Pip-Tazo/Meropenem+Vancomycin hospital-acquired; avoid Aminoglycosides which are inactivated in acidic pus!) with immediate ultrasound-guided Chest Tube drainage and early thoracic surgery consult if loculated!',
+  },
+  'parapneumonic effusion': {
+    englishMeaning: 'Pneumonia-associated exudate stratified by thoracentesis into uncomplicated (antibiotics alone) vs complicated (mandating Chest Tube)',
+    clinicalNote: 'Complicated criteria requiring immediate Tube Thoracostomy: pleural pH < 7.20, glucose < 60 mg/dL (< 3.3 mmol/L), LDH > 1,000 IU/L, loculations, or positive Gram stain/culture.',
+  },
+  decortication: {
+    englishMeaning: 'Operative removal of the rigid visceral fibrous peel in organizing Stage 3 Empyema so the trapped lung can re-expand',
+    clinicalNote: 'Indicated when loculated/chronic pleural empyema fails chest-tube drainage and sepsis or trapped lung persists (increasingly performed via VATS).',
+  },
+  vats: {
+    englishMeaning: 'Minimally invasive thoracoscopic debridement/decortication (for loculated Empyema) and bullectomy/pleurodesis (for recurrent PTX)',
+    clinicalNote: 'Crucial early thoracic surgery pathway for loculated empyema failing small-bore drainage (especially vital in Egypt where intrapleural DNase is typically unavailable!) and persistent air leak > 3–5 days in PTX.',
+  },
+  pleurodesis: {
+    englishMeaning: 'Surgical (VATS) or chemical (talc) fusion of visceral and parietal pleura preventing recurrent PTX or malignant effusions',
+    clinicalNote: 'Requires complete lung re-expansion first (will fail in Trapped Lung); indicated for recurrent/bilateral spontaneous pneumothorax or high-risk occupations (pilots, divers).',
+  },
+  'intrapleural fibrinolysis': {
+    englishMeaning: 'Combination intrapleural fibrinolytic + DNase therapy (MIST2 trial) breaking fibrinous septations in loculated Empyema',
+    clinicalNote: 'Single-agent fibrinolytics alone showed inferior results in MIST2; because DNase is generally unavailable in Egypt, prioritize early thoracic surgery referral for VATS when loculated empyema fails chest-tube drainage!',
+  },
+  'lung point': {
+    englishMeaning: 'Point-of-care ultrasound signs of Pneumothorax: absent pleural sliding, M-mode barcode/stratosphere sign & 100%-specific Lung Point',
+    clinicalNote: 'Far more sensitive than supine CXR in the ER; presence of lung sliding/B-lines/lung pulse rules OUT pneumothorax at that interspace, while identifying the Lung Point rules it IN with ~100% specificity!',
+  },
+  'air leak': {
+    englishMeaning: 'Ongoing bubbling in the underwater-seal chamber confirming active pleural air evacuation (> 3–5 days -> thoracic surgery)',
+    clinicalNote: 'CRITICAL SAFETY RULE: NEVER clamp a bubbling chest tube with an active Air Leak — doing so immediately converts a simple pneumothorax into lethal Tension Pneumothorax!',
+  },
+  'rapid score': {
+    englishMeaning: 'Validated 0–7 pleural infection risk score (Renal urea, Age, Purulence, Infection source, Dietary albumin) stratifying 3-month mortality',
+    clinicalNote: 'Low (0–2: ~2% mortality), Medium (3–4: ~9%), High (5–7: > 30% mortality) — identifies high-risk empyema patients needing aggressive multidisciplinary/thoracic-surgical oversight.',
+  },
+  'trapped lung': {
+    englishMeaning: 'Failure of lung re-expansion post-drainage caused by a rigid visceral pleural rind (causes pneumothorax ex vacuo)',
+    clinicalNote: 'Recognized by sharp chest discomfort during aspiration and residual pleural space despite drainage; precludes successful pleurodesis and warrants Decortication in organizing empyema.',
+  },
+  'subpleural bleb': {
+    englishMeaning: 'Small apical subpleural air blister whose spontaneous rupture causes Primary Spontaneous Pneumothorax',
+    clinicalNote: 'Strongly linked to tobacco and cannabis smoking — complete smoking cessation is the single strongest modifiable factor reducing PSP recurrence!',
+  },
+  'hunter serotonin toxicity criteria': {
+    englishMeaning: 'Validated diagnostic algorithm for Serotonin Syndrome (requires serotonergic exposure plus 1 of 5 neuromuscular/autonomic rules)',
+    clinicalNote: 'Positive if exposed to a serotonergic agent PLUS any one of: (1) Spontaneous Clonus, (2) Inducible Clonus + agitation or diaphoresis, (3) Ocular Clonus + agitation or diaphoresis, (4) Tremor + Hyperreflexia, OR (5) Hypertonia + Temp > 38°C + Ocular/Inducible Clonus!',
+  },
+  hyperreflexia: {
+    englishMeaning: 'Exaggerated deep tendon reflexes (classically much stronger in lower extremities than upper) — hallmark of Serotonin Syndrome',
+    clinicalNote: 'Rapid bedside hammer discriminator: Hyperreflexia + Clonus = Serotonin Syndrome; Bradyreflexia + Lead-Pipe Rigidity = NMS; Normal reflexes + dry axillae = Anticholinergic Toxidrome!',
+  },
+  'lead-pipe rigidity': {
+    englishMeaning: 'Smooth, uniform involuntary muscular rigidity across all joints — hallmark neuromuscular sign of Neuroleptic Malignant Syndrome',
+    clinicalNote: 'Drives extreme hyperthermia (> 40°C) and massive CK/Rhabdomyolysis in NMS (evolves over days with bradyreflexia), distinguishing it sharply from rapid-onset (< 24h) clonus/hyperreflexia in Serotonin Syndrome!',
+  },
+  bradyreflexia: {
+    englishMeaning: 'Slowed, blunted deep tendon reflexes characteristic of Neuroleptic Malignant Syndrome (opposite to Serotonin Syndrome)',
+    clinicalNote: 'Paired with diffuse lead-pipe rigidity, bradykinesia/mutism, and evolution over days, Bradyreflexia cleanly separates NMS from rapid-onset Serotonin Syndrome.',
+  },
+  'serotonin antagonist': {
+    englishMeaning: '5-HT2A receptor antagonism (Cyproheptadine PO/NGT) serving as adjunctive antidote in moderate-to-severe Serotonin Syndrome',
+    clinicalNote: 'Hyperthermia and hypertonicity in Serotonin Syndrome are predominantly 5-HT2A-mediated -> after stopping triggers and giving IV Benzodiazepines + cooling, oral/NG Cyproheptadine (12 mg load, then 2 mg q2h) is the standard adjunctive antagonist.',
+  },
+  maoi: {
+    englishMeaning: 'Potent serotonin-degradation blockers — combining MAOIs (including hidden MAOIs Linezolid & Methylene Blue!) with SSRIs/Tramadol triggers lethal Serotonin Syndrome',
+    clinicalNote: 'CRITICAL ER TRAP: Linezolid (antibiotic) and Methylene Blue are potent reversible MAOIs! Always screen the med list for SSRIs, SNRIs, TCAs, and Tramadol before administering them!',
+  },
+  'd2-receptor blockade': {
+    englishMeaning: 'Sudden nigrostriatal/hypothalamic D2 blockade (antipsychotics, Metoclopramide) or abrupt Levodopa withdrawal causing NMS',
+    clinicalNote: 'Do NOT overlook antiemetics (Metoclopramide/Prochlorperazine) or atypical antipsychotics as NMS triggers -> stop the offending D2 blocker immediately (or restart Levodopa if withdrawal-induced) and support with IV Benzodiazepines, cooling, NG Bromocriptine (± IV Amantadine / PK-Merz in Egypt!), and Dantrolene!',
+  },
+  'malignant hyperthermia': {
+    englishMeaning: 'RYR1-mediated fulminant hypermetabolic crisis within minutes of volatile anesthetics or Succinylcholine',
+    clinicalNote: 'Key differential of NMS and Serotonin Syndrome: hallmark is explosive etCO2 rise, masseter spasm, rigidity, hyperthermia > 41°C, and hyperkalemia -> stop trigger immediately, cool aggressively, and give IV Dantrolene!',
+  },
+  'evaporative cooling': {
+    englishMeaning: 'Physical cooling (water mist + high-flow fan, groin/axilla/neck ice packs, chilled IV saline) for drug-induced hyperthermia',
+    clinicalNote: 'Antipyretics (Paracetamol/NSAIDs) are COMPLETELY INEFFECTIVE in Serotonin Syndrome, NMS, and heatstroke because hypothalamic set-point is unchanged -> cool physically immediately and give Benzodiazepines to stop heat-generating rigidity/agitation!',
+  },
+  bradykinesia: {
+    englishMeaning: 'Extreme motor slowing, immobility, and mutism classic for NMS (contrasting with hyperkinetic agitation in Serotonin Syndrome)',
+    clinicalNote: 'Key behavioral discriminator alongside time course (days in NMS vs < 24 hours in Serotonin Syndrome) and reflexes (bradyreflexia vs hyperreflexia/clonus).',
+  },
+  hypertonia: {
+    englishMeaning: 'Severely increased muscle tone — satisfies Hunter Criterion #5 when combined with temp > 38°C plus ocular/inducible clonus',
+    clinicalNote: 'Clinical pitfall: extreme rigidity in life-threatening Serotonin Syndrome can occasionally mask clonus and mimic NMS — rely on drug timeline (< 24h serotonergic vs days of D2 blocker) and escalate urgently to sedation/paralysis if temp > 41.1°C!',
+  },
+  'neuromuscular paralysis': {
+    englishMeaning: 'Definitive heat-halting rescue for life-threatening Serotonin Syndrome or NMS with refractory hyperthermia > 41.1°C',
+    clinicalNote: 'Instantly abolishes muscular thermogenesis — ALWAYS use a NON-depolarizing agent (Rocuronium/Vecuronium) and NEVER Succinylcholine (risk of lethal hyperkalemia from coexisting rhabdomyolysis)!',
+  },
+  'parkinsonism-hyperpyrexia syndrome': {
+    englishMeaning: 'Fulminant rigidity, hyperthermia, autonomic storm & high CK triggered by sudden stoppage of Parkinsonian dopaminergic drugs',
+    clinicalNote: 'Clinically indistinguishable from antipsychotic-induced NMS -> immediately resume dopaminergic therapy (Levodopa via NGT and/or Bromocriptine) alongside aggressive cooling and hydration!',
+  },
+  'esophageal food impaction': {
+    englishMeaning: 'Acute food bolus lodged in the esophagus — complete obstruction (drooling) demands Emergent Endoscopy within 2–6h (all < 24h)',
+    clinicalNote: 'NEVER administer meat tenderizer/papain (causes esophageal perforation!), NEVER blindly push with a bougie/NGT, and do not delay endoscopy > 24h (pressure necrosis risk); Glucagon 1 mg IV has low/uncertain success (~30%) and may trigger vomiting/aspiration!',
+  },
+  'steakhouse syndrome': {
+    englishMeaning: 'Classic meat-bolus impaction almost always unmasking underlying structural pathology (EoE in younger adults; Schatzki Ring/stricture in older adults)',
+    clinicalNote: 'Mandates endoscopic disimpaction (< 2–6h if unable to handle secretions; < 24h overall) PLUS esophageal biopsies/follow-up PPI/dilation to address the underlying pathology!',
+  },
+  'eosinophilic esophagitis': {
+    englishMeaning: 'Allergic/immune-mediated esophagitis (≥ 15 eos/HPF; rings/furrows) — leading cause of food impaction in children and adults < 50 yrs',
+    clinicalNote: 'Always suspect in young/atopic patients with Steakhouse Syndrome; obtain esophageal biopsies (at index or follow-up EGD) and initiate PPI therapy + gastroenterology follow-up for swallowed topical steroids or dietary therapy.',
+  },
+  'schatzki ring': {
+    englishMeaning: 'Smooth circumferential mucosal ring at the distal gastroesophageal junction causing episodic solid-food dysphagia & impaction',
+    clinicalNote: 'Classic structural culprit in older adults with Steakhouse Syndrome (often linked to GERD/hiatal hernia); managed via endoscopic dilation plus acid suppression (PPI).',
+  },
+  'body packing': {
+    englishMeaning: 'Ingestion of sealed (packing) or hastily wrapped (stuffing) illicit drug packets — ENDOSCOPY STRICTLY CONTRAINDICATED!',
+    clinicalNote: 'NEVER attempt endoscopic retrieval (risk of fatal packet rupture!). Confirm by low-dose abdominal CT; asymptomatic body packers receive PEG Whole Bowel Irrigation + ICU observation until clear stools/CT; ANY sign of cocaine toxicity, rupture, or bowel obstruction mandates EMERGENT SURGERY!',
+  },
+  'emergent endoscopy': {
+    englishMeaning: 'Flexible upper GI endoscopy (EGD/OGD) for foreign-body extraction, UGIB (≤ 12–24h), caustic grading & alarm dysphagia',
+    clinicalNote: 'ASGE/ESGE foreign-body timing: EMERGENT < 2h for esophageal button battery; EMERGENT < 2–6h for esophageal sharp object or complete food obstruction (drooling); URGENT < 24h for blunt esophageal object/coin, partial food impaction, gastric sharp object/multiple magnets, or size > 2.5×6 cm (CONTRAINDICATED in Body Packing!). Also definitive for UGIB, caustic injury (12–24h), and alarm dyspepsia.',
+  },
+  'tracheoesophageal fistula': {
+    englishMeaning: 'Catastrophic esophageal wall perforation into the trachea (TEF) or aorta (AEF -> lethal exsanguination) from button batteries',
+    clinicalNote: 'Esophageal button batteries generate alkaline current causing full-thickness liquefaction necrosis within 2 hours — Aortoesophageal Fistula can even present days to weeks AFTER battery extraction with sentinel hematemesis!',
+  },
+  'button battery': {
+    englishMeaning: 'Highest-urgency ingested foreign body: alkaline electrical current causes transmural esophageal burn within 2 hours',
+    clinicalNote: 'Immediate CXR looking for the Double-Ring/Halo sign (vs coin); if age > 1 year and ingestion < 12h, give 10 mL Honey q10min (max 6 doses) as a bridging coat while rushing to < 2-hour Emergent Endoscopy — NEVER delay OR for NPO status!',
+  },
+  'double-ring sign': {
+    englishMeaning: 'Concentric inner halo (AP CXR) and stepped profile (lateral CXR) confirming a Button Battery rather than a benign coin',
+    clinicalNote: 'Always obtain BOTH AP and lateral neck/chest radiographs for any round metallic radiopaque ingestion — a Double-Ring/Step-Off sign triggers immediate < 2-hour emergent endoscopic extraction!',
+  },
+  'multiple magnet ingestion': {
+    englishMeaning: 'Surgical emergency: ≥ 2 magnets (or magnet + metal) attract across bowel walls causing pressure necrosis, fistula & perforation',
+    clinicalNote: 'Urgently retrieve via endoscopy (< 24h) while reachable in esophagus/stomach; if post-pyloric, admit for serial X-rays and perform emergent surgery at the first sign of non-progression or abdominal tenderness/vomiting!',
+  },
+  odynophagia: {
+    englishMeaning: 'Painful swallowing and inability to manage oral secretions — cardinal red flag for complete esophageal obstruction or injury',
+    clinicalNote: 'Signals complete esophageal impaction, button battery/caustic burn, esophageal perforation, or epiglottitis -> keep strictly NPO, safeguard the airway, and activate emergent endoscopy/ENT!',
+  },
+  'esophageal perforation': {
+    englishMeaning: 'Transmural esophageal tear presenting with severe chest/back pain, subcutaneous crepitus, pneumomediastinum & sepsis',
+    clinicalNote: 'Mortality climbs steeply after 24 hours -> strict NPO, IV resuscitation, broad-spectrum anaerobic IV antibiotics + IV PPI, CT/water-soluble contrast esophagram (NEVER Barium!), and emergent thoracic/GI surgery!',
+  },
+  mediastinitis: {
+    englishMeaning: 'High-mortality acute infection of the mediastinum complicating esophageal perforation or descending deep neck infection',
+    clinicalNote: 'Requires immediate hemodynamic resuscitation, broad-spectrum anaerobic + MRSA IV antibiotics, CT chest confirmation, and emergent surgical mediastinal drainage/debridement.',
+  },
+  'foreign body ingestion': {
+    englishMeaning: 'Swallowed non-food items triaged strictly by object type, dimensions (> 2.5 cm wide or > 6 cm long), and radiographic location',
+    clinicalNote: '80–90% of blunt gastric objects pass spontaneously; immediate danger flags are esophageal location, button batteries (< 2h), sharp/pointed objects, multiple magnets, oversized objects (> 2.5×6 cm), and illicit drug packets (NO endoscopy!).',
+  },
+  'caustic ingestion': {
+    englishMeaning: 'Corrosive alkali (deep liquefactive esophageal burn) or acid (coagulative gastric injury) ingestion emergency',
+    clinicalNote: '4 ABSOLUTE NEVER-DOS: NEVER induce vomiting, NEVER neutralize with acid/base (exothermic thermal burn!), NEVER pass a blind NGT, and NEVER give Activated Charcoal! Protect airway early, start IV fluids + PPI, and arrange CT/endoscopy within 12–24h!',
+  },
+  'physiologic esophageal narrowings': {
+    englishMeaning: 'The 3 anatomic esophageal constriction zones where FBs impact: UES/Cricopharyngeus (~C6), aortic arch (~T4), and LES (~T10)',
+    clinicalNote: 'Pediatric coins/batteries lodge most often at the Cricopharyngeus (C6); mid-esophageal impactions near the aortic arch carry catastrophic Aortoesophageal Fistula risk; adult food boluses impact mostly at the LES.',
+  },
 };
 
 export function getLocalizedGlossaryTerm(
